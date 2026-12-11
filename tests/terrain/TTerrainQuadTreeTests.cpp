@@ -133,7 +133,10 @@ struct TreeTerrain
 		for (size_t offset = 0; offset < terrain.sections.Size(); offset += 4)
 		{
 			uint32_t value = terrain.sections.As<uint32_t>(offset);
-			if (value >= base && value < base + terrain.sections.Size())
+			// The other members (heights, flags, position...) can have any value, also one that looks like a pointer.
+			const size_t member = offset % SECTION_SIZE;
+			const bool isPointer = member < 8 || member == 0x14 || (member >= 0x24 && member != 0x30);
+			if (isPointer && value >= base && value < base + terrain.sections.Size())
 				value = 0xE0000000u | (value - base);
 			out.push_back(value);
 		}
