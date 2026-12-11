@@ -53,6 +53,13 @@ OriginalModule& OriginalModule::PPropertyParser()
 	return s_module;
 }
 
+OriginalModule& OriginalModule::TerrainInterface()
+{
+	Kernel(); // its dependencies (TRenderInterface.dll is found next to it)
+	static OriginalModule s_module("TTerrainInterface.dll");
+	return s_module;
+}
+
 } // namespace jpog::test
 
 #endif

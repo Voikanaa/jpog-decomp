@@ -9,6 +9,7 @@ namespace Toshi
 class TRenderPacket;
 class TTerrainInterface;
 class TTerrainShader;
+class TVector3;
 
 // A renderer resource (TRenderInterface.dll): a node of the renderer's resource tree, which is
 // also the render order of shaders. Declaration only; the virtual order matches the original
@@ -44,7 +45,7 @@ public:
 	virtual void Unknown12() = 0;
 	virtual void Unknown13() = 0;
 	virtual void Unknown14() = 0;
-	virtual void SetLightColours(class TVector3& ambient, class TVector3& sun) = 0;
+	virtual void SetLightColours(class TVector3& sun, class TVector3& ambient) = 0;
 	virtual void SetGrassModulateScale(float scale) = 0;
 	virtual void SetWaterHeight(float height) = 0;
 	virtual void RenderToTexture(class TTerrainMesh* mesh, unsigned int size, unsigned char* a, unsigned char* b,
@@ -90,6 +91,46 @@ public:
 	virtual bool IsCapableHighEndTerrain() = 0;
 	virtual bool IsCapableTerrainDetailPass() = 0;
 	virtual bool IsCapableHighEndWater() = 0;
+	virtual bool IsCapableGrass() = 0;
+	virtual void ClearEnvMap(unsigned int colour) = 0;
+	virtual void SetSkySize(unsigned int a, unsigned int b, float c, float d) = 0;
+	virtual void SetWaterSize(unsigned int a, unsigned int b, float c, float d) = 0;
+	virtual void Unknown64() = 0;
+	virtual void Unknown65() = 0;
+	virtual void Unknown66() = 0;
+	virtual void Unknown67() = 0;
+	virtual void Unknown68() = 0;
+	// TTerrainInterface::UpdateWaterDepth passes 0 and the depth of the sea at the map's edge.
+	virtual void Unknown69(unsigned int index, float depth) = 0;
+};
+
+// A mesh resource (TRenderInterface.dll).
+class TMesh : public TResource
+{
+public:
+	virtual bool Render() = 0;
+};
+
+// A system shader mesh (TSysMeshHAL in TSysShaderD3D.dll).
+class TSysMesh : public TMesh
+{
+};
+
+// A material resource (TRenderInterface.dll).
+class TMaterial : public TResource
+{
+public:
+	virtual void PreRender();
+	virtual void PostRender();
+};
+
+// A grass mesh (TGrassMeshHAL in TTerrainShaderD3D.dll); slots as TGrassMeshHAL's.
+class TGrassMesh : public TMesh
+{
+public:
+	// TTerrainInterface::OnResetDevice passes 0 and TVector3::VEC_ZERO.
+	virtual void Unknown11(unsigned int flags, const TVector3& position) = 0;
+	virtual bool ComputeHeightStream() = 0;
 };
 
 // The grass shader (TGrassShaderHAL in TTerrainShaderD3D.dll); slots as TGrassShaderHAL's.

@@ -41,7 +41,7 @@ MODULES = [
     ("TInputDXInterface", None),
     ("TRenderInterface", None),
     ("TRenderD3DInterface", None),
-    ("TTerrainInterface", None),
+    ("TTerrainInterface", "src/toshi/terrain/toshi_terrain.lib"),
     ("PPropertyParser", "src/ppropertyparser/ppropertyparser.lib"),
     ("TGuiInterface", None),
     ("PGUICore", None),
@@ -86,11 +86,15 @@ def superseded(module, name):
     return any(p in name for p in patterns)
 
 
-# Helpers the compiler emits on its own (scalar/vector deleting destructors); never our code.
-COMPILER_GENERATED = ("??_G", "??_E", "??_R")  # + C++ RTTI descriptors
+# Helpers the compiler emits on its own (scalar/vector deleting destructors, vector constructor and
+# destructor iterators for arrays of objects); never our code.
+COMPILER_GENERATED = ("??_G", "??_E", "??_H", "??_I", "??_R")  # + C++ RTTI descriptors
 # Classes the original defines entirely inline (no exported members), so ours are header-only too.
 HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", "?$TEmitter@", "?$TListener@",
-                       "?$TNodeList@", "?$TMap@", "?$TNodeTree@", "?$TComparator@", "Comparator@TPCString@")
+                       "?$TNodeList@", "?$TMap@", "?$TNodeTree@", "?$TComparator@", "Comparator@TPCString@",
+                       # data-only terrain classes without exports: their implicit constructors
+                       "??0TTerrainFieldBuffer@", "??0TStrataFieldBuffer@", "??0TShadowFieldBuffer@",
+                       "??0TTerrainSectionSetElem@")
 
 
 def original_exports(module):

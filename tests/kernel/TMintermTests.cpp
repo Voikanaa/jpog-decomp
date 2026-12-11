@@ -131,7 +131,14 @@ TEST_SUITE("TMinterm differential" * doctest::skip(KernelMissing()))
 			};
 			alignas(void*) unsigned char original[sizeof(TSumOfMinterms)];
 			const int start = gen.NextInt(-1, 3);
-			TSumOfMinterms ours = start == 3 ? TSumOfMinterms(TMinterm(5, 1)) : TSumOfMinterms(start);
+			// Not a conditional expression: MSVC may copy its result, and a copy's capacity is the element count.
+			const auto makeOurs = [start]
+			{
+				if (start == 3)
+					return TSumOfMinterms(TMinterm(5, 1));
+				return TSumOfMinterms(start);
+			};
+			TSumOfMinterms ours = makeOurs();
 			if (start == 3)
 			{
 				const TMinterm first(5, 1);

@@ -2,6 +2,7 @@
 
 #include <bit>
 #include <cmath>
+#include <cstdint>
 
 namespace Toshi
 {
@@ -57,24 +58,48 @@ float MultiplyRounded(int32_t value, float factor)
 // mode, then corrects by the sign of the remainder; for values within int range that is
 // exactly floor/ceil/trunc.
 
+namespace
+{
+
+// fist: the nearest integer in the current rounding mode; out of int range, and for NaN, the
+// integer indefinite (INT_MIN).
+int FistNearest(float value)
+{
+	if (!(value >= -2147483648.0f && value < 2147483648.0f))
+		return INT32_MIN;
+	return static_cast<int>(std::nearbyint(value));
+}
+
+} // namespace
+
+// The nearest integer, corrected by the sign of the difference from it (as the bits of a float):
+// the same as floor and ceil in int range. Out of range the indefinite gets corrected too, so
+// FloorToInt(-inf) is INT_MAX and CeilToInt(+inf) INT_MIN + 1, as in the original.
 int TSTDCALL TMath::FloorToInt(float value)
 {
-	return static_cast<int>(std::floor(value));
+	const int nearest = FistNearest(value);
+	const uint32_t difference = std::bit_cast<uint32_t>(value - static_cast<float>(nearest));
+	return static_cast<int>(static_cast<uint32_t>(nearest) - (difference > 0x80000000u ? 1u : 0u));
 }
 
 int TSTDCALL TMath::CeilToInt(float value)
 {
-	return static_cast<int>(std::ceil(value));
+	const int nearest = FistNearest(value);
+	const int32_t difference = std::bit_cast<int32_t>(value - static_cast<float>(nearest));
+	return static_cast<int>(static_cast<uint32_t>(nearest) + (difference > 0 ? 1u : 0u));
 }
 
 int TSTDCALL TMath::TruncToInt(float value)
 {
+	// The indefinite out of range, as the original (a plain conversion is undefined there).
+	if (!(value >= -2147483648.0f && value < 2147483648.0f))
+		return INT32_MIN;
 	return static_cast<int>(value);
 }
 
 int TSTDCALL TMath::RoundToInt(float value)
 {
-	return static_cast<int>(std::lrint(value));
+	return FistNearest(value);
 }
 
 int TSTDCALL TMath::FloatToInt(float value)

@@ -100,6 +100,16 @@ public:
 	void InsertTail(T* item) { TGenericDList::InsertTail(item); }
 	void RemoveAll() { TGenericDList::RemoveAll(); }
 	static void Remove(T* item) { static_cast<Node*>(item)->Remove(); }
+	// Moves every item to the start of `to`, in order.
+	void MoveAllToHead(TDList& to)
+	{
+		if (IsEmpty())
+			return;
+		Node* first = TGenericDList::Head();
+		Node* last = TGenericDList::Tail();
+		RemoveSegment(first, last);
+		to.InsertSegmentAtHead(first, last);
+	}
 
 private:
 	T* FromNode(const Node* node) const

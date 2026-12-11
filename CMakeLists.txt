@@ -65,6 +65,7 @@ endif()
 
 add_subdirectory(src/platform)
 add_subdirectory(src/toshi/kernel)
+add_subdirectory(src/toshi/terrain)
 add_subdirectory(src/ppropertyparser)
 
 if(JPOG_X86)
