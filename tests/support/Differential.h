@@ -47,6 +47,19 @@ template <typename Fn> Fn OriginalPP(const char* mangledName)
 	return fn;
 }
 
+// The same for TTerrainInterface.dll.
+inline bool TerrainInterfaceMissing()
+{
+	return !OriginalModule::TerrainInterface().IsLoaded();
+}
+
+template <typename Fn> Fn OriginalTerrain(const char* mangledName)
+{
+	const Fn fn = OriginalModule::TerrainInterface().Get<Fn>(mangledName);
+	REQUIRE_MESSAGE(fn != nullptr, "export not found: " << doctest::String(mangledName));
+	return fn;
+}
+
 #endif // JPOG_HAS_ORIGINAL_MODULES
 
 } // namespace jpog::test

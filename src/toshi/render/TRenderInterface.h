@@ -38,6 +38,9 @@ public:
 		bool bWindowed;
 	};
 
+	// The event the renderer emits at the start of each scene (no exports).
+	class BeginSceneEvent;
+
 	enum PRIMITIVETYPE : int
 	{
 	};

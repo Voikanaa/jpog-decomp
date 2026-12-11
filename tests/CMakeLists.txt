@@ -40,9 +40,15 @@ add_executable(jpog_tests
   ppropertyparser/PPropertyReaderTests.cpp
   ppropertyparser/PPropertyValueTests.cpp
   ppropertyparser/PPropertyWriterTests.cpp
+  terrain/THeightFieldTests.cpp
+  terrain/TTerrainDecalTests.cpp
+  terrain/TTerrainInterfaceSceneTests.cpp
+  terrain/TTerrainInterfaceTests.cpp
+  terrain/TTerrainQuadTreeTests.cpp
+  terrain/TTerrainSectionTests.cpp
 )
 target_include_directories(jpog_tests PRIVATE .)
-target_link_libraries(jpog_tests PRIVATE toshi_kernel ppropertyparser doctest)
+target_link_libraries(jpog_tests PRIVATE toshi_kernel toshi_terrain ppropertyparser doctest)
 target_compile_definitions(jpog_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
 if(NOT JPOG_X86 AND NOT MSVC)
   # Helpers that only the x86 differential tests use are unused in portable builds.

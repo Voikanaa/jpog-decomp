@@ -14,7 +14,7 @@ an x86 build); do not edit it by hand.
 | TInputDXInterface | 96 | 0 | 0 | 0.0% |
 | TRenderInterface | 1048 | 1 | 0 | 0.0% |
 | TRenderD3DInterface | 310 | 0 | 0 | 0.0% |
-| TTerrainInterface | 203 | 0 | 0 | 0.0% |
+| TTerrainInterface | 203 | 0 | 188 | 92.6% |
 | PPropertyParser | 245 | 0 | 245 | 100.0% |
 | TGuiInterface | 1157 | 1 | 0 | 0.0% |
 | PGUICore | 823 | 0 | 0 | 0.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 0 | 0.0% |
 | TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **1849** | **9.1%** |
+| **Total** | **20452** | **38** | **2037** | **10.0%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,82 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-11: Terrain: the culling quad tree and the `TTerrainInterface` members that need the
+  terrain shader but not the renderer (21 more; the DLL is at 188 of 203): `Destroy`,
+  `CullTerrain`, `UpdateQuadTree`, `UnlockBuffer`, `ActivateTerrainSection(section, eye)`,
+  `ActivateTempSection`, section sets (`GetSectionSetSphere`, `DiscardSectionList`), the light
+  colours, water height and depth, grass scale, `CacheStrataBuffer`/`CacheShadowBuffer`, device
+  loss and reset, the begin-scene callback, strip index output and `TTerrainDecalMesh::Destroy`.
+  The quad tree has no exports; `jpog::TerrainQuadTree` (`TTerrainQuadTree.h`) builds the same
+  0x30-byte nodes, root level first, and culls like the original (planes a node is fully inside
+  are dropped for its children). Kernel fix: `TMath::FloorToInt`, `CeilToInt`, `RoundToInt` and
+  `TruncToInt` now match the original's `fist` out of range (INT_MIN for NaN and huge values, so
+  `FloorToInt(-inf)` is INT_MAX and `CeilToInt(+inf)` is INT_MIN+1); section sets at eye height 0
+  showed it. Differential tests build trees of ten sizes with the original's internal builder,
+  cull, update and unlock against the original `THeightField`, and drive the interface through
+  fake shaders, meshes and a fake vtable. Not yet: the constructor, destructor, `Create` and class
+  registration, `ActivateTerrainSection(x, z, section, eye)` and the decal mesh building and
+  drawing, which all call `TRenderInterface.dll`.
+- 2026-12-11: Terrain: the `TTerrainInterface` members that need neither the renderer nor the
+  culling quad tree (44 more; the DLL is at 167 of 203): heights (`GetHeight`, `GetLODHeight`, the
+  19x19 height cache and `GetLODHeightFromCache`, `SafeGetHeight*`), section flags, UV matrices,
+  `CreateDecal`/`DestroyDecal`, deactivating sections (their meshes, strata and shadow buffers go
+  back to the free lists), `ResetSections`, `GetFreeMesh`, `SetLODDetail`, the strata and shadow
+  defaults, the vertex cache stamp, `TTerrainSection::IsActivated` and
+  `TTerrainDecalMesh::SetMaterials`. The strata and shadow buffers and the vertex cache entries have
+  no exports; their layouts are in `TTerrainBuffers.h`. `GetLODHeight` truncates with `fistp`
+  (chop) while `GetLODHeightFromCache` truncates through the double's bits; both interpolate on the
+  2^LOD cell split along the diagonal that alternates with the cell's parity. `SafeGetHeight` lets a
+  NaN x past its first test (and fails it later), and `SafeGetHeightPositionSet` moves a NaN x to the
+  far edge and a NaN z to 0. `GetVRemapTable` returns the original's vertex order for a section's
+  17x17 grid (a permutation). Differential tests cover every one of them on shared memory, with
+  random LOD states, cached sections, linked buffers and meshes, and decals over a terrain whose
+  fake vtable logs `GetShadow` and answers `CullTerrain`. Not yet: the constructor, destructor,
+  `Create`/`Destroy` and class registration (step 3, with the quad tree: `CullTerrain`,
+  `UpdateQuadTree`, `UnlockBuffer`, activation), and what needs the terrain shader (colours, water
+  height, grass scale, `Cache*Buffer`, `UpdateWaterDepth`) or the renderer.
+- 2026-12-11: Terrain: decals without rendering: `TTerrainDecal` (both constructors, destructor,
+  settings and the triangle list with its shared free list), `TTerrainDecalSection` (polygon
+  clipping against 2D planes, the triangle fans in the clip buffers, construction, invalidation)
+  and the section's destructor, `CreateDecalSection`, `GetDecalWithMaterial` and
+  `InvalidateDecals` (32 more; the DLL is at 123 of 203). A decal clamps its points into the
+  height field, culls the terrain with the inward planes of its edges (a rectangle: four axis
+  planes and a UV matrix mapping it to 0-1) and gets one decal section per section it touches;
+  sections reject decals outside their bounds unless the decal is drawn by their meshes. The
+  constructor clears the snapping bit of the flags before testing it, so the original never
+  snaps. Building and drawing the decal meshes waits for the renderer. Differential tests compare
+  plane distances and clipping bit for bit (with points on planes, repeated points and NaN), the
+  fan buffers, decal sections with fake meshes, settings, random triangle-list sequences, and
+  whole decals over a terrain whose fake `CullTerrain` records its planes. Tests reach our
+  private members by their mangled names (`tests/support/OurSymbol.h`).
+- 2026-12-11: Terrain: `TTerrainSection` (all but its destructor, `IsActivated` and the decal
+  calls), the small `TTerrainDecalMesh` members and the `TTerrainInterface` accessors and level of
+  detail settings (61 more functions and statics; the DLL is at 91 of 203). `TTerrainInterface` is
+  laid out from its constructor (0x508 bytes; vtable of 16 from the DLL, `ASimJPTerrain` adds
+  `Create` and `Precache`), with the members not yet understood kept as padding. A section's LOD
+  state packs its level, its four neighbours', the highest level allowed and a stamp of
+  `sm_ui32Counter`: `ComputeLOD` picks 0-3 from the squared distance to the section's centre
+  (separate distances for sections taller than `sm_fMountainBounds`; sections crossing height 0
+  below `sm_fWaterHeight` may go down to 0, flat ones stay at 3), with the comparisons ordered so
+  NaN takes the original's branches; `ComputePackedLOD` calls it on itself and then on the -z, +x,
+  +z, -x neighbours, clamped at the edges (so a clamped neighbour is the section itself, already
+  stamped). `ComputeBounds` stores minus the middle of the 17x17 heights (+2 above) as the box
+  centre. The original's `TickLODCounter` also tests an unexported global nothing writes.
+  Differential tests on shared memory (sections, a fake interface pointing at a height field)
+  cover every accessor, frustum checks, bounds, and random LOD/tick/reset sequences with random
+  settings and a wrapping counter.
+- 2026-12-11: Terrain: `THeightField` and `THeightFieldElement` (TTerrainInterface.dll, 30 of its
+  203 functions) in the new `toshi_terrain` library. The field is 16x16-element sections: a float
+  base height per section and a signed byte offset per element in steps of 1/8
+  (`s_fSectionHRangeOn128`); `GetHeight(float, float)` interpolates over two triangles per cell,
+  split along the diagonal that alternates with the cell's parity. `UnlockBuffer` rebases the
+  section on the mean height truncated to 1/8 and clamps offsets to -128..127 (NaN gives -128).
+  Coordinates are truncated into 64 bits and the low 32 kept, so negative ones wrap; the cell is
+  converted back exactly unless its top bit is set (the 2^32 correction rounds at game
+  precision). `THeightFieldBuffer` is not exported (0x414 bytes, allocated with `tmalloc` and no
+  constructor); `TNodeList` gains the inline insert/remove the original uses. Differential tests
+  against the original DLL (element math, every query, lock/edit/unlock rounds via `Serialise`)
+  match bit for bit at 24-bit precision.
 - 2026-10-23: Game (#21): `ARootTask` now builds the original subsystem task tree. Allocated in the
   constructor's order (camera and GUI under Update3, animation, input handler and vibration
   manager under Input, root state controller, mission controller, sound, particle system) and
