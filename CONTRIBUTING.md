@@ -41,7 +41,8 @@ Put your game install in `JPOG/` and a working copy in `game/`. See the README f
    are current).
 6. Keep the docs current in the same commit: the log in `docs/progress.md`, `docs/plan.md` if a
    phase or decision changed, the format catalogue and `CREDITS.md` for new findings and sources,
-   `README.md` (status, tools, layout, setup) and `CLAUDE.md` if the structure, tools or workflow
+   `README.md` (status, tools, layout, setup) and `CLAUDE.md` or the matching `.claude/rules/`
+   file if the structure, tools or workflow
    changed.
 7. Commit, push and open a pull request.
 
