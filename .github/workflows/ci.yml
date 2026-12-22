@@ -79,12 +79,22 @@ jobs:
     env:
       CC: ${{ matrix.cc }}
       CXX: ${{ matrix.cxx }}
-      SCCACHE_GHA_ENABLED: "true"
+      # One archive per job instead of sccache's GitHub backend, which uploads every object file
+      # as its own cache entry and loses many to the upload rate limit.
+      SCCACHE_DIR: ${{ github.workspace }}/.cache/sccache
+      SCCACHE_CACHE_SIZE: 500M
+      SCCACHE_CACHE_MULTIARCH: "1" # macOS builds universal binaries, not cached by default
       CMAKE_C_COMPILER_LAUNCHER: sccache
       CMAKE_CXX_COMPILER_LAUNCHER: sccache
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
+      - name: Restore the compiler cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/sccache
+          key: sccache-${{ matrix.preset }}-${{ matrix.cc }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: sccache-${{ matrix.preset }}-${{ matrix.cc }}-
       - name: Install Ninja and platform headers (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y ninja-build ${{ env.LINUX_DEV_PACKAGES }}
@@ -107,6 +117,9 @@ jobs:
           key: shaderc-${{ steps.image.outputs.name }}-${{ runner.arch }}-${{ hashFiles('third_party/bgfx/**', 'third_party/CMakeLists.txt', 'tools/build_shaderc.py') }}
       - name: Build shaderc
         if: matrix.preset != 'x86-debug' && steps.shaderc.outputs.cache-hit != 'true'
+        env: # the program is cached; its object files would only fill the compiler cache
+          CMAKE_C_COMPILER_LAUNCHER: ""
+          CMAKE_CXX_COMPILER_LAUNCHER: ""
         run: python tools/build_shaderc.py
       - name: Save shaderc
         if: matrix.preset != 'x86-debug' && steps.shaderc.outputs.cache-hit != 'true'
@@ -117,13 +130,31 @@ jobs:
       - name: Configure, build and test
         shell: bash
         run: |
-          # sccache cannot cache MSVC's separate PDBs; embed the debug info instead.
+          # sccache cannot cache MSVC's separate PDBs (embed the debug info instead) or its
+          # precompiled headers (SDL).
           extra=""
-          if [ "$RUNNER_OS" = "Windows" ]; then extra="-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded"; fi
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            extra="-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON"
+          fi
           if [ "${{ matrix.preset }}" != "x86-debug" ]; then
             extra="$extra -DJPOG_SHADERC=$(ls .cache/shaderc/shaderc*)"
           fi
           python tools/build.py ${{ matrix.preset }} --keep-going -DJPOG_WERROR=ON $extra
+      - name: Compiler cache statistics
+        if: success() || failure()
+        id: sccache
+        shell: bash
+        run: |
+          sccache --show-stats
+          writes=$(sccache --show-stats --stats-format=json | python -c 'import json, sys; print(json.load(sys.stdin)["stats"]["cache_writes"])')
+          echo "writes=$writes" >> "$GITHUB_OUTPUT"
+          sccache --stop-server
+      - name: Save the compiler cache
+        if: (success() || failure()) && steps.sccache.outputs.writes > 0
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/sccache
+          key: sccache-${{ matrix.preset }}-${{ matrix.cc }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Coverage table is up to date
         if: matrix.preset == 'x86-debug'
         run: python tools/coverage.py --check
