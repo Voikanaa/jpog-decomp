@@ -78,8 +78,8 @@ Apache-2.0, LGPL linked dynamically).
 - Original code: `tools/decomp_show.py <Module> <regex>` or grep `analysis/decomp/` first, REA MCP for
   targeted queries. **Float code: always `tools/x87_expr.py`**, never Ghidra's sums.
 - Installed system-wide: VS Build Tools 2026 (MSVC 14.51, SDK 10.0.26100, CMake/Ninja), git,
-  Python 3.15, JDK 25, gh 2.102.0 (user logs in once with `gh auth login`), Ghidra 12.2 (outside the
-  repo), uv 0.12, ImHex, REA 7.2.0. Project `.venv/` from `uv sync` has clang-format and ruff.
+  Python 3.15, JDK 25, gh 2.108.0 (user logs in once with `gh auth login`), Ghidra 12.2 (outside the
+  repo), uv 0.14, ImHex, REA 7.2.0. Project `.venv/` from `uv sync` has clang-format and ruff.
 
 ## Domain rules (`.claude/rules/`)
 Each file's `paths` frontmatter sets when it loads. If you work on a domain without opening a
