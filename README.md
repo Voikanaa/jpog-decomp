@@ -140,6 +140,8 @@ headers for the vendored SDL3 and bgfx; the list is `LINUX_DEV_PACKAGES` in
 - The portable `jpog` renders with Direct3D 12 on Windows, Vulkan on Linux and Metal on macOS by
   default. Windows x64 builds download the pinned DirectX Shader Compiler into `.cache/` for the
   Direct3D 12 shaders; `"-DJPOG_DXC=OFF"` builds offline with DXBC shaders instead.
+- Most of a clean portable build is bgfx's shader compiler. `python tools/build_shaderc.py` builds it
+  once; pass `-DJPOG_SHADERC=.cache/shaderc/shaderc` (`shaderc.exe` on Windows) to reuse it.
 - Videos need FFmpeg 9: `python tools/fetch_ffmpeg.py --install build/x64-debug/src/shell` (Windows
   x64, Linux) or Homebrew's `ffmpeg` on macOS. Without it, `jpog` runs and skips the videos.
 - CI builds with `"-DJPOG_WERROR=ON"`; pass it locally to match.
@@ -169,6 +171,7 @@ third_party/         pinned, vendored dependencies
 | Script | Purpose |
 |---|---|
 | `tools/build.py` | Configure, build and test a CMake preset on any OS (`-DOPTION=VALUE` arguments allowed; `tools\build.bat` wraps it) |
+| `tools/build_shaderc.py` | Build bgfx's shader compiler once, to reuse it across portable builds (`JPOG_SHADERC`) |
 | `tools/ghidra_export.py` | Headless Ghidra decompilation of the original modules into `analysis/` (gitignored) |
 | `tools/decomp_show.py` | Look up decompiled functions by name or address |
 | `tools/resolve_imports.py` | Name the engine calls in the game's decompilation |

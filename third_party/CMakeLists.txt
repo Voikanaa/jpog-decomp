@@ -34,9 +34,22 @@ set(SDL_INSTALL OFF CACHE BOOL "" FORCE)
 add_subdirectory(sdl3 EXCLUDE_FROM_ALL SYSTEM)
 
 # --- bgfx, bx, bimg (BSD-2) and the shaderc tool, via bgfx.cmake -------------------------------
+# shaderc is most of the compile time of a clean build: JPOG_SHADERC uses a prebuilt one instead
+# (tools/build_shaderc.py; relative paths start at the project root). It must come from the bgfx
+# version vendored here.
+set(JPOG_SHADERC "" CACHE STRING "Prebuilt shaderc to use instead of building it")
+if(JPOG_SHADERC)
+  get_filename_component(prebuilt_shaderc "${JPOG_SHADERC}" ABSOLUTE BASE_DIR "${PROJECT_SOURCE_DIR}")
+  if(NOT EXISTS "${prebuilt_shaderc}")
+    message(FATAL_ERROR "JPOG_SHADERC: ${prebuilt_shaderc} does not exist (run tools/build_shaderc.py)")
+  endif()
+  set(build_shaderc OFF)
+else()
+  set(build_shaderc ON)
+endif()
 set(BGFX_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BGFX_BUILD_TOOLS ON CACHE BOOL "" FORCE)
-set(BGFX_BUILD_TOOLS_SHADER ON CACHE BOOL "" FORCE)
+set(BGFX_BUILD_TOOLS_SHADER ${build_shaderc} CACHE BOOL "" FORCE)
 set(BGFX_BUILD_TOOLS_BIN2C OFF CACHE BOOL "" FORCE)
 set(BGFX_BUILD_TOOLS_GEOMETRY OFF CACHE BOOL "" FORCE)
 set(BGFX_BUILD_TOOLS_TEXTURE OFF CACHE BOOL "" FORCE)
@@ -55,6 +68,14 @@ endfunction()
 set(JPOG_SKIP_DXCOMPILER_COPY ON)
 add_subdirectory(bgfx EXCLUDE_FROM_ALL SYSTEM)
 set(JPOG_SKIP_DXCOMPILER_COPY OFF)
+set(shaderc_dir "${CMAKE_BINARY_DIR}/tools")
+if(JPOG_SHADERC)
+  # Run from the build tree, next to the DirectX Shader Compiler below.
+  file(COPY "${prebuilt_shaderc}" DESTINATION "${shaderc_dir}")
+  get_filename_component(shaderc_name "${prebuilt_shaderc}" NAME)
+  add_executable(bgfx::shaderc IMPORTED GLOBAL)
+  set_target_properties(bgfx::shaderc PROPERTIES IMPORTED_LOCATION "${shaderc_dir}/${shaderc_name}")
+endif()
 # --- DirectX Shader Compiler (build tool, Windows only): DXIL shaders for Direct3D 12 ------------
 # Not vendored or distributed: Microsoft's license allows using dxil.dll on Windows but not
 # sharing it, so each Windows build downloads the pinned release (checked by SHA-256) from
@@ -85,8 +106,9 @@ if(JPOG_DXC)
     file(REMOVE "${dxc_dir}.zip")
   endif()
   # shaderc loads dxcompiler.dll, which loads dxil.dll to sign the shaders, from its own directory.
-  set(shaderc_dir "${CMAKE_BINARY_DIR}/tools")
-  set_target_properties(shaderc PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${shaderc_dir}")
+  if(TARGET shaderc)
+    set_target_properties(shaderc PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${shaderc_dir}")
+  endif()
   file(COPY "${dxc_dir}/bin/x64/dxcompiler.dll" "${dxc_dir}/bin/x64/dxil.dll" DESTINATION "${shaderc_dir}")
 endif()
 

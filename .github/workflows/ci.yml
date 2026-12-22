@@ -1,13 +1,17 @@
 name: CI
 
-# Build and test. The `changes` job skips the builds when a change only touches documentation
-# (checks.yml still runs on it), and the `CI` job sums up the result; it is the required status
-# check for main, so it must report on every change, docs-only ones included. A newer push to a PR
-# branch cancels the run it supersedes, while every push to main runs to completion.
+# Build and test. The `changes` job skips the builds when a change only touches files that cannot
+# affect them, such as documentation (checks.yml still runs on it), and the `CI` job sums up the
+# result; it is the required status check for main, so it must report on every change, skipped
+# builds included. A newer push to a PR branch cancels the run it supersedes, while every push to
+# main runs to completion. The scheduled runs keep main's caches alive (GitHub deletes them after
+# 7 days without use; pull requests read them) and catch changes in the runner images.
 on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '43 3 * * 1,4'
   workflow_dispatch:
 
 permissions:
@@ -40,10 +44,17 @@ jobs:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: |
-          # Manual runs, new branches and force pushes (no usable base) build everything.
+          # Manual and scheduled runs, new branches and force pushes (no usable base) build
+          # everything. Only list files here that no build, test or coverage check reads.
+          skip='\.md$|^docs/|^LICENSE$|^\.claude/|^\.githooks/|^\.clang-format$|^\.editorconfig$'
+          skip+='|^\.github/(ISSUE_TEMPLATE/|dependabot\.yml$|workflows/(checks|codeql)\.yml$)'
+          skip+='|^(pyproject\.toml|uv\.lock|requirements-dev\.txt)$|^tools/ghidra/'
+          skip+='|^tools/(check_repo|decomp_show|dump_exports|dump_vtables|fetch_ffmpeg|format)\.py$'
+          skip+='|^tools/(ghidra_export|resolve_imports|x87_expr)\.py$'
           code=true
-          if [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            if ! git diff --name-only "$BASE...$HEAD" | grep -qvE '\.md$|^docs/|^LICENSE$|^\.github/ISSUE_TEMPLATE/'; then
+          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            # Not grep -q: it would stop reading early and fail the pipe on a long list.
+            if ! git diff --name-only "$BASE...$HEAD" | grep -vE "$skip"; then
               code=false
             fi
           fi
@@ -80,12 +91,38 @@ jobs:
       - name: Install Ninja (macOS)
         if: runner.os == 'macOS'
         run: brew install ninja
+      # shaderc, bgfx's shader compiler, is about 90% of the compile time of a portable build and
+      # changes only with bgfx: each runner image builds it once and caches the program.
+      - name: Identify the runner image
+        if: matrix.preset != 'x86-debug'
+        id: image
+        shell: bash
+        run: echo "name=$ImageOS" >> "$GITHUB_OUTPUT"
+      - name: Restore shaderc
+        if: matrix.preset != 'x86-debug'
+        id: shaderc
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/shaderc
+          key: shaderc-${{ steps.image.outputs.name }}-${{ runner.arch }}-${{ hashFiles('third_party/bgfx/**', 'third_party/CMakeLists.txt', 'tools/build_shaderc.py') }}
+      - name: Build shaderc
+        if: matrix.preset != 'x86-debug' && steps.shaderc.outputs.cache-hit != 'true'
+        run: python tools/build_shaderc.py
+      - name: Save shaderc
+        if: matrix.preset != 'x86-debug' && steps.shaderc.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/shaderc
+          key: ${{ steps.shaderc.outputs.cache-primary-key }}
       - name: Configure, build and test
         shell: bash
         run: |
           # sccache cannot cache MSVC's separate PDBs; embed the debug info instead.
           extra=""
           if [ "$RUNNER_OS" = "Windows" ]; then extra="-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded"; fi
+          if [ "${{ matrix.preset }}" != "x86-debug" ]; then
+            extra="$extra -DJPOG_SHADERC=$(ls .cache/shaderc/shaderc*)"
+          fi
           python tools/build.py ${{ matrix.preset }} --keep-going -DJPOG_WERROR=ON $extra
       - name: Coverage table is up to date
         if: matrix.preset == 'x86-debug'
@@ -115,7 +152,7 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: All jobs passed or were skipped for a docs-only change
+      - name: All jobs passed, or the builds were skipped because nothing they use changed
         env:
           RESULTS: ${{ needs.changes.result }} ${{ needs.build.result }} ${{ needs.clang-tidy.result }}
           CODE: ${{ needs.changes.outputs.code }}
