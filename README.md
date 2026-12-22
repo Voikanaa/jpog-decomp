@@ -113,7 +113,7 @@ produces the standalone `jpog`: today an SDL3 window rendered with bgfx, with th
 | Compiler | **Windows:** Visual Studio 2022+ or Build Tools with the C++ x86/x64 tools (found via `vswhere`). **Linux:** GCC or Clang with C++20, CMake 3.28+, Ninja. **macOS:** Xcode command line tools, CMake 3.28+, Ninja |
 | Tools | Python 3.10+, Git, [uv](https://docs.astral.sh/uv/) (recommended) |
 | Game | Your own PC copy of *Jurassic Park: Operation Genesis*, installed in `JPOG\` |
-| Analysis (optional) | Ghidra 12.1.4 and JDK 21+ |
+| Analysis (optional) | Ghidra 12.2 and JDK 21+ |
 
 ```bat
 git clone https://github.com/Voikanaa/jpog-decomp.git
@@ -182,7 +182,6 @@ third_party/         pinned, vendored dependencies
 | `tools/format.py` | Format all C++ with the pinned clang-format 20.1.8 |
 | `tools/check_repo.py` | Hygiene check: no game files, nothing over 5 MB |
 | `tools/msvc.py` | Locate the MSVC tools without hardcoded paths |
-| `tools/setup_mcp.py` | Configure the REA/Ghidra MCP server for Claude Code |
 
 </details>
 
