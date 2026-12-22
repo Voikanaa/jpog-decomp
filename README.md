@@ -113,7 +113,7 @@ produces the standalone `jpog`: today an SDL3 window rendered with bgfx, with th
 | Compiler | **Windows:** Visual Studio 2022+ or Build Tools with the C++ x86/x64 tools (found via `vswhere`). **Linux:** GCC or Clang with C++20, CMake 3.28+, Ninja. **macOS:** Xcode command line tools, CMake 3.28+, Ninja |
 | Tools | Python 3.10+, Git, [uv](https://docs.astral.sh/uv/) (recommended) |
 | Game | Your own PC copy of *Jurassic Park: Operation Genesis*, installed in `JPOG\` |
-| Analysis (optional) | Ghidra 12.1.4 and JDK 21+ |
+| Analysis (optional) | Ghidra 12.2 and JDK 21+ |
 
 ```bat
 git clone https://github.com/Voikanaa/jpog-decomp.git
