@@ -12,7 +12,7 @@ an x86 build); do not edit it by hand.
 | TApplication | 16 | 0 | 16 | 100.0% |
 | TInputInterface | 93 | 0 | 93 | 100.0% |
 | TInputDXInterface | 96 | 0 | 96 | 100.0% |
-| TRenderInterface | 1048 | 1 | 0 | 0.0% |
+| TRenderInterface | 1048 | 1 | 81 | 7.7% |
 | TRenderD3DInterface | 310 | 0 | 0 | 0.0% |
 | TTerrainInterface | 203 | 0 | 0 | 0.0% |
 | PPropertyParser | 245 | 0 | 245 | 100.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 0 | 0.0% |
 | TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **2054** | **10.1%** |
+| **Total** | **20452** | **38** | **2135** | **10.5%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,10 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-23: `TRenderInterface.dll` started (#88) with its resources: `TResource`, `TNullResource`,
+  `ResourceName`, `TResourceNameMap` and the renderer's resource tree (creating, finding, moving and
+  destroying). Random operations on two renderers built by the original constructor, one run by the
+  original functions and one by ours, always give the same tree.
 - 2026-12-23: **`TInputDXInterface.dll` reimplemented (#85):** all 96 functions, as a drop-in DLL.
   Tested on a scripted fake of DirectInput that records every call and event of the original and of
   ours. Findings: the original never looks for controllers, although it has the class for them. When

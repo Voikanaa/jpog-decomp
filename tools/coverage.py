@@ -39,7 +39,7 @@ MODULES = [
     ("TApplication", "src/toshi/application/toshi_application.lib"),
     ("TInputInterface", "src/toshi/input/toshi_input.lib"),
     ("TInputDXInterface", "src/toshi/inputdx/toshi_inputdx.lib"),
-    ("TRenderInterface", None),
+    ("TRenderInterface", "src/toshi/render/toshi_render.lib"),
     ("TRenderD3DInterface", None),
     ("TTerrainInterface", None),
     ("PPropertyParser", "src/ppropertyparser/ppropertyparser.lib"),
@@ -86,8 +86,8 @@ def superseded(module, name):
     return any(p in name for p in patterns)
 
 
-# Helpers the compiler emits on its own (scalar/vector deleting destructors); never our code.
-COMPILER_GENERATED = ("??_G", "??_E", "??_R")  # + C++ RTTI descriptors
+# Helpers the compiler emits on its own (scalar/vector deleting destructors and the like); never our code.
+COMPILER_GENERATED = ("??_G", "??_E", "??_H", "??_R")  # + array constructors, C++ RTTI descriptors
 # Classes the original defines entirely inline (no exported members), so ours are header-only too.
 HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", "?$TEmitter@", "?$TListener@",
                        "?$TNodeList@", "?$TMap@", "?$TNodeTree@", "?$TComparator@", "Comparator@TPCString@")

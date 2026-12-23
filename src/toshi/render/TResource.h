@@ -8,28 +8,84 @@
 namespace Toshi
 {
 
+class TRenderInterface;
 class TRenderPacket;
 class TTerrainInterface;
 class TTerrainShader;
 
 // A renderer resource (TRenderInterface.dll): a node of the renderer's resource tree, which is
-// also the render order of shaders. Declaration only; the virtual order matches the original
-// vtable (symbols/vtables.csv).
+// also the render order of shaders. TRenderInterface creates and deletes them.
 class TResource : public TObject, public TNodeTree<TResource>::TNode
 {
+	friend class TRenderInterface;
+
 public:
+	using RecurseCallback = bool(TSTDCALL*)(TResource* resource, void* data);
+
+	TResource();
+	TResource(const TResource& other);
+
+	TClass& GetClass() const override;
 	virtual bool Create();
+	// Fails once the resource is dying.
 	virtual bool Validate();
 	virtual void Invalidate();
+	// Marks the resource and its children as dying; TRenderInterface::FlushDyingResources deletes them.
 	virtual void DestroyResource();
 	virtual bool OnLostDevice();
 	virtual bool OnResetDevice();
 
+	bool IsCreated();
+	bool IsValid(); // created and validated
+	bool IsDying();
+	bool IsSceneObject();
+	void MarkAsSceneObject();
+
+	TRenderInterface* GetRenderer() const;
+	unsigned int GetUId() const;
+	const char* GetName() const;
+	// Null names it after its number. Longer names are cut to 14 characters; the original writes on
+	// over the resource's other members.
+	void SetName(const char* name);
+
+	TResource* Next() const;   // the next sibling; the last one's is the first
+	TResource* Child() const;  // the first child
+	TResource* Parent() const; // null at the top level
+	// Moves the resource to the end of the children of `parent`, or to the top level if that is null.
+	void SetParent(TResource* parent);
+	// Calls `callback` for `start` and everything below it, or for the whole tree if that is null,
+	// until it returns false.
+	void RecurseSimple(RecurseCallback callback, TResource* start, void* data);
+
+	const char* GetDebugInfo(); // both always empty
+	const char* GetDebugDyingInfo();
+
+	TRENDER_DATA static TClass m_sClass;
+
 protected:
+	~TResource() override;
 	virtual void OnDestroy();
 
 private:
-	unsigned char m_aUnknown18[0x18];
+	enum : unsigned char // our names
+	{
+		FLAG_VALID = 0x01,
+		FLAG_CREATED = 0x02,
+		FLAG_DYING = 0x04,
+		FLAG_IN_PLACE = 0x08, // in memory that isn't ours to free
+		FLAG_DESTRUCTED = 0x10,
+		FLAG_SCENE_OBJECT = 0x20,
+	};
+
+	static TObject* TSTDCALL CreateObject();
+	static TObject* TSTDCALL CreateObjectInPlace(void* memory);
+	static void TSTDCALL InitialiseStatic();
+	static void TSTDCALL DeinitialiseStatic();
+
+	TRenderInterface* m_pRenderer;
+	char m_szName[15];
+	unsigned char m_uiFlags;
+	unsigned int m_uiUId;
 };
 
 JPOG_ASSERT_SIZE(TResource, 0x30);
@@ -38,7 +94,19 @@ JPOG_ASSERT_SIZE(TResource, 0x30);
 class TNullResource : public TResource
 {
 public:
-	TIMPORT_DATA static TClass m_sClass;
+	TNullResource();
+	TNullResource(const TNullResource& other);
+	~TNullResource() override;
+
+	TClass& GetClass() const override;
+
+	TRENDER_DATA static TClass m_sClass;
+
+private:
+	static TObject* TSTDCALL CreateObject();
+	static TObject* TSTDCALL CreateObjectInPlace(void* memory);
+	static void TSTDCALL InitialiseStatic();
+	static void TSTDCALL DeinitialiseStatic();
 };
 
 // A shader resource (TRenderInterface.dll).

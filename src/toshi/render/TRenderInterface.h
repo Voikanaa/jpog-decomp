@@ -49,6 +49,15 @@ public:
 	{
 	};
 
+	// A search for all resources with a name; m_iFound counts how many were returned (our names).
+	class FindFirstData
+	{
+	public:
+		const char* m_szName;
+		TResource* m_pParent;
+		int m_iFound;
+	};
+
 	virtual bool CreateDisplay(const DisplayParams* params) = 0;
 	virtual bool DestroyDisplay() = 0;
 	// Pumps window messages; returns false once the window has been closed.
@@ -82,10 +91,22 @@ public:
 	TNodeList<TRenderAdapter>* GetAdapterList();
 	// The first device that can show the mode `params` asks for, or null.
 	const TRenderAdapter::Mode::Device* FindDevice(const DisplayParams* params);
-	// Looks a resource up by name (the game passes a null parent).
+	// Looks a resource up by its path of names below `parent` (or the top level), separated by \ or /.
+	TResource* FindResource(const char* path, TResource* parent);
+	TResource* FindResource(unsigned int uid, TResource* parent); // always null
+	// Looks a resource up by name: `parent` and all below it, or everything if that is null.
 	TResource* FindOrphanedResource(const char* name, TResource* parent);
+	// The same one after another. Set m_iFound to 0 as well, FindNextResourceInit doesn't.
+	void FindNextResourceInit(FindFirstData& data, const char* name, TResource* parent);
+	TResource* FindNextResource(FindFirstData& data);
 	TResource* GetSystemResource(SYSRESOURCES resource);
 	TResource* CreateResource(const TClass* type, const char* name, TResource* parent);
+	TResource* CreateResourceInPlace(const TClass* type, void* memory, const char* name, TResource* parent);
+	void DestroyResource(TResource* resource);
+	void FlushDyingResources();
+	void SetAsLastChild(TResource* resource);
+	// Prints `resource` and all below it, or everything if that is null.
+	void DumpResourceTree(TResource* resource);
 	TNodeTree<TResource>* GetResourceTree();
 	// The original game reads the member (+0x128) inline.
 	TMaterialLibraryManager* GetMaterialLibraryManager();
@@ -96,9 +117,25 @@ public:
 protected:
 	virtual bool CreateSystemResources();
 	virtual void DestroySystemResources();
+	void DestroyAllResources();
 
 private:
-	TIMPORT_DATA static TRenderInterface* s_Interface;
+	void DestroyResourceRecurse(TResource* first);
+	void DestroyResourceTypeRecurse(const TClass& type, TResource* first);
+	void DestroyDyingResources(TResource* first);
+	void DeleteResource(TResource* resource);
+	void DeleteResourceRecurse(TResource* resource);
+	void DeleteResourceAtomic(TResource* resource);
+
+	TRENDER_DATA static TRenderInterface* s_Interface;
+
+	unsigned char m_aUnknown8[0x18];
+	TResource* m_apSystemResources[19];
+	unsigned char m_aUnknown6C[0x98];
+	TNodeTree<TResource> m_oResources;
+	unsigned int m_uiNextResourceUId;
+	unsigned int m_uiUnknown120;
+	bool m_bHasDyingResources;
 };
 
 JPOG_ASSERT_SIZE(TRenderInterface::DisplayParams, 0x14);

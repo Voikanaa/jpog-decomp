@@ -27,7 +27,9 @@ paths:
   movements, and the pointer doubles those over 6. The keyboard sends its virtual stick on every
   update, also at rest.
 - Of the main menu's buttons only Quit does something, without asking first.
-- Declarations only: `src/toshi/render/`, `renderd3d/`, `gui/`, `terrain/`,
+- `src/toshi/render/` (`toshi_render`): in progress, part by part (#88); jpog.exe still uses the original
+  DLL. Resources are done; most of `TRenderInterface` is only declared, so it can't be instantiated yet.
+- Declarations only: `src/toshi/renderd3d/`, `gui/`, `terrain/`,
   `src/pguicore/` and `src/pguirenderer/`. They must match the original signatures and vtable order.
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`
   (`tools/make_import_lib.py`, `cmake/OriginalModules.cmake`, `jpog_original_module(Name)`).
