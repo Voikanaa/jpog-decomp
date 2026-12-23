@@ -8,9 +8,100 @@
 
 #include <cstdio>
 #include <string>
+#include <type_traits>
+#include <vector>
 
 namespace jpog::test
 {
+
+inline std::string Bytes(const void* data, std::size_t size)
+{
+	std::string text;
+	for (std::size_t i = 0; i < size; ++i)
+	{
+		text += "0123456789ABCDEF"[static_cast<const unsigned char*>(data)[i] >> 4];
+		text += "0123456789ABCDEF"[static_cast<const unsigned char*>(data)[i] & 15];
+	}
+	return text;
+}
+
+inline std::string Text(const std::string& value)
+{
+	return value;
+}
+inline std::string Text(const void* value)
+{
+	char text[20];
+	std::snprintf(text, sizeof(text), "%p", value);
+	return text;
+}
+template <class T>
+    requires std::is_integral_v<T>
+std::string Text(T value)
+{
+	return std::to_string(value);
+}
+
+template <class... Args> HRESULT Log(const char* name, const Args&... args)
+{
+	std::string line = name;
+	((line += " " + Text(args)), ...);
+	s_aLog.push_back(line);
+	return S_OK;
+}
+
+inline HRESULT Unexpected(const char* name)
+{
+	s_aLog.push_back(std::string("unexpected ") + name);
+	return E_NOTIMPL;
+}
+
+// A vertex or index buffer with its number in the order of creation, logged with its contents when it is unlocked.
+template <class Interface> class FakeBuffer : public Interface
+{
+public:
+	FakeBuffer(unsigned int number, UINT size) : m_uiNumber(number), m_aData(size) {}
+	virtual ~FakeBuffer() = default;
+
+	unsigned int GetNumber() const { return m_uiNumber; }
+
+	HRESULT STDMETHODCALLTYPE QueryInterface(REFIID, void**) override { return Unexpected("QueryInterface"); }
+	ULONG STDMETHODCALLTYPE AddRef() override { return 1; }
+	ULONG STDMETHODCALLTYPE Release() override
+	{
+		Log("Release", m_uiNumber);
+		delete this;
+		return 0;
+	}
+	HRESULT STDMETHODCALLTYPE GetDevice(IDirect3DDevice8**) override { return Unexpected("GetDevice"); }
+	HRESULT STDMETHODCALLTYPE SetPrivateData(REFGUID, const void*, DWORD, DWORD) override
+	{
+		return Unexpected("SetPrivateData");
+	}
+	HRESULT STDMETHODCALLTYPE GetPrivateData(REFGUID, void*, DWORD*) override { return Unexpected("GetPrivateData"); }
+	HRESULT STDMETHODCALLTYPE FreePrivateData(REFGUID) override { return Unexpected("FreePrivateData"); }
+	DWORD STDMETHODCALLTYPE SetPriority(DWORD) override { return 0; }
+	DWORD STDMETHODCALLTYPE GetPriority() override { return 0; }
+	void STDMETHODCALLTYPE PreLoad() override {}
+	DWORD STDMETHODCALLTYPE GetType() override { return 0; }
+	HRESULT STDMETHODCALLTYPE Lock(UINT offset, UINT size, BYTE** data, DWORD flags) override
+	{
+		*data = m_aData.data() + offset;
+		return Log("Lock", m_uiNumber, offset, size, flags);
+	}
+	HRESULT STDMETHODCALLTYPE Unlock() override
+	{
+		return Log("Unlock", m_uiNumber, Bytes(m_aData.data(), m_aData.size()));
+	}
+	HRESULT STDMETHODCALLTYPE GetDesc(void*) override { return Unexpected("GetDesc"); }
+
+private:
+	unsigned int m_uiNumber;
+	std::vector<BYTE> m_aData;
+};
+
+using FakeVertexBuffer = FakeBuffer<IDirect3DVertexBuffer8>;
+using FakeIndexBuffer = FakeBuffer<IDirect3DIndexBuffer8>;
 
 class FakeDevice : public IDirect3DDevice8
 {
@@ -137,13 +228,17 @@ public:
 	{
 		return Unexpected("CreateCubeTexture");
 	}
-	HRESULT STDMETHODCALLTYPE CreateVertexBuffer(UINT, DWORD, DWORD, D3DPOOL, IDirect3DVertexBuffer8**) override
+	HRESULT STDMETHODCALLTYPE CreateVertexBuffer(UINT size, DWORD usage, DWORD fvf, D3DPOOL pool,
+	                                             IDirect3DVertexBuffer8** buffer) override
 	{
-		return Unexpected("CreateVertexBuffer");
+		*buffer = new FakeVertexBuffer(++m_uiLastBuffer, size);
+		return Log("CreateVertexBuffer", m_uiLastBuffer, size, usage, fvf, int{pool});
 	}
-	HRESULT STDMETHODCALLTYPE CreateIndexBuffer(UINT, DWORD, D3DFORMAT, D3DPOOL, IDirect3DIndexBuffer8**) override
+	HRESULT STDMETHODCALLTYPE CreateIndexBuffer(UINT size, DWORD usage, D3DFORMAT format, D3DPOOL pool,
+	                                            IDirect3DIndexBuffer8** buffer) override
 	{
-		return Unexpected("CreateIndexBuffer");
+		*buffer = new FakeIndexBuffer(++m_uiLastBuffer, size);
+		return Log("CreateIndexBuffer", m_uiLastBuffer, size, usage, int{format}, int{pool});
 	}
 	HRESULT STDMETHODCALLTYPE CreateRenderTarget(UINT, UINT, D3DFORMAT, UINT, BOOL, IDirect3DSurface8**) override
 	{
@@ -264,46 +359,8 @@ public:
 	HRESULT STDMETHODCALLTYPE DeletePatch(UINT) override { return Unexpected("DeletePatch"); }
 
 private:
-	static std::string Bytes(const void* data, std::size_t size)
-	{
-		std::string text;
-		for (std::size_t i = 0; i < size; ++i)
-		{
-			text += "0123456789ABCDEF"[static_cast<const unsigned char*>(data)[i] >> 4];
-			text += "0123456789ABCDEF"[static_cast<const unsigned char*>(data)[i] & 15];
-		}
-		return text;
-	}
-
-	static std::string Text(const std::string& value) { return value; }
-	static std::string Text(const void* value)
-	{
-		char text[20];
-		std::snprintf(text, sizeof(text), "%p", value);
-		return text;
-	}
-	template <class T>
-	    requires std::is_integral_v<T>
-	static std::string Text(T value)
-	{
-		return std::to_string(value);
-	}
-
-	template <class... Args> static HRESULT Log(const char* name, const Args&... args)
-	{
-		std::string line = name;
-		((line += " " + Text(args)), ...);
-		s_aLog.push_back(line);
-		return S_OK;
-	}
-
-	static HRESULT Unexpected(const char* name)
-	{
-		s_aLog.push_back(std::string("unexpected ") + name);
-		return E_NOTIMPL;
-	}
-
 	DWORD m_uiLastHandle = 0;
+	unsigned int m_uiLastBuffer = 0;
 };
 
 } // namespace jpog::test

@@ -38,3 +38,8 @@
 #else
 #define TRENDER_DATA TIMPORT_DATA
 #endif
+#if defined(JPOG_BUILD_TRENDERD3DINTERFACE)
+#define TRENDERD3D_DATA
+#else
+#define TRENDERD3D_DATA TIMPORT_DATA
+#endif

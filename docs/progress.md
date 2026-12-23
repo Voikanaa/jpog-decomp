@@ -13,7 +13,7 @@ an x86 build); do not edit it by hand.
 | TInputInterface | 93 | 0 | 93 | 100.0% |
 | TInputDXInterface | 96 | 0 | 96 | 100.0% |
 | TRenderInterface | 1048 | 1 | 1047 | 100.0% |
-| TRenderD3DInterface | 310 | 0 | 66 | 21.3% |
+| TRenderD3DInterface | 310 | 0 | 165 | 53.2% |
 | TTerrainInterface | 203 | 0 | 0 | 0.0% |
 | PPropertyParser | 245 | 0 | 245 | 100.0% |
 | TGuiInterface | 1157 | 1 | 0 | 0.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 0 | 0.0% |
 | TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **3225** | **15.8%** |
+| **Total** | **20452** | **38** | **3324** | **16.3%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,9 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: `TRenderD3DInterface.dll` (#94), part 2: vertex and index buffers. Meshes that rarely change share
+  a buffer. 300 random runs of each kind give the same device calls and buffer contents as the original. Two flaws
+  are fixed: the lock size with several vertex streams, and writing past the end when a mesh outgrows its buffer.
 - 2026-12-24: `TRenderD3DInterface.dll` (#94), part 1: the order table with its materials and render packets,
   `TRenderContextD3D`, and the renderer's drawing states. Random use gives the same device calls as the original,
   bit for bit. Unlike the original, a full order table drops the mesh instead of crashing.

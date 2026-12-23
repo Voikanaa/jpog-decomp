@@ -9,6 +9,7 @@
 #include <unknwn.h>
 
 struct IDirect3D8;
+struct IDirect3DDevice8;
 struct IDirect3DIndexBuffer8;
 struct IDirect3DSurface8;
 struct IDirect3DTexture8;
@@ -22,6 +23,32 @@ constexpr DWORD D3D8TSS_MINFILTER = 17;
 constexpr DWORD D3D8TSS_MIPFILTER = 18;
 
 constexpr DWORD D3D8TS_WORLD = 256;
+
+struct IDirect3DResource8 : IUnknown
+{
+	virtual HRESULT STDMETHODCALLTYPE GetDevice(IDirect3DDevice8** device) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetPrivateData(REFGUID, const void*, DWORD, DWORD) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetPrivateData(REFGUID, void*, DWORD*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE FreePrivateData(REFGUID) = 0;
+	virtual DWORD STDMETHODCALLTYPE SetPriority(DWORD) = 0;
+	virtual DWORD STDMETHODCALLTYPE GetPriority() = 0;
+	virtual void STDMETHODCALLTYPE PreLoad() = 0;
+	virtual DWORD STDMETHODCALLTYPE GetType() = 0;
+};
+
+struct IDirect3DVertexBuffer8 : IDirect3DResource8
+{
+	virtual HRESULT STDMETHODCALLTYPE Lock(UINT offset, UINT size, BYTE** data, DWORD flags) = 0;
+	virtual HRESULT STDMETHODCALLTYPE Unlock() = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetDesc(void*) = 0;
+};
+
+struct IDirect3DIndexBuffer8 : IDirect3DResource8
+{
+	virtual HRESULT STDMETHODCALLTYPE Lock(UINT offset, UINT size, BYTE** data, DWORD flags) = 0;
+	virtual HRESULT STDMETHODCALLTYPE Unlock() = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetDesc(void*) = 0;
+};
 
 struct IDirect3DDevice8 : IUnknown
 {

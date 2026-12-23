@@ -78,10 +78,20 @@ private:
 	TIndexFactoryResourceInterface* m_pFactory;
 	unsigned short m_uiFlags;
 	unsigned short m_uiMaxIndices;
+
+protected: // Lock() and Unlock() change them
 	unsigned short m_uiNumIndices;
 	unsigned short m_uiLockCount;
 };
 
 JPOG_ASSERT_SIZE(TIndexPoolResourceInterface, 0x3C);
+
+// What a lock gives to write to.
+class TIndexPoolResourceInterface::LockBuffer
+{
+public:
+	unsigned int uiOffset; // of the first index
+	unsigned short* pIndices;
+};
 
 } // namespace Toshi

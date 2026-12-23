@@ -55,6 +55,8 @@ public:
 	IDirect3D8* GetD3DInterface();
 	IDirect3DDevice8* GetD3DDevice();
 
+	// Prints a failed Direct3D call to the log and the debugger.
+	static void TSTDCALL TD3DAssert(long result, const char* what);
 	// The whole target is cleared; the first four, a rectangle, are ignored.
 	void Clear(unsigned int x, unsigned int y, unsigned int width, unsigned int height, unsigned int flags,
 	           unsigned char red, unsigned char green, unsigned char blue, float depth, unsigned int stencil);

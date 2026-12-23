@@ -1,5 +1,6 @@
 #include "toshi/renderd3d/TRenderD3DInterface.h"
 
+#include "toshi/kernel/strings/TCString.h"
 #include "toshi/renderd3d/Direct3D8.h"
 #include "toshi/renderd3d/TRenderContextD3D.h"
 
@@ -17,6 +18,18 @@ IDirect3D8* TRenderD3DInterface::GetD3DInterface()
 IDirect3DDevice8* TRenderD3DInterface::GetD3DDevice()
 {
 	return m_pDevice;
+}
+
+void TSTDCALL TRenderD3DInterface::TD3DAssert(long result, const char* what)
+{
+	if (SUCCEEDED(result))
+		return;
+	// The original also has the name and the description of the error, from D3DX.
+	TCString message;
+	message.Format("> %s (D3D Error: 0x%08lX)\n", what != nullptr ? what : "D3D Error",
+	               static_cast<unsigned long>(result));
+	message.Print();
+	OutputDebugStringA(message.GetString(0));
 }
 
 void TRenderD3DInterface::RenderIndexPrimitive(PRIMITIVETYPE type, unsigned int numVertices, unsigned int numPrimitives,

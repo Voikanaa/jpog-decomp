@@ -96,10 +96,21 @@ private:
 	TVertexFactoryResourceInterface* m_pFactory;
 	unsigned short m_uiFlags;
 	unsigned short m_uiMaxVertices;
+
+protected: // Lock() and Unlock() change them
 	unsigned short m_uiNumVertices;
 	unsigned short m_uiLockCount;
 };
 
 JPOG_ASSERT_SIZE(TVertexPoolResourceInterface, 0x3C);
+
+// What a lock gives to write to.
+class TVertexPoolResourceInterface::LockBuffer
+{
+public:
+	unsigned int uiNumStreams;
+	unsigned int uiOffset; // of the first vertex
+	void* apStreams[8];
+};
 
 } // namespace Toshi

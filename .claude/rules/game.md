@@ -33,7 +33,7 @@ paths:
   `TDBase`; unused by the game).
 - `src/toshi/lineshader/`: TLineShaderD3D.dll (#93), portable. The shader DLLs are in `Shaders/D3D/`
   (`FOLDER` in `jpog_drop_in_dll`); `Setup/Shaders/` has other builds with asserts, not the reference.
-- `src/toshi/renderd3d/`: TRenderD3DInterface.dll (#94), x86 only, in parts; `jpog.exe` still runs on the
+- `src/toshi/renderd3d/`: TRenderD3DInterface.dll (#94), x86 only, in parts (order table, context and buffers so far); `jpog.exe` still runs on the
   original. `Direct3D8.h` declares the device ourselves (the SDK has no d3d8.h). Tests compare the calls logged by
   `tests/renderd3d/FakeDevice.h`; call our virtuals non-virtually there, the fake renderer has its own vtable.
 - Declarations only: `src/toshi/gui/`, `terrain/`,
