@@ -40,7 +40,7 @@ void TGenericEmitter::Destroy()
 	m_pOwner = nullptr;
 }
 
-void TGenericEmitter::Throw(void* event)
+JPOG_NO_SANITIZE_FUNCTION void TGenericEmitter::Throw(void* event)
 {
 	const TNode* end = End();
 	for (TNode* node = Begin(); node != end;)
