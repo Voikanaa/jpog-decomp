@@ -168,8 +168,9 @@ jobs:
           if [ "$CODE" = "true" ]; then expected="success success success"; else expected="success skipped skipped"; fi
           if [ "$RESULTS" = "$expected" ]; then exit 0; fi
 
+          # Without a runner the build result is `abandoned` (undocumented); check the jobs themselves.
           case "$CODE $RESULTS" in
-            "true success failure success" | "true success cancelled success") ;;
+            "true success failure success" | "true success cancelled success" | "true success abandoned success") ;;
             *) exit 1 ;;
           esac
           api="repos/$GITHUB_REPOSITORY"
