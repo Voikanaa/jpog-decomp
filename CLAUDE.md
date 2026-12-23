@@ -28,7 +28,8 @@ and load when a matching file is read or edited.
    tools write on their own (Ghidra settings in `%APPDATA%`, npm caches, temp).
 2. **Ask before adding any external tool or dependency**, and before each download. Approved tools
    are listed under Tools and in the rules.
-3. **Keep the Claude files current** in the same step as any structure/tool/finding/workflow change.
+3. **Keep the Claude files and `AGENTS.md` current** in the same step as any structure/tool/finding/workflow change.
+   `AGENTS.md` is the summary for other coding tools: it points here instead of repeating details.
    Global rules go here, domain-specific ones in the matching `.claude/rules/*.md`; state each rule
    once. **Every Claude file stays at 200 lines or fewer**: condense, split by domain or move detail
    to `docs/` instead of growing it.
