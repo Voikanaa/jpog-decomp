@@ -37,7 +37,7 @@ CARDS = {theme: os.path.join(ROOT, "docs", f"progress-{theme}.svg") for theme in
 MODULES = [
     ("TKernelInterface", "src/toshi/kernel/toshi_kernel.lib"),
     ("TApplication", None),
-    ("TInputInterface", None),
+    ("TInputInterface", "src/toshi/input/toshi_input.lib"),
     ("TInputDXInterface", None),
     ("TRenderInterface", None),
     ("TRenderD3DInterface", None),

@@ -49,6 +49,13 @@ OriginalModule& OriginalModule::PPropertyParser()
 	return s_module;
 }
 
+OriginalModule& OriginalModule::TInputInterface()
+{
+	Kernel(); // its dependency, loaded from the same directory first
+	static OriginalModule s_module("TInputInterface.dll");
+	return s_module;
+}
+
 } // namespace jpog::test
 
 #endif

@@ -25,3 +25,11 @@
 #else
 #define PIMPORT_DATA
 #endif
+
+// The same for the engine DLLs we have reimplemented besides the kernel: they import the kernel's
+// data but define their own, so each one defines JPOG_BUILD_<MODULE> while it is built.
+#if defined(JPOG_BUILD_TINPUTINTERFACE)
+#define TINPUT_DATA
+#else
+#define TINPUT_DATA TIMPORT_DATA
+#endif

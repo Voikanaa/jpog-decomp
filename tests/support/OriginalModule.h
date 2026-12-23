@@ -69,6 +69,7 @@ public:
 
 	static OriginalModule& Kernel();
 	static OriginalModule& PPropertyParser();
+	static OriginalModule& TInputInterface();
 
 private:
 	void* m_handle = nullptr;

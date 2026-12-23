@@ -4,7 +4,7 @@ paths:
 ---
 # Tests
 
-- doctest suite `jpog_tests` (ctest; `kernel/ ppropertyparser/ game/ support/`; `lsan.supp`: leaks
+- doctest suite `jpog_tests` (ctest; `kernel/ input/ ppropertyparser/ game/ support/`; `lsan.supp`: leaks
   the original has).
 - `support/OriginalModule` loads the original DLLs from `original_game/` (CMake option
   `JPOG_ORIGINAL_DIR`) for differential tests (x86 only, skipped without the game).

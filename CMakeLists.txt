@@ -25,8 +25,7 @@ option(JPOG_BUILD_TESTS "Build the unit and differential tests" ON)
 # x86: install our TKernelInterface.dll into the game copy instead of the original (issue #24);
 # OFF restores the original there.
 option(JPOG_REPLACE_KERNEL "Run the game copy on our TKernelInterface.dll" ON)
-# Likewise for our PPropertyParser.dll (issue #25).
-option(JPOG_REPLACE_PPROPERTYPARSER "Run the game copy on our PPropertyParser.dll" ON)
+# The other drop-in DLLs have the same option (cmake/DropInDll.cmake).
 
 # Build folders from before December 2026 remember the old default names (JPOG/ and game/).
 if(JPOG_ORIGINAL_DIR STREQUAL "${CMAKE_SOURCE_DIR}/JPOG")
@@ -71,9 +70,13 @@ if(JPOG_WERROR)
   endif()
 endif()
 
+if(JPOG_X86)
+  include(cmake/DropInDll.cmake)
+endif()
 add_subdirectory(src/platform)
 add_subdirectory(src/toshi/kernel)
 add_subdirectory(src/ppropertyparser)
+add_subdirectory(src/toshi/input)
 
 if(JPOG_X86)
   include(cmake/OriginalModules.cmake)
