@@ -1,0 +1,136 @@
+#pragma once
+
+// The parts of Direct3D 8 the renderer uses. The Windows SDK no longer has d3d8.h, so the interface is
+// declared here, in the order of its public documentation; the types it shares with Direct3D 9 come from the
+// SDK. Render states, texture stage states and transforms are plain numbers, because their enums differ.
+
+#include <windows.h>
+#include <d3d9types.h>
+#include <unknwn.h>
+
+struct IDirect3D8;
+struct IDirect3DIndexBuffer8;
+struct IDirect3DSurface8;
+struct IDirect3DTexture8;
+struct IDirect3DVertexBuffer8;
+
+// Texture stage states that Direct3D 9 moved to its samplers.
+constexpr DWORD D3D8TSS_ADDRESSU = 13;
+constexpr DWORD D3D8TSS_ADDRESSV = 14;
+constexpr DWORD D3D8TSS_MAGFILTER = 16;
+constexpr DWORD D3D8TSS_MINFILTER = 17;
+constexpr DWORD D3D8TSS_MIPFILTER = 18;
+
+constexpr DWORD D3D8TS_WORLD = 256;
+
+struct IDirect3DDevice8 : IUnknown
+{
+	virtual HRESULT STDMETHODCALLTYPE TestCooperativeLevel() = 0;
+	virtual UINT STDMETHODCALLTYPE GetAvailableTextureMem() = 0;
+	virtual HRESULT STDMETHODCALLTYPE ResourceManagerDiscardBytes(DWORD) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetDirect3D(IDirect3D8**) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetDeviceCaps(void* caps) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetDisplayMode(D3DDISPLAYMODE*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetCreationParameters(void*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetCursorProperties(UINT, UINT, IDirect3DSurface8*) = 0;
+	virtual void STDMETHODCALLTYPE SetCursorPosition(UINT x, UINT y, DWORD flags) = 0;
+	virtual BOOL STDMETHODCALLTYPE ShowCursor(BOOL show) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CreateAdditionalSwapChain(void*, void**) = 0;
+	virtual HRESULT STDMETHODCALLTYPE Reset(void* presentParameters) = 0;
+	virtual HRESULT STDMETHODCALLTYPE Present(const RECT* source, const RECT* target, HWND window,
+	                                          const RGNDATA* dirtyRegion) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetBackBuffer(UINT index, UINT type, IDirect3DSurface8** surface) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetRasterStatus(void*) = 0;
+	virtual void STDMETHODCALLTYPE SetGammaRamp(DWORD flags, const D3DGAMMARAMP* ramp) = 0;
+	virtual void STDMETHODCALLTYPE GetGammaRamp(D3DGAMMARAMP* ramp) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CreateTexture(UINT width, UINT height, UINT levels, DWORD usage, D3DFORMAT format,
+	                                                D3DPOOL pool, IDirect3DTexture8** texture) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CreateVolumeTexture(UINT, UINT, UINT, UINT, DWORD, D3DFORMAT, D3DPOOL,
+	                                                      void**) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CreateCubeTexture(UINT, UINT, DWORD, D3DFORMAT, D3DPOOL, void**) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CreateVertexBuffer(UINT size, DWORD usage, DWORD fvf, D3DPOOL pool,
+	                                                     IDirect3DVertexBuffer8** buffer) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CreateIndexBuffer(UINT size, DWORD usage, D3DFORMAT format, D3DPOOL pool,
+	                                                    IDirect3DIndexBuffer8** buffer) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CreateRenderTarget(UINT, UINT, D3DFORMAT, UINT, BOOL, IDirect3DSurface8**) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CreateDepthStencilSurface(UINT, UINT, D3DFORMAT, UINT, IDirect3DSurface8**) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CreateImageSurface(UINT width, UINT height, D3DFORMAT format,
+	                                                     IDirect3DSurface8** surface) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CopyRects(IDirect3DSurface8* source, const RECT* rects, UINT count,
+	                                            IDirect3DSurface8* target, const POINT* points) = 0;
+	virtual HRESULT STDMETHODCALLTYPE UpdateTexture(void*, void*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetFrontBuffer(IDirect3DSurface8* target) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetRenderTarget(IDirect3DSurface8* target, IDirect3DSurface8* depth) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetRenderTarget(IDirect3DSurface8** target) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetDepthStencilSurface(IDirect3DSurface8** depth) = 0;
+	virtual HRESULT STDMETHODCALLTYPE BeginScene() = 0;
+	virtual HRESULT STDMETHODCALLTYPE EndScene() = 0;
+	virtual HRESULT STDMETHODCALLTYPE Clear(DWORD count, const D3DRECT* rects, DWORD flags, D3DCOLOR colour, float z,
+	                                        DWORD stencil) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetTransform(DWORD state, const D3DMATRIX* matrix) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetTransform(DWORD, D3DMATRIX*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE MultiplyTransform(DWORD, const D3DMATRIX*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetViewport(const D3DVIEWPORT9* viewport) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetViewport(D3DVIEWPORT9*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetMaterial(const D3DMATERIAL9* material) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetMaterial(D3DMATERIAL9*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetLight(DWORD index, const D3DLIGHT9* light) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetLight(DWORD, D3DLIGHT9*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE LightEnable(DWORD index, BOOL enable) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetLightEnable(DWORD, BOOL*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetClipPlane(DWORD index, const float* plane) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetClipPlane(DWORD, float*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetRenderState(DWORD state, DWORD value) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetRenderState(DWORD, DWORD*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE BeginStateBlock() = 0;
+	virtual HRESULT STDMETHODCALLTYPE EndStateBlock(DWORD*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE ApplyStateBlock(DWORD) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CaptureStateBlock(DWORD) = 0;
+	virtual HRESULT STDMETHODCALLTYPE DeleteStateBlock(DWORD) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CreateStateBlock(DWORD, DWORD*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetClipStatus(const void*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetClipStatus(void*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetTexture(DWORD, IDirect3DTexture8**) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetTexture(DWORD stage, IDirect3DTexture8* texture) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetTextureStageState(DWORD, DWORD, DWORD*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetTextureStageState(DWORD stage, DWORD state, DWORD value) = 0;
+	virtual HRESULT STDMETHODCALLTYPE ValidateDevice(DWORD*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetInfo(DWORD, void*, DWORD) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetPaletteEntries(UINT, const PALETTEENTRY*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetPaletteEntries(UINT, PALETTEENTRY*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetCurrentTexturePalette(UINT) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetCurrentTexturePalette(UINT*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE DrawPrimitive(D3DPRIMITIVETYPE type, UINT startVertex, UINT primitiveCount) = 0;
+	virtual HRESULT STDMETHODCALLTYPE DrawIndexedPrimitive(D3DPRIMITIVETYPE type, UINT minIndex, UINT vertexCount,
+	                                                       UINT startIndex, UINT primitiveCount) = 0;
+	virtual HRESULT STDMETHODCALLTYPE DrawPrimitiveUP(D3DPRIMITIVETYPE type, UINT primitiveCount, const void* vertices,
+	                                                  UINT stride) = 0;
+	virtual HRESULT STDMETHODCALLTYPE DrawIndexedPrimitiveUP(D3DPRIMITIVETYPE type, UINT minIndex, UINT vertexCount,
+	                                                         UINT primitiveCount, const void* indices,
+	                                                         D3DFORMAT indexFormat, const void* vertices,
+	                                                         UINT stride) = 0;
+	virtual HRESULT STDMETHODCALLTYPE ProcessVertices(UINT, UINT, UINT, IDirect3DVertexBuffer8*, DWORD) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CreateVertexShader(const DWORD* declaration, const DWORD* function, DWORD* handle,
+	                                                     DWORD usage) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetVertexShader(DWORD handle) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetVertexShader(DWORD*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE DeleteVertexShader(DWORD handle) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetVertexShaderConstant(DWORD firstRegister, const void* data, DWORD count) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetVertexShaderConstant(DWORD, void*, DWORD) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetVertexShaderDeclaration(DWORD, void*, DWORD*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetVertexShaderFunction(DWORD, void*, DWORD*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetStreamSource(UINT stream, IDirect3DVertexBuffer8* buffer, UINT stride) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetStreamSource(UINT, IDirect3DVertexBuffer8**, UINT*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetIndices(IDirect3DIndexBuffer8* buffer, UINT baseVertex) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetIndices(IDirect3DIndexBuffer8**, UINT*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CreatePixelShader(const DWORD* function, DWORD* handle) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetPixelShader(DWORD handle) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetPixelShader(DWORD*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE DeletePixelShader(DWORD handle) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetPixelShaderConstant(DWORD firstRegister, const void* data, DWORD count) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetPixelShaderConstant(DWORD, void*, DWORD) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetPixelShaderFunction(DWORD, void*, DWORD*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE DrawRectPatch(UINT, const float*, const void*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE DrawTriPatch(UINT, const float*, const void*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE DeletePatch(UINT) = 0;
+};

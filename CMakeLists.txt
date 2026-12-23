@@ -82,6 +82,7 @@ add_subdirectory(src/toshi/render)
 add_subdirectory(src/toshi/lineshader)
 if(JPOG_X86)
   add_subdirectory(src/toshi/inputdx)
+  add_subdirectory(src/toshi/renderd3d)
 endif()
 
 if(JPOG_X86)

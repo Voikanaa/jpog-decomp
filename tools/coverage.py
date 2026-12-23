@@ -40,7 +40,7 @@ MODULES = [
     ("TInputInterface", "src/toshi/input/toshi_input.lib"),
     ("TInputDXInterface", "src/toshi/inputdx/toshi_inputdx.lib"),
     ("TRenderInterface", "src/toshi/render/toshi_render.lib"),
-    ("TRenderD3DInterface", None),
+    ("TRenderD3DInterface", "src/toshi/renderd3d/toshi_renderd3d.lib"),
     ("TTerrainInterface", None),
     ("PPropertyParser", "src/ppropertyparser/ppropertyparser.lib"),
     ("TGuiInterface", None),
