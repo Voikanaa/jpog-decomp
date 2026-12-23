@@ -130,11 +130,11 @@ jobs:
       - name: Configure, build and test
         shell: bash
         run: |
-          # sccache cannot cache MSVC's separate PDBs (embed the debug info instead) or its
-          # precompiled headers (SDL).
-          extra=""
+          # sccache cannot cache files that use a precompiled header (SDL), and breaks them in
+          # macOS's universal builds. It cannot cache MSVC's separate PDBs: embed the debug info.
+          extra="-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON"
           if [ "$RUNNER_OS" = "Windows" ]; then
-            extra="-DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded -DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON"
+            extra="$extra -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded"
           fi
           if [ "${{ matrix.preset }}" != "x86-debug" ]; then
             extra="$extra -DJPOG_SHADERC=$(ls .cache/shaderc/shaderc*)"

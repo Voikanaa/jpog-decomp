@@ -29,8 +29,8 @@ paths:
   `tools/build_shaderc.py` once and pass `-DJPOG_SHADERC=.cache/shaderc/shaderc.exe`; run it again
   after a bgfx update.
 - CI compiles through sccache with one `actions/cache` archive per job (`.cache/sccache`), not sccache's
-  GitHub backend (one entry per object file, which hits the upload rate limit). Windows CI embeds debug
-  info and turns precompiled headers off, because sccache can cache neither PDBs nor PCH.
+  GitHub backend (one entry per object file, which hits the upload rate limit). CI turns precompiled
+  headers off and embeds debug info on Windows, because sccache can cache neither PCH nor PDBs.
 - The pre-commit hook (`.githooks/`) runs `check_repo.py --staged`, `format.py --check`,
   `ruff check tools`.
 - `tools/coverage.py`: map new libs in its `MODULES` list; exports our design replaces go in its
