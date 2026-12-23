@@ -151,12 +151,36 @@ jobs:
     needs: [changes, build, clang-tidy]
     if: always()
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      checks: read
     steps:
+      # GitHub sometimes has no Mac to give (it cancels the job after about 15 minutes in the queue).
+      # That alone does not block a change: the gate passes with a warning when the macOS build never
+      # started and everything else passed. A macOS build that ran and failed still blocks.
       - name: All jobs passed, or the builds were skipped because nothing they use changed
         env:
           RESULTS: ${{ needs.changes.result }} ${{ needs.build.result }} ${{ needs.clang-tidy.result }}
           CODE: ${{ needs.changes.outputs.code }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           echo "changes build clang-tidy: $RESULTS (code changed: $CODE)"
           if [ "$CODE" = "true" ]; then expected="success success success"; else expected="success skipped skipped"; fi
-          [ "$RESULTS" = "$expected" ]
+          if [ "$RESULTS" = "$expected" ]; then exit 0; fi
+
+          case "$CODE $RESULTS" in
+            "true success failure success" | "true success cancelled success") ;;
+            *) exit 1 ;;
+          esac
+          api="repos/$GITHUB_REPOSITORY"
+          failed=$(gh api "$api/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" --jq '
+            .jobs[] | select((.name | startswith("Build (")) and .conclusion != "success")
+            | "\(.id) \(.conclusion) \(.runner_id) \(.steps | length) \(.name)"')
+          echo "Builds that did not pass:"
+          echo "$failed"
+          # Exactly one, the macOS build, cancelled without a runner or a single step.
+          if ! [[ "$failed" =~ ^([0-9]+)\ cancelled\ 0\ 0\ Build\ \(macos-[a-z]+\)$ ]]; then exit 1; fi
+          reason=$(gh api "$api/check-runs/${BASH_REMATCH[1]}/annotations" --jq '.[].message')
+          echo "$reason"
+          if [[ "$reason" != *"not acquired by Runner"* ]]; then exit 1; fi
+          echo "::warning title=Not tested on macOS::GitHub had no macOS runner available; every other build passed."
