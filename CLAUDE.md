@@ -27,7 +27,7 @@ and load when a matching file is read or edited.
    env-var/PATH changes or writes to user/system dirs. Exceptions: session temp files and files
    tools write on their own (Ghidra settings in `%APPDATA%`, npm caches, temp).
 2. **Ask before adding any external tool or dependency**, and before each download. Approved tools
-   are listed under Tools and in the rules.
+   are listed under Tools and in the rules; Python packages may be added freely to `.venv/` with `uv`.
 3. **Keep the Claude files and `AGENTS.md` current** in the same step as any structure/tool/finding/workflow change.
    `AGENTS.md` is the summary for other coding tools: it points here instead of repeating details.
    Global rules go here, domain-specific ones in the matching `.claude/rules/*.md`; state each rule
