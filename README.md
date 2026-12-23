@@ -108,44 +108,21 @@ engine DLLs and verifies our code against them. The portable build (Windows x64,
 produces the standalone `jpog`: today an SDL3 window rendered with bgfx, with the developer menu
 (F1) showing the renderer, audio device and kernel state.
 
-| Requirement | |
-|---|---|
-| Compiler | **Windows:** Visual Studio 2022+ or Build Tools with the C++ x86/x64 tools (found via `vswhere`). **Linux:** GCC or Clang with C++20, CMake 3.28+, Ninja. **macOS:** Xcode command line tools, CMake 3.28+, Ninja |
-| Tools | Python 3.10+, Git, [uv](https://docs.astral.sh/uv/) (recommended) |
-| Game | Your own PC copy of *Jurassic Park: Operation Genesis*, in `original_game/` (copy the installed game folder there) |
-| Analysis (optional) | Ghidra 12.2 and JDK 21+ |
-
-```bat
+```
 git clone https://github.com/Voikanaa/jpog-decomp.git
 cd jpog-decomp
-git config core.hooksPath .githooks   :: pre-commit checks
-uv sync                               :: .venv with the pinned clang-format and ruff
-:: without uv: python -m venv .venv && .venv\Scripts\pip install -r requirements-dev.txt
-
-tools\build.bat x86-debug             :: 32-bit jpog.exe, our drop-in DLLs, all tests
-tools\build.bat x64-debug             :: portable jpog, x64 libraries, portable tests
-build\x64-debug\src\shell\jpog.exe    :: --renderer d3d12|d3d11|vulkan|opengl, --smoke, --help
+python tools/setup.py      # once: checks your tools and says what is missing
+python tools/build.py      # builds and runs the tests
 ```
 
-On Linux and macOS: `python3 tools/build.py linux-debug` (or `linux-release`, `linux-asan`,
-`macos-debug`, `macos-release`). Linux needs the X11, Wayland, OpenGL and audio development
-headers for the vendored SDL3 and bgfx; the list is `LINUX_DEV_PACKAGES` in
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+(`python3` on Linux and macOS.)
 
-- The first x86 build copies `original_game/` to `game_run/`. Every build installs `jpog.exe`,
-  `TKernelInterface.dll` and `PPropertyParser.dll` there, and the game runs from that folder. Delete
-  it to start with a fresh copy; `original_game/` itself is never changed.
-  `"-DJPOG_REPLACE_KERNEL=OFF"` or `"-DJPOG_REPLACE_PPROPERTYPARSER=OFF"` restores an original DLL.
-- Differential tests load the original DLLs from `original_game/` and are skipped without the game,
-  as in CI. `-DJPOG_ORIGINAL_DIR=<folder>` uses a game installed somewhere else.
-- The portable `jpog` renders with Direct3D 12 on Windows, Vulkan on Linux and Metal on macOS by
-  default. Windows x64 builds download the pinned DirectX Shader Compiler into `.cache/` for the
-  Direct3D 12 shaders; `"-DJPOG_DXC=OFF"` builds offline with DXBC shaders instead.
-- Most of a clean portable build is bgfx's shader compiler. `python tools/build_shaderc.py` builds it
-  once; pass `-DJPOG_SHADERC=.cache/shaderc/shaderc` (`shaderc.exe` on Windows) to reuse it.
-- Videos need FFmpeg 9: `python tools/fetch_ffmpeg.py --install build/x64-debug/src/shell` (Windows
-  x64, Linux) or Homebrew's `ffmpeg` on macOS. Without it, `jpog` runs and skips the videos.
-- CI builds with `"-DJPOG_WERROR=ON"`; pass it locally to match.
+| You need | |
+|---|---|
+| Tools | Git, Python 3.10+ and a C++ compiler: Visual Studio 2022+ or its Build Tools on Windows, GCC or Clang on Linux, Xcode on macOS. Linux and macOS also need CMake 3.28+ and Ninja |
+| Game (optional) | Your own PC copy of *Jurassic Park: Operation Genesis*: copy the installed game folder to `original_game/`. The PC version was never patched, so every copy is version 1.0. Without it everything still builds, but the tests that compare with the original are skipped |
+
+More in [CONTRIBUTING.md](CONTRIBUTING.md): other builds, options and how to contribute.
 
 ## Repository layout
 
@@ -171,6 +148,7 @@ third_party/         pinned, vendored dependencies
 
 | Script | Purpose |
 |---|---|
+| `tools/setup.py` | Set up a clone and check that the tools a build needs are there |
 | `tools/build.py` | Configure, build and test a CMake preset on any OS (`-DOPTION=VALUE` arguments allowed; `tools\build.bat` wraps it) |
 | `tools/build_shaderc.py` | Build bgfx's shader compiler once, to reuse it across portable builds (`JPOG_SHADERC`) |
 | `tools/ghidra_export.py` | Headless Ghidra decompilation of the original modules into `analysis/` (gitignored) |

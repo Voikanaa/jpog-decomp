@@ -57,13 +57,20 @@ def main(argv):
     options = [o for o in options if o != "--keep-going"]
     env = None
     if platform.system() == "Windows":
-        env = msvc_environment("x64_x86" if preset.startswith("x86") else "x64")
+        try:
+            env = msvc_environment("x64_x86" if preset.startswith("x86") else "x64")
+        except FileNotFoundError as error:
+            print(f"{error}\nRun `python tools/setup.py` to check what else is needed.", file=sys.stderr)
+            return 1
     try:
         run(["cmake", "--preset", preset, *options], env)
         run(["cmake", "--build", "--preset", preset, *(["--", "-k", "0"] if keep_going else [])], env)
         run(["ctest", "--test-dir", os.path.join("build", preset), "--output-on-failure"], env)
     except subprocess.CalledProcessError as error:
         return error.returncode
+    except FileNotFoundError as error:
+        print(f"{error.filename} not found. Run `python tools/setup.py` to check what is needed.", file=sys.stderr)
+        return 1
     return 0
 
 
