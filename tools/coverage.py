@@ -38,7 +38,7 @@ MODULES = [
     ("TKernelInterface", "src/toshi/kernel/toshi_kernel.lib"),
     ("TApplication", "src/toshi/application/toshi_application.lib"),
     ("TInputInterface", "src/toshi/input/toshi_input.lib"),
-    ("TInputDXInterface", None),
+    ("TInputDXInterface", "src/toshi/inputdx/toshi_inputdx.lib"),
     ("TRenderInterface", None),
     ("TRenderD3DInterface", None),
     ("TTerrainInterface", None),
