@@ -24,7 +24,7 @@ the game and its Toshi engine.
 | Image output | stb_image_write for screenshots and texture dumps (dev menu, format tools). |
 | Dependencies | Vendored in `third_party/`: pinned, unmodified (a documented subset of files is allowed), with version, license, upstream and hash in its README. Each library is added only after the user approves it. |
 | Toolchains | Windows: MSVC (VS 2022+ via vswhere) for the x86 verification build and x64. Linux: GCC and Clang. macOS: AppleClang. CMake presets + Ninja, Python 3 tools, Ghidra 12 via REA. |
-| CI | GitHub Actions on Windows, Linux and macOS; an ASan/UBSan job (Linux Clang), clang-tidy (portability/bugprone checks) and sccache for faster rebuilds. |
+| CI | GitHub Actions on Windows, Linux and macOS (macOS after a merge, twice a week and by hand, because GitHub is often out of Macs); an ASan/UBSan job (Linux Clang), clang-tidy (portability/bugprone checks) and sccache for faster rebuilds. |
 
 ## Build families
 - **x86 verification build** (Windows, MSVC): the hybrid `jpog.exe` on the original engine DLLs,
@@ -92,4 +92,5 @@ Each milestone has a matching GitHub milestone, with an issue for every work ite
   the whole folder).
 - **Portable:** the unit tests (everything but the differential tests) run on all three OSes;
   sanitizers on Linux; a headless smoke run of `jpog` (bgfx Noop renderer).
-- **Continuous:** CI builds every preset and runs the repository checks on each push.
+- **Continuous:** CI builds the Windows and Linux presets and runs the repository checks on every pull
+  request, and adds macOS on `main`.
