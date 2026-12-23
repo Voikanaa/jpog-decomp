@@ -22,3 +22,11 @@
 #else
 #define JPOG_NO_SANITIZE_VPTR
 #endif
+
+// Marks a call through a function pointer of another type than the function's, as the original does
+// for typed event callbacks (UBSan's function check, Clang only).
+#ifdef __clang__
+#define JPOG_NO_SANITIZE_FUNCTION __attribute__((no_sanitize("function")))
+#else
+#define JPOG_NO_SANITIZE_FUNCTION
+#endif
