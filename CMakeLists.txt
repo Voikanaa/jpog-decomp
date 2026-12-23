@@ -77,6 +77,7 @@ add_subdirectory(src/platform)
 add_subdirectory(src/toshi/kernel)
 add_subdirectory(src/ppropertyparser)
 add_subdirectory(src/toshi/input)
+add_subdirectory(src/toshi/application)
 
 if(JPOG_X86)
   include(cmake/OriginalModules.cmake)

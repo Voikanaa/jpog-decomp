@@ -1,6 +1,7 @@
 #include "platform/System.h"
 
 #include <cerrno>
+#include <cstdio>
 #include <cstring>
 #include <ctime>
 #include <dirent.h>
@@ -296,6 +297,20 @@ bool FindNext(void* find, FindEntry& entry)
 
 void QuerySystemInfo()
 {
+}
+
+void* ConsoleWindow()
+{
+	return nullptr;
+}
+
+void ConsoleWindowShow(void*, bool)
+{
+}
+
+void ShowErrorMessage(void*, const char* message)
+{
+	std::fprintf(stderr, "Error: %s\n", message);
 }
 
 } // namespace jpog::platform

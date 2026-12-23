@@ -69,6 +69,7 @@ public:
 
 	static OriginalModule& Kernel();
 	static OriginalModule& PPropertyParser();
+	static OriginalModule& TApplication();
 	static OriginalModule& TInputInterface();
 
 private:

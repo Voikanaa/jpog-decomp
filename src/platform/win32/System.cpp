@@ -163,4 +163,20 @@ void QuerySystemInfo()
 	GlobalMemoryStatus(&memory);
 }
 
+void* ConsoleWindow()
+{
+	return GetConsoleWindow();
+}
+
+void ConsoleWindowShow(void* window, bool show)
+{
+	ShowWindow(static_cast<HWND>(window), show ? SW_SHOWNORMAL : SW_HIDE);
+	UpdateWindow(static_cast<HWND>(window));
+}
+
+void ShowErrorMessage(void* parentWindow, const char* message)
+{
+	MessageBoxA(static_cast<HWND>(parentWindow), message, "Error", MB_OK);
+}
+
 } // namespace jpog::platform

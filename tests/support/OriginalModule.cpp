@@ -49,6 +49,13 @@ OriginalModule& OriginalModule::PPropertyParser()
 	return s_module;
 }
 
+OriginalModule& OriginalModule::TApplication()
+{
+	Kernel(); // its dependency, loaded from the same directory first
+	static OriginalModule s_module("TApplication.dll");
+	return s_module;
+}
+
 OriginalModule& OriginalModule::TInputInterface()
 {
 	Kernel(); // its dependency, loaded from the same directory first

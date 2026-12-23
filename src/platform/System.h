@@ -71,4 +71,10 @@ bool FindNext(void* find, FindEntry& entry);
 // as TKernelInterface::DumpInfo does (nothing outside Windows).
 void QuerySystemInfo();
 
+// The console window this program runs in, or null (always null outside Windows).
+void* ConsoleWindow();
+void ConsoleWindowShow(void* window, bool show);
+// A message box on Windows, the error output elsewhere.
+void ShowErrorMessage(void* parentWindow, const char* message);
+
 } // namespace jpog::platform

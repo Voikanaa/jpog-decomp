@@ -249,34 +249,13 @@ template <typename Fn> Fn OriginalInput(const char* mangledName)
 	return fn;
 }
 
-// An object built by the original's constructor (and heap), whose virtual calls go to a fake's.
-template <class Fake> class OriginalObject
+template <class Fake> class OriginalInputObject : public OriginalObject<Fake>
 {
 public:
-	OriginalObject(const char* constructor, const char* destructor)
-	    : m_fnDestructor(OriginalInput<Method<void>>(destructor))
+	OriginalInputObject(const char* constructor, const char* destructor)
+	    : OriginalObject<Fake>(OriginalModule::TInputInterface(), constructor, destructor)
 	{
-		std::memset(m_aMemory, 0, sizeof(m_aMemory));
-		OriginalInput<Method<void*>>(constructor)(m_aMemory);
-		std::memcpy(&m_pVTable, m_aMemory, sizeof(m_pVTable));
-		const Fake fake;
-		std::memcpy(m_aMemory, &fake, sizeof(void*));
 	}
-	~OriginalObject()
-	{
-		std::memcpy(m_aMemory, &m_pVTable, sizeof(m_pVTable));
-		m_fnDestructor(m_aMemory);
-	}
-
-	void* Get() { return m_aMemory; }
-	Fake* AsFake() { return reinterpret_cast<Fake*>(m_aMemory); }
-
-private:
-	static_assert(sizeof(Fake) <= 0x100);
-
-	Method<void> m_fnDestructor;
-	void* m_pVTable;
-	alignas(8) unsigned char m_aMemory[0x100];
 };
 
 constexpr const char* kProcessRepeats =
@@ -362,8 +341,8 @@ TEST_SUITE("TInputInterface vs original" * doctest::skip(InputMissing()))
 	TEST_CASE("repeats and latches")
 	{
 		g_oState = {};
-		OriginalObject<FakeKeyboard> original("??0TInputDeviceKeyboard@Toshi@@QAE@XZ",
-		                                      "??1TInputDeviceKeyboard@Toshi@@UAE@XZ");
+		OriginalInputObject<FakeKeyboard> original("??0TInputDeviceKeyboard@Toshi@@QAE@XZ",
+		                                           "??1TInputDeviceKeyboard@Toshi@@UAE@XZ");
 		FakeKeyboard ours;
 		EventLog originalLog;
 		EventLog ourLog;
@@ -429,8 +408,8 @@ TEST_SUITE("TInputInterface vs original" * doctest::skip(InputMissing()))
 	TEST_CASE("the controller's sticks as buttons")
 	{
 		g_oState = {};
-		OriginalObject<FakeController> original("??0TInputDeviceController@Toshi@@QAE@XZ",
-		                                        "??1TInputDeviceController@Toshi@@UAE@XZ");
+		OriginalInputObject<FakeController> original("??0TInputDeviceController@Toshi@@QAE@XZ",
+		                                             "??1TInputDeviceController@Toshi@@UAE@XZ");
 		FakeController ours;
 		EventLog originalLog;
 		EventLog ourLog;
@@ -468,8 +447,8 @@ TEST_SUITE("TInputInterface vs original" * doctest::skip(InputMissing()))
 	TEST_CASE("the keyboard's virtual stick and modifiers")
 	{
 		g_oState = {};
-		OriginalObject<FakeKeyboard> original("??0TInputDeviceKeyboard@Toshi@@QAE@XZ",
-		                                      "??1TInputDeviceKeyboard@Toshi@@UAE@XZ");
+		OriginalInputObject<FakeKeyboard> original("??0TInputDeviceKeyboard@Toshi@@QAE@XZ",
+		                                           "??1TInputDeviceKeyboard@Toshi@@UAE@XZ");
 		FakeKeyboard ours;
 		EventLog originalLog;
 		EventLog ourLog;
@@ -569,7 +548,8 @@ TEST_SUITE("TInputInterface vs original" * doctest::skip(InputMissing()))
 			return std::make_pair(results, g_oState.calls);
 		};
 
-		OriginalObject<FakeInterface> original("??0TInputInterface@Toshi@@QAE@XZ", "??1TInputInterface@Toshi@@UAE@XZ");
+		OriginalInputObject<FakeInterface> original("??0TInputInterface@Toshi@@QAE@XZ",
+		                                            "??1TInputInterface@Toshi@@UAE@XZ");
 		FakeInterface ours;
 		const auto expected =
 		    run([&](TInputDevice* device) { addDevice(original.Get(), device); }, [&](TInputDevice* device)
