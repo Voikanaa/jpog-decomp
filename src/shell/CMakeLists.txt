@@ -38,6 +38,8 @@ add_executable(jpog
   BgfxCallback.h
   FFmpeg.cpp
   FFmpeg.h
+  GameData.cpp
+  GameData.h
   ImGuiRenderer.cpp
   ImGuiRenderer.h
   Shaders.cpp
@@ -51,7 +53,10 @@ target_include_directories(jpog PRIVATE "${PROJECT_SOURCE_DIR}/src" "${shader_di
 if(JPOG_DXC)
   target_compile_definitions(jpog PRIVATE JPOG_SHADERS_DXIL)
 endif()
-target_link_libraries(jpog PRIVATE toshi_kernel jpog_platform SDL3::SDL3-static bgfx bx imgui miniaudio ffmpeg stb tracy)
+if(WIN32)
+  target_sources(jpog PRIVATE jpog.manifest)
+endif()
+target_link_libraries(jpog PRIVATE toshi_kernel ppropertyparser jpog_platform SDL3::SDL3-static bgfx bx imgui miniaudio ffmpeg stb tracy)
 
 if(JPOG_BUILD_TESTS)
   # Headless start-up and 60 frames on every OS (CI has no display or audio device).
@@ -59,4 +64,11 @@ if(JPOG_BUILD_TESTS)
   set_tests_properties(jpog_smoke PROPERTIES
     ENVIRONMENT "LSAN_OPTIONS=suppressions=${PROJECT_SOURCE_DIR}/tests/lsan.supp"
     PASS_REGULAR_EXPRESSION "smoke run finished after 60 frames")
+  # Reads a made-up game from a folder whose name needs UTF-8 paths (jpog.manifest on Windows).
+  set(game "${CMAKE_CURRENT_BINARY_DIR}/game-äö")
+  file(WRITE "${game}/Data/Constant.ini" "FloatConstants {\n  A = 1;\n  B = .5;\n}\nIntConstants {\n  C = 3;\n}\n")
+  add_test(NAME jpog_smoke_data COMMAND jpog --smoke 3 --data "${game}")
+  set_tests_properties(jpog_smoke_data PROPERTIES
+    ENVIRONMENT "LSAN_OPTIONS=suppressions=${PROJECT_SOURCE_DIR}/tests/lsan.supp"
+    PASS_REGULAR_EXPRESSION "game folder .*, 3 settings")
 endif()

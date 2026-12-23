@@ -56,6 +56,7 @@ and `.claude/rules/`, so leave those alone: it avoids merge conflicts.
 Without a preset it builds `x86-debug` or your system's debug build.
 
 - The portable `jpog` ends up in `build/<preset>/src/shell/`; `jpog --help` lists its options.
+  It asks once where the game is installed; the F1 menu changes it, `--data <folder>` overrides it.
 - The first x86 build copies `original_game/` to `game_run/`. Every build installs `jpog.exe`,
   `TKernelInterface.dll` and `PPropertyParser.dll` there, and the game runs from that folder. Delete
   it to start with a fresh copy; `original_game/` itself is never changed.

@@ -106,7 +106,8 @@ flowchart TB
 Two builds come from the same source. The 32-bit Windows build runs `jpog.exe` on the original
 engine DLLs and verifies our code against them. The portable build (Windows x64, Linux, macOS)
 produces the standalone `jpog`: today an SDL3 window rendered with bgfx, with the developer menu
-(F1) showing the renderer, audio device and kernel state.
+(F1) showing the renderer, audio device and kernel state. It asks once where your game is installed
+and only reads that folder.
 
 ```
 git clone https://github.com/Voikanaa/jpog-decomp.git
