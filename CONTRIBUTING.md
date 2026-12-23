@@ -14,8 +14,8 @@ macOS takes longer, because it includes bgfx's shader compiler.)
    [good first issue](https://github.com/Voikanaa/jpog-decomp/issues?q=is%3Aopen+label%3A%22good+first+issue%22),
    and say in it that you are working on it. Questions are welcome there too.
 2. Make your change on a branch, with tests.
-3. Open a pull request. CI builds it on Windows, Linux and macOS, so one build on your own machine
-   is enough.
+3. Open a pull request. CI builds it on Windows and Linux (and on macOS after the merge), so one
+   build on your own machine is enough.
 
 **With or without the game?** Copy your installed game folder to `original_game/` to compare our code
 with the original (Windows only). The PC version was never patched, so every copy is version 1.0.
