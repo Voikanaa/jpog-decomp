@@ -130,8 +130,7 @@ TEST_SUITE("TResource")
 namespace
 {
 
-// A renderer built by the original constructor. Its layout is ours, so our functions work on it too;
-// a whole renderer of ours has to wait until the rest of the class is reimplemented (#88).
+// A renderer built by the original constructor. Its layout is ours, so our functions work on it too.
 class Renderer
 {
 public:

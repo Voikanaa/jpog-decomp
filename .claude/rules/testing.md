@@ -14,6 +14,8 @@ paths:
   recorded calls and events (`input/TInputDXInterfaceTests.cpp`).
 - A class that is only partly reimplemented: let the original constructor build two objects and run
   its functions on one, ours on the other (`render/TResourceTests.cpp`; the layout must match).
+- `render/FakeRenderer.h`: our renderer with fake shaders and textures that log their calls; the fakes work
+  in the original renderer too. `render/GameFiles.h`: opens files of a folder in our and the original kernel.
 - `support/FloatCompare.h`: ULP compare + `InputGenerator`.
 - Call `__thiscall` originals via `Method<R, Args...>`; by-value class returns pass the hidden
   result pointer first.

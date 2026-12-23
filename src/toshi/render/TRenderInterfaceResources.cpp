@@ -1,4 +1,4 @@
-// TRenderInterface's resource tree. The rest of the class isn't reimplemented yet (#88).
+// TRenderInterface's resource tree; the rest of the class is in TRenderInterface.cpp.
 
 #include "toshi/kernel/TSystem.h"
 #include "toshi/kernel/strings/TCString.h"

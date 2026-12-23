@@ -67,7 +67,7 @@ void AOptionLogic::EnumerateModes()
 					device->GetMode()->Is16Bit();
 				const unsigned int width = device->GetMode()->GetWidth();
 				const unsigned int height = device->GetMode()->GetHeight();
-				device->GetMode()->Unknown7();
+				device->GetMode()->GetRefreshRate();
 				if (width < 640 || height < 480 || width != height / 3 * 4)
 					continue;
 				if (device->GetMode()->Is16Bit() && !ModeExists(width, height, 16))

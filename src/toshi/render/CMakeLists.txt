@@ -3,6 +3,8 @@ add_library(toshi_render STATIC
   DefineClass.h
   TAtmosphere.cpp
   TAtmosphere.h
+  TDebugText.cpp
+  TDebugText.h
   TIndexPoolResource.cpp
   TIndexPoolResource.h
   TKeyframeLibrary.cpp
@@ -19,6 +21,7 @@ add_library(toshi_render STATIC
   TRenderAdapter.h
   TRenderContext.cpp
   TRenderContext.h
+  TRenderInterface.cpp
   TRenderInterface.h
   TRenderInterfaceResources.cpp
   TResource.cpp

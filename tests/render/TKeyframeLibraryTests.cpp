@@ -1,7 +1,6 @@
+#include "render/GameFiles.h"
 #include "render/OriginalRender.h"
 #include "support/FloatCompare.h"
-#include "toshi/kernel/file/TFile.h"
-#include "toshi/kernel/file/TNativeFile.h"
 #include "toshi/kernel/math/TQuaternion.h"
 #include "toshi/kernel/math/TVector4.h"
 #include "toshi/render/TKeyframeLibrary.h"
@@ -10,7 +9,6 @@
 #include <doctest/doctest.h>
 #include <filesystem>
 #include <fstream>
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -23,26 +21,6 @@ namespace fs = std::filesystem;
 
 namespace
 {
-
-// Our file manager with one file system, "local", that opens files of a folder.
-class LocalFiles
-{
-public:
-	explicit LocalFiles(const fs::path& folder)
-	    : m_pManager(std::make_unique<TFileManager>()), m_pLocal(std::make_unique<TNativeFileSystem>("local"))
-	{
-		m_pLocal->SetPrefix(folder.string().c_str());
-	}
-	~LocalFiles()
-	{
-		m_pLocal.reset();
-		m_pManager.reset();
-	}
-
-private:
-	std::unique_ptr<TFileManager> m_pManager;
-	std::unique_ptr<TNativeFileSystem> m_pLocal;
-};
 
 void Append(std::string& data, const void* bytes, std::size_t size)
 {
@@ -172,13 +150,7 @@ TEST_SUITE("TKeyframeLibrary (differential)" * doctest::skip(RenderInterfaceMiss
 			return;
 		}
 
-		const TCString prefix(folder.string().c_str());
-		alignas(void*) unsigned char originalFiles[sizeof(TFileManager)];
-		alignas(void*) unsigned char originalLocal[sizeof(TNativeFileSystem)];
-		Original<Method<void>>("??0TFileManager@Toshi@@QAE@XZ")(originalFiles);
-		Original<Method<void, const char*>>("??0TNativeFileSystem@Toshi@@QAE@PBD@Z")(originalLocal, "local");
-		Original<Method<void, const TCString*>>("?SetPrefix@TFileSystem@Toshi@@UAEXABVTCString@2@@Z")(originalLocal,
-		                                                                                              &prefix);
+		const OriginalLocalFiles originalFiles(folder);
 		{
 			LocalFiles files(folder);
 			alignas(void*) unsigned char original[sizeof(TKeyframeLibraryManager)];
@@ -237,8 +209,6 @@ TEST_SUITE("TKeyframeLibrary (differential)" * doctest::skip(RenderInterfaceMiss
 			CHECK(ours.GetLibraryCount() == 0);
 			OriginalRender<Method<void>>("??1TKeyframeLibraryManager@Toshi@@QAE@XZ")(original);
 		}
-		Original<Method<void>>("??1TNativeFileSystem@Toshi@@UAE@XZ")(originalLocal);
-		Original<Method<void>>("??1TFileManager@Toshi@@QAE@XZ")(originalFiles);
 	}
 }
 

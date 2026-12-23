@@ -44,9 +44,13 @@ add_executable(jpog_tests
   ppropertyparser/PPropertyReaderTests.cpp
   ppropertyparser/PPropertyValueTests.cpp
   ppropertyparser/PPropertyWriterTests.cpp
+  render/FakeRenderer.h
+  render/GameFiles.h
   render/OriginalRender.h
   render/TKeyframeLibraryTests.cpp
+  render/TMaterialLibraryTests.cpp
   render/TRenderContextTests.cpp
+  render/TRenderInterfaceTests.cpp
   render/TRenderResourceTests.cpp
   render/TResourceTests.cpp
   render/TSunTests.cpp
