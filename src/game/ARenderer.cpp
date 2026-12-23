@@ -2,6 +2,7 @@
 
 #include "game/AApplication.h"
 #include "game/AGUISystem.h"
+#include "game/AMoviePlayer.h"
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
 #include "game/ARootTask.h"
@@ -42,7 +43,7 @@ void DrawGUI(float deltaTime)
 
 } // namespace
 
-// So far only the GUI: the original also draws movies, the world and the sky.
+// So far only the GUI, with the movie behind it: the original also draws the world and the sky.
 bool ARenderer::OnUpdate(float deltaTime)
 {
 	const TManagedPtr<TRenderInterface> renderer = g_oTheApp.GetRootTask()->GetRenderInterface();
@@ -51,6 +52,8 @@ bool ARenderer::OnUpdate(float deltaTime)
 		g_oTheApp.Destroy();
 		return true;
 	}
+	if (AMoviePlayer* player = g_oTheApp.GetRootTask()->GetMoviePlayer())
+		player->Update(deltaTime);
 	renderer->BeginScene();
 	DrawGUI(deltaTime);
 	renderer->EndScene();

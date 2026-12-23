@@ -12,8 +12,8 @@ and load when a matching file is read or edited.
   at a time, verified in the x86 Windows build; the same source builds the portable `jpog`.
 - Order: TKernelInterface → file formats → other engine modules → SimJP game code → platform swap;
   the portable foundation (phase P: multi-OS CI, `src/platform/`, shell) runs in parallel.
-- **Current state:** kernel and PPropertyParser 100% (drop-in DLLs, 9.1%); M2 needs the game to
-  boot to the front end on our kernel (L2, #21). Phase P done: kernel, tests and the portable shell
+- **Current state:** kernel and PPropertyParser 100% (drop-in DLLs, 9.1%); M2 reached:
+  `jpog.exe` boots to the main menu with video and audio on our kernel (L2, #21); input is next (#82). Phase P done: kernel, tests and the portable shell
   `jpog` pass on Windows, Linux (GCC, Clang, ASan/UBSan) and macOS in CI.
 - Portable stack: SDL3, bgfx, miniaudio, FFmpeg (loaded at run time), Dear ImGui, Tracy,
   stb_image_write, doctest. Vendored in `third_party/` (pinned, unmodified).

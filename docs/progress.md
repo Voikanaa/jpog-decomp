@@ -39,6 +39,13 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-23: **The main menu runs (L2, M2).** `jpog.exe`, on our kernel and `PPropertyParser.dll`,
+  shows the licences and the Bink logo, plays the intro with sound and reaches the main menu with its
+  looping movie and music. New: the state stack (`ARootState`, `ARootStateController`, the splash and
+  main menu states), `AGUIMatLibPicture`, `ABINKMoviePlayer`, `ASoundManager` (GUI sounds) and
+  `AMusicManager`. Checked in real runs with pictures and the measured sound level, as there is no
+  runnable original to compare with. Finding: FMOD starts without global focus, so the original's
+  sounds and music are silent while its window is not in front. Input is next (#82).
 - 2026-12-23: Game (#53): `jpog.exe` draws the original GUI. `AGUISystem` creates the screen and its
   two scenes and loads `main.gui`; `ARenderer` draws the scenes; `AGUITempSoundFactory` has the 30
   widget sounds (a screen asks for its sounds as soon as it is added). Tried with the game's

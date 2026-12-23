@@ -1,0 +1,43 @@
+#pragma once
+
+#include "common/abi.h"
+#include "game/AGUIGameHUD.h"
+#include "toshi/kernel/TObject.h"
+
+// A state of the game, such as the main menu (SimJP.exe). The states form a stack: each has at
+// most one child, and the last one is the current state. Not yet: input (#82).
+class ARootState : public Toshi::TObject
+{
+public:
+	Toshi::TClass& GetClass() const override;
+
+	virtual bool OnUpdate(float deltaTime);
+	// When the state joins and leaves the stack.
+	virtual void OnInsertion();
+	virtual void OnRemoval();
+	// When it becomes the current state and when it stops being that.
+	virtual void OnActivate();
+	virtual void OnDeactivate();
+	// Puts `state` on top of this one, instead of the states that were there.
+	virtual void TransferControl(ARootState* state);
+	// Deletes this state and those on top of it; its parent becomes the current state.
+	virtual void RemoveSelf();
+	// Whether this state may be on top of `parent`; if not, it goes further down the stack.
+	virtual bool ParentAllowed(ARootState& parent);
+
+	// The last state of the stack.
+	ARootState* GetCurrent();
+	ARootState* GetParent() const { return m_pParent; }
+	AGUIGameHUD& GetHUDState() { return m_oHUD; }
+	const AGUIGameHUD& GetHUDState() const { return m_oHUD; }
+
+	static Toshi::TClass m_sClass;
+
+private:
+	// Deletes this state and those on top of it, last one first.
+	void ExplicitDelete();
+
+	ARootState* m_pParent = nullptr; // original +0x04
+	ARootState* m_pChild = nullptr;  // original +0x08
+	AGUIGameHUD m_oHUD;              // original +0x10
+};

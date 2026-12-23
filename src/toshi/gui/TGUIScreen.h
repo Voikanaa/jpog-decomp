@@ -10,7 +10,6 @@ namespace Toshi
 {
 
 class TGUIAudioContext;
-class TGUIFocusChangeEvent;
 class TGUIInputContext;
 
 // The GUI's own allocator, for everything a TGUIInterface owns.
@@ -36,6 +35,14 @@ public:
 	PHASE m_ePhase; // our names
 };
 
+// Thrown when the focus moves.
+class TGUIFocusChangeEvent
+{
+public:
+	TGUIWidget* m_pFrom; // our names
+	TGUIWidget* m_pTo;
+};
+
 class TGUIScreen : public TGUIWidget
 {
 public:
@@ -53,9 +60,15 @@ public:
 	// Whether painting stopped halfway and goes on in the second scene.
 	bool IsPaintContinued();
 	void InvalidateWidgetUnderPointer();
+	void ReleaseFocus(TGUIWidget* widget);
+	bool IsPointerVisible() const;
+	// The game writes the flag directly.
+	void SetPointerVisible(bool visible) { m_bPointerVisible = visible; }
 
 private:
-	unsigned char m_aUnknown8C[0xB8];
+	unsigned char m_aUnknown8C[0xA4];
+	bool m_bPointerVisible;
+	unsigned char m_aUnknown131[0x13];
 };
 
 JPOG_ASSERT_SIZE(TGUIScreen, 0x144);

@@ -33,6 +33,11 @@ def main():
         for row in exports:
             if not row["name"]:
                 continue  # exported by ordinal only
+            # C functions (binkw32, fmod) are exported as "_Name@bytes". lib.exe adds the underscore
+            # itself, so import them by ordinal without it.
+            if row["name"].startswith("_") and "@" in row["name"]:
+                f.write(f"    {row['name'][1:]} @{row['ordinal']} NONAME\n")
+                continue
             # Variables (vtables, static members) must be imported as data.
             kind = "" if "(" in row["demangled"] else " DATA"
             # Where our compiler mangles a name differently from VC6, import it by ordinal under

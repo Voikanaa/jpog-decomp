@@ -1,5 +1,7 @@
 #include "game/AGUITempAudioContext.h"
 
+#include "game/ASoundManager.h"
+
 #include <new>
 
 using namespace Toshi;
@@ -21,10 +23,10 @@ TClass& AGUITempAudioContext::GetClass() const
 	return m_sClass;
 }
 
-// TODO(#21): the original plays sounds from 0 up through ASoundManager::PlaySound, still a
-// placeholder.
-void AGUITempAudioContext::PlaySound(short)
+void AGUITempAudioContext::PlaySound(short sound)
 {
+	if (ASoundManager* manager = ASoundManager::GetInstance())
+		manager->PlaySound(sound);
 }
 
 TObject* TSTDCALL AGUITempAudioContext::CreateObject()

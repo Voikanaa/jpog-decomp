@@ -7,6 +7,9 @@
 #include "toshi/kernel/TScheduler.h"
 #include "toshi/kernel/containers/TManagedPtr.h"
 
+#include <memory>
+
+class AGUIMatLibPicture;
 class AGUITempSoundFactory;
 class AGUITextureFactory;
 class PGUIDialog;
@@ -19,14 +22,14 @@ namespace Toshi
 class TGUIAudioContext;
 class TResource;
 class TScene;
-class TShader;
+class TSpriteShader;
 } // namespace Toshi
 
 // The game's GUI task (SimJP.exe), under Update3: owns the GUI interface and what it draws with.
 //
 // So far the interface with `main.gui`, its factories and contexts, the screen and the two scenes
-// that draw it. Not yet (issue #53): input, sounds, the menus, the dialogs and the HUD. The layout
-// is not the original's.
+// that draw it, with the picture or movie of the game's current state behind it. Not yet (issue
+// #53): input, the pop-up menus and the HUD. The layout is not the original's.
 class AGUISystem : public Toshi::TTask
 {
 public:
@@ -41,6 +44,7 @@ public:
 	PGUITRTextureFactory* GetTextureFactory() const;
 	PGUITRFontFactory* GetFontFactory() const;
 	Toshi::TGUIScreen* GetScreen() const;
+	Toshi::TSpriteShader* GetSpriteShader() const;
 
 	// Scene 0 draws the screen, and scene 1 the rest of it if painting stopped halfway.
 	static constexpr int SCENE_COUNT = 2;
@@ -48,6 +52,10 @@ public:
 
 	// A dialog of `main.gui`: its Windows version (`<name>_WIN`) if there is one.
 	PGUIDialog* GetSkuDialog(const char* name);
+
+	// Show and hide a dialog of the current state.
+	void AddDialog(Toshi::TGUIWidget* dialog);
+	void RemoveDialog(Toshi::TGUIWidget* dialog);
 
 	// Reads the GUI's definitions and its material library.
 	void LoadMain();
@@ -61,6 +69,10 @@ public:
 protected:
 	static bool TSTDCALL OnFocusChange(AGUISystem* system, Toshi::TGUIScreen* screen,
 	                                   Toshi::TGUIFocusChangeEvent* event);
+
+	// Draws the picture and the movie behind the GUI.
+	static bool TSTDCALL OnScreenPaint(AGUISystem* system, Toshi::TGUIScreen* screen,
+	                                   Toshi::TGUIScreenPaintEvent* event);
 
 	bool OnCreate() override;
 	bool OnUpdate(float deltaTime) override;
@@ -87,7 +99,9 @@ private:
 	AGUITempSoundFactory* m_pSoundFactory = nullptr;       // original +0xB4
 	Toshi::TListener<AGUISystem, Toshi::TGUIInterface, Toshi::TGUIInterface::RuntimeError> m_oErrorListener; // +0xEC
 	Toshi::TListener<AGUISystem, Toshi::TGUIScreen, Toshi::TGUIFocusChangeEvent> m_oFocusListener; // original +0x12C
-	Toshi::TResource* m_pRootResource = nullptr;                                                   // original +0x140
-	Toshi::TShader* m_pSpriteShader = nullptr;                                                     // original +0x144
-	Toshi::TScene* m_apScenes[SCENE_COUNT] = {};                                                   // original +0x190
+	Toshi::TListener<AGUISystem, Toshi::TGUIScreen, Toshi::TGUIScreenPaintEvent> m_oPaintListener;
+	Toshi::TResource* m_pRootResource = nullptr;     // original +0x140
+	Toshi::TSpriteShader* m_pSpriteShader = nullptr; // original +0x144
+	Toshi::TScene* m_apScenes[SCENE_COUNT] = {};     // original +0x190
+	std::unique_ptr<AGUIMatLibPicture> m_pPicture;   // original +0x19C
 };
