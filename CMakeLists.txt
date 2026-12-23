@@ -86,6 +86,8 @@ if(JPOG_X86)
   jpog_original_module(PPropertyParser)
   jpog_original_module(PGUIRenderer)
   jpog_original_module(PGUICore)
+  jpog_original_module(binkw32)
+  jpog_original_module(fmod)
   add_subdirectory(src/game)
 endif()
 

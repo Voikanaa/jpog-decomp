@@ -3,6 +3,8 @@
 add_executable(jpog WIN32
   AApplication.cpp
   AApplication.h
+  ABINKMoviePlayer.cpp
+  ABINKMoviePlayer.h
   AConstantNames.inl
   AConstants.cpp
   AConstants.h
@@ -10,6 +12,15 @@ add_executable(jpog WIN32
   ADummyTask.h
   AFadeDist.cpp
   AFadeDist.h
+  AFrontEndMainMenuState.cpp
+  AFrontEndMainMenuState.h
+  AFrontEndSplashState.cpp
+  AFrontEndSplashState.h
+  AFrontEndState.cpp
+  AFrontEndState.h
+  AGUIGameHUD.h
+  AGUIMatLibPicture.cpp
+  AGUIMatLibPicture.h
   AGUISystem.cpp
   AGUISystem.h
   AGUITempAudioContext.cpp
@@ -22,6 +33,9 @@ add_executable(jpog WIN32
   ALocale.h
   AMaterialLibraryFiles.cpp
   AMaterialLibraryFiles.h
+  AMoviePlayer.h
+  AMusicManager.cpp
+  AMusicManager.h
   AOptionLogic.cpp
   AOptionLogic.h
   AOptions.cpp
@@ -30,16 +44,24 @@ add_executable(jpog WIN32
   AParticleSystem.h
   ARenderer.cpp
   ARenderer.h
+  ARootState.cpp
+  ARootState.h
+  ARootStateController.cpp
+  ARootStateController.h
   ARootTask.cpp
   ARootTask.h
+  ASoundManager.cpp
+  ASoundManager.h
   ASystemTasks.cpp
   ASystemTasks.h
   AUnitFactoryUnitType.cpp
   AUnitFactoryUnitType.h
   AWeatherManager.cpp
   AWeatherManager.h
+  BinkApi.h
   CrashHandler.cpp
   CrashHandler.h
+  FmodApi.h
   main.cpp
   Memory.cpp
 )
@@ -47,8 +69,8 @@ add_executable(jpog WIN32
 # original TKernelInterface.dll at run time) and imports their data explicitly.
 target_link_libraries(jpog PRIVATE jpog_common original::TKernelInterface original::TApplication original::TRenderInterface
                                    original::TRenderD3DInterface original::TGuiInterface original::TTerrainInterface original::PGUIRenderer original::PGUICore
-                                   original::PPropertyParser
-                                   dbghelp)
+                                   original::PPropertyParser original::binkw32 original::fmod
+                                   dbghelp dsound)
 target_compile_definitions(jpog PRIVATE JPOG_IMPORT_ENGINE_DATA JPOG_IMPORT_PPROPERTYPARSER_DATA)
 
 # The engine loads its modules, shaders and data relative to the working directory, so the game

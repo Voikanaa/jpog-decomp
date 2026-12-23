@@ -41,8 +41,9 @@ Linux and macOS that plays the original game data unchanged.**
 - **Original names and ABI.** Nearly 23,000 exported symbols give us the original class and
   method names, signatures and virtual method order. Our code exports the same mangled names, so
   it drops straight into the original game.
-- **Running from day one.** Our own `jpog.exe` already opens the game window on our Toshi kernel
-  and `PPropertyParser.dll`, with the rest of the original engine DLLs still in place.
+- **Running from day one.** Our own `jpog.exe` already plays the intro and shows the main menu, with
+  video, music and sound, on our Toshi kernel and `PPropertyParser.dll`. The rest of the original
+  engine DLLs are still in place.
 - **Built to outlive the original.** Portable code rules from the start (no 32-bit pointer
   assumptions, explicit file parsing, UTF-16 strings, case-insensitive paths), so the same source
   can become a standalone game on SDL3, bgfx, miniaudio and FFmpeg.
@@ -65,7 +66,7 @@ it under the original mangled name, which guarantees the same signature and call
 flowchart TB
     subgraph X86["Hybrid x86 build"]
         direction LR
-        F["✅ Foundations<br/>symbols · build · CI"] --> L1["✅ Launch 1<br/>jpog.exe on our kernel"] --> M2["🚧 M2<br/>kernel replaced"] --> M3["M3<br/>a mission loads"] --> M4["M4<br/>playable on our code"]
+        F["✅ Foundations<br/>symbols · build · CI"] --> L1["✅ Launch 1<br/>jpog.exe on our kernel"] --> M2["✅ M2<br/>kernel replaced"] --> M3["🚧 M3<br/>a mission loads"] --> M4["M4<br/>playable on our code"]
     end
     subgraph PORT["Portable build"]
         direction LR
@@ -89,9 +90,9 @@ flowchart TB
 |:-:|---|---|
 | ✅ | Foundations | Symbols, build system, CI, analysis tooling |
 | ✅ | Launch 1 | Our `jpog.exe` opens the game window on our kernel and `PPropertyParser.dll` |
-| 🚧 | **M2** | Kernel replaced: the game boots to the front end on our `TKernelInterface.dll` |
+| ✅ | M2 | Kernel replaced: the game boots to the main menu on our `TKernelInterface.dll` |
 | ✅ | P | Portable foundation: kernel, tests and the portable `jpog` (SDL3 + bgfx, developer menu, FFmpeg loaded at run time) on Windows, Linux and macOS |
-| ⏳ | M3 | A mission loads through our renderer and resource code |
+| 🚧 | **M3** | A mission loads through our renderer and resource code |
 | ⏳ | M4 | The full game is playable on our code |
 | ⏳ | M5 | The portable build reaches the main menu on Windows, Linux and macOS |
 | ⏳ | M6 | The portable build plays a full mission with original saves |
@@ -142,7 +143,7 @@ src/
   toshi/…            declarations of the other engine DLLs (application, render, renderd3d, gui, input, terrain)
   ppropertyparser/   PPropertyParser.dll
   pguicore/, pguirenderer/   declarations of PGUICore.dll and PGUIRenderer.dll
-  game/              jpog.exe: WinMain, application task tree, options, crash handler
+  game/              jpog.exe: startup, intro, main menu, video, sound, options
   shell/             portable jpog: SDL3 window, bgfx, Dear ImGui developer menu, miniaudio
 tests/               doctest suite: unit and differential tests, original-DLL loader
 symbols/             exports, imports, classes and vtables of every original module

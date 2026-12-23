@@ -2,8 +2,17 @@
 
 #include "toshi/render/TRenderInterface.h"
 
+struct HWND__;
+
 namespace Toshi
 {
+
+// The game's window. Declaration only; the renderer creates it.
+class TMSWindow
+{
+public:
+	HWND__* GetHWND() const;
+};
 
 // The Direct3D 8 renderer (TRenderD3DInterface.dll). Declaration only: the virtuals it adds after
 // TRenderInterface's, in vtable order (symbols/vtables.csv). The game reaches them through
@@ -26,6 +35,8 @@ public:
 	virtual void EnableColourCorrection(bool enable);
 	virtual void ForceEnableColourCorrection(bool enable);
 	virtual bool IsColourCorrection();
+
+	TMSWindow* GetMSWindow();
 };
 
 } // namespace Toshi

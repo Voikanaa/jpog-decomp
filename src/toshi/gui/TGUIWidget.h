@@ -6,6 +6,7 @@
 #include "toshi/kernel/TObject.h"
 
 class PProperties;
+class PPropertyValue;
 
 // GUI widgets (TGuiInterface.dll). Declarations only; the virtual order matches the original
 // vtables (symbols/vtables.csv). The overrides of TGUIWindow and the widgets based on it are not
@@ -16,7 +17,9 @@ namespace Toshi
 class TGUIDisplayContext;
 class TGUIInterface;
 class TGUIScreen;
+class TLString;
 class TPCString;
+class TWString;
 template <class T> class TArray;
 template <class T, class C> class TSortedArray;
 
@@ -32,6 +35,13 @@ public:
 	// Bits for SetState.
 	static constexpr unsigned int STATE_ENABLED = 1; // our names
 	static constexpr unsigned int STATE_VISIBLE = 4;
+
+	enum NeighbourDirection : int
+	{
+		// Our names.
+		NEIGHBOUR_UP = 0,
+		NEIGHBOUR_DOWN = 2,
+	};
 
 	TClass& GetClass() const override;
 	virtual bool Deserialise(const PProperties* properties);
@@ -93,6 +103,14 @@ public:
 	void SetPosition(int x, int y);
 	void SetState(unsigned int bits, unsigned int mask);
 	void RequestFocus();
+	bool IsDescendantOf(const TGUIWidget* widget) const;
+	// Drops what the widget has drawn; it is drawn again next time.
+	void InvalidateComponentCache(bool recurse);
+	// The style's parameters, such as a label's text (parameter 0).
+	PPropertyValue GetParameter(int index) const;
+	void SetParameter(int index, const PPropertyValue& value);
+	void SetParameter(int index, const TLString& text);
+	void SetParameter(int index, const TWString& text);
 
 private:
 	unsigned char m_aUnknown4[0x88];
@@ -106,6 +124,7 @@ class TGUIWindow : public TGUIWidget
 public:
 	TClass& GetClass() const override;
 	virtual TGUIWidget* GetAutoFocus();
+	void SetFocusNeighbour(TGUIWidget* widget, NeighbourDirection direction, TGUIWidget* neighbour);
 
 private:
 	unsigned char m_aUnknown8C[0x18];

@@ -1,15 +1,19 @@
 #include "game/ARootTask.h"
 
 #include "game/AApplication.h"
+#include "game/ABINKMoviePlayer.h"
 #include "game/AConstants.h"
 #include "game/ADummyTask.h"
 #include "game/AFadeDist.h"
+#include "game/AFrontEndSplashState.h"
 #include "game/AGUISystem.h"
 #include "game/AMaterialLibraryFiles.h"
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
 #include "game/AParticleSystem.h"
 #include "game/ARenderer.h"
+#include "game/ARootStateController.h"
+#include "game/ASoundManager.h"
 #include "game/ASystemTasks.h"
 #include "game/AWeatherManager.h"
 #include "pguirenderer/PGUIRenderer.h"
@@ -59,6 +63,7 @@ ARootTask::ARootTask()
 // device and window to process exit. Fix this properly in our own TRenderD3DInterface.
 ARootTask::~ARootTask()
 {
+	m_pMoviePlayer.reset();
 	delete m_pOptions;
 	if (m_pRenderInterface && m_pRenderInterface->GetRefCount() == 1)
 		m_pRenderInterface->IncRefCount(nullptr); // deliberately never released
@@ -84,6 +89,25 @@ AGUISystem* ARootTask::GetGUISystem()
 	return m_pGUISystem;
 }
 
+AMoviePlayer* ARootTask::GetMoviePlayer()
+{
+	return m_pMoviePlayer.get();
+}
+
+// The original also creates an AFrontEndController task, and clears the dialogs' drawings when
+// unloading (#53).
+void ARootTask::LoadFrontEndController()
+{
+	LoadMaterialLibrary(1);
+	LoadMaterialLibrary(25);
+}
+
+void ARootTask::UnloadFrontEndController()
+{
+	UnloadMaterialLibrary(1);
+	UnloadMaterialLibrary(25);
+}
+
 bool ARootTask::OnCreate()
 {
 	AOptionLogic logic;
@@ -106,10 +130,11 @@ bool ARootTask::OnCreate()
 	LoadMaterialLibrary(11);
 	LoadMaterialLibrary(8);
 	m_pParticleSystem->Create();
-	// The original then creates the tac map textures and the terrain shader, saves the options,
-	// creates the movie player and applies the options.
+	// The original then creates the tac map textures and the terrain shader.
 	m_pOptions->SaveOptions();
+	m_pMoviePlayer = std::make_unique<ABINKMoviePlayer>();
 	ResetOptions();
+	m_pRootStateController->TransferControl(new AFrontEndSplashState());
 	return TTask::OnCreate();
 }
 
@@ -421,7 +446,8 @@ void ARootTask::AllocateInputSystem()
 
 void ARootTask::AllocateGameStateController()
 {
-	m_pRootStateController = g_oTheApp.GetKernel()->GetScheduler()->CreateTask(ARootStateController::m_sClass, this);
+	m_pRootStateController = static_cast<ARootStateController*>(
+	    g_oTheApp.GetKernel()->GetScheduler()->CreateTask(ARootStateController::m_sClass, this));
 }
 
 void ARootTask::AllocateMissionController()

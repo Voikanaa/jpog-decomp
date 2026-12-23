@@ -6,17 +6,26 @@
 #include "toshi/kernel/containers/TManagedPtr.h"
 #include "toshi/render/TRenderInterface.h"
 
+#include <memory>
+
+namespace Toshi
+{
+class AMoviePlayer;
+} // namespace Toshi
+
 class AOptions;
 class ARenderer;
 class AGUISystem;
 class AParticleSystem;
+class ARootStateController;
 
 // The game's root task (SimJP.exe), a child of AApplication's Update2 task. Its constructor
 // allocates the game's systems and OnCreate brings them up.
 //
 // So far the options, the constants, the renderer (with its material library manager), ARenderer
-// and the subsystem tasks in the original order (placeholders, ASystemTasks.h): the original
-// OnCreate also initialises the APrim statics, the movie player and the front end (issue #21).
+// and the subsystem tasks in the original order (some are placeholders, ASystemTasks.h), the movie
+// player and the front end's first state. The original OnCreate also initialises the APrim statics
+// (issue #21).
 // The layout is not the original's.
 class ARootTask : public Toshi::TTask
 {
@@ -28,6 +37,12 @@ public:
 	Toshi::TManagedPtr<Toshi::TRenderInterface> GetRenderInterface();
 	AOptions* GetOptions();
 	AGUISystem* GetGUISystem();
+	ARootStateController* GetRootStateController() { return m_pRootStateController; }
+	Toshi::AMoviePlayer* GetMoviePlayer();
+
+	// Load and unload the front end's material libraries.
+	void LoadFrontEndController();
+	void UnloadFrontEndController();
 
 	// Copy the graphics settings from the options to AOptionLogic and back. Quirk: the brightness
 	// is read as "ScreenBrightess" and written as "ScreenBrightness", and the windowed flag is
@@ -115,11 +130,12 @@ private:
 	Toshi::TTask* m_pAnimationSystem = nullptr;                     // original +0x30
 	AGUISystem* m_pGUISystem = nullptr;                             // original +0x34
 	Toshi::TTask* m_pInputHandler = nullptr;                        // original +0x38
-	Toshi::TTask* m_pRootStateController = nullptr;                 // original +0xD8
+	ARootStateController* m_pRootStateController = nullptr;         // original +0xD8
 	Toshi::TTask* m_pSoundManager = nullptr;                        // original +0xDC
 	Toshi::TTask* m_pMissionController = nullptr;                   // original +0xE0
 	Toshi::TTask* m_pVibrationManager = nullptr;                    // original +0xE8
 	Toshi::TTask* m_pCameraManager = nullptr;                       // original +0xEC
+	std::unique_ptr<Toshi::AMoviePlayer> m_pMoviePlayer;            // original +0xF0
 	AParticleSystem* m_pParticleSystem = nullptr;                   // original +0xF4
 
 	MaterialLibrary m_aMaterialLibraries[AMaterialLibraryFiles::COUNT]; // original +0xF8

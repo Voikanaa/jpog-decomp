@@ -11,15 +11,22 @@ paths:
 
 - `src/game/` (**jpog.exe**): WinMain, `AApplication` with the original task tree,
   `ARootTask`/`ARenderer` skeletons, `AMaterialLibraryFiles` (which `.tml` to load),
-  `AGUISystem` (screen and scenes; no input or menus yet, #53), `AOptions`/`AOptionLogic`
+  `AGUISystem` (screen and scenes; no input or pop-up menus yet, #53, #82), `AOptions`/`AOptionLogic`
   (`Options.ini`, display mode), `AConstants` (`Constant.ini`), `ALocale`, `CrashHandler`.
+- **States:** `ARootStateController` runs a stack of `ARootState`s, the last one being current:
+  `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState`. Each names the
+  picture behind the GUI in its `AGUIGameHUD`; `AGUISystem::OnScreenPaint` draws it, then the movie.
+- **Video and sound:** `ABINKMoviePlayer` (binkw32), `ASoundManager` (GUI sounds only) and
+  `AMusicManager` (fmod), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's
+  flags, so sounds and music are **silent while the window is not in front**; movies are not.
+- Without input the main menu shows about 2 min 45 s after the start (the intro is 2.5 min).
 - Declarations only: `src/toshi/application/`, `render/`, `renderd3d/`, `gui/`, `input/`, `terrain/`,
   `src/pguicore/` and `src/pguirenderer/`. They must match the original signatures and vtable order.
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`
   (`tools/make_import_lib.py`, `cmake/OriginalModules.cmake`, `jpog_original_module(Name)`).
   Configuring copies `original_game/` to `game_run/` if that is missing; each build installs
   `jpog.exe` there, and it must run there. Crashes write `game_run/jpog_crash.log`.
-- Launch 1 (window + D3D8 device) is reached, also on **our DLLs**.
+- L2 (the main menu) is reached, on **our** kernel and PPropertyParser DLLs.
 - The engine cannot delete its renderer (teardown frees the display texture before `DestroyDisplay`
   uses it, #20): `AApplication` keeps it alive until process exit; fix this in our own
   `TRenderD3DInterface`.

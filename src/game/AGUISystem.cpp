@@ -1,9 +1,13 @@
 #include "game/AGUISystem.h"
 
 #include "game/AApplication.h"
+#include "game/AGUIMatLibPicture.h"
 #include "game/AGUITempAudioContext.h"
 #include "game/AGUITempSoundFactory.h"
 #include "game/AGUITextureFactory.h"
+#include "game/AMoviePlayer.h"
+#include "game/ARootState.h"
+#include "game/ARootStateController.h"
 #include "game/ARootTask.h"
 #include "pguicore/PGUIDialog.h"
 #include "pguirenderer/PGUIRenderer.h"
@@ -15,6 +19,7 @@
 #include "toshi/render/TMaterialLibraryManager.h"
 #include "toshi/render/TResource.h"
 #include "toshi/render/TScene.h"
+#include "toshi/render/TSpriteShader.h"
 
 #include <algorithm>
 #include <new>
@@ -28,6 +33,7 @@ constexpr int kFirstMonth = 0x1C1F; // the locale's number of "Jan"
 constexpr int kMaxScreenWidth = 800;
 constexpr int kMaxScreenHeight = 600;
 constexpr int kSpriteShaderIndex = 4;
+constexpr int kPaintPriority = -0x8000;
 constexpr TRenderInterface::SYSRESOURCES kShaderParent = static_cast<TRenderInterface::SYSRESOURCES>(7);
 
 } // namespace
@@ -91,6 +97,33 @@ TScene* AGUISystem::GetScene(int index) const
 	return m_apScenes[index];
 }
 
+TSpriteShader* AGUISystem::GetSpriteShader() const
+{
+	return m_pSpriteShader;
+}
+
+void AGUISystem::AddDialog(TGUIWidget* dialog)
+{
+	m_pScreen->AddWidget(dialog, false);
+}
+
+void AGUISystem::RemoveDialog(TGUIWidget* dialog)
+{
+	m_pScreen->ReleaseFocus(dialog);
+	m_pScreen->RemoveWidget(dialog);
+}
+
+// TODO(#53): the original also draws its fades to and from black.
+bool TSTDCALL AGUISystem::OnScreenPaint(AGUISystem* system, TGUIScreen*, TGUIScreenPaintEvent* event)
+{
+	if (event->m_ePhase != TGUIScreenPaintEvent::PHASE_BEGIN)
+		return true;
+	system->m_pPicture->Render();
+	if (AMoviePlayer* player = g_oTheApp.GetRootTask()->GetMoviePlayer())
+		player->Render();
+	return true;
+}
+
 bool TSTDCALL AGUISystem::OnFocusChange(AGUISystem*, TGUIScreen*, TGUIFocusChangeEvent*)
 {
 	return true;
@@ -105,7 +138,7 @@ bool AGUISystem::OnCreate()
 {
 	const TManagedPtr<TRenderInterface> renderer = g_oTheApp.GetRootTask()->GetRenderInterface();
 	m_pRootResource = renderer->CreateResource(&TNullResource::m_sClass, nullptr, nullptr);
-	m_pSpriteShader = static_cast<TShader*>(renderer->CreateResource(
+	m_pSpriteShader = static_cast<TSpriteShader*>(renderer->CreateResource(
 	    TClass::Find("TSpriteShaderHAL", nullptr), "SHSPRITE", renderer->GetSystemResource(kShaderParent)));
 	m_pSpriteShader->Create();
 	// The original writes the manager's member inline.
@@ -125,7 +158,8 @@ bool AGUISystem::OnCreate()
 	CreateScreen();
 	for (int i = 0; i < SCENE_COUNT; i++)
 		CreateScene(i);
-	// TODO(#53): the input context, AGUIMenu and AGUIMatLibPicture.
+	m_pPicture = std::make_unique<AGUIMatLibPicture>(m_pSpriteShader);
+	// TODO(#53): the input context and AGUIMenu.
 	LoadMain();
 	return true;
 }
@@ -142,7 +176,7 @@ void AGUISystem::CreateScreen()
 	m_pScreen->SetAudioContext(m_pAudioContext);
 	m_pScreen->SetState(TGUIWidget::STATE_VISIBLE, TGUIWidget::STATE_VISIBLE);
 	m_oFocusListener.Connect(m_pScreen->GetFocusChangeEmitter(), this, OnFocusChange, 0);
-	// TODO(#53): OnScreenPaint, which draws AGUIMatLibPicture and the fades.
+	m_oPaintListener.Connect(m_pScreen->GetPaintEmitter(), this, OnScreenPaint, kPaintPriority);
 	m_pInterface->AddScreenInstance(m_pScreen);
 }
 
@@ -206,12 +240,15 @@ bool AGUISystem::OnUpdate(float)
 {
 	m_pDisplayContext->SetCurrentTime(GetScheduler()->GetTotalTime());
 	m_pScreen->InvalidateWidgetUnderPointer();
+	const ARootState& state = g_oTheApp.GetRootTask()->GetRootStateController()->GetCurrentGameState();
+	m_pPicture->SetFile(state.GetHUDState().GetBackgroundMatLib());
 	return true;
 }
 
 // Not called when the game exits: the scheduler then only deletes the tasks under Update3.
 void AGUISystem::OnDestroy()
 {
+	m_pPicture.reset();
 	g_oTheApp.GetRootTask()->UnloadMaterialLibrary(0);
 	// Deletes the texture and font factories too.
 	delete m_pDisplayContext;
