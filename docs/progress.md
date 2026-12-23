@@ -21,13 +21,13 @@ an x86 build); do not edit it by hand.
 | PGUIRenderer | 144 | 0 | 0 | 0.0% |
 | SimJPTerrain | 263 | 1 | 0 | 0.0% |
 | Units | 194 | 0 | 0 | 0.0% |
-| TLineShaderD3D | 58 | 0 | 0 | 0.0% |
+| TLineShaderD3D | 58 | 0 | 58 | 100.0% |
 | TSkinShaderD3D | 81 | 0 | 0 | 0.0% |
 | TSpriteShaderD3D | 74 | 0 | 0 | 0.0% |
 | TSysShaderD3D | 52 | 0 | 0 | 0.0% |
 | TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **3101** | **15.2%** |
+| **Total** | **20452** | **38** | **3159** | **15.5%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,8 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: `TLineShaderD3D.dll` (#93), the first shader DLL. It needs no Direct3D: it hands each line to
+  the renderer, so it is portable. The fake line shader in the tests is replaced by the real one.
 - 2026-12-24: `TRenderInterface.dll` (#88): the drop-in DLL. `jpog.exe` plays the intro and shows the main menu on
   it, together with the original Direct3D renderer and shaders. The menu draws no models, so the scene and
   model code has only been compared in tests so far.

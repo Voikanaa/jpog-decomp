@@ -2,7 +2,7 @@
 
 // A renderer of ours for the tests, and fakes of the resources that TRenderD3DInterface.dll and the
 // shader DLLs provide. The fakes work with the original TRenderInterface too, whose layout is ours.
-// They write what is done to them to s_aLog.
+// They write what is done to them to s_aLog. The line shader is the real one, which needs no Direct3D.
 
 #include "toshi/render/TIndexPoolResource.h"
 #include "toshi/render/TMaterial.h"
@@ -190,10 +190,6 @@ public:
 	void RenderTexturedRectangle(float, float, float, float, float, float, float, float, float) override {}
 };
 
-class FakeLineShader : public FakeShaderOf<Toshi::TShader, Toshi::TMaterial>
-{
-};
-
 class FakeTexture : public Toshi::TTextureResource
 {
 public:
@@ -259,7 +255,6 @@ class FakeScene : public Toshi::TNullResource
 
 inline FakeClass<FakeSkinShader> s_oSkinShaderClass("TSkinShaderHAL", Toshi::TShader::m_sClass);
 inline FakeClass<FakeSysShader> s_oSysShaderClass("TSysShaderHAL", Toshi::TShader::m_sClass);
-inline FakeClass<FakeLineShader> s_oLineShaderClass("TLineShaderHAL", Toshi::TShader::m_sClass);
 inline FakeClass<FakeSpriteShader> s_oSpriteShaderClass("TSpriteShaderHAL", Toshi::TShader::m_sClass);
 inline FakeClass<FakeTextureFactory> s_oTextureFactoryClass("TTextureFactoryHAL", Toshi::TTextureFactory::m_sClass);
 inline FakeClass<FakeVertexFactory> s_oVertexFactoryClass("TVertexFactoryResource",

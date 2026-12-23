@@ -4,11 +4,17 @@
 # It replaces the original in the game copy unless JPOG_REPLACE_<MODULE> is OFF, which restores it.
 #
 #   jpog_drop_in_dll(PPropertyParser ppropertyparser_dll SOURCES <files> LIBRARIES <targets>)
+#
+# FOLDER is where in the game the DLL is, for those that aren't next to the executable.
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 function(jpog_drop_in_dll module target)
-  cmake_parse_arguments(PARSE_ARGV 2 ARG "" "" "SOURCES;LIBRARIES")
+  cmake_parse_arguments(PARSE_ARGV 2 ARG "" "FOLDER" "SOURCES;LIBRARIES")
+  set(file "${module}.dll")
+  if(ARG_FOLDER)
+    set(file "${ARG_FOLDER}/${file}")
+  endif()
   set(def "${CMAKE_CURRENT_BINARY_DIR}/${module}.def")
   add_custom_command(
     OUTPUT "${def}"
@@ -27,14 +33,14 @@ function(jpog_drop_in_dll module target)
 
   string(TOUPPER "JPOG_REPLACE_${module}" replace)
   option(${replace} "Run the game copy on our ${module}.dll" ON)
-  if(EXISTS "${JPOG_GAME_DIR}/${module}.dll")
+  if(EXISTS "${JPOG_GAME_DIR}/${file}")
     if(${replace})
       add_custom_command(TARGET ${target} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:${target}>" "${JPOG_GAME_DIR}/${module}.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:${target}>" "${JPOG_GAME_DIR}/${file}"
         COMMENT "Installing our ${module}.dll into ${JPOG_GAME_DIR}")
-    elseif(EXISTS "${JPOG_ORIGINAL_DIR}/${module}.dll")
+    elseif(EXISTS "${JPOG_ORIGINAL_DIR}/${file}")
       add_custom_command(TARGET ${target} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${JPOG_ORIGINAL_DIR}/${module}.dll" "${JPOG_GAME_DIR}/${module}.dll"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${JPOG_ORIGINAL_DIR}/${file}" "${JPOG_GAME_DIR}/${file}"
         COMMENT "Restoring the original ${module}.dll in ${JPOG_GAME_DIR}")
     endif()
   endif()
