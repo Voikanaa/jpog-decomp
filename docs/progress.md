@@ -9,7 +9,7 @@ an x86 build); do not edit it by hand.
 | Module | Functions | Superseded | Reimplemented | Coverage |
 |---|---:|---:|---:|---:|
 | TKernelInterface | 1627 | 23 | 1604 | 100.0% |
-| TApplication | 16 | 0 | 0 | 0.0% |
+| TApplication | 16 | 0 | 16 | 100.0% |
 | TInputInterface | 93 | 0 | 93 | 100.0% |
 | TInputDXInterface | 96 | 0 | 0 | 0.0% |
 | TRenderInterface | 1048 | 1 | 0 | 0.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 0 | 0.0% |
 | TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **1942** | **9.5%** |
+| **Total** | **20452** | **38** | **1958** | **9.6%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,9 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-23: **`TApplication.dll` reimplemented (#85):** all 16 functions, as a drop-in DLL. The
+  console window comes from `GetConsoleWindow`; the original renamed the console and searched for
+  the title.
 - 2026-12-23: **`TInputInterface.dll` reimplemented (#85):** all 93 functions, as a drop-in DLL that
   the original `TInputDXInterface.dll` and the game run on. About 350,000 differential assertions
   match. Finding: `InputEvent` is 0x1C bytes with room for three magnitudes, though at most two are

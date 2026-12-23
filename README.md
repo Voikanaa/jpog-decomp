@@ -6,7 +6,7 @@
 
 <p>
 <a href="https://github.com/Voikanaa/jpog-decomp/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Voikanaa/jpog-decomp/ci.yml?branch=main&label=CI&style=flat-square&logo=githubactions&logoColor=white"></a>
-<a href="docs/progress.md"><!-- coverage-badge:begin --><img alt="Reimplemented" src="https://img.shields.io/badge/reimplemented-9.5%25-red?style=flat-square"><!-- coverage-badge:end --></a>
+<a href="docs/progress.md"><!-- coverage-badge:begin --><img alt="Reimplemented" src="https://img.shields.io/badge/reimplemented-9.6%25-red?style=flat-square"><!-- coverage-badge:end --></a>
 <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square"></a>
 <img alt="Status: early development" src="https://img.shields.io/badge/status-early%20development-orange?style=flat-square">
 <br>
@@ -42,8 +42,8 @@ Linux and macOS that plays the original game data unchanged.**
   method names, signatures and virtual method order. Our code exports the same mangled names, so
   it drops straight into the original game.
 - **Running from day one.** Our own `jpog.exe` already plays the intro and shows the main menu, with
-  video, sound, mouse and keyboard, on our Toshi kernel, `PPropertyParser.dll` and
-  `TInputInterface.dll`. The rest of the original engine DLLs are still in place.
+  video, sound, mouse and keyboard, on our Toshi kernel, `PPropertyParser.dll`,
+  `TInputInterface.dll` and `TApplication.dll`. The rest of the original engine DLLs are still in place.
 - **Built to outlive the original.** Portable code rules from the start (no 32-bit pointer
   assumptions, explicit file parsing, UTF-16 strings, case-insensitive paths), so the same source
   can become a standalone game on SDL3, bgfx, miniaudio and FFmpeg.
@@ -141,7 +141,8 @@ src/
   platform/          OS layer under the kernel: threads, files, libraries, C runtime (Win32, POSIX)
   toshi/kernel/      TKernelInterface.dll (math, containers, strings, file, memory, thread, time)
   toshi/input/       TInputInterface.dll
-  toshi/…            declarations of the other engine DLLs (application, render, renderd3d, gui, input, terrain)
+  toshi/application/ TApplication.dll
+  toshi/…            declarations of the other engine DLLs (render, renderd3d, gui, terrain)
   ppropertyparser/   PPropertyParser.dll
   pguicore/, pguirenderer/   declarations of PGUICore.dll and PGUIRenderer.dll
   game/              jpog.exe: startup, intro, main menu, video, sound, options
