@@ -59,6 +59,7 @@ public:
 
 	enum PRIMITIVETYPE : int
 	{
+		PRIMITIVETYPE_LINES = 1, // our name
 	};
 
 	// The renderer's built-in resources, some of them only parents. The names are not exported; ours
@@ -111,8 +112,8 @@ public:
 	virtual const DisplayParams* GetCurrentDisplayParams() = 0;
 	virtual bool Create(TKernelInterface* kernel);
 	virtual bool Destroy();
-	virtual void RenderIndexPrimitive(PRIMITIVETYPE type, unsigned int a, unsigned int b, const unsigned short* indices,
-	                                  const void* vertices, unsigned short stride);
+	virtual void RenderIndexPrimitive(PRIMITIVETYPE type, unsigned int numVertices, unsigned int numPrimitives,
+	                                  const unsigned short* indices, const void* vertices, unsigned short stride);
 	// Writes the adapters, modes and devices to TRenderInterface.txt.
 	virtual void DumpStats();
 	virtual void GetScreenOffset(TVector2& offset);

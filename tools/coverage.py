@@ -48,7 +48,7 @@ MODULES = [
     ("PGUIRenderer", None),
     ("SimJPTerrain", None),
     ("Units", None),
-    ("TLineShaderD3D", None),
+    ("TLineShaderD3D", "src/toshi/lineshader/toshi_lineshader.lib"),
     ("TSkinShaderD3D", None),
     ("TSpriteShaderD3D", None),
     ("TSysShaderD3D", None),
@@ -91,7 +91,7 @@ COMPILER_GENERATED = ("??_G", "??_E", "??_H", "??_R")  # + array constructors, C
 # Classes the original defines entirely inline (no exported members), so ours are header-only too.
 HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", "?$TEmitter@", "?$TListener@",
                        "?$TNodeList@", "?$TMap@", "?$TNodeTree@", "?$TComparator@", "Comparator@TPCString@",
-                       "?$TStack@", "TTransformData@Toshi@@")
+                       "?$TStack@", "TTransformData@Toshi@@", "TLineShader@Toshi@@")
 
 
 def original_exports(module):

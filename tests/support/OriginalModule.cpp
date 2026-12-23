@@ -77,6 +77,13 @@ OriginalModule& OriginalModule::TRenderInterface()
 	return s_module;
 }
 
+OriginalModule& OriginalModule::TLineShaderD3D()
+{
+	TRenderInterface(); // its dependency, which is in another directory
+	static OriginalModule s_module("Shaders/D3D/TLineShaderD3D.dll");
+	return s_module;
+}
+
 } // namespace jpog::test
 
 #endif

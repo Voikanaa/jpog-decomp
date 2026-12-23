@@ -73,6 +73,7 @@ public:
 	static OriginalModule& TInputDXInterface();
 	static OriginalModule& TInputInterface();
 	static OriginalModule& TRenderInterface();
+	static OriginalModule& TLineShaderD3D();
 
 private:
 	void* m_handle = nullptr;
