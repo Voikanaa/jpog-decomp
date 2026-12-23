@@ -131,7 +131,7 @@ src/
   common/            ABI macros, layout checks
   platform/          OS layer under the kernel: threads, files, libraries, C runtime (Win32, POSIX)
   toshi/kernel/      TKernelInterface.dll (math, containers, strings, file, memory, thread, time)
-  toshi/…            declarations of the other engine DLLs (application, render, renderd3d, gui)
+  toshi/…            declarations of the other engine DLLs (application, render, renderd3d, gui, terrain)
   ppropertyparser/   PPropertyParser.dll
   game/              jpog.exe: WinMain, application task tree, options, crash handler
   shell/             portable jpog: SDL3 window, bgfx, Dear ImGui developer menu, miniaudio
@@ -190,7 +190,7 @@ against the original binaries and data before we rely on them, and credited in f
 |---|---|
 | **Decompilation** | [OpenJPOG](https://github.com/AdventureT/OpenJPOG) by AdventureT and InfiniteC0re · [OpenBarnyard](https://github.com/InfiniteC0re/OpenBarnyard) by InfiniteC0re · [OpenToshi](https://github.com/AdventureT/OpenToshi) by AdventureT |
 | **File formats** | [The first JPOG format spec](https://www.trescom.org/hosted/andres_james/jpog/jpog_formats.html) by Andres James (2003) · [ojpog.io](https://github.com/OpenJPOG/org.equinoxscripts.ojpog.io) by equinox- · [jpog-blender](https://github.com/HENDRIX-ZT2/jpog-blender) and [convert-ppm](https://github.com/HENDRIX-ZT2/convert-ppm) by HENDRIX-ZT2 |
-| **Modernisation** | [JPOG-Modernize](https://github.com/Newbie1337x/JPOG-Modernize) by Newbie1337x |
+| **Modernisation** | JPOG-Modernize by Newbie1337x (no longer public) |
 | **Community** | [Jurassic Mainframe](https://jurassicmainframe.forumotion.com/f17-jp-operation-genesis) · [Jurassic Mods](https://jurassicmods.darkbb.com) · [ModDB](https://www.moddb.com/games/jurassic-park-operation-genesis) · [Nexus Mods](https://www.nexusmods.com/jurassicparkopgen) · [JPOG Wiki](https://jpog.fandom.com) |
 | **Original game** | Blue Tongue Entertainment, published by Universal Interactive (2003) |
 | **Tools** | [Ghidra](https://github.com/NationalSecurityAgency/ghidra) · [doctest](https://github.com/doctest/doctest) · libraries of the portable build in [third_party/](third_party/README.md) |
