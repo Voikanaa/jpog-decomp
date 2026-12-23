@@ -12,7 +12,8 @@ and load when a matching file is read or edited.
   at a time, verified in the x86 Windows build; the same source builds the portable `jpog`.
 - Order: TKernelInterface → file formats → other engine modules → SimJP game code → platform swap;
   the portable foundation (phase P: multi-OS CI, `src/platform/`, shell) runs in parallel.
-- **Current state:** kernel, PPropertyParser, TInputInterface and TApplication 100% (drop-in DLLs, 9.6%); M2 reached:
+- **Current state:** kernel, PPropertyParser, TApplication, TInputInterface and TInputDXInterface 100%
+  (drop-in DLLs, 10.1%); M2 reached:
   `jpog.exe` boots to the main menu with video, audio, mouse and keyboard on our kernel (L2, #21). Phase P done: kernel, tests and the portable shell
   `jpog` pass on Windows, Linux (GCC, Clang, ASan/UBSan) and macOS in CI.
 - Portable stack: SDL3, bgfx, miniaudio, FFmpeg (loaded at run time), Dear ImGui, Tracy,
@@ -63,7 +64,7 @@ Apache-2.0, LGPL linked dynamically).
   (`T*Interface.dll`, `TApplication.dll`), game DLLs (`Units`, `SimJPTerrain`, `PGUI*`,
   `PPropertyParser`), third-party (`binkw32`, `fmod`, `libmmd`), `Data/`, `Shaders/D3D/`, ISO.
   `game_run/` = the copy the x86 build makes once and runs in; safe to delete. Both gitignored.
-- `src/`: `common/` (ABI, layout checks), `platform/` (OS layer), `toshi/` (`kernel/`, `input/`, `application/` complete,
+- `src/`: `common/` (ABI, layout checks), `platform/` (OS layer), `toshi/` (`kernel/`, `input/`, `inputdx/`, `application/` complete,
   the other engine DLLs declarations only), `ppropertyparser/` (complete), `pguicore/`, `pguirenderer/`
   (declarations), `game/` (**jpog.exe**, x86, on the original engine DLLs), `shell/` (portable
   **jpog**: SDL3 + bgfx, not x86).

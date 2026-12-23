@@ -45,7 +45,10 @@ add_executable(jpog_tests
   ppropertyparser/PPropertyValueTests.cpp
   ppropertyparser/PPropertyWriterTests.cpp
 )
-if(NOT JPOG_X86)
+if(JPOG_X86)
+  target_sources(jpog_tests PRIVATE input/TInputDXInterfaceTests.cpp)
+  target_link_libraries(jpog_tests PRIVATE toshi_inputdx)
+else()
   target_sources(jpog_tests PRIVATE shell/GameDataTests.cpp ../src/shell/GameData.cpp)
 endif()
 target_include_directories(jpog_tests PRIVATE .)

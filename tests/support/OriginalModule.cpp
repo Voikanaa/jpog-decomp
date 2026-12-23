@@ -56,6 +56,13 @@ OriginalModule& OriginalModule::TApplication()
 	return s_module;
 }
 
+OriginalModule& OriginalModule::TInputDXInterface()
+{
+	TInputInterface(); // its dependency, loaded from the same directory first
+	static OriginalModule s_module("TInputDXInterface.dll");
+	return s_module;
+}
+
 OriginalModule& OriginalModule::TInputInterface()
 {
 	Kernel(); // its dependency, loaded from the same directory first

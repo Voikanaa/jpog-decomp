@@ -70,6 +70,7 @@ public:
 	static OriginalModule& Kernel();
 	static OriginalModule& PPropertyParser();
 	static OriginalModule& TApplication();
+	static OriginalModule& TInputDXInterface();
 	static OriginalModule& TInputInterface();
 
 private:

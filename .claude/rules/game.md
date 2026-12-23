@@ -33,8 +33,8 @@ paths:
   (`tools/make_import_lib.py`, `cmake/OriginalModules.cmake`, `jpog_original_module(Name)`).
   Configuring copies `original_game/` to `game_run/` if that is missing; each build installs
   `jpog.exe` there, and it must run there. Crashes write `game_run/jpog_crash.log`.
-- L2 (the main menu) is reached, on **our** kernel, PPropertyParser, TInputInterface and
-  TApplication DLLs.
+- L2 (the main menu) is reached, on **our** kernel, PPropertyParser, TApplication, TInputInterface
+  and TInputDXInterface DLLs.
 - The engine cannot delete its renderer (teardown frees the display texture before `DestroyDisplay`
   uses it, #20): `AApplication` keeps it alive until process exit; fix this in our own
   `TRenderD3DInterface`.

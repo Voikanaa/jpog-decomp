@@ -11,7 +11,7 @@ an x86 build); do not edit it by hand.
 | TKernelInterface | 1627 | 23 | 1604 | 100.0% |
 | TApplication | 16 | 0 | 16 | 100.0% |
 | TInputInterface | 93 | 0 | 93 | 100.0% |
-| TInputDXInterface | 96 | 0 | 0 | 0.0% |
+| TInputDXInterface | 96 | 0 | 96 | 100.0% |
 | TRenderInterface | 1048 | 1 | 0 | 0.0% |
 | TRenderD3DInterface | 310 | 0 | 0 | 0.0% |
 | TTerrainInterface | 203 | 0 | 0 | 0.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 0 | 0.0% |
 | TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **1958** | **9.6%** |
+| **Total** | **20452** | **38** | **2054** | **10.1%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,11 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-23: **`TInputDXInterface.dll` reimplemented (#85):** all 96 functions, as a drop-in DLL.
+  Tested on a scripted fake of DirectInput that records every call and event of the original and of
+  ours. Findings: the original never looks for controllers, although it has the class for them. When
+  it reacquires the mouse, it reads the buttons from the bytes of the movement, so they can seem to
+  be down after moving left; ours does the same.
 - 2026-12-23: **`TApplication.dll` reimplemented (#85):** all 16 functions, as a drop-in DLL. The
   console window comes from `GetConsoleWindow`; the original renamed the console and searched for
   the title.
