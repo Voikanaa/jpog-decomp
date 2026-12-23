@@ -30,6 +30,7 @@ struct SkeletonLoader
 namespace Toshi
 {
 
+class TDImp;
 class TSkeletonInstance;
 class TVector4;
 
@@ -45,6 +46,7 @@ JPOG_ASSERT_SIZE(TAnimationTQKey, 8);
 // How a sequence moves one bone; the keys follow the object in the same memory.
 class TSkeletonSequenceBone
 {
+	friend class TSkeleton;
 	friend struct jpog::SkeletonLoader;
 
 public:
@@ -78,6 +80,7 @@ JPOG_ASSERT_SIZE(TSkeletonSequenceBone, 4);
 // One animation, for example "walk_Lp"; pointers to its bones follow the object in the same memory.
 class TSkeletonSequence
 {
+	friend class TSkeleton;
 	friend struct jpog::SkeletonLoader;
 
 public:
@@ -164,6 +167,9 @@ public:
 	// Turns the 32-bit file pointers into real ones, for a skeleton that was read straight into memory.
 	// Fails in 64-bit builds: models use SkeletonLoader.
 	bool Create(unsigned int base);
+	// Builds a skeleton with its own keyframe library from an imported model. `alignment`, a power of two or 0, is
+	// for the bones. Null if the import failed.
+	static TSkeleton* TSTDCALL Create(TDImp* import, unsigned int alignment);
 	void Delete();
 	TSkeletonInstance* CreateInstance(bool setBasePose);
 

@@ -90,6 +90,26 @@ it as in the original, bit for bit; the meshes that follow are not covered yet):
 - `HuntPlat.tmd` and `STurret.tmd` have another, probably older layout with a list of bone numbers in between.
   Neither the original nor ours reads it.
 
+**Import files of the model exporter** (read by our `TDImp` in `src/toshi/render/`; 400 random files are read like
+by the original). None come with the game, and the extension isn't known. All blocks start with a 5-byte name:
+- `MSE2`: 3 floats centre, float radius, 2 x u32 number of meshes (they are added up). `MSET` has no centre.
+- For each mesh a 5-byte name (`PRMS`? it isn't checked) and a u32 number of LODs (up to 20), and for each LOD
+  a `MATL`, a `SMSH` or `SMPX`, and its sub meshes.
+- `MATL`: u32 0x80000001 and a `char[32]` library material; or 0x80000000, 5 x u32 (image format, width, height,
+  colour format, number of colours) and both arrays; or width, u32 height and 16-bit pixels.
+- `SMSH`/`SMPX`: 5 x u32 (type, number of sub meshes, two unknown, number of bones) and the names of the bones.
+- `IAUX`: u32 number of indices, u32 number of vertices, 4 x u32 bones, the u16 indices, and the vertices
+  (0x30 bytes: 3 floats position, 3 normal, 2 UV, 4 weights). `IAPX` has any number of bones, counted
+  by another u32, and adds the numbers of its four bones to every vertex (4 bytes).
+- `SKEL`: u32 number of bones, then for each `BONE`: u32 type (0 bone, 1 node, 2 root), its name and its
+  parent's, quaternion, 3 floats translation. Names have 15 bytes.
+- `SSET`: u32 number of sequences. `ASE2`: name, u16 flags (1 = plays once), u32 number of bones, float length.
+  `ASE1` has no flags, `ASEQ` no length either.
+- For each bone `SKE2`: name, u32 number of keys, u8 locked, 3 x s16 translation, then `PKEY` or `PQKE` and
+  the keys: u16 time (1/32768 of the length), 4 x s16 rotation (1/16384) and, only in `PKEY`, 3 x s16
+  translation (1/256). `SKE1` instead has a block for each key (`KEY1`, `QKEY`), and so has `SKEY` (`KEYF`:
+  float time, quaternion, 3 floats), without a translation of its own.
+
 ## Notes from external sources (unverified)
 
 **`.tmd`** (Andres James; equinox-): a 0x40-byte header is followed by a scene-graph block of

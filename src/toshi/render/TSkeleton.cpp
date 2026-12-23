@@ -3,8 +3,10 @@
 #include "toshi/kernel/TSystem.h"
 #include "toshi/kernel/math/TVector4.h"
 #include "toshi/kernel/memory/TMemory.h"
+#include "toshi/render/TDImp.h"
 #include "toshi/render/TSkeletonInstance.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
 #include <new>
@@ -370,6 +372,147 @@ bool TSkeleton::Create(unsigned int base)
 		}
 		return true;
 	}
+}
+
+TSkeleton* TSkeleton::Create(TDImp* import, unsigned int alignment)
+{
+	TDImp::TSkeleton* importSkeleton = import->GetSkeleton();
+	if (importSkeleton == nullptr)
+		return nullptr;
+	TNodeList<TDImp::TBone>& bones = *importSkeleton->GetBoneList();
+	TNodeList<TDBase::TSequence>& sequences = *import->GetSequenceSet();
+	const auto numBones = static_cast<std::size_t>(bones.Count());
+	const auto numSequences = static_cast<std::size_t>(sequences.Count());
+	const std::size_t sequenceHeader = sizeof(TSkeletonSequence) + numBones * sizeof(TSkeletonSequenceBone*);
+	const auto sequenceSize = [&](TDBase::TSequence& sequence)
+	{
+		std::size_t bytes = sequenceHeader + numBones * sizeof(TSkeletonSequenceBone);
+		TNodeList<TDBase::TKeySequence>& keySequences = sequence.GetKeySeqs();
+		for (TDBase::TKeySequence* keys = keySequences.Begin(); keys != keySequences.End(); keys = keys->Next())
+			bytes += static_cast<std::size_t>(keys->GetKeys().Count()) * sizeof(TAnimationTQKey);
+		return RoundUp(bytes, alignof(TSkeletonSequenceBone*));
+	};
+
+	int numT = 0;
+	int numQ = 0;
+	std::size_t bytes = numBones * sizeof(TSkeletonBone) + numSequences * sizeof(TSkeletonSequence*);
+	for (TDBase::TSequence* sequence = sequences.Begin(); sequence != sequences.End(); sequence = sequence->Next())
+	{
+		TNodeList<TDBase::TKeySequence>& keySequences = sequence->GetKeySeqs();
+		if (keySequences.Count() != bones.Count())
+			return nullptr;
+		for (TDBase::TKeySequence* keys = keySequences.Begin(); keys != keySequences.End(); keys = keys->Next())
+		{
+			if (keys->GetKeys().Count() > 0xFFFF)
+				return nullptr;
+			numQ += keys->GetKeys().Count();
+			numT += keys->IsTranslateAnimating() ? keys->GetKeys().Count() : 0;
+		}
+		bytes += sequenceSize(*sequence);
+	}
+	bytes += alignment == 0 ? sizeof(TSkeleton) : RoundUp(sizeof(TSkeleton), alignment);
+
+	// The original doesn't reserve memory for the alignment itself, and can write past the end.
+	auto* memory = static_cast<unsigned char*>(tmalloc(static_cast<int>(bytes + alignment), nullptr, -1));
+	if (memory == nullptr)
+		return nullptr;
+	std::memset(memory, 0, bytes + alignment);
+	auto* skeleton = new (memory) TSkeleton();
+	skeleton->m_iSize = static_cast<int>(bytes);
+	skeleton->m_iBoneCount = static_cast<short>(numBones);
+	skeleton->m_iManualBoneCount = static_cast<short>(import->GetManualCount());
+	skeleton->m_iSequenceCount = static_cast<short>(numSequences);
+	skeleton->m_iAnimationMaxCount = static_cast<short>(std::min<std::size_t>(numSequences, 8));
+	TKeyframeLibrary* library = TKeyframeLibrary::Create("Name", numT, numQ, 0);
+	if (library == nullptr)
+	{
+		tfree(memory);
+		return nullptr;
+	}
+	skeleton->m_oLibrary.Create(library);
+
+	unsigned char* next = memory + sizeof(TSkeleton);
+	if (alignment != 0)
+		next += (alignment - reinterpret_cast<std::uintptr_t>(next) % alignment) % alignment;
+	skeleton->m_pBones = reinterpret_cast<TSkeletonBone*>(next);
+	next += numBones * sizeof(TSkeletonBone);
+	short index = 0;
+	for (TDImp::TBone* source = bones.Begin(); source != bones.End(); source = source->Next(), ++index)
+	{
+		auto* bone = new (&skeleton->m_pBones[index]) TSkeletonBone();
+		const int parent = source->IsRootNode() ? -1 : skeleton->GetBoneID(source->GetParentName(), 0);
+		bone->m_iParent = static_cast<short>(parent < index ? parent : -1);
+		bone->m_uiFlags = source->IsManual() ? TSkeletonBone::FLAG_MANUAL : 0;
+		bone->m_oName.SetName(source->GetName());
+		source->GetPose(bone->m_oQuaternion, bone->m_oTranslate);
+		TMatrix44 local;
+		local.SetFromQuaternion(bone->m_oQuaternion);
+		local.SetTranslate(bone->m_oTranslate);
+		if (bone->m_iParent == -1)
+			bone->m_oTransform = local;
+		else
+			bone->m_oTransform.Multiply(skeleton->m_pBones[bone->m_iParent].m_oTransform, local);
+		bone->m_oTransformInv = bone->m_oTransform;
+		bone->m_oTransformInv.InvertOrthogonal();
+	}
+
+	skeleton->m_apSequences = reinterpret_cast<TSkeletonSequence**>(next);
+	next += numSequences * sizeof(TSkeletonSequence*);
+	int nextT = 0;
+	int nextQ = 0;
+	TSkeletonSequence** nextSequence = skeleton->m_apSequences;
+	for (TDBase::TSequence* source = sequences.Begin(); source != sequences.End(); source = source->Next())
+	{
+		auto* sequence = new (next) TSkeletonSequence();
+		*nextSequence++ = sequence;
+		sequence->m_oName.SetName(source->GetSeqName());
+		sequence->m_uiFlags = 0;
+		sequence->m_eLoopMode =
+		    source->IsLooping() ? TSkeletonSequence::LOOPMODE_LOOP : TSkeletonSequence::LOOPMODE_ONCE;
+		source->GetNumKeySeqs(sequence->m_uiUsedBoneCount);
+		sequence->m_fLength = 0.0f;
+
+		unsigned char* boneMemory = next + sequenceHeader;
+		next += sequenceSize(*source);
+		TNodeList<TDBase::TKeySequence>& keySequences = source->GetKeySeqs();
+		for (TDBase::TKeySequence* keys = keySequences.Begin(); keys != keySequences.End(); keys = keys->Next())
+		{
+			auto* bone = new (boneMemory) TSkeletonSequenceBone();
+			const int id = skeleton->GetBoneID(keys->GetAssociatedBoneName(), 0);
+			if (id != -1)
+				sequence->GetBones()[id] = bone;
+			bone->m_uiFlags = keys->IsTranslateAnimating() ? TSkeletonSequenceBone::FLAG_TRANSLATE : 0;
+			if (keys->IsLocked())
+			{
+				bone->m_uiFlags |= TSkeletonSequenceBone::FLAG_LOCKED;
+				sequence->m_uiFlags |= TSkeletonSequence::FLAG_OVERLAY;
+			}
+			bone->m_uiKeyCount = 0;
+			for (TDBase::TKeyFrame* key = keys->GetKeys().Begin(); key != keys->GetKeys().End(); key = key->Next())
+			{
+				TAnimationTQKey& target = bone->GetKey(bone->m_uiKeyCount++);
+				target.fTime = key->GetTime();
+				target.uiTranslate = 0;
+				if (bone->IsTranslateAnimating())
+				{
+					target.uiTranslate = static_cast<unsigned short>(nextT);
+					skeleton->m_oLibrary.GetT(nextT++)->Set(key->GetTranslation());
+				}
+				target.uiQuaternion = static_cast<unsigned short>(nextQ);
+				skeleton->m_oLibrary.GetQ(nextQ++)->Set(key->GetRotation());
+				sequence->m_fLength = std::max(sequence->m_fLength, target.fTime);
+			}
+			boneMemory += sizeof(TSkeletonSequenceBone) + bone->m_uiKeyCount * sizeof(TAnimationTQKey);
+		}
+		// Two bones with the same name: the second one has no keys.
+		if (std::count(sequence->GetBones(), sequence->GetBones() + numBones, nullptr) != 0)
+		{
+			skeleton->Delete();
+			library->Delete();
+			return nullptr;
+		}
+	}
+	return skeleton;
 }
 
 void TSkeleton::Delete()

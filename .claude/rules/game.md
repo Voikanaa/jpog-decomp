@@ -27,18 +27,18 @@ paths:
   movements, and the pointer doubles those over 6. The keyboard sends its virtual stick on every
   update, also at rest.
 - Of the main menu's buttons only Quit does something, without asking first.
-- `src/toshi/render/` (`toshi_render`): in progress, part by part (#88); jpog.exe still uses the original
-  DLL. Done: resources, material and keyframe libraries, `TRenderContext`, `TRenderInterface`, the
-  scene graph (`TScene`, `TSceneObject.h`), models and animation (`TModel`, `TSkeleton`, `TGFXFileObject`).
-  Left: `TDImp`/`TDBase` (with `TSkeleton::Create(TDImp*, ...)`) and the drop-in DLL.
+- `src/toshi/render/` (`toshi_render`): all of TRenderInterface.dll (#88): resources, material and keyframe
+  libraries, `TRenderContext`, `TRenderInterface`, the scene graph (`TScene`, `TSceneObject.h`), models and
+  animation (`TModel`, `TSkeleton`, `TGFXFileObject`), and the import of the studio's model files (`TDImp`,
+  `TDBase`; unused by the game).
 - Declarations only: `src/toshi/renderd3d/`, `gui/`, `terrain/`,
   `src/pguicore/` and `src/pguirenderer/`. They must match the original signatures and vtable order.
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`
   (`tools/make_import_lib.py`, `cmake/OriginalModules.cmake`, `jpog_original_module(Name)`).
   Configuring copies `original_game/` to `game_run/` if that is missing; each build installs
   `jpog.exe` there, and it must run there. Crashes write `game_run/jpog_crash.log`.
-- L2 (the main menu) is reached, on **our** kernel, PPropertyParser, TApplication, TInputInterface
-  and TInputDXInterface DLLs.
+- L2 (the main menu) is reached, on **our** kernel, PPropertyParser, TApplication, TInputInterface,
+  TInputDXInterface and TRenderInterface DLLs.
 - The engine cannot delete its renderer (teardown frees the display texture before `DestroyDisplay`
   uses it, #20): `AApplication` keeps it alive until process exit; fix this in our own
   `TRenderD3DInterface`.

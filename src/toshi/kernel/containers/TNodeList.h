@@ -36,15 +36,7 @@ public:
 	};
 
 	TNodeList() = default;
-	~TNodeList()
-	{
-		while (Begin() != End())
-		{
-			T* node = Begin();
-			Remove(node);
-			delete node;
-		}
-	}
+	~TNodeList() { DeleteAll(); }
 	TNodeList(const TNodeList&) = delete;
 	TNodeList& operator=(const TNodeList&) = delete;
 
@@ -74,6 +66,16 @@ public:
 		last->m_pNext = object;
 		m_oRoot.m_pPrev = object;
 		++m_iCount;
+	}
+
+	void DeleteAll()
+	{
+		while (Begin() != End())
+		{
+			T* node = Begin();
+			Remove(node);
+			delete node;
+		}
 	}
 
 	// The original does not check that the node is in this list.

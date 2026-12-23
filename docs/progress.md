@@ -12,7 +12,7 @@ an x86 build); do not edit it by hand.
 | TApplication | 16 | 0 | 16 | 100.0% |
 | TInputInterface | 93 | 0 | 93 | 100.0% |
 | TInputDXInterface | 96 | 0 | 96 | 100.0% |
-| TRenderInterface | 1048 | 1 | 879 | 84.0% |
+| TRenderInterface | 1048 | 1 | 1047 | 100.0% |
 | TRenderD3DInterface | 310 | 0 | 0 | 0.0% |
 | TTerrainInterface | 203 | 0 | 0 | 0.0% |
 | PPropertyParser | 245 | 0 | 245 | 100.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 0 | 0.0% |
 | TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **2933** | **14.4%** |
+| **Total** | **20452** | **38** | **3101** | **15.2%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,11 +39,18 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: `TRenderInterface.dll` (#88): the drop-in DLL. `jpog.exe` plays the intro and shows the main menu on
+  it, together with the original Direct3D renderer and shaders. The menu draws no models, so the scene and
+  model code has only been compared in tests so far.
+- 2026-12-24: `TRenderInterface.dll` (#88): the import classes `TDImp` and `TDBase`, so all its functions are
+  reimplemented. They read the files of the studio's model exporter, which don't come with the game. The original
+  and ours read 400 random files alike and build the same skeletons from them; the format is in
+  `docs/formats/`. Findings: `TSkeleton::Create` writes past the end of its memory for large alignments, and
+  `ComputeBoneBox` only sees the last vertex of each bone.
 - 2026-12-24: `TRenderInterface.dll` (#88): models and animation: `TSkeleton`, `TSkeletonInstance`,
   `TAnimation`, `TModel` and the `TGFXFileObject`s that draw them. All 358 models with the usual layout load
   as in the original, and with random animations, cameras and fades every pose, level of detail and transparency
-  is the same bit for bit. The skeleton part of `.tmd` is described in `docs/formats/`. Only the import
-  classes `TDImp` and `TDBase` and the drop-in DLL are left.
+  is the same bit for bit. The skeleton part of `.tmd` is described in `docs/formats/`.
 - 2026-12-24: `TRenderInterface.dll` (#88): the scene graph: `TScene`, `TViewport`, `TCameraObject` and the
   scene nodes. 150 random scenes, with cameras, lights and nested transforms, are rendered by the original
   and by ours with the same matrices, bit for bit. Finding: `TTerrainObject` draws nothing; it computes the
