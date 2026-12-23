@@ -143,7 +143,8 @@ src/
   toshi/input/       TInputInterface.dll
   toshi/inputdx/     TInputDXInterface.dll (DirectInput, x86 build only)
   toshi/application/ TApplication.dll
-  toshi/…            the other engine DLLs: render in progress, declarations of renderd3d, gui, terrain
+  toshi/render/      TRenderInterface.dll (resources, scenes, models, animation)
+  toshi/…            declarations of the other engine DLLs: renderd3d, gui, terrain
   ppropertyparser/   PPropertyParser.dll
   pguicore/, pguirenderer/   declarations of PGUICore.dll and PGUIRenderer.dll
   game/              jpog.exe: startup, intro, main menu, video, sound, options
