@@ -39,6 +39,8 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-23: The portable `jpog` opens the game's data: it asks once where the game is installed,
+  points the kernel's `local` file system there and reads the 904 settings of `Data/Constant.ini`.
 - 2026-10-23: Game (#21): `ARootTask` now builds the original subsystem task tree. Allocated in the
   constructor's order (camera and GUI under Update3, animation, input handler and vibration
   manager under Input, root state controller, mission controller, sound, particle system) and

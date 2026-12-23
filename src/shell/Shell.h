@@ -17,6 +17,8 @@ struct Options
 	std::string renderer;
 	// PNG file for a screenshot of the last frames (with `frames`).
 	std::string screenshot;
+	// The installed game. Empty: the folder chosen earlier, or else ask (not with `smoke` or `frames`).
+	std::string data;
 };
 
 // Runs the portable shell: an SDL3 window rendered with bgfx, the Dear ImGui developer menu (F1),
