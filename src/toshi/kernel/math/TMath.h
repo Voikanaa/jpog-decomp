@@ -24,7 +24,7 @@ public:
 	TMath& operator=(const TMath& other);
 
 	// Exported data, as in the original (not constexpr, so other modules can import them).
-	static const float PI;
+	TIMPORT_DATA static const float PI;
 	static const float HALF_PI;
 	static const float TWO_PI;
 	static const float ONEOVER_PI;

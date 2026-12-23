@@ -101,13 +101,13 @@ public:
 	static float TSTDCALL Distance(const TVector4& a, const TVector4& b);
 	static float TSTDCALL DistanceSq(const TVector4& a, const TVector4& b);
 
-	static const TVector4 VEC_ZERO;
-	static const TVector4 VEC_POSX;
-	static const TVector4 VEC_POSY;
-	static const TVector4 VEC_POSZ;
-	static const TVector4 VEC_NEGX;
-	static const TVector4 VEC_NEGY;
-	static const TVector4 VEC_NEGZ;
+	TIMPORT_DATA static const TVector4 VEC_ZERO;
+	TIMPORT_DATA static const TVector4 VEC_POSX;
+	TIMPORT_DATA static const TVector4 VEC_POSY;
+	TIMPORT_DATA static const TVector4 VEC_POSZ;
+	TIMPORT_DATA static const TVector4 VEC_NEGX;
+	TIMPORT_DATA static const TVector4 VEC_NEGY;
+	TIMPORT_DATA static const TVector4 VEC_NEGZ;
 
 	float x;
 	float y;

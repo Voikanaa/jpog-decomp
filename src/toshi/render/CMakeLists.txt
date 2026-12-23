@@ -1,5 +1,5 @@
-# TRenderInterface.dll reimplementation (issue #88), in parts; the drop-in DLL comes when it is complete.
-add_library(toshi_render STATIC
+# TRenderInterface.dll reimplementation (issue #88).
+set(toshi_render_sources
   DefineClass.h
   SceneChildren.h
   TAtmosphere.cpp
@@ -59,4 +59,10 @@ add_library(toshi_render STATIC
   TViewport.cpp
   TViewport.h
 )
+add_library(toshi_render STATIC ${toshi_render_sources})
 target_link_libraries(toshi_render PUBLIC toshi_kernel)
+
+if(JPOG_X86)
+  jpog_drop_in_dll(TRenderInterface toshi_render_dll SOURCES ${toshi_render_sources} LIBRARIES jpog_platform)
+  target_compile_definitions(toshi_render_dll PRIVATE JPOG_BUILD_TRENDERINTERFACE)
+endif()

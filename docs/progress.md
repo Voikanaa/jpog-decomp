@@ -39,11 +39,14 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: `TRenderInterface.dll` (#88): the drop-in DLL. `jpog.exe` plays the intro and shows the main menu on
+  it, together with the original Direct3D renderer and shaders. The menu draws no models, so the scene and
+  model code has only been compared in tests so far.
 - 2026-12-24: `TRenderInterface.dll` (#88): the import classes `TDImp` and `TDBase`, so all its functions are
   reimplemented. They read the files of the studio's model exporter, which don't come with the game. The original
   and ours read 400 random files alike and build the same skeletons from them; the format is in
   `docs/formats/`. Findings: `TSkeleton::Create` writes past the end of its memory for large alignments, and
-  `ComputeBoneBox` only sees the last vertex of each bone. Only the drop-in DLL is left.
+  `ComputeBoneBox` only sees the last vertex of each bone.
 - 2026-12-24: `TRenderInterface.dll` (#88): models and animation: `TSkeleton`, `TSkeletonInstance`,
   `TAnimation`, `TModel` and the `TGFXFileObject`s that draw them. All 358 models with the usual layout load
   as in the original, and with random animations, cameras and fades every pose, level of detail and transparency
