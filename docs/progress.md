@@ -12,7 +12,7 @@ an x86 build); do not edit it by hand.
 | TApplication | 16 | 0 | 16 | 100.0% |
 | TInputInterface | 93 | 0 | 93 | 100.0% |
 | TInputDXInterface | 96 | 0 | 96 | 100.0% |
-| TRenderInterface | 1048 | 1 | 482 | 46.0% |
+| TRenderInterface | 1048 | 1 | 704 | 67.2% |
 | TRenderD3DInterface | 310 | 0 | 0 | 0.0% |
 | TTerrainInterface | 203 | 0 | 0 | 0.0% |
 | PPropertyParser | 245 | 0 | 245 | 100.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 0 | 0.0% |
 | TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **2536** | **12.4%** |
+| **Total** | **20452** | **38** | **2758** | **13.5%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,10 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: `TRenderInterface.dll` (#88): the scene graph: `TScene`, `TViewport`, `TCameraObject` and the
+  scene nodes. 150 random scenes, with cameras, lights and nested transforms, are rendered by the original
+  and by ours with the same matrices, bit for bit. Finding: `TTerrainObject` draws nothing; it computes the
+  camera's frustum and then doesn't use it.
 - 2026-12-23: `TRenderInterface.dll` (#88): `TRenderContext`, `TSun`, `TAtmosphere` and the keyframe
   libraries, which match the original bit for bit (all 12 `.tkl` files load the same). Then the rest of
   `TRenderInterface` itself, and the material libraries: with the same fake shaders, the original and ours

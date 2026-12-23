@@ -1,8 +1,11 @@
 # TRenderInterface.dll reimplementation (issue #88), in parts; the drop-in DLL comes when it is complete.
 add_library(toshi_render STATIC
   DefineClass.h
+  SceneChildren.h
   TAtmosphere.cpp
   TAtmosphere.h
+  TCameraObject.cpp
+  TCameraObject.h
   TDebugText.cpp
   TDebugText.h
   TIndexPoolResource.cpp
@@ -28,6 +31,10 @@ add_library(toshi_render STATIC
   TResource.h
   TResourceNameMap.cpp
   TResourceNameMap.h
+  TScene.cpp
+  TScene.h
+  TSceneObject.cpp
+  TSceneObject.h
   TShader.cpp
   TSun.cpp
   TSun.h
@@ -35,5 +42,7 @@ add_library(toshi_render STATIC
   TTextureResource.h
   TVertexPoolResource.cpp
   TVertexPoolResource.h
+  TViewport.cpp
+  TViewport.h
 )
 target_link_libraries(toshi_render PUBLIC toshi_kernel)

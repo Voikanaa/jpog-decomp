@@ -53,6 +53,7 @@ add_executable(jpog_tests
   render/TRenderInterfaceTests.cpp
   render/TRenderResourceTests.cpp
   render/TResourceTests.cpp
+  render/TSceneTests.cpp
   render/TSunTests.cpp
 )
 if(JPOG_X86)

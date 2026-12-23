@@ -40,6 +40,7 @@ class TGenericListener : public TGenericPriList::TNode
 public:
 	using Callback = bool(TSTDCALL*)(void* receiver, void* owner, void* event);
 
+	TGenericListener(const TGenericListener& other) = default;
 	TGenericListener& operator=(const TGenericListener& other);
 
 protected:

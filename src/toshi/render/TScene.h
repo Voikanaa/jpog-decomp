@@ -2,78 +2,78 @@
 
 #include "common/abi.h"
 #include "common/layout.h"
-#include "toshi/render/TResource.h"
+#include "toshi/kernel/containers/TStack.h"
+#include "toshi/kernel/math/TMatrix44.h"
+#include "toshi/kernel/math/TVector4.h"
+#include "toshi/render/TCameraObject.h"
+#include "toshi/render/TSceneObject.h"
+#include "toshi/render/TViewport.h"
 
-// The scene graph (TRenderInterface.dll): a scene renders its viewports, and whoever draws in a
-// viewport listens to its emitters. Declarations only; the engine creates the objects
-// (TRenderInterface::CreateResource, TScene::CreateViewport), never we.
 namespace Toshi
 {
 
-class TMatrix44;
-class TScene;
-
-// A resource that takes part in a scene's update and render.
-class TSceneObject : public TResource
-{
-public:
-	TClass& GetClass() const override;
-	virtual bool Update(TScene& scene);
-	virtual bool Render(TScene& scene);
-	virtual bool Recurse(TScene& scene);
-	virtual void GetLocalMatrix(TMatrix44& matrix);
-
-private:
-	unsigned int m_uiFlags; // +0x30
-};
-
-JPOG_ASSERT_SIZE(TSceneObject, 0x34);
-
-// The part of the display a scene is drawn to, in pixels.
-class TViewport : public TSceneObject
-{
-public:
-	TClass& GetClass() const override;
-	bool Update(TScene& scene) override;
-	bool Render(TScene& scene) override;
-	virtual bool Create(bool defaultHandlers);
-	using TResource::Create;
-
-	// The setters return the old value.
-	float SetX(float x);
-	float SetY(float y);
-	float SetWidth(float width);
-	float SetHeight(float height);
-	float SetMinZ(float z);
-	float SetMaxZ(float z);
-	void SetBackgroundColour(unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha);
-	bool AllowBackgroundClear(bool allow);
-	bool AllowDepthClear(bool allow);
-
-private:
-	unsigned char m_aUnknown34[0x7C];
-};
-
-JPOG_ASSERT_SIZE(TViewport, 0xB0);
-
+// The root of a scene graph (TRenderInterface.dll). Rendering it renders its viewports; each viewport's
+// camera then renders the scene's objects.
 class TScene : public TResource
 {
-public:
-	TClass& GetClass() const override;
-	bool Create() override;
+	friend class TSceneObject;
 
+	JPOG_DECLARE_SCENE_CLASS()
+
+	enum DEFCAMERA : int // our names, after the cameras' own
+	{
+		DEFCAMERA_LEFT,
+		DEFCAMERA_RIGHT,
+		DEFCAMERA_TOP,
+		DEFCAMERA_BOTTOM,
+		DEFCAMERA_USER,
+		NUM_DEFCAMERAS,
+	};
+
+	TScene();
+	~TScene() override;
+
+	bool Create() override;
+	// A null parent means the scene itself.
+	TCameraObject* CreateCamera(const char* name, TResource* parent);
 	// A null parent means the scene's own viewport list.
 	TViewport* CreateViewport(const char* name, TResource* parent, bool defaultHandlers);
+
 	// Update and Render only do something between Begin and End.
 	bool Begin();
 	bool Update(float deltaTime);
 	bool Render();
 	bool End();
+	bool RenderScene(); // the objects, with the current render context
+	bool Recurse(float unused);
 
-	TIMPORT_DATA static TClass m_sClass;
+	float GetDeltaTime() const;
+	float GetAbsoluteTime() const; // the sum of all delta times
+	unsigned int GetSceneStamp();  // counts the calls of Begin
+
+	TNullSceneResource* GetViewportRoot();
+	TCameraObject* GetDefaultCamera(DEFCAMERA camera);
+	TCameraObject* GetCurrentCamera(); // the one that is being rendered
+	void SetCurrentCamera(TCameraObject* camera);
+	TStack<TMatrix44, 20>& GetRenderMatrixStack(); // model-view matrices
+
+	const TVector4& GetAmbientColour() const;
+	void GetAmbientColour(TVector4& colour) const;
+	void SetAmbientColour(const TVector4& colour);
+	void SetAmbientColour(float red, float green, float blue);
 
 private:
-	unsigned char m_aUnknown30[0x550];
+	unsigned int m_uiOtherResources; // counted by TSceneObject::Recurse
+	unsigned int m_aUnknown34[3];
+	bool m_bInScene;
+	unsigned int m_uiSceneStamp;
+	float m_fDeltaTime;
+	float m_fAbsoluteTime;
+	TStack<TMatrix44, 20> m_oRenderMatrixStack;
+	TNullSceneResource* m_pViewportRoot;
+	TCameraObject* m_apDefaultCameras[NUM_DEFCAMERAS];
+	TCameraObject* m_pCurrentCamera;
+	TVector4 m_oAmbientColour;
 };
 
 JPOG_ASSERT_SIZE(TScene, 0x580);
