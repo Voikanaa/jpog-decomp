@@ -29,7 +29,7 @@ class TSpriteShader;
 //
 // So far the interface with `main.gui`, its factories and contexts, the screen and the two scenes
 // that draw it, with the picture or movie of the game's current state behind it. Not yet (issue
-// #53): input, the pop-up menus and the HUD. The layout is not the original's.
+// #53): the pop-up menus and the HUD. The layout is not the original's.
 class AGUISystem : public Toshi::TTask
 {
 public:
@@ -56,6 +56,9 @@ public:
 	// Show and hide a dialog of the current state.
 	void AddDialog(Toshi::TGUIWidget* dialog);
 	void RemoveDialog(Toshi::TGUIWidget* dialog);
+
+	// Passes an event to the current state and the screen; false if neither used it.
+	bool NotifyInputEvent(Toshi::TInputInterface::InputEvent* event);
 
 	// Reads the GUI's definitions and its material library.
 	void LoadMain();

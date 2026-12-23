@@ -103,6 +103,13 @@ void AMusicManager::PlayTrack(int track, float fadeLength)
 		FadeOut(fadeLength);
 }
 
+void AMusicManager::StopAllMusic()
+{
+	CloseStream();
+	m_eMode = Mode::Stopped;
+	m_iNext = NO_TRACK;
+}
+
 void AMusicManager::SetMasterVolume(float volume)
 {
 	m_fMasterVolume = volume;

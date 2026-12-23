@@ -12,6 +12,11 @@ TClass& ARootState::GetClass() const
 	return m_sClass;
 }
 
+bool ARootState::ProcessInput(const TInputInterface::InputEvent*)
+{
+	return false;
+}
+
 bool ARootState::OnUpdate(float)
 {
 	return true;

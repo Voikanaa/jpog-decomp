@@ -2,15 +2,18 @@
 
 #include "common/abi.h"
 #include "game/AGUIGameHUD.h"
+#include "toshi/input/TInputInterface.h"
 #include "toshi/kernel/TObject.h"
 
 // A state of the game, such as the main menu (SimJP.exe). The states form a stack: each has at
-// most one child, and the last one is the current state. Not yet: input (#82).
+// most one child, and the last one is the current state. Not yet: the commands of the keys (#82).
 class ARootState : public Toshi::TObject
 {
 public:
 	Toshi::TClass& GetClass() const override;
 
+	// Whether the state used the event; if not, the GUI gets it.
+	virtual bool ProcessInput(const Toshi::TInputInterface::InputEvent* event);
 	virtual bool OnUpdate(float deltaTime);
 	// When the state joins and leaves the stack.
 	virtual void OnInsertion();

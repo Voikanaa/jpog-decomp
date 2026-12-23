@@ -42,7 +42,7 @@ Linux and macOS that plays the original game data unchanged.**
   method names, signatures and virtual method order. Our code exports the same mangled names, so
   it drops straight into the original game.
 - **Running from day one.** Our own `jpog.exe` already plays the intro and shows the main menu, with
-  video, music and sound, on our Toshi kernel and `PPropertyParser.dll`. The rest of the original
+  video, sound, mouse and keyboard, on our Toshi kernel and `PPropertyParser.dll`. The rest of the original
   engine DLLs are still in place.
 - **Built to outlive the original.** Portable code rules from the start (no 32-bit pointer
   assumptions, explicit file parsing, UTF-16 strings, case-insensitive paths), so the same source

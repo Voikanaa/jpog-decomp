@@ -47,6 +47,11 @@ ARootState& ARootStateController::GetCurrentGameState()
 	return *m_pBaseState->GetCurrent();
 }
 
+bool ARootStateController::ProcessInput(const TInputInterface::InputEvent* event)
+{
+	return GetCurrentGameState().ProcessInput(event);
+}
+
 TObject* TSTDCALL ARootStateController::CreateObject()
 {
 	return new ARootStateController();

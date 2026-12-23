@@ -17,6 +17,7 @@ class TGUIFontFactory;
 class TGUIScreen;
 class TGUISoundFactory;
 class TGUITextureFactory;
+class TGUITextureSection;
 class TGUIWidget;
 class TKernelInterface;
 class TPCString;
@@ -41,6 +42,7 @@ public:
 	void AddScreenInstance(TGUIScreen* screen);
 	// The dialogs of the `.gui` files, by name.
 	TGUIWidget* FindTopLevelInstance(const TPCString& name, unsigned int skus) const;
+	TGUITextureSection* FindTextureSection(const TPCString& name) const;
 	void SetKernelInterface(TKernelInterface* kernel);
 	void SetTextureFactory(TGUITextureFactory* factory);
 	void SetFontFactory(TGUIFontFactory* factory);

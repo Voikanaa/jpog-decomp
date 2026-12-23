@@ -1,12 +1,13 @@
 #pragma once
 
 #include "common/abi.h"
+#include "toshi/input/TInputInterface.h"
 #include "toshi/kernel/TScheduler.h"
 
 class ARootState;
 
 // Runs the game's states (SimJP.exe), a task under ARootTask: updates the current one. Not yet:
-// input (#82), the transition sound and the toolbar.
+// the commands of the keys (#82), the transition sound and the toolbar.
 class ARootStateController : public Toshi::TTask
 {
 public:
@@ -15,6 +16,7 @@ public:
 	// Puts `state` on top of the current one.
 	void TransferControl(ARootState* state);
 	ARootState& GetCurrentGameState();
+	bool ProcessInput(const Toshi::TInputInterface::InputEvent* event);
 
 	static Toshi::TClass m_sClass;
 
