@@ -39,6 +39,11 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-23: Game (#21): `ARootTask` loads the material libraries (0x47B780): 26 names, reference
+  counted, with the `.tml` chosen by model quality (`_lo`, `_md`, `_hi`) and texture depth ("16").
+  Startup loads `misc` and `fences` through the original renderer; `particles` only counts its
+  reference, as in the original. Not yet: key frame libraries (no animation system) and resolving
+  the GUI's materials (#53).
 - 2026-10-23: Game (#21): `ARootTask` now builds the original subsystem task tree. Allocated in the
   constructor's order (camera and GUI under Update3, animation, input handler and vibration
   manager under Input, root state controller, mission controller, sound, particle system) and

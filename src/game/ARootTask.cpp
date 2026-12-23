@@ -4,6 +4,7 @@
 #include "game/AConstants.h"
 #include "game/ADummyTask.h"
 #include "game/AFadeDist.h"
+#include "game/AMaterialLibraryFiles.h"
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
 #include "game/AParticleSystem.h"
@@ -11,6 +12,7 @@
 #include "game/ASystemTasks.h"
 #include "game/AWeatherManager.h"
 #include "toshi/kernel/TKernelInterface.h"
+#include "toshi/kernel/file/TFile.h"
 #include "toshi/kernel/strings/TCString.h"
 #include "toshi/render/TMaterialLibraryManager.h"
 #include "toshi/render/TResource.h"
@@ -93,7 +95,9 @@ bool ARootTask::OnCreate()
 	CreateMissionController();
 	CreateSoundSystem();
 	CreateCameraManager();
-	// TODO(#21): the material libraries (7, 11 and 8) load here.
+	LoadMaterialLibrary(7);
+	LoadMaterialLibrary(11);
+	LoadMaterialLibrary(8);
 	m_pParticleSystem->Create();
 	// The original then creates the tac map textures and the terrain shader, saves the options,
 	// creates the movie player and applies the options.
@@ -287,6 +291,78 @@ void TSTDCALL ARootTask::SetSkySettings(int segments, int slices, float height)
 	sm_iSkySegs = segments;
 	sm_iSkySlices = slices;
 	sm_fSkyHeight = height;
+}
+
+namespace
+{
+
+// Quirk kept from the original: a path is probed by opening it.
+bool MaterialLibraryExists(const char* path)
+{
+	TFile* file = TFile::Create(TCString(path), 1);
+	if (file == nullptr)
+		return false;
+	TFile::Destroy(file);
+	return true;
+}
+
+} // namespace
+
+void ARootTask::LoadMaterialLibrary(int library)
+{
+	AOptionLogic logic;
+	int screenDepth = 0; // unset in the original if the option is missing
+	GetOptions()->GetOption("ScreenDepth", screenDepth);
+	AOptionLogic::LMH textureQuality;
+	logic.GetOption(AOptionLogic::OPTION_TEXTUREQUALITY, textureQuality);
+	const bool use16 = !TRenderInterface::GetInterface()->Supports32BitTextures() || screenDepth == 16 ||
+	                   textureQuality != AOptionLogic::LMH_HIGH;
+
+	MaterialLibrary& entry = m_aMaterialLibraries[library];
+	if (++entry.iRefCount != 1)
+		return;
+	// TODO(#21): the original first calls AAnimationSystem::LoadKeyFrameLibrary(library)
+	// (vtable +0xD4) on the animation system, still a placeholder.
+	if (!AMaterialLibraryFiles::IsManaged(library))
+		return;
+
+	int modelQuality = 0;
+	if (!GetOptions()->GetOption("ModelQuality", modelQuality))
+		modelQuality = -1;
+	const TCString path = AMaterialLibraryFiles::Choose(library, modelQuality, use16, MaterialLibraryExists);
+	entry.uiHandle =
+	    TRenderInterface::GetInterface()->GetMaterialLibraryManager()->LoadMaterialLibrary(path.GetString(0));
+	// TODO(#53): for the GUI's libraries (0-6) the original then calls ResolveMaterials on the GUI
+	// system's texture factory (AGUISystem +0xA8).
+}
+
+void ARootTask::UnloadMaterialLibrary(int library)
+{
+	MaterialLibrary& entry = m_aMaterialLibraries[library];
+	if (entry.iRefCount <= 0 || --entry.iRefCount != 0)
+		return;
+	// TODO(#21): the original calls AAnimationSystem::UnLoadKeyFrameLibrary(library) (vtable +0xD8)
+	// here when there is an animation system.
+	if (!AMaterialLibraryFiles::IsManaged(library))
+		return;
+	TRenderInterface::GetInterface()->GetMaterialLibraryManager()->UnloadMaterialLibrary(entry.uiHandle);
+	entry.uiHandle = 0xFFFFFFFFu;
+	// TODO(#53): ResolveMaterials for libraries 0-6, as in LoadMaterialLibrary.
+}
+
+bool ARootTask::IsLoadedMaterialLibrary(int library)
+{
+	return m_aMaterialLibraries[library].iRefCount > 0;
+}
+
+int ARootTask::FindMaterialLibrary(const char* name)
+{
+	return AMaterialLibraryFiles::Find(name);
+}
+
+const char* ARootTask::GetMaterialLibraryName(int library)
+{
+	return AMaterialLibraryFiles::GetName(library);
 }
 
 bool ARootTask::OnUpdate(float)
