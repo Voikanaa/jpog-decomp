@@ -33,9 +33,12 @@ paths:
   `TDBase`; unused by the game).
 - `src/toshi/lineshader/`: TLineShaderD3D.dll (#93), portable. The shader DLLs are in `Shaders/D3D/`
   (`FOLDER` in `jpog_drop_in_dll`); `Setup/Shaders/` has other builds with asserts, not the reference.
-- `src/toshi/renderd3d/`: TRenderD3DInterface.dll (#94), x86 only, in parts (order table, context and buffers so far); `jpog.exe` still runs on the
-  original. `Direct3D8.h` declares the device ourselves (the SDK has no d3d8.h). Tests compare the calls logged by
-  `tests/renderd3d/FakeDevice.h`; call our virtuals non-virtually there, the fake renderer has its own vtable.
+- `src/toshi/renderd3d/`: TRenderD3DInterface.dll (#94), x86 only, in parts (order table, context, buffers
+  and textures so far); `jpog.exe` still runs on the original. `Direct3D8.h` declares the device ourselves (the
+  SDK has no d3d8.h). Tests compare the calls logged by `tests/renderd3d/FakeDevice.h`; call our virtuals
+  non-virtually there, the fake renderer has its own vtable. Pictures (DDS, TGA) are read by the portable
+  `src/toshi/render/ImageFile`, which replaces D3DX: its mipmaps equal D3DX's byte for byte, except those of
+  compressed files without any, which stay uncompressed.
 - Declarations only: `src/toshi/gui/`, `terrain/`,
   `src/pguicore/` and `src/pguirenderer/`. They must match the original signatures and vtable order.
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`

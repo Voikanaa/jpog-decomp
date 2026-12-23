@@ -287,7 +287,12 @@ public:
 	void DestroyCapture(Toshi::TRenderCapture*) override {}
 	Toshi::TModel* CreateModel(const char*, bool) override { return nullptr; }
 
-	using TRenderInterface::CreateSystemResources;
+	auto CreateSystemResources()
+	{
+		// The class registered last is the one found, so this hides the real one of the Direct3D renderer.
+		static FakeClass<FakeTextureFactory> s_oLast("TTextureFactoryHAL", Toshi::TTextureFactory::m_sClass);
+		return TRenderInterface::CreateSystemResources();
+	}
 	using TRenderInterface::DestroyShaders;
 	using TRenderInterface::DestroySystemResources;
 };

@@ -15,7 +15,7 @@ paths:
 
 - Presets: `x86-debug`, `x64-debug`, `x64-release`, `linux-debug`/`-release`/`-asan`,
   `macos-debug`/`-release` → `build/<preset>/`. `tools/build.py` finds VS via vswhere (`tools/msvc.py`)
-  and runs CMake + Ninja + ctest; `build.bat` wraps it.
+  and runs CMake + Ninja + ctest on all cores; `build.bat` wraps it. Different presets can build at the same time.
 - `ci.yml` builds every preset with `JPOG_WERROR=ON`. Changes to files on its skip list (docs, analysis
   scripts, lint config, other workflows) skip the builds, but its `CI` gate job still reports: when a
   build, test or `coverage.py` starts reading such a file, take it off the list. Pull requests skip

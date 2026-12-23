@@ -10,7 +10,8 @@ add_library(toshi_renderd3d STATIC
   TRenderContextD3D.h
   TRenderD3DInterface.cpp
   TRenderD3DInterface.h
-  TRenderD3DResources.h
+  TTextureResourceHAL.cpp
+  TTextureResourceHAL.h
   TVertexBlockResource.cpp
   TVertexBlockResource.h
 )

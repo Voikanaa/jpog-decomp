@@ -1,6 +1,8 @@
 # TRenderInterface.dll reimplementation (issue #88).
 set(toshi_render_sources
   DefineClass.h
+  ImageFile.cpp
+  ImageFile.h
   SceneChildren.h
   TAtmosphere.cpp
   TAtmosphere.h

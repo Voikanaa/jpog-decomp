@@ -46,6 +46,7 @@ add_executable(jpog_tests
   ppropertyparser/PPropertyWriterTests.cpp
   render/FakeRenderer.h
   render/GameFiles.h
+  render/ImageFileTests.cpp
   render/OriginalRender.h
   render/SceneFixtures.h
   render/TDImpTests.cpp
@@ -62,7 +63,8 @@ add_executable(jpog_tests
 )
 if(JPOG_X86)
   target_sources(jpog_tests PRIVATE input/TInputDXInterfaceTests.cpp renderd3d/BlockResourceTests.cpp renderd3d/D3DRenderer.h
-    renderd3d/FakeDevice.h renderd3d/TOrderTableTests.cpp renderd3d/TRenderContextD3DTests.cpp)
+    renderd3d/FakeDevice.h renderd3d/TOrderTableTests.cpp renderd3d/TRenderContextD3DTests.cpp
+    renderd3d/TTextureResourceHALTests.cpp)
   target_link_libraries(jpog_tests PRIVATE toshi_inputdx toshi_renderd3d)
 else()
   target_sources(jpog_tests PRIVATE shell/GameDataTests.cpp ../src/shell/GameData.cpp)
@@ -79,6 +81,15 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   target_compile_options(jpog_tests PRIVATE "-Wno-#warnings")
 endif()
 
-add_test(NAME jpog_tests COMMAND jpog_tests)
-# Leaks the original has on purpose (linux-asan); ignored by other builds.
-set_tests_properties(jpog_tests PROPERTIES ENVIRONMENT "LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/lsan.supp")
+# One CTest test for each file, so that they run in parallel. Each build has its own folder for temporary files.
+set(test_temp ${CMAKE_CURRENT_BINARY_DIR}/temp)
+file(MAKE_DIRECTORY ${test_temp})
+get_target_property(test_sources jpog_tests SOURCES)
+list(FILTER test_sources INCLUDE REGEX "Tests\\.cpp$")
+foreach(source ${test_sources})
+  string(REPLACE "/" "?" pattern ${source}) # "?" is any character: Windows has backslashes there
+  add_test(NAME ${source} COMMAND jpog_tests "--source-file=*?${pattern}")
+  # Leaks the original has on purpose (linux-asan); ignored by other builds.
+  set_tests_properties(${source} PROPERTIES ENVIRONMENT
+    "TMP=${test_temp};TEMP=${test_temp};TMPDIR=${test_temp};LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/lsan.supp")
+endforeach()

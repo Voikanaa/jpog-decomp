@@ -4,9 +4,12 @@
 // can be compared call by call. Methods nothing uses yet fail and log their name.
 
 #include "render/FakeRenderer.h"
+#include "toshi/render/ImageFile.h"
 #include "toshi/renderd3d/Direct3D8.h"
 
 #include <cstdio>
+#include <cstring>
+#include <d3d9caps.h>
 #include <string>
 #include <type_traits>
 #include <vector>
@@ -14,7 +17,7 @@
 namespace jpog::test
 {
 
-inline std::string Bytes(const void* data, std::size_t size)
+inline std::string BytesText(const void* data, std::size_t size)
 {
 	std::string text;
 	for (std::size_t i = 0; i < size; ++i)
@@ -56,20 +59,19 @@ inline HRESULT Unexpected(const char* name)
 	return E_NOTIMPL;
 }
 
-// A vertex or index buffer with its number in the order of creation, logged with its contents when it is unlocked.
-template <class Interface> class FakeBuffer : public Interface
+// The methods all resources share.
+template <class Interface> class FakeResource : public Interface
 {
 public:
-	FakeBuffer(unsigned int number, UINT size) : m_uiNumber(number), m_aData(size) {}
-	virtual ~FakeBuffer() = default;
-
-	unsigned int GetNumber() const { return m_uiNumber; }
+	virtual ~FakeResource() = default;
 
 	HRESULT STDMETHODCALLTYPE QueryInterface(REFIID, void**) override { return Unexpected("QueryInterface"); }
-	ULONG STDMETHODCALLTYPE AddRef() override { return 1; }
+	ULONG STDMETHODCALLTYPE AddRef() override { return ++m_uiReferences; }
 	ULONG STDMETHODCALLTYPE Release() override
 	{
-		Log("Release", m_uiNumber);
+		if (--m_uiReferences != 0)
+			return m_uiReferences;
+		OnLastRelease();
 		delete this;
 		return 0;
 	}
@@ -80,6 +82,128 @@ public:
 	}
 	HRESULT STDMETHODCALLTYPE GetPrivateData(REFGUID, void*, DWORD*) override { return Unexpected("GetPrivateData"); }
 	HRESULT STDMETHODCALLTYPE FreePrivateData(REFGUID) override { return Unexpected("FreePrivateData"); }
+
+protected:
+	virtual void OnLastRelease() {}
+
+private:
+	ULONG m_uiReferences = 1;
+};
+
+// What Direct3D 8 tells about a surface.
+struct SurfaceDesc
+{
+	D3DFORMAT eFormat;
+	D3DRESOURCETYPE eType;
+	DWORD uiUsage;
+	D3DPOOL ePool;
+	UINT uiSize;
+	DWORD eMultiSample;
+	UINT uiWidth;
+	UINT uiHeight;
+};
+
+// One mipmap, with its rows further apart than necessary if `padding` isn't 0.
+class FakeSurface : public FakeResource<IDirect3DSurface8>
+{
+public:
+	FakeSurface(D3DFORMAT format, UINT width, UINT height, std::size_t padding)
+	    : m_oDesc{format, D3DRTYPE_SURFACE, 0, D3DPOOL_MANAGED, 0, 0, width, height},
+	      m_uiRowSize(GetRowSize(GetFormat(), width)), m_uiPitch(m_uiRowSize + padding),
+	      m_aData(m_uiPitch * GetNumRows(GetFormat(), height))
+	{
+	}
+
+	PixelFormat GetFormat() const { return static_cast<PixelFormat>(m_oDesc.eFormat); }
+	// Without the padding.
+	std::vector<BYTE> GetPixels() const
+	{
+		std::vector<BYTE> pixels;
+		for (std::size_t row = 0; row < m_aData.size(); row += m_uiPitch)
+			pixels.insert(pixels.end(), &m_aData[row], &m_aData[row] + m_uiRowSize);
+		return pixels;
+	}
+
+	HRESULT STDMETHODCALLTYPE GetContainer(REFIID, void**) override { return Unexpected("GetContainer"); }
+	HRESULT STDMETHODCALLTYPE GetDesc(void* desc) override
+	{
+		*static_cast<SurfaceDesc*>(desc) = m_oDesc;
+		return S_OK;
+	}
+	HRESULT STDMETHODCALLTYPE LockRect(D3DLOCKED_RECT* locked, const RECT* rect, DWORD) override
+	{
+		if (rect != nullptr && (rect->left != 0 || rect->top != 0))
+			return Unexpected("LockRect of a part");
+		locked->Pitch = static_cast<INT>(m_uiPitch);
+		locked->pBits = m_aData.data();
+		return S_OK;
+	}
+	HRESULT STDMETHODCALLTYPE UnlockRect() override { return S_OK; }
+
+private:
+	SurfaceDesc m_oDesc;
+	std::size_t m_uiRowSize;
+	std::size_t m_uiPitch;
+	std::vector<BYTE> m_aData;
+};
+
+class FakeD3DTexture : public FakeResource<IDirect3DTexture8>
+{
+public:
+	FakeD3DTexture(D3DFORMAT format, UINT width, UINT height, UINT levels, std::size_t padding)
+	{
+		if (levels == 0)
+			levels = 32; // all
+		for (UINT i = 0; i < levels; ++i)
+		{
+			m_apLevels.push_back(new FakeSurface(format, width, height, padding));
+			if (width == 1 && height == 1)
+				break;
+			width = width > 1 ? width / 2 : 1;
+			height = height > 1 ? height / 2 : 1;
+		}
+	}
+	~FakeD3DTexture() override
+	{
+		for (FakeSurface* level : m_apLevels)
+			level->Release();
+	}
+
+	const std::vector<FakeSurface*>& GetLevels() const { return m_apLevels; }
+
+	DWORD STDMETHODCALLTYPE SetPriority(DWORD) override { return 0; }
+	DWORD STDMETHODCALLTYPE GetPriority() override { return 0; }
+	void STDMETHODCALLTYPE PreLoad() override {}
+	DWORD STDMETHODCALLTYPE GetType() override { return D3DRTYPE_TEXTURE; }
+	DWORD STDMETHODCALLTYPE SetLOD(DWORD) override { return 0; }
+	DWORD STDMETHODCALLTYPE GetLOD() override { return 0; }
+	DWORD STDMETHODCALLTYPE GetLevelCount() override { return static_cast<DWORD>(m_apLevels.size()); }
+	HRESULT STDMETHODCALLTYPE GetLevelDesc(UINT level, void* desc) override { return m_apLevels[level]->GetDesc(desc); }
+	HRESULT STDMETHODCALLTYPE GetSurfaceLevel(UINT level, IDirect3DSurface8** surface) override
+	{
+		*surface = m_apLevels[level];
+		m_apLevels[level]->AddRef();
+		return S_OK;
+	}
+	HRESULT STDMETHODCALLTYPE LockRect(UINT level, D3DLOCKED_RECT* locked, const RECT* rect, DWORD flags) override
+	{
+		return m_apLevels[level]->LockRect(locked, rect, flags);
+	}
+	HRESULT STDMETHODCALLTYPE UnlockRect(UINT) override { return S_OK; }
+	HRESULT STDMETHODCALLTYPE AddDirtyRect(const RECT*) override { return S_OK; }
+
+private:
+	std::vector<FakeSurface*> m_apLevels;
+};
+
+// A vertex or index buffer with its number in the order of creation, logged with its contents when it is unlocked.
+template <class Interface> class FakeBuffer : public FakeResource<Interface>
+{
+public:
+	FakeBuffer(unsigned int number, UINT size) : m_uiNumber(number), m_aData(size) {}
+
+	unsigned int GetNumber() const { return m_uiNumber; }
+
 	DWORD STDMETHODCALLTYPE SetPriority(DWORD) override { return 0; }
 	DWORD STDMETHODCALLTYPE GetPriority() override { return 0; }
 	void STDMETHODCALLTYPE PreLoad() override {}
@@ -91,9 +215,12 @@ public:
 	}
 	HRESULT STDMETHODCALLTYPE Unlock() override
 	{
-		return Log("Unlock", m_uiNumber, Bytes(m_aData.data(), m_aData.size()));
+		return Log("Unlock", m_uiNumber, BytesText(m_aData.data(), m_aData.size()));
 	}
 	HRESULT STDMETHODCALLTYPE GetDesc(void*) override { return Unexpected("GetDesc"); }
+
+protected:
+	void OnLastRelease() override { Log("Release", m_uiNumber); }
 
 private:
 	unsigned int m_uiNumber;
@@ -103,14 +230,94 @@ private:
 using FakeVertexBuffer = FakeBuffer<IDirect3DVertexBuffer8>;
 using FakeIndexBuffer = FakeBuffer<IDirect3DIndexBuffer8>;
 
+// Direct3D itself: every texture format is supported except pixels of 3 bytes, as on real graphics cards.
+class FakeDirect3D : public IDirect3D8
+{
+public:
+	virtual ~FakeDirect3D() = default;
+
+	HRESULT STDMETHODCALLTYPE QueryInterface(REFIID, void**) override { return Unexpected("QueryInterface"); }
+	ULONG STDMETHODCALLTYPE AddRef() override { return 1; }
+	ULONG STDMETHODCALLTYPE Release() override { return 1; }
+	HRESULT STDMETHODCALLTYPE RegisterSoftwareDevice(void*) override { return Unexpected("RegisterSoftwareDevice"); }
+	UINT STDMETHODCALLTYPE GetAdapterCount() override { return 0; }
+	HRESULT STDMETHODCALLTYPE GetAdapterIdentifier(UINT, DWORD, void*) override
+	{
+		return Unexpected("GetAdapterIdentifier");
+	}
+	UINT STDMETHODCALLTYPE GetAdapterModeCount(UINT) override { return 0; }
+	HRESULT STDMETHODCALLTYPE EnumAdapterModes(UINT, UINT, D3DDISPLAYMODE*) override
+	{
+		return Unexpected("EnumAdapterModes");
+	}
+	HRESULT STDMETHODCALLTYPE GetAdapterDisplayMode(UINT, D3DDISPLAYMODE*) override
+	{
+		return Unexpected("GetAdapterDisplayMode");
+	}
+	HRESULT STDMETHODCALLTYPE CheckDeviceType(UINT, D3DDEVTYPE, D3DFORMAT, D3DFORMAT, BOOL) override
+	{
+		return Unexpected("CheckDeviceType");
+	}
+	HRESULT STDMETHODCALLTYPE CheckDeviceFormat(UINT, D3DDEVTYPE, D3DFORMAT, DWORD, D3DRESOURCETYPE,
+	                                            D3DFORMAT format) override
+	{
+		return format == D3DFMT_R8G8B8 ? E_FAIL : S_OK;
+	}
+	HRESULT STDMETHODCALLTYPE CheckDeviceMultiSampleType(UINT, D3DDEVTYPE, D3DFORMAT, BOOL, DWORD) override
+	{
+		return Unexpected("CheckDeviceMultiSampleType");
+	}
+	HRESULT STDMETHODCALLTYPE CheckDepthStencilMatch(UINT, D3DDEVTYPE, D3DFORMAT, D3DFORMAT, D3DFORMAT) override
+	{
+		return Unexpected("CheckDepthStencilMatch");
+	}
+	HRESULT STDMETHODCALLTYPE GetDeviceCaps(UINT, D3DDEVTYPE, void*) override { return Unexpected("GetDeviceCaps"); }
+	HMONITOR STDMETHODCALLTYPE GetAdapterMonitor(UINT) override { return nullptr; }
+	HRESULT STDMETHODCALLTYPE CreateDevice(UINT, D3DDEVTYPE, HWND, DWORD, void*, IDirect3DDevice8**) override
+	{
+		return Unexpected("CreateDevice");
+	}
+};
+
 class FakeDevice : public IDirect3DDevice8
 {
 public:
+	// Extra bytes at the end of each row of a texture.
+	std::size_t m_uiTexturePadding = 0;
+
+	HRESULT STDMETHODCALLTYPE CreateTexture(UINT width, UINT height, UINT levels, DWORD usage, D3DFORMAT format,
+	                                        D3DPOOL pool, IDirect3DTexture8** texture) override
+	{
+		*texture = new FakeD3DTexture(format, width, height, levels, m_uiTexturePadding);
+		return Log("CreateTexture", width, height, (*texture)->GetLevelCount(), usage, int{format}, int{pool});
+	}
+	HRESULT STDMETHODCALLTYPE GetDirect3D(IDirect3D8** direct3D) override
+	{
+		static FakeDirect3D s_oDirect3D;
+		*direct3D = &s_oDirect3D;
+		return S_OK;
+	}
+	HRESULT STDMETHODCALLTYPE GetDeviceCaps(void* caps) override
+	{
+		// What D3DCAPS8 has in common with D3DCAPS9.
+		constexpr std::size_t SIZE = 0xD4;
+		D3DCAPS9 all = {};
+		all.DeviceType = D3DDEVTYPE_HAL;
+		all.TextureCaps = D3DPTEXTURECAPS_MIPMAP;
+		all.MaxTextureWidth = all.MaxTextureHeight = 4096;
+		std::memcpy(caps, &all, SIZE);
+		return S_OK;
+	}
+	HRESULT STDMETHODCALLTYPE GetDisplayMode(D3DDISPLAYMODE* mode) override
+	{
+		*mode = {640, 480, 60, D3DFMT_X8R8G8B8};
+		return S_OK;
+	}
 	virtual ~FakeDevice() = default;
 
 	HRESULT STDMETHODCALLTYPE SetTransform(DWORD state, const D3DMATRIX* matrix) override
 	{
-		return Log("SetTransform", state, Bytes(matrix, sizeof(*matrix)));
+		return Log("SetTransform", state, BytesText(matrix, sizeof(*matrix)));
 	}
 	HRESULT STDMETHODCALLTYPE SetRenderState(DWORD state, DWORD value) override
 	{
@@ -123,7 +330,7 @@ public:
 	HRESULT STDMETHODCALLTYPE Clear(DWORD count, const D3DRECT* rects, DWORD flags, D3DCOLOR colour, float z,
 	                                DWORD stencil) override
 	{
-		return Log("Clear", count, rects, flags, colour, Bytes(&z, sizeof(z)), stencil);
+		return Log("Clear", count, rects, flags, colour, BytesText(&z, sizeof(z)), stencil);
 	}
 	HRESULT STDMETHODCALLTYPE LightEnable(DWORD index, BOOL enable) override
 	{
@@ -152,7 +359,7 @@ public:
 	                                                 const void* vertices, UINT stride) override
 	{
 		return Log("DrawIndexedPrimitiveUP", int{type}, minIndex, vertexCount, primitiveCount, int{indexFormat},
-		           Bytes(vertices, std::size_t{vertexCount} * stride), stride);
+		           BytesText(vertices, std::size_t{vertexCount} * stride), stride);
 	}
 	HRESULT STDMETHODCALLTYPE CreateVertexShader(const DWORD*, const DWORD*, DWORD* handle, DWORD usage) override
 	{
@@ -163,7 +370,7 @@ public:
 	HRESULT STDMETHODCALLTYPE DeleteVertexShader(DWORD handle) override { return Log("DeleteVertexShader", handle); }
 	HRESULT STDMETHODCALLTYPE SetVertexShaderConstant(DWORD firstRegister, const void* data, DWORD count) override
 	{
-		return Log("SetVertexShaderConstant", firstRegister, Bytes(data, std::size_t{count} * 16));
+		return Log("SetVertexShaderConstant", firstRegister, BytesText(data, std::size_t{count} * 16));
 	}
 	HRESULT STDMETHODCALLTYPE SetStreamSource(UINT stream, IDirect3DVertexBuffer8* buffer, UINT stride) override
 	{
@@ -190,9 +397,6 @@ public:
 	{
 		return Unexpected("ResourceManagerDiscardBytes");
 	}
-	HRESULT STDMETHODCALLTYPE GetDirect3D(IDirect3D8**) override { return Unexpected("GetDirect3D"); }
-	HRESULT STDMETHODCALLTYPE GetDeviceCaps(void*) override { return Unexpected("GetDeviceCaps"); }
-	HRESULT STDMETHODCALLTYPE GetDisplayMode(D3DDISPLAYMODE*) override { return Unexpected("GetDisplayMode"); }
 	HRESULT STDMETHODCALLTYPE GetCreationParameters(void*) override { return Unexpected("GetCreationParameters"); }
 	HRESULT STDMETHODCALLTYPE SetCursorProperties(UINT, UINT, IDirect3DSurface8*) override
 	{
@@ -216,10 +420,6 @@ public:
 	HRESULT STDMETHODCALLTYPE GetRasterStatus(void*) override { return Unexpected("GetRasterStatus"); }
 	void STDMETHODCALLTYPE SetGammaRamp(DWORD, const D3DGAMMARAMP*) override { Unexpected("SetGammaRamp"); }
 	void STDMETHODCALLTYPE GetGammaRamp(D3DGAMMARAMP*) override { Unexpected("GetGammaRamp"); }
-	HRESULT STDMETHODCALLTYPE CreateTexture(UINT, UINT, UINT, DWORD, D3DFORMAT, D3DPOOL, IDirect3DTexture8**) override
-	{
-		return Unexpected("CreateTexture");
-	}
 	HRESULT STDMETHODCALLTYPE CreateVolumeTexture(UINT, UINT, UINT, UINT, DWORD, D3DFORMAT, D3DPOOL, void**) override
 	{
 		return Unexpected("CreateVolumeTexture");

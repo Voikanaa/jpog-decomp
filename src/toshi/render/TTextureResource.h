@@ -15,7 +15,10 @@ enum TTEXTURERESOURCEFORMAT : int
 {
 	// Our names.
 	TEXTUREFORMAT_A8R8G8B8 = 1,
+	TEXTUREFORMAT_R8G8B8 = 2,
 	TEXTUREFORMAT_A1R5G5B5 = 3,
+	TEXTUREFORMAT_FILE = 4, // the data is a DDS file
+	TEXTUREFORMAT_A4R4G4B4 = 5,
 };
 
 // Loads textures and finds the loaded ones by name.
@@ -46,8 +49,8 @@ public:
 	// Prints the names and sizes of all registered textures.
 	virtual void Dump();
 	virtual TTextureResource* CreateTextureFromFile(const char* name, unsigned int flags) = 0;
-	virtual TTextureResource* CreateTextureFromMemory(void* data, unsigned int size, unsigned int width,
-	                                                  unsigned int height, unsigned int flags) = 0;
+	virtual TTextureResource* CreateTextureFromMemory(void* data, unsigned int size, unsigned int flags,
+	                                                  unsigned int width, unsigned int height) = 0;
 	virtual TTextureResource* CreateEx(void* data, unsigned int size, unsigned int width, unsigned int height,
 	                                   unsigned int levels, TTEXTURERESOURCEFORMAT format, unsigned int flags) = 0;
 
@@ -116,7 +119,7 @@ public:
 protected:
 	// MSVC puts overloads in the vtable in reverse order.
 	virtual bool Create(const char* name, unsigned int flags) = 0;
-	virtual bool Create(void* data, unsigned int size, unsigned int width, unsigned int height, unsigned int flags) = 0;
+	virtual bool Create(void* data, unsigned int size, unsigned int flags, unsigned int width, unsigned int height) = 0;
 	virtual bool CreateEx(void* data, unsigned int size, unsigned int width, unsigned int height, unsigned int levels,
 	                      TTEXTURERESOURCEFORMAT format, unsigned int flags);
 	using TResource::Create;
@@ -128,7 +131,11 @@ private:
 	static void TSTDCALL DeinitialiseStatic();
 
 	ADDRESSMODE m_eAddressMode;
+
+protected:
 	unsigned int m_uiCreateFlags;
+
+private:
 	TTextureFactory::NameEntry* m_pNameEntry;
 };
 

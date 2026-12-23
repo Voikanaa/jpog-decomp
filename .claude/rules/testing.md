@@ -5,7 +5,8 @@ paths:
 # Tests
 
 - doctest suite `jpog_tests` (ctest; `kernel/ input/ application/ render/ ppropertyparser/ game/ support/`;
-  `lsan.supp`: leaks the original has).
+  `lsan.supp`: leaks the original has). Each `*Tests.cpp` is its own ctest test and runs in parallel with the
+  others, so names of temporary folders must differ between files. One file: `jpog_tests -sf="*TMeshTests.cpp"`.
 - `support/OriginalModule` loads the original DLLs from `original_game/` (CMake option
   `JPOG_ORIGINAL_DIR`) for differential tests (x86 only, skipped without the game).
 - `support/Differential.h`: `Same`, `Original<Fn>`/`OriginalPP<Fn>`, `KernelMissing`,
