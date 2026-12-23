@@ -4,6 +4,7 @@ namespace Toshi
 {
 
 class TMaterial;
+class TShader;
 
 // The renderer's material libraries (TRenderInterface.dll), a member of TRenderInterface
 // (+0x128). Declaration only.
@@ -20,6 +21,8 @@ public:
 	void UnloadMaterialLibrary(unsigned int handle);
 	TMaterial* GetMaterial(const char* name);
 	TMaterial* GetInvalidMaterial();
+	// The shader that makes a kind of material; the GUI sets 4, its sprite shader.
+	void SetShader(int index, TShader* shader);
 };
 
 } // namespace Toshi

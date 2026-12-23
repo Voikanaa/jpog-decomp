@@ -8,6 +8,7 @@
 
 class AOptions;
 class ARenderer;
+class AGUISystem;
 class AParticleSystem;
 
 // The game's root task (SimJP.exe), a child of AApplication's Update2 task. Its constructor
@@ -26,6 +27,7 @@ public:
 	Toshi::TClass& GetClass() const override;
 	Toshi::TManagedPtr<Toshi::TRenderInterface> GetRenderInterface();
 	AOptions* GetOptions();
+	AGUISystem* GetGUISystem();
 
 	// Copy the graphics settings from the options to AOptionLogic and back. Quirk: the brightness
 	// is read as "ScreenBrightess" and written as "ScreenBrightness", and the windowed flag is
@@ -111,7 +113,7 @@ private:
 	Toshi::TManagedPtr<Toshi::TRenderInterface> m_pRenderInterface; // original +0xD0
 	ARenderer* m_pARenderer = nullptr;                              // original +0xD4
 	Toshi::TTask* m_pAnimationSystem = nullptr;                     // original +0x30
-	Toshi::TTask* m_pGUISystem = nullptr;                           // original +0x34
+	AGUISystem* m_pGUISystem = nullptr;                             // original +0x34
 	Toshi::TTask* m_pInputHandler = nullptr;                        // original +0x38
 	Toshi::TTask* m_pRootStateController = nullptr;                 // original +0xD8
 	Toshi::TTask* m_pSoundManager = nullptr;                        // original +0xDC

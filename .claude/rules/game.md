@@ -2,6 +2,7 @@
 paths:
   - "src/game/**"
   - "src/toshi/{application,render,renderd3d,gui,terrain}/**"
+  - "src/pguirenderer/**"
   - "tests/game/**"
   - "cmake/OriginalModules.cmake"
   - "tools/make_import_lib.py"
@@ -10,10 +11,11 @@ paths:
 
 - `src/game/` (**jpog.exe**): WinMain, `AApplication` with the original task tree,
   `ARootTask`/`ARenderer` skeletons, `AMaterialLibraryFiles` (which `.tml` to load),
-  `AOptions`/`AOptionLogic` (`Options.ini`, display mode), `AConstants` (`Constant.ini`), `ALocale`,
-  `CrashHandler`.
-- Declarations only: `src/toshi/application/`, `render/`, `renderd3d/`, `gui/`, `terrain/`. They must
-  match original signatures and vtable order.
+  `AGUISystem` (core only, #53), `AOptions`/`AOptionLogic` (`Options.ini`, display mode), `AConstants`
+  (`Constant.ini`), `ALocale`, `CrashHandler`.
+- Declarations only: `src/toshi/application/`, `render/`, `renderd3d/`, `gui/`, `terrain/` and
+  `src/pguirenderer/`. They must match the original signatures and vtable
+  order.
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`
   (`tools/make_import_lib.py`, `cmake/OriginalModules.cmake`, `jpog_original_module(Name)`).
   Configuring copies `original_game/` to `game_run/` if that is missing; each build installs

@@ -141,6 +141,7 @@ src/
   toshi/kernel/      TKernelInterface.dll (math, containers, strings, file, memory, thread, time)
   toshi/…            declarations of the other engine DLLs (application, render, renderd3d, gui, terrain)
   ppropertyparser/   PPropertyParser.dll
+  pguirenderer/      declarations of PGUIRenderer.dll
   game/              jpog.exe: WinMain, application task tree, options, crash handler
   shell/             portable jpog: SDL3 window, bgfx, Dear ImGui developer menu, miniaudio
 tests/               doctest suite: unit and differential tests, original-DLL loader
