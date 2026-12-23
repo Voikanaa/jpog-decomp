@@ -13,7 +13,7 @@ an x86 build); do not edit it by hand.
 | TInputInterface | 93 | 0 | 93 | 100.0% |
 | TInputDXInterface | 96 | 0 | 96 | 100.0% |
 | TRenderInterface | 1048 | 1 | 1047 | 100.0% |
-| TRenderD3DInterface | 310 | 0 | 165 | 53.2% |
+| TRenderD3DInterface | 310 | 0 | 208 | 67.1% |
 | TTerrainInterface | 203 | 0 | 0 | 0.0% |
 | PPropertyParser | 245 | 0 | 245 | 100.0% |
 | TGuiInterface | 1157 | 1 | 0 | 0.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 0 | 0.0% |
 | TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **3324** | **16.3%** |
+| **Total** | **20452** | **38** | **3367** | **16.5%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,12 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: `TRenderD3DInterface.dll` (#94), part 3: textures. The original loads pictures with D3DX, which is
+  linked into the DLL; `ImageFile` replaces it with a small portable reader for the two kinds the game has (DDS and
+  TGA) and a mipmap filter. All 239 pictures of the game and 800 random ones equal the original's, byte for byte
+  including the mipmaps, with two exceptions: the original compresses the mipmaps it makes for the three compressed
+  pictures without any (ours stay exact), and compresses the smallest two of the others again.
+- 2026-12-24: The tests run on all cores, one CTest test per file: 21 instead of 68 seconds for x86.
 - 2026-12-24: `TRenderD3DInterface.dll` (#94), part 2: vertex and index buffers. Meshes that rarely change share
   a buffer. 300 random runs of each kind give the same device calls and buffer contents as the original. Two flaws
   are fixed: the lock size with several vertex streams, and writing past the end when a mesh outgrows its buffer.

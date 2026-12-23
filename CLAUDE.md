@@ -13,7 +13,7 @@ and load when a matching file is read or edited.
 - Order: TKernelInterface → file formats → other engine modules → SimJP game code → platform swap;
   the portable foundation (phase P: multi-OS CI, `src/platform/`, shell) runs in parallel.
 - **Current state:** kernel, PPropertyParser, TApplication, TInputInterface, TInputDXInterface,
-  TRenderInterface and TLineShaderD3D 100% (drop-in DLLs), TRenderD3DInterface in progress (16.3%); M2 reached:
+  TRenderInterface and TLineShaderD3D 100% (drop-in DLLs), TRenderD3DInterface in progress (16.5%); M2 reached:
   `jpog.exe` boots to the main menu with video, audio, mouse and keyboard on our kernel (L2, #21). Phase P done: kernel, tests and the portable shell
   `jpog` pass on Windows, Linux (GCC, Clang, ASan/UBSan) and macOS in CI.
 - Portable stack: SDL3, bgfx, miniaudio, FFmpeg (loaded at run time), Dear ImGui, Tracy,
@@ -27,7 +27,7 @@ and load when a matching file is read or edited.
    env-var/PATH changes or writes to user/system dirs. Exceptions: session temp files and files
    tools write on their own (Ghidra settings in `%APPDATA%`, npm caches, temp).
 2. **Ask before adding any external tool or dependency**, and before each download. Approved tools
-   are listed under Tools and in the rules.
+   are listed under Tools and in the rules; Python packages may be added freely to `.venv/` with `uv`.
 3. **Keep the Claude files and `AGENTS.md` current** in the same step as any structure/tool/finding/workflow change.
    `AGENTS.md` is the summary for other coding tools: it points here instead of repeating details.
    Global rules go here, domain-specific ones in the matching `.claude/rules/*.md`; state each rule

@@ -24,6 +24,27 @@ constexpr DWORD D3D8TSS_MIPFILTER = 18;
 
 constexpr DWORD D3D8TS_WORLD = 256;
 
+struct IDirect3D8 : IUnknown
+{
+	virtual HRESULT STDMETHODCALLTYPE RegisterSoftwareDevice(void*) = 0;
+	virtual UINT STDMETHODCALLTYPE GetAdapterCount() = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetAdapterIdentifier(UINT adapter, DWORD flags, void* identifier) = 0;
+	virtual UINT STDMETHODCALLTYPE GetAdapterModeCount(UINT adapter) = 0;
+	virtual HRESULT STDMETHODCALLTYPE EnumAdapterModes(UINT adapter, UINT index, D3DDISPLAYMODE* mode) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetAdapterDisplayMode(UINT adapter, D3DDISPLAYMODE* mode) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CheckDeviceType(UINT adapter, D3DDEVTYPE type, D3DFORMAT display,
+	                                                  D3DFORMAT backBuffer, BOOL windowed) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CheckDeviceFormat(UINT adapter, D3DDEVTYPE type, D3DFORMAT display, DWORD usage,
+	                                                    D3DRESOURCETYPE resource, D3DFORMAT format) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CheckDeviceMultiSampleType(UINT, D3DDEVTYPE, D3DFORMAT, BOOL, DWORD) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CheckDepthStencilMatch(UINT adapter, D3DDEVTYPE type, D3DFORMAT display,
+	                                                         D3DFORMAT target, D3DFORMAT depthStencil) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetDeviceCaps(UINT adapter, D3DDEVTYPE type, void* caps) = 0;
+	virtual HMONITOR STDMETHODCALLTYPE GetAdapterMonitor(UINT adapter) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CreateDevice(UINT adapter, D3DDEVTYPE type, HWND window, DWORD flags,
+	                                               void* presentParameters, IDirect3DDevice8** device) = 0;
+};
+
 struct IDirect3DResource8 : IUnknown
 {
 	virtual HRESULT STDMETHODCALLTYPE GetDevice(IDirect3DDevice8** device) = 0;
@@ -34,6 +55,30 @@ struct IDirect3DResource8 : IUnknown
 	virtual DWORD STDMETHODCALLTYPE GetPriority() = 0;
 	virtual void STDMETHODCALLTYPE PreLoad() = 0;
 	virtual DWORD STDMETHODCALLTYPE GetType() = 0;
+};
+
+struct IDirect3DSurface8 : IUnknown
+{
+	virtual HRESULT STDMETHODCALLTYPE GetDevice(IDirect3DDevice8** device) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetPrivateData(REFGUID, const void*, DWORD, DWORD) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetPrivateData(REFGUID, void*, DWORD*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE FreePrivateData(REFGUID) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetContainer(REFIID, void**) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetDesc(void* desc) = 0;
+	virtual HRESULT STDMETHODCALLTYPE LockRect(D3DLOCKED_RECT* locked, const RECT* rect, DWORD flags) = 0;
+	virtual HRESULT STDMETHODCALLTYPE UnlockRect() = 0;
+};
+
+struct IDirect3DTexture8 : IDirect3DResource8
+{
+	virtual DWORD STDMETHODCALLTYPE SetLOD(DWORD) = 0;
+	virtual DWORD STDMETHODCALLTYPE GetLOD() = 0;
+	virtual DWORD STDMETHODCALLTYPE GetLevelCount() = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetLevelDesc(UINT level, void* desc) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetSurfaceLevel(UINT level, IDirect3DSurface8** surface) = 0;
+	virtual HRESULT STDMETHODCALLTYPE LockRect(UINT level, D3DLOCKED_RECT* locked, const RECT* rect, DWORD flags) = 0;
+	virtual HRESULT STDMETHODCALLTYPE UnlockRect(UINT level) = 0;
+	virtual HRESULT STDMETHODCALLTYPE AddDirtyRect(const RECT*) = 0;
 };
 
 struct IDirect3DVertexBuffer8 : IDirect3DResource8

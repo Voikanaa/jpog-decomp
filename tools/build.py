@@ -86,7 +86,8 @@ def main(argv):
         run(["cmake", "--preset", preset, *options], env)
         write_compile_commands(preset)
         run(["cmake", "--build", "--preset", preset, *(["--", "-k", "0"] if keep_going else [])], env)
-        run(["ctest", "--test-dir", os.path.join("build", preset), "--output-on-failure"], env)
+        run(["ctest", "--test-dir", os.path.join("build", preset), "--output-on-failure",
+             "--parallel", str(os.cpu_count() or 1)], env)
     except subprocess.CalledProcessError as error:
         return error.returncode
     except FileNotFoundError as error:

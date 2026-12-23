@@ -14,7 +14,7 @@
 #include "toshi/kernel/strings/TCStringPool.h"
 #include "toshi/kernel/strings/TWStringPool.h"
 #include "toshi/renderd3d/TIndexBlockResource.h"
-#include "toshi/renderd3d/TRenderD3DResources.h"
+#include "toshi/renderd3d/TTextureResourceHAL.h"
 #include "toshi/renderd3d/TVertexBlockResource.h"
 
 using namespace Toshi;

@@ -15,6 +15,7 @@ class D3DRenderer : public SceneRenderer
 {
 public:
 	Toshi::TRenderD3DInterface* Get() { return reinterpret_cast<Toshi::TRenderD3DInterface*>(this); }
+	FakeDevice& GetFakeDevice() { return m_oDevice; }
 
 private:
 	IDirect3D8* m_pD3D = nullptr;
