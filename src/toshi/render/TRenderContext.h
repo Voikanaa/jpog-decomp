@@ -150,10 +150,14 @@ private:
 	TVector4 m_oFogColour;
 	float m_fFogStart;
 	float m_fFogEnd;
+
+protected: // Update() computes them
 	TPlane m_aViewPlanes[6];
 	TPlane m_aWorldPlanes[6];
 	TPlane m_aGuardPlanes[6];
 	TPlane m_aWorldGuardPlanes[6];
+
+private:
 	TSun m_oSun;
 	TAtmosphere m_oAtmosphere;
 	TMatrix44 m_oWorldModel;

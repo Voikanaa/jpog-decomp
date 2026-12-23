@@ -28,7 +28,7 @@
 	} \
 	TObject* Class::CreateObjectInPlace(void* memory) \
 	{ \
-		return memory == nullptr ? nullptr : new (memory) Class(); \
+		return memory == nullptr ? nullptr : ::new (memory) Class(); \
 	}
 
 // For classes with pure virtual functions, which can't be created by name.

@@ -40,7 +40,7 @@ MODULES = [
     ("TInputInterface", "src/toshi/input/toshi_input.lib"),
     ("TInputDXInterface", "src/toshi/inputdx/toshi_inputdx.lib"),
     ("TRenderInterface", "src/toshi/render/toshi_render.lib"),
-    ("TRenderD3DInterface", None),
+    ("TRenderD3DInterface", "src/toshi/renderd3d/toshi_renderd3d.lib"),
     ("TTerrainInterface", None),
     ("PPropertyParser", "src/ppropertyparser/ppropertyparser.lib"),
     ("TGuiInterface", None),
@@ -91,7 +91,8 @@ COMPILER_GENERATED = ("??_G", "??_E", "??_H", "??_R")  # + array constructors, C
 # Classes the original defines entirely inline (no exported members), so ours are header-only too.
 HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", "?$TEmitter@", "?$TListener@",
                        "?$TNodeList@", "?$TMap@", "?$TNodeTree@", "?$TComparator@", "Comparator@TPCString@",
-                       "?$TStack@", "TTransformData@Toshi@@", "TLineShader@Toshi@@")
+                       "?$TStack@", "TTransformData@Toshi@@", "TLineShader@Toshi@@",
+                       "TVertexFactoryResource@Toshi@@", "TIndexFactoryResource@Toshi@@")
 
 
 def original_exports(module):
