@@ -16,6 +16,7 @@ paths:
   its functions on one, ours on the other (`render/TResourceTests.cpp`; the layout must match).
 - `render/FakeRenderer.h`: our renderer with fake shaders and textures that log their calls; the fakes work
   in the original renderer too. `render/GameFiles.h`: opens files of a folder in our and the original kernel.
+  `render/SceneFixtures.h`: logs what a scene draws; `Side` calls the original's function or ours.
 - `support/FloatCompare.h`: ULP compare + `InputGenerator`.
 - Call `__thiscall` originals via `Method<R, Args...>`; by-value class returns pass the hidden
   result pointer first.

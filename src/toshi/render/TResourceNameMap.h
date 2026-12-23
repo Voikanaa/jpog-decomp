@@ -13,6 +13,8 @@ class TResource;
 class ResourceName
 {
 public:
+	ResourceName() = default;
+	ResourceName(const ResourceName& other) = default;
 	ResourceName& operator=(const ResourceName& other);
 
 	// All ignore case.
