@@ -123,6 +123,27 @@ public:
 	void SetLightScattering(bool) override {}
 	bool IsAlphaBlendMaterial() override { return {}; }
 	void SetAlphaBlendMaterial(bool) override {}
+	Toshi::TSkinMesh* CreateMesh(const char*) override { return {}; }
+	unsigned int SetTextureStages(int a, int b, int c, int d) override
+	{
+		s_aLog.push_back("SetTextureStages " + std::to_string(a) + " " + std::to_string(b) + " " + std::to_string(c) +
+		                 " " + std::to_string(d));
+		return 7;
+	}
+	unsigned int SetTextureAlphas(unsigned char a, unsigned char b, unsigned char c, unsigned char d) override
+	{
+		s_aLog.push_back("SetTextureAlphas " + std::to_string(a) + " " + std::to_string(b) + " " + std::to_string(c) +
+		                 " " + std::to_string(d));
+		return 11;
+	}
+	void SetTextureAlphasDirect(unsigned int alphas) override
+	{
+		s_aLog.push_back("SetTextureAlphasDirect " + std::to_string(alphas));
+	}
+	bool IsCapableScattering() override { return {}; }
+	bool IsEnableRenderEnvMap() override { return {}; }
+	float GetAlpha() const { return m_fAlpha; }
+	unsigned int GetStages() const { return m_uiTextureStages; }
 };
 
 class FakeSysShader : public FakeShaderOf<Toshi::TSysShader, Toshi::TSysMaterial>

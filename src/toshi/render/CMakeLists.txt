@@ -8,6 +8,8 @@ add_library(toshi_render STATIC
   TCameraObject.h
   TDebugText.cpp
   TDebugText.h
+  TGFXFileObject.cpp
+  TGFXFileObject.h
   TIndexPoolResource.cpp
   TIndexPoolResource.h
   TKeyframeLibrary.cpp
@@ -20,8 +22,12 @@ add_library(toshi_render STATIC
   TMaterialLibraryManager.h
   TMesh.cpp
   TMesh.h
+  TModel.cpp
+  TModel.h
   TRenderAdapter.cpp
   TRenderAdapter.h
+  TRenderCapture.cpp
+  TRenderCapture.h
   TRenderContext.cpp
   TRenderContext.h
   TRenderInterface.cpp
@@ -36,6 +42,10 @@ add_library(toshi_render STATIC
   TSceneObject.cpp
   TSceneObject.h
   TShader.cpp
+  TSkeleton.cpp
+  TSkeleton.h
+  TSkeletonInstance.cpp
+  TSkeletonInstance.h
   TSun.cpp
   TSun.h
   TTextureResource.cpp

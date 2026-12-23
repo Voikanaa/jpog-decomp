@@ -251,7 +251,14 @@ public:
 // The skin shader (TSkinShaderHAL in TSkinShaderD3D.dll); slots as TSkinShaderHAL's.
 class TSkinShader : public TShader
 {
+	friend class TGFXFileInstanceObject;
+
 public:
+	TSkinShader()
+	    : m_uiTextureStages(0), m_uiTextureAlphas(128), m_fAlpha(1.0f), m_fSecondAlpha(0.0f), m_fUnknown40(0.5f)
+	{
+	}
+
 	virtual void SetSunTheta(float theta) = 0;
 	virtual void SetSunIntensity(float intensity) = 0;
 	virtual void SetBetaRayMult(float mult) = 0;
@@ -275,6 +282,24 @@ public:
 	virtual bool IsAlphaBlendMaterial() = 0;
 	virtual void SetAlphaBlendMaterial(bool enable) = 0;
 	virtual class TSkinMaterial* CreateMaterial(const char* name) = 0;
+	virtual class TSkinMesh* CreateMesh(const char* name) = 0;
+	// Which texture of the material each stage uses, or -1. Returns the new value.
+	virtual unsigned int SetTextureStages(int stage0, int stage1, int stage2, int stage3) = 0;
+	// How strong each stage is, from 0 to 128. Returns the value for SetTextureAlphasDirect.
+	virtual unsigned int SetTextureAlphas(unsigned char alpha0, unsigned char alpha1, unsigned char alpha2,
+	                                      unsigned char alpha3) = 0;
+	virtual void SetTextureAlphasDirect(unsigned int alphas) = 0;
+	virtual bool IsCapableScattering() = 0;
+	virtual bool IsEnableRenderEnvMap() = 0;
+
+protected:
+	unsigned int m_uiTextureStages; // a byte for each stage
+	unsigned int m_uiTextureAlphas;
+	float m_fAlpha; // of the whole model
+	float m_fSecondAlpha;
+	float m_fUnknown40;
 };
+
+JPOG_ASSERT_SIZE(TSkinShader, 0x44);
 
 } // namespace Toshi

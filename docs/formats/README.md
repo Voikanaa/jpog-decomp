@@ -73,6 +73,23 @@ material u32 unknown, u16 flags, u16 number of textures and the u32 texture indi
   to 4 textures, 4 sprite with 1).
 - `gui_FrontEnd.tml` and `gui_FrontEnd16.tml` have no textures and end after the header.
 
+**`.tmd`: header and skeleton** (read by our `TModel` in `src/toshi/render/`; 358 of the 360 files behave in
+it as in the original, bit for bit; the meshes that follow are not covered yet):
+- 0x00: `TMDL`, u32 0, u32 size of the rest.
+- 0x0C: char[16] keyframe library (`Struct`, `Dc`, ...; the `.tkl` with that name), u32 skeleton size,
+  u32 base address, then six i32: the number of translation, rotation and scale keys the model uses of the
+  library, and the first of each.
+- 0x3C: the skeleton, a memory image whose pointers are relative to the base address: i32 size, i16 bones,
+  manual bones, sequences, most animations at a time and instances (0); at +0x38 the pointers to the bones and to
+  an array of pointers to the sequences.
+- Bone (0xB0 bytes): quaternion, transform and its inverse, name (length byte and 15 characters), i16
+  parent (-1: root), u16 flags (1: manual), translation.
+- Sequence: name, u16 flags (1: overlay), u32 loop mode (0: loops), u32 bones used, float length in
+  seconds, and a pointer for each bone to: u16 flags (1: moves as well as turns, 2: left alone by an overlay),
+  u16 key count, and the keys (float time, u16 translation key, u16 rotation key).
+- `HuntPlat.tmd` and `STurret.tmd` have another, probably older layout with a list of bone numbers in between.
+  Neither the original nor ours reads it.
+
 ## Notes from external sources (unverified)
 
 **`.tmd`** (Andres James; equinox-): a 0x40-byte header is followed by a scene-graph block of
