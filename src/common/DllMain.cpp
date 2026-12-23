@@ -1,4 +1,4 @@
-// Entry point of our drop-in PPropertyParser.dll; everything else is static initialisation.
+// Entry point of our drop-in engine DLLs (cmake/DropInDll.cmake); everything else is static initialisation.
 #include <windows.h>
 
 BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID)

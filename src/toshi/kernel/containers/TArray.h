@@ -56,6 +56,14 @@ public:
 			--m_iNumElements;
 	}
 
+	// Fills the gap with the last element, so the order changes.
+	void RemoveUnordered(int index)
+	{
+		if (m_iNumElements > 1)
+			m_pData[index] = m_pData[m_iNumElements - 1];
+		Pop();
+	}
+
 	// Shrinking keeps the element count, as in the original; size 0 empties the array.
 	void Resize(int size)
 	{

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "common/abi.h"
-#include "toshi/input/TInputInterface.h"
+#include "toshi/input/TInputDevice.h"
 #include "toshi/kernel/TScheduler.h"
 
 // Reads the mouse and keyboard and passes their events to the GUI and the current state

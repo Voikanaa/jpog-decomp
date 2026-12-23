@@ -46,7 +46,7 @@ bool AInputHandler::OnUpdate(float deltaTime)
 
 bool TSTDCALL AInputHandler::OnInputEvent(AInputHandler*, TInputInterface*, TInputInterface::InputEvent* event)
 {
-	if (event->m_pSource->IsA(TInputDeviceMouse::m_sClass) || event->m_pSource->IsA(TInputDeviceKeyboard::m_sClass))
+	if (event->GetSource()->IsA(TInputDeviceMouse::m_sClass) || event->GetSource()->IsA(TInputDeviceKeyboard::m_sClass))
 		AGUISystem::GetGUISystem()->NotifyInputEvent(event);
 	return true;
 }

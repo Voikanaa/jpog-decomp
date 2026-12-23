@@ -57,10 +57,11 @@ Without a preset it builds `x86-debug` or your system's debug build.
 
 - The portable `jpog` ends up in `build/<preset>/src/shell/`; `jpog --help` lists its options.
   It asks once where the game is installed; the F1 menu changes it, `--data <folder>` overrides it.
-- The first x86 build copies `original_game/` to `game_run/`. Every build installs `jpog.exe`,
-  `TKernelInterface.dll` and `PPropertyParser.dll` there, and the game runs from that folder. Delete
+- The first x86 build copies `original_game/` to `game_run/`. Every build installs `jpog.exe` and
+  our finished engine DLLs there, and the game runs from that folder. Delete
   it to start with a fresh copy; `original_game/` itself is never changed.
-  `"-DJPOG_REPLACE_KERNEL=OFF"` or `"-DJPOG_REPLACE_PPROPERTYPARSER=OFF"` restores an original DLL.
+  `"-DJPOG_REPLACE_KERNEL=OFF"`, `"-DJPOG_REPLACE_PPROPERTYPARSER=OFF"` or
+  `"-DJPOG_REPLACE_TINPUTINTERFACE=OFF"` restores an original DLL.
 - Differential tests load the original DLLs from `original_game/` and are skipped without the game,
   as in CI. `-DJPOG_ORIGINAL_DIR=<folder>` uses a game installed somewhere else.
 - The portable `jpog` renders with Direct3D 12 on Windows, Vulkan on Linux and Metal on macOS by

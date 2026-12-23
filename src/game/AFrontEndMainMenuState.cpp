@@ -9,6 +9,7 @@
 #include "game/ASoundManager.h"
 #include "pguicore/PGUIDialog.h"
 #include "ppropertyparser/PPropertyValue.h"
+#include "toshi/input/TInputDevice.h"
 #include "toshi/kernel/TLocale.h"
 #include "toshi/kernel/strings/TWString.h"
 
@@ -99,7 +100,7 @@ void AFrontEndMainMenuState::ShowVersion()
 // keyboard. We leave it out; the keys send their own events.
 bool AFrontEndMainMenuState::ProcessInput(const TInputInterface::InputEvent* event)
 {
-	if (event->m_iDoodad != TInputDeviceKeyboard::VIRTUAL_STICK)
+	if (event->GetDoodad() != TInputDeviceKeyboard::VIRTUAL_STICK)
 		m_fIdleTime = 0.0f;
 	return AFrontEndDialogState::ProcessInput(event);
 }

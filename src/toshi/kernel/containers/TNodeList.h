@@ -1,18 +1,22 @@
 #pragma once
 
+#include "common/layout.h"
+
 namespace Toshi
 {
 
 // Intrusive circular list of polymorphic nodes (the original defines it inline; the renderer's
-// adapter and mode lists use it). T derives from TNode after its vtable pointer, and the links
-// point at the T objects. The root is a bare TNode: End() is the root seen as a T (it does not
-// point at a real T and must only be compared).
+// adapter and mode lists and the input devices use it). T derives from TNode after its vtable
+// pointer, and the links point at the T objects. The root is a bare TNode: End() is the root seen
+// as a T (it does not point at a real T and must only be compared). The list owns its nodes.
 template <class T> class TNodeList
 {
 public:
 	class TNode
 	{
 	public:
+		TNode() { Unlink(); }
+
 		TNodeList* List() const { return m_pList; }
 		T* Next() const { return m_pNext; }
 		T* Prev() const { return m_pPrev; }
@@ -20,14 +24,57 @@ public:
 	private:
 		friend class TNodeList;
 
-		TNodeList* m_pList = nullptr;
-		T* m_pNext = nullptr;
-		T* m_pPrev = nullptr;
+		JPOG_NO_SANITIZE_VPTR void Unlink()
+		{
+			m_pList = nullptr;
+			m_pNext = m_pPrev = static_cast<T*>(this);
+		}
+
+		TNodeList* m_pList;
+		T* m_pNext;
+		T* m_pPrev;
 	};
 
+	TNodeList() = default;
+	~TNodeList()
+	{
+		while (Begin() != End())
+		{
+			T* node = Begin();
+			Remove(node);
+			delete node;
+		}
+	}
+	TNodeList(const TNodeList&) = delete;
+	TNodeList& operator=(const TNodeList&) = delete;
+
 	T* Begin() const { return m_oRoot.m_pNext; }
-	T* End() const { return static_cast<T*>(const_cast<TNode*>(&m_oRoot)); }
+	JPOG_NO_SANITIZE_VPTR T* End() const { return static_cast<T*>(const_cast<TNode*>(&m_oRoot)); }
 	int Count() const { return m_iCount; }
+
+	void InsertTail(T* object)
+	{
+		TNode* node = object;
+		TNode* last = m_oRoot.m_pPrev;
+		node->m_pList = this;
+		node->m_pNext = End();
+		node->m_pPrev = m_oRoot.m_pPrev;
+		last->m_pNext = object;
+		m_oRoot.m_pPrev = object;
+		++m_iCount;
+	}
+
+	// The original does not check that the node is in this list.
+	void Remove(T* object)
+	{
+		TNode* node = object;
+		TNode* prev = node->m_pPrev;
+		TNode* next = node->m_pNext;
+		prev->m_pNext = node->m_pNext;
+		next->m_pPrev = node->m_pPrev;
+		node->Unlink();
+		--m_iCount;
+	}
 
 private:
 	TNode m_oRoot;

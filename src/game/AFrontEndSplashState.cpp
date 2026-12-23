@@ -6,6 +6,7 @@
 #include "game/AMoviePlayer.h"
 #include "game/ARootTask.h"
 #include "game/ASoundManager.h"
+#include "toshi/input/TInputDevice.h"
 
 using namespace Toshi;
 
@@ -77,10 +78,10 @@ void AFrontEndSplashState::SetStep(Step step)
 // The original gets Escape as the commands Back, Close and Cancel of `controls.ini`.
 bool AFrontEndSplashState::ProcessInput(const TInputInterface::InputEvent* event)
 {
-	const int doodad = event->m_iDoodad;
+	const int doodad = event->GetDoodad();
 	const bool skips = doodad == TInputDeviceMouse::BUTTON_1 || doodad == TInputDeviceKeyboard::KEY_SPACE ||
 	                   doodad == TInputDeviceKeyboard::KEY_RETURN || doodad == TInputDeviceKeyboard::KEY_ESCAPE;
-	if (!skips || event->m_eType != TInputInterface::EVENT_BUTTON_DOWN || m_eStep < Step::Intro)
+	if (!skips || event->GetEventType() != TInputInterface::EVENT_BUTTON_DOWN || m_eStep < Step::Intro)
 		return false;
 	g_oTheApp.GetRootTask()->GetMoviePlayer()->ShutdownMoviePlayer();
 	TransferControl(new AFrontEndMainMenuState());

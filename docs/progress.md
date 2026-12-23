@@ -10,7 +10,7 @@ an x86 build); do not edit it by hand.
 |---|---:|---:|---:|---:|
 | TKernelInterface | 1627 | 23 | 1604 | 100.0% |
 | TApplication | 16 | 0 | 0 | 0.0% |
-| TInputInterface | 93 | 0 | 0 | 0.0% |
+| TInputInterface | 93 | 0 | 93 | 100.0% |
 | TInputDXInterface | 96 | 0 | 0 | 0.0% |
 | TRenderInterface | 1048 | 1 | 0 | 0.0% |
 | TRenderD3DInterface | 310 | 0 | 0 | 0.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 0 | 0.0% |
 | TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **1849** | **9.1%** |
+| **Total** | **20452** | **38** | **1942** | **9.5%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,10 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-23: **`TInputInterface.dll` reimplemented (#85):** all 93 functions, as a drop-in DLL that
+  the original `TInputDXInterface.dll` and the game run on. About 350,000 differential assertions
+  match. Finding: `InputEvent` is 0x1C bytes with room for three magnitudes, though at most two are
+  used.
 - 2026-12-23: **Mouse and keyboard in the main menu (#82).** New `AInputHandler` on the original input
   DLLs. A click, Space, Enter or Escape skips the intro, the pointer and the arrow keys choose a
   button, Quit closes the game, and after two minutes without input the intro plays again. Checked in

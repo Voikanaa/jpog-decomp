@@ -4,22 +4,23 @@
 #include "common/layout.h"
 #include "toshi/kernel/TEvent.h"
 #include "toshi/kernel/TObject.h"
+#include "toshi/kernel/TRefCounted.h"
 #include "toshi/kernel/containers/TNodeList.h"
 
-// The input system (TInputInterface.dll): devices whose buttons and axes ("doodads") send events.
-// Declarations only; the virtual order matches the original vtables (symbols/vtables.csv).
 namespace Toshi
 {
 
 class TInputDevice;
+class TInputDeviceChangeEvent;
 
-// The interface to all devices; TInputDXInterface.dll implements it with DirectInput.
-class TInputInterface : public TObject
+// The interface to all input devices (TInputInterface.dll), whose buttons and axes ("doodads")
+// throw events. TInputDXInterface.dll implements it with DirectInput.
+class TInputInterface : public TObject, public TRefCounted
 {
 public:
+	// Our names.
 	enum EventType : int
 	{
-		// Our names.
 		EVENT_BUTTON_DOWN = 0,
 		EVENT_BUTTON_UP = 1,
 		EVENT_BUTTON_REPEAT = 2,
@@ -30,6 +31,25 @@ public:
 	class InputEvent
 	{
 	public:
+		InputEvent(TInputDevice* source, int doodad, EventType type);
+		InputEvent(TInputDevice* source, int doodad, EventType type, int magnitude);
+		InputEvent(TInputDevice* source, int doodad, EventType type, int x, int y);
+		InputEvent(TInputDevice* source, int doodad, EventType type, float magnitude);
+		InputEvent(TInputDevice* source, int doodad, EventType type, float x, float y);
+		InputEvent(const InputEvent& other) = default;
+		InputEvent& operator=(const InputEvent& other);
+
+		int GetDoodad() const;
+		EventType GetEventType() const;
+		TInputDevice* GetSource() const;
+		signed char GetAxisCount() const;
+		bool IsMagnitudeFloat() const;
+		bool IsMagnitudeInt() const;
+		// A float axis gives -1, 0 or 1, for more than half way.
+		int GetMagnitudeInt(int axis) const;
+		float GetMagnitudeFloat(int axis) const;
+
+	private:
 		int m_iDoodad;
 		EventType m_eType;
 		bool m_bMagnitudeFloat;
@@ -42,10 +62,12 @@ public:
 		};
 	};
 
+	TInputInterface();
 	~TInputInterface() override;
+
 	TClass& GetClass() const override;
-	virtual bool Initialise();
-	virtual bool Deinitialise();
+	virtual bool Initialise() = 0;
+	virtual bool Deinitialise() = 0;
 	virtual bool AcquireAll();
 	virtual bool UnacquireAll();
 	virtual bool FlushAll();
@@ -55,52 +77,30 @@ public:
 	virtual int ProcessEvents(float deltaTime);
 	virtual void StopAllRepeats();
 
-	// The original has no exported getters for these two.
+	// The interface owns its devices.
+	void AddDevice(TInputDevice* device);
+	void RemoveDevice(TInputDevice* device);
+
+	// The original has no exported getters for these.
 	TNodeList<TInputDevice>& GetDevices() { return m_oDevices; }
 	TEmitter<TInputInterface, InputEvent>* GetInputEventEmitter() { return &m_oInputEmitter; }
+	TEmitter<TInputInterface, TInputDeviceChangeEvent>* GetDeviceChangeEmitter() { return &m_oDeviceChangeEmitter; }
+
+	TINPUT_DATA static TClass m_sClass;
 
 private:
-	void* m_pUnknown4;
+	static TObject* TSTDCALL CreateObject();
+	static TObject* TSTDCALL CreateObjectInPlace(void* memory);
+	static void TSTDCALL InitialiseStatic();
+	static void TSTDCALL DeinitialiseStatic();
+
 	bool m_bExclusiveMode;
 	TNodeList<TInputDevice> m_oDevices;
 	TEmitter<TInputInterface, InputEvent> m_oInputEmitter;
-	TGenericEmitter m_oDeviceChangeEmitter;
+	TEmitter<TInputInterface, TInputDeviceChangeEvent> m_oDeviceChangeEmitter;
 };
 
 JPOG_ASSERT_SIZE(TInputInterface, 0x34);
 JPOG_ASSERT_SIZE(TInputInterface::InputEvent, 0x1C);
-
-// A device. The game only passes them around.
-class TInputDevice : public TObject, public TNodeList<TInputDevice>::TNode
-{
-public:
-	TClass& GetClass() const override;
-};
-
-class TInputDeviceKeyboard : public TInputDevice
-{
-public:
-	enum : int
-	{
-		// The arrow keys as a stick; sent on every update, also at rest.
-		VIRTUAL_STICK = 0x20001,
-		KEY_ESCAPE = 0x20005,
-		KEY_RETURN = 0x20020,
-		KEY_SPACE = 0x2003D,
-	};
-
-	TIMPORT_DATA static TClass m_sClass;
-};
-
-class TInputDeviceMouse : public TInputDevice
-{
-public:
-	enum : int
-	{
-		BUTTON_1 = 0x30001,
-	};
-
-	TIMPORT_DATA static TClass m_sClass;
-};
 
 } // namespace Toshi
