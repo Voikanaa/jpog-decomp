@@ -108,43 +108,21 @@ engine DLLs and verifies our code against them. The portable build (Windows x64,
 produces the standalone `jpog`: today an SDL3 window rendered with bgfx, with the developer menu
 (F1) showing the renderer, audio device and kernel state.
 
-| Requirement | |
-|---|---|
-| Compiler | **Windows:** Visual Studio 2022+ or Build Tools with the C++ x86/x64 tools (found via `vswhere`). **Linux:** GCC or Clang with C++20, CMake 3.28+, Ninja. **macOS:** Xcode command line tools, CMake 3.28+, Ninja |
-| Tools | Python 3.10+, Git, [uv](https://docs.astral.sh/uv/) (recommended) |
-| Game | Your own PC copy of *Jurassic Park: Operation Genesis*, installed in `JPOG\` |
-| Analysis (optional) | Ghidra 12.2 and JDK 21+ |
-
-```bat
+```
 git clone https://github.com/Voikanaa/jpog-decomp.git
 cd jpog-decomp
-git config core.hooksPath .githooks   :: pre-commit checks
-uv sync                               :: .venv with the pinned clang-format and ruff
-:: without uv: python -m venv .venv && .venv\Scripts\pip install -r requirements-dev.txt
-
-tools\build.bat x86-debug             :: 32-bit jpog.exe, our drop-in DLLs, all tests
-tools\build.bat x64-debug             :: portable jpog, x64 libraries, portable tests
-build\x64-debug\src\shell\jpog.exe    :: --renderer d3d12|d3d11|vulkan|opengl, --smoke, --help
+python tools/setup.py      # once: checks your tools and says what is missing
+python tools/build.py      # builds and runs the tests
 ```
 
-On Linux and macOS: `python3 tools/build.py linux-debug` (or `linux-release`, `linux-asan`,
-`macos-debug`, `macos-release`). Linux needs the X11, Wayland, OpenGL and audio development
-headers for the vendored SDL3 and bgfx; the list is `LINUX_DEV_PACKAGES` in
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+(`python3` on Linux and macOS.)
 
-- Copy the installed game to `game\` as a working copy. The x86 build installs `jpog.exe`,
-  `TKernelInterface.dll` and `PPropertyParser.dll` there, and the game runs from that folder.
-  `"-DJPOG_REPLACE_KERNEL=OFF"` or `"-DJPOG_REPLACE_PPROPERTYPARSER=OFF"` restores an original DLL.
-- Differential tests load the original DLLs from `JPOG\` (or `JPOG_ORIGINAL_DIR`) and are skipped
-  without the game, as in CI.
-- The portable `jpog` renders with Direct3D 12 on Windows, Vulkan on Linux and Metal on macOS by
-  default. Windows x64 builds download the pinned DirectX Shader Compiler into `.cache/` for the
-  Direct3D 12 shaders; `"-DJPOG_DXC=OFF"` builds offline with DXBC shaders instead.
-- Most of a clean portable build is bgfx's shader compiler. `python tools/build_shaderc.py` builds it
-  once; pass `-DJPOG_SHADERC=.cache/shaderc/shaderc` (`shaderc.exe` on Windows) to reuse it.
-- Videos need FFmpeg 9: `python tools/fetch_ffmpeg.py --install build/x64-debug/src/shell` (Windows
-  x64, Linux) or Homebrew's `ffmpeg` on macOS. Without it, `jpog` runs and skips the videos.
-- CI builds with `"-DJPOG_WERROR=ON"`; pass it locally to match.
+| You need | |
+|---|---|
+| Tools | Git, Python 3.10+ and a C++ compiler: Visual Studio 2022+ or its Build Tools on Windows, GCC or Clang on Linux, Xcode on macOS. Linux and macOS also need CMake 3.28+ and Ninja |
+| Game (optional) | Your own PC copy of *Jurassic Park: Operation Genesis*: copy the installed game folder to `original_game/`. The PC version was never patched, so every copy is version 1.0. Without it everything still builds, but the tests that compare with the original are skipped |
+
+More in [CONTRIBUTING.md](CONTRIBUTING.md): other builds, options and how to contribute.
 
 ## Repository layout
 
@@ -153,7 +131,7 @@ src/
   common/            ABI macros, layout checks
   platform/          OS layer under the kernel: threads, files, libraries, C runtime (Win32, POSIX)
   toshi/kernel/      TKernelInterface.dll (math, containers, strings, file, memory, thread, time)
-  toshi/…            declarations of the other engine DLLs (application, render, renderd3d, gui)
+  toshi/…            declarations of the other engine DLLs (application, render, renderd3d, gui, terrain)
   ppropertyparser/   PPropertyParser.dll
   game/              jpog.exe: WinMain, application task tree, options, crash handler
   shell/             portable jpog: SDL3 window, bgfx, Dear ImGui developer menu, miniaudio
@@ -170,6 +148,7 @@ third_party/         pinned, vendored dependencies
 
 | Script | Purpose |
 |---|---|
+| `tools/setup.py` | Set up a clone and check that the tools a build needs are there |
 | `tools/build.py` | Configure, build and test a CMake preset on any OS (`-DOPTION=VALUE` arguments allowed; `tools\build.bat` wraps it) |
 | `tools/build_shaderc.py` | Build bgfx's shader compiler once, to reuse it across portable builds (`JPOG_SHADERC`) |
 | `tools/ghidra_export.py` | Headless Ghidra decompilation of the original modules into `analysis/` (gitignored) |
@@ -211,7 +190,7 @@ against the original binaries and data before we rely on them, and credited in f
 |---|---|
 | **Decompilation** | [OpenJPOG](https://github.com/AdventureT/OpenJPOG) by AdventureT and InfiniteC0re · [OpenBarnyard](https://github.com/InfiniteC0re/OpenBarnyard) by InfiniteC0re · [OpenToshi](https://github.com/AdventureT/OpenToshi) by AdventureT |
 | **File formats** | [The first JPOG format spec](https://www.trescom.org/hosted/andres_james/jpog/jpog_formats.html) by Andres James (2003) · [ojpog.io](https://github.com/OpenJPOG/org.equinoxscripts.ojpog.io) by equinox- · [jpog-blender](https://github.com/HENDRIX-ZT2/jpog-blender) and [convert-ppm](https://github.com/HENDRIX-ZT2/convert-ppm) by HENDRIX-ZT2 |
-| **Modernisation** | [JPOG-Modernize](https://github.com/Newbie1337x/JPOG-Modernize) by Newbie1337x |
+| **Modernisation** | JPOG-Modernize by Newbie1337x (no longer public) |
 | **Community** | [Jurassic Mainframe](https://jurassicmainframe.forumotion.com/f17-jp-operation-genesis) · [Jurassic Mods](https://jurassicmods.darkbb.com) · [ModDB](https://www.moddb.com/games/jurassic-park-operation-genesis) · [Nexus Mods](https://www.nexusmods.com/jurassicparkopgen) · [JPOG Wiki](https://jpog.fandom.com) |
 | **Original game** | Blue Tongue Entertainment, published by Universal Interactive (2003) |
 | **Tools** | [Ghidra](https://github.com/NationalSecurityAgency/ghidra) · [doctest](https://github.com/doctest/doctest) · libraries of the portable build in [third_party/](third_party/README.md) |

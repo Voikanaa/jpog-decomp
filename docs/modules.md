@@ -25,6 +25,8 @@ its C++ API by mangled name. Full tables, regenerated with `python tools/dump_ex
 | SimJP.exe | 15439 | The game (A* classes: AUnit, AMission, AParkManager, AVisitorInterface, …) | everything |
 | fmod.dll (FMOD 3, UPX), binkw32.dll (Bink 1), libmmd.dll (Intel libm) | – | third-party | – |
 
+The PC version never received an official patch, so these are the files of version 1.0, the only one.
+
 ## Copy protection
 The retail `SimJP.exe` is protected by SecuROM and needs the original physical disc.
 

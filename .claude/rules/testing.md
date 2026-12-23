@@ -6,8 +6,8 @@ paths:
 
 - doctest suite `jpog_tests` (ctest; `kernel/ ppropertyparser/ game/ support/`; `lsan.supp`: leaks
   the original has).
-- `support/OriginalModule` loads the original DLLs from `JPOG_ORIGINAL_DIR` (default `<root>/JPOG`)
-  for differential tests (x86 only, skipped without the game).
+- `support/OriginalModule` loads the original DLLs from `original_game/` (CMake option
+  `JPOG_ORIGINAL_DIR`) for differential tests (x86 only, skipped without the game).
 - `support/Differential.h`: `Same`, `Original<Fn>`/`OriginalPP<Fn>`, `KernelMissing`.
   `support/FloatCompare.h`: ULP compare + `InputGenerator`.
 - Call `__thiscall` originals via `Method<R, Args...>`; by-value class returns pass the hidden

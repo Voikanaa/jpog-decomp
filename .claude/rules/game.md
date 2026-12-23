@@ -15,7 +15,8 @@ paths:
   match original signatures and vtable order.
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`
   (`tools/make_import_lib.py`, `cmake/OriginalModules.cmake`, `jpog_original_module(Name)`).
-  Post-build copies `jpog.exe` to `game/`; it must run there. Crashes write `game/jpog_crash.log`.
+  Configuring copies `original_game/` to `game_run/` if that is missing; each build installs
+  `jpog.exe` there, and it must run there. Crashes write `game_run/jpog_crash.log`.
 - Launch 1 (window + D3D8 device) is reached, also on **our DLLs**.
 - The engine cannot delete its renderer (teardown frees the display texture before `DestroyDisplay`
   uses it, #20): `AApplication` keeps it alive until process exit; fix this in our own

@@ -16,7 +16,10 @@ FORBIDDEN_EXTENSIONS = {
     # Build outputs on Linux/macOS: vendored code in third_party/ is source only.
     ".so", ".dylib", ".a", ".o",
 }
-FORBIDDEN_PREFIXES = ("JPOG/", "game/", "build/", "analysis/", ".venv/", ".cache/")
+FORBIDDEN_PREFIXES = (
+    "original_game/", "game_run/", "game_run.partial/", "build/", "analysis/", ".venv/", ".cache/",
+    "JPOG/", "game/",  # the game folders' names until December 2026
+)
 
 
 def git_files(staged):

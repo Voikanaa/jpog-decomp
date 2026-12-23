@@ -45,7 +45,7 @@ Apache-2.0, LGPL linked dynamically).
 
 ## Version control and issues
 - Remote `git@github.com:Voikanaa/jpog-decomp.git` (public), branch `main`.
-- **Never commit** game files (`JPOG/`, `game/`, ISO, any `.exe`/`.dll`/assets), `.venv/`, `.cache/`,
+- **Never commit** game files (`original_game/`, `game_run/`, ISO, any `.exe`/`.dll`/assets), `.venv/`, `.cache/`,
   `build/`, `analysis/`, `rea-ghidra-*/`, `.claude/settings.local.json`, `.mcp.json` (`git add -A --dry-run`).
   No studio logos, game artwork or film stills/GIFs in the repo or README (legal; the user's call).
 - **Commit frequently** in small logical units once verified, push the branch. Update README (status,
@@ -59,9 +59,10 @@ Apache-2.0, LGPL linked dynamically).
 - LF line endings except `.bat` (`.gitattributes`). The pre-commit hook (`.githooks/`) is enabled.
 
 ## Layout
-- `JPOG/` original install (read-only reference): `SimJP.exe`, engine DLLs (`T*Interface.dll`,
-  `TApplication.dll`), game DLLs (`Units`, `SimJPTerrain`, `PGUI*`, `PPropertyParser`), third-party
-  (`binkw32`, `fmod`, `libmmd`), `Data/`, `Shaders/D3D/`, ISO. `game/` = working copy (gitignored).
+- `original_game/` the user's installed game (never change it): `SimJP.exe`, engine DLLs
+  (`T*Interface.dll`, `TApplication.dll`), game DLLs (`Units`, `SimJPTerrain`, `PGUI*`,
+  `PPropertyParser`), third-party (`binkw32`, `fmod`, `libmmd`), `Data/`, `Shaders/D3D/`, ISO.
+  `game_run/` = the copy the x86 build makes once and runs in; safe to delete. Both gitignored.
 - `src/`: `common/` (ABI, layout checks), `platform/` (OS layer), `toshi/` (`kernel/` complete, the
   other engine DLLs declarations only), `ppropertyparser/` (complete), `game/` (**jpog.exe**, x86, on
   the original engine DLLs), `shell/` (portable **jpog**: SDL3 + bgfx, not x86).
@@ -79,7 +80,8 @@ Apache-2.0, LGPL linked dynamically).
   targeted queries. **Float code: always `tools/x87_expr.py`**, never Ghidra's sums.
 - Installed system-wide: VS Build Tools 2026 (MSVC 14.51, SDK 10.0.26100, CMake/Ninja), git,
   Python 3.15, JDK 25, gh 2.108.0 (user logs in once with `gh auth login`), Ghidra 12.2 (outside the
-  repo), uv 0.14, ImHex, REA 7.2.0. Project `.venv/` from `uv sync` has clang-format and ruff.
+  repo), uv 0.14, ImHex, REA 7.2.0, clangd 23.1.0 (LSP tool:
+  definitions, references; needs one `tools/build.py` run). Project `.venv/` from `uv sync` has clang-format and ruff.
 
 ## Domain rules (`.claude/rules/`)
 Each file's `paths` frontmatter sets when it loads. If you work on a domain without opening a

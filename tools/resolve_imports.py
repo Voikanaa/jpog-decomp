@@ -19,7 +19,7 @@ import struct
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXE = os.path.join(ROOT, "JPOG", "SimJP.exe")
+EXE = os.path.join(ROOT, "original_game", "SimJP.exe")
 IAT_START, IAT_END = 0x739000, 0x73B000
 IMAGE_BASE = 0x400000
 
