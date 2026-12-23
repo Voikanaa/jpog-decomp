@@ -25,7 +25,6 @@
 
 JPOG_PLACEHOLDER_TASK(AToshiAnimationSystem) // animation, under ARootTask
 JPOG_PLACEHOLDER_TASK(ACameraManager)        // cameras, under Update3
-JPOG_PLACEHOLDER_TASK(AGUISystem)            // the game's GUI, under Update3
 JPOG_PLACEHOLDER_TASK(AInputHandler)         // input mapping, under Input
 JPOG_PLACEHOLDER_TASK(AVibrationManager)     // controller vibration, under Input (created inactive)
 JPOG_PLACEHOLDER_TASK(ARootStateController)  // the game state machine, under ARootTask

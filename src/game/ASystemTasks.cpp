@@ -28,7 +28,6 @@ using namespace Toshi;
 
 JPOG_PLACEHOLDER_TASK(AToshiAnimationSystem)
 JPOG_PLACEHOLDER_TASK(ACameraManager)
-JPOG_PLACEHOLDER_TASK(AGUISystem)
 JPOG_PLACEHOLDER_TASK(AInputHandler)
 JPOG_PLACEHOLDER_TASK(AVibrationManager)
 JPOG_PLACEHOLDER_TASK(ARootStateController)

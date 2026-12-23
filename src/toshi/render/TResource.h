@@ -1,5 +1,7 @@
 #pragma once
 
+#include "common/abi.h"
+#include "common/layout.h"
 #include "toshi/kernel/TObject.h"
 #include "toshi/kernel/containers/TNodeTree.h"
 
@@ -25,6 +27,18 @@ public:
 
 protected:
 	virtual void OnDestroy();
+
+private:
+	unsigned char m_aUnknown18[0x18];
+};
+
+JPOG_ASSERT_SIZE(TResource, 0x30);
+
+// An empty resource, used as a parent (TRenderInterface.dll).
+class TNullResource : public TResource
+{
+public:
+	TIMPORT_DATA static TClass m_sClass;
 };
 
 // A shader resource (TRenderInterface.dll).
