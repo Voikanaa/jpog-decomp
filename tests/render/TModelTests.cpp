@@ -22,8 +22,6 @@ namespace fs = std::filesystem;
 namespace
 {
 
-using Bytes = std::vector<unsigned char>;
-
 // Logs what the model instance set up for its meshes.
 class SkinLogMesh : public LogMesh
 {
@@ -111,12 +109,6 @@ private:
 // --- Made up files ---
 
 constexpr std::uint32_t kBase = 0x12345600;
-
-template <class T> void Append(Bytes& bytes, const T& value)
-{
-	const auto* data = reinterpret_cast<const unsigned char*>(&value);
-	bytes.insert(bytes.end(), data, data + sizeof(T));
-}
 
 void AppendName(Bytes& bytes, const char* name)
 {
@@ -238,27 +230,6 @@ TSkeleton* LoadSkeleton(const Bytes& bytes)
 	return jpog::SkeletonLoader::Load(bytes.data(), static_cast<int>(bytes.size()), kBase, 2, 2);
 }
 
-// A folder with files that is deleted again.
-class TemporaryFolder
-{
-public:
-	TemporaryFolder() : m_oPath(fs::temp_directory_path() / "jpog_model_tests") { fs::create_directories(m_oPath); }
-	~TemporaryFolder()
-	{
-		std::error_code error;
-		fs::remove_all(m_oPath, error);
-	}
-	void Write(const char* name, const Bytes& bytes) const
-	{
-		std::ofstream file(m_oPath / name, std::ios::binary);
-		file.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
-	}
-	const fs::path& Get() const { return m_oPath; }
-
-private:
-	fs::path m_oPath;
-};
-
 void NextFrame(TRenderInterface& renderer)
 {
 	renderer.BeginScene();
@@ -362,7 +333,7 @@ TEST_SUITE("TModel")
 
 	TEST_CASE("playing sequences")
 	{
-		TemporaryFolder folder;
+		TemporaryFolder folder("jpog_model_tests");
 		folder.Write("model.tmd", MakeModel(MakeSkeleton()));
 		folder.Write("test.tkl", MakeLibrary());
 		Bytes broken = MakeModel(MakeSkeleton());
@@ -436,7 +407,7 @@ TEST_SUITE("TModel")
 
 	TEST_CASE("models in a scene")
 	{
-		TemporaryFolder folder;
+		TemporaryFolder folder("jpog_model_tests");
 		folder.Write("model.tmd", MakeModel(MakeSkeleton()));
 		folder.Write("test.tkl", MakeLibrary());
 		LocalFiles files(folder.Get());

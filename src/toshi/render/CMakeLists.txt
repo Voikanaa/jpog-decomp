@@ -6,6 +6,10 @@ add_library(toshi_render STATIC
   TAtmosphere.h
   TCameraObject.cpp
   TCameraObject.h
+  TDBase.cpp
+  TDBase.h
+  TDImp.cpp
+  TDImp.h
   TDebugText.cpp
   TDebugText.h
   TGFXFileObject.cpp

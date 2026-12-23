@@ -27,10 +27,10 @@ paths:
   movements, and the pointer doubles those over 6. The keyboard sends its virtual stick on every
   update, also at rest.
 - Of the main menu's buttons only Quit does something, without asking first.
-- `src/toshi/render/` (`toshi_render`): in progress, part by part (#88); jpog.exe still uses the original
-  DLL. Done: resources, material and keyframe libraries, `TRenderContext`, `TRenderInterface`, the
-  scene graph (`TScene`, `TSceneObject.h`), models and animation (`TModel`, `TSkeleton`, `TGFXFileObject`).
-  Left: `TDImp`/`TDBase` (with `TSkeleton::Create(TDImp*, ...)`) and the drop-in DLL.
+- `src/toshi/render/` (`toshi_render`): all of TRenderInterface.dll (#88): resources, material and keyframe
+  libraries, `TRenderContext`, `TRenderInterface`, the scene graph (`TScene`, `TSceneObject.h`), models and
+  animation (`TModel`, `TSkeleton`, `TGFXFileObject`), and the import of the studio's model files (`TDImp`,
+  `TDBase`; unused by the game). The drop-in DLL is left; jpog.exe still uses the original.
 - Declarations only: `src/toshi/renderd3d/`, `gui/`, `terrain/`,
   `src/pguicore/` and `src/pguirenderer/`. They must match the original signatures and vtable order.
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`

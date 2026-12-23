@@ -48,6 +48,7 @@ add_executable(jpog_tests
   render/GameFiles.h
   render/OriginalRender.h
   render/SceneFixtures.h
+  render/TDImpTests.cpp
   render/TKeyframeLibraryTests.cpp
   render/TMaterialLibraryTests.cpp
   render/TModelTests.cpp
