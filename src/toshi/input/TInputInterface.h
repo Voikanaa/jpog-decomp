@@ -37,8 +37,8 @@ public:
 		TInputDevice* m_pSource;
 		union
 		{
-			int m_aiMagnitude[2];
-			float m_afMagnitude[2];
+			int m_aiMagnitude[3];
+			float m_afMagnitude[3];
 		};
 	};
 
@@ -68,7 +68,7 @@ private:
 };
 
 JPOG_ASSERT_SIZE(TInputInterface, 0x34);
-JPOG_ASSERT_SIZE(TInputInterface::InputEvent, 0x18);
+JPOG_ASSERT_SIZE(TInputInterface::InputEvent, 0x1C);
 
 // A device. The game only passes them around.
 class TInputDevice : public TObject, public TNodeList<TInputDevice>::TNode
