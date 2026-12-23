@@ -123,6 +123,13 @@ python tools/build.py      # builds and runs the tests
 | Tools | Git, Python 3.10+ and a C++ compiler: Visual Studio 2022+ or its Build Tools on Windows, GCC or Clang on Linux, Xcode on macOS. Linux and macOS also need CMake 3.28+ and Ninja |
 | Game (optional) | Your own PC copy of *Jurassic Park: Operation Genesis*: copy the installed game folder to `original_game/`. The PC version was never patched, so every copy is version 1.0. Without it everything still builds, but the tests that compare with the original are skipped |
 
+### Getting the game files on Linux and macOS
+
+The original installer only runs on Windows, but the portable `jpog` only reads the game's `Data/`
+folder. Install your copy on a Windows PC, copy the installed folder to your computer, and choose it
+when `jpog` asks. Importing straight from the disc is planned
+([#68](https://github.com/Voikanaa/jpog-decomp/issues/68)).
+
 More in [CONTRIBUTING.md](CONTRIBUTING.md): other builds, options and how to contribute.
 
 ## Repository layout
