@@ -68,6 +68,11 @@ endfunction()
 set(JPOG_SKIP_DXCOMPILER_COPY ON)
 add_subdirectory(bgfx EXCLUDE_FROM_ALL SYSTEM)
 set(JPOG_SKIP_DXCOMPILER_COPY OFF)
+if(APPLE)
+  # bgfx.cmake asks for Objective-C++ with -ObjC++, which sccache does not know: it then compiles the
+  # Vulkan and WebGPU renderers as plain C++, and they fail. The same request in a form it knows:
+  target_compile_options(bgfx PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:SHELL:-x objective-c++>")
+endif()
 set(shaderc_dir "${CMAKE_BINARY_DIR}/tools")
 if(JPOG_SHADERC)
   # Run from the build tree, next to the DirectX Shader Compiler below.

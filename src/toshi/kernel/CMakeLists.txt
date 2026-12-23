@@ -40,8 +40,11 @@ add_library(toshi_kernel STATIC
   containers/TGenericPool.h
   containers/TGenericPriList.cpp
   containers/TGenericPriList.h
+  containers/TManagedPtr.h
   containers/TMap.h
+  containers/TNodeList.h
   containers/TNodeTree.h
+  containers/TQList.h
   file/TFile.cpp
   file/TFile.h
   file/TFileLexer.cpp

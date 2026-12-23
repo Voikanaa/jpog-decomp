@@ -22,7 +22,7 @@ from our own research (other projects' patterns: facts only, never copied). Open
 ImHex with the pattern, or run it headless; the output is JSON:
 
 ```
-"C:\Program Files\ImHex\imhex.exe" --pl format -i JPOG/Data/<file> -p docs/formats/patterns/<ext>.hexpat -o out.json
+"C:\Program Files\ImHex\imhex.exe" --pl format -i original_game/Data/<file> -p docs/formats/patterns/<ext>.hexpat -o out.json
 ```
 
 A pattern documents the layout; the C++ parser stays the reference and reads fields explicitly.

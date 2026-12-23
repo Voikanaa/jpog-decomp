@@ -45,7 +45,7 @@ Apache-2.0, LGPL linked dynamically).
 
 ## Version control and issues
 - Remote `git@github.com:Voikanaa/jpog-decomp.git` (public), branch `main`.
-- **Never commit** game files (`JPOG/`, `game/`, ISO, any `.exe`/`.dll`/assets), `.venv/`, `.cache/`,
+- **Never commit** game files (`original_game/`, `game_run/`, ISO, any `.exe`/`.dll`/assets), `.venv/`, `.cache/`,
   `build/`, `analysis/`, `rea-ghidra-*/`, `.claude/settings.local.json`, `.mcp.json` (`git add -A --dry-run`).
   No studio logos, game artwork or film stills/GIFs in the repo or README (legal; the user's call).
 - **Commit frequently** in small logical units once verified, push the branch. Update README (status,
@@ -59,9 +59,10 @@ Apache-2.0, LGPL linked dynamically).
 - LF line endings except `.bat` (`.gitattributes`). The pre-commit hook (`.githooks/`) is enabled.
 
 ## Layout
-- `JPOG/` original install (read-only reference): `SimJP.exe`, engine DLLs (`T*Interface.dll`,
-  `TApplication.dll`), game DLLs (`Units`, `SimJPTerrain`, `PGUI*`, `PPropertyParser`), third-party
-  (`binkw32`, `fmod`, `libmmd`), `Data/`, `Shaders/D3D/`, ISO. `game/` = working copy (gitignored).
+- `original_game/` the user's installed game (never change it): `SimJP.exe`, engine DLLs
+  (`T*Interface.dll`, `TApplication.dll`), game DLLs (`Units`, `SimJPTerrain`, `PGUI*`,
+  `PPropertyParser`), third-party (`binkw32`, `fmod`, `libmmd`), `Data/`, `Shaders/D3D/`, ISO.
+  `game_run/` = the copy the x86 build makes once and runs in; safe to delete. Both gitignored.
 - `src/`: `common/` (ABI, layout checks), `platform/` (OS layer), `toshi/` (`kernel/` complete,
   `terrain/` all but construction and rendering, the other engine DLLs declarations only),
   `ppropertyparser/` (complete), `game/` (**jpog.exe**, x86, on the original engine DLLs), `shell/`

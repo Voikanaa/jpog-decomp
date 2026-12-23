@@ -1,4 +1,7 @@
-# Original game + working copy (copyrighted, never commit)
+# Original game + the copy the build runs in (copyrighted, never commit); the last two are old names
+/original_game/
+/game_run/
+/game_run.partial/
 /JPOG/
 /game/
 # Tools and caches

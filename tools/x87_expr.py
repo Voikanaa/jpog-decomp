@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import msvc  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GAME = os.path.join(ROOT, "JPOG")
+GAME = os.path.join(ROOT, "original_game")
 LINE = re.compile(r"^\s+([0-9A-F]{8}): (?:[0-9A-F]{2} )+\s*(\w+)\s*(.*?)\s*$")
 MEM = re.compile(r"^(?:(byte|word|dword|qword|tbyte) ptr )?(?:ds:)?\[([^\]]+)\]$")
 STI = re.compile(r"^st\((\d)\)$")
@@ -42,7 +42,7 @@ def module_path(name):
     path = os.path.join(GAME, "Shaders", "D3D", name + ".dll")
     if os.path.exists(path):
         return path
-    sys.exit(f"module not found in JPOG/: {name}")
+    sys.exit(f"module not found in original_game/: {name}")
 
 
 class Image:

@@ -3,7 +3,6 @@
 #if JPOG_HAS_ORIGINAL_MODULES
 
 #include <windows.h>
-#include <cstdlib>
 #include <filesystem>
 
 namespace jpog::test
@@ -11,9 +10,6 @@ namespace jpog::test
 
 std::filesystem::path OriginalModuleDirectory()
 {
-#pragma warning(suppress : 4996) // getenv is fine here: read-only, single-threaded test setup
-	if (const char* overrideDir = std::getenv("JPOG_ORIGINAL_DIR"); overrideDir && *overrideDir)
-		return overrideDir;
 	return JPOG_ORIGINAL_DIR;
 }
 

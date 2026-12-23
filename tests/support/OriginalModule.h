@@ -15,7 +15,7 @@
 namespace jpog::test
 {
 
-// JPOG_ORIGINAL_DIR (or the environment override): the original install with the DLLs and Data.
+// JPOG_ORIGINAL_DIR (a CMake option): the original install with the DLLs and Data.
 std::filesystem::path OriginalModuleDirectory();
 
 // Callable wrapper for an original __thiscall member function: R Class::fn(Args...).
