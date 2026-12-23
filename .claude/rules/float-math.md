@@ -1,0 +1,21 @@
+---
+paths:
+  - "src/toshi/**/*.{cpp,h}"
+  - "src/game/**/*.{cpp,h}"
+  - "src/ppropertyparser/**/*.{cpp,h}"
+  - "tests/**/*.{cpp,h}"
+  - "tools/x87_expr.py"
+---
+# Floating point
+
+- **FPU precision:** D3D8 is created without `D3DCREATE_FPU_PRESERVE`, so gameplay x87 runs at
+  24-bit precision. Plain float ops reproduce it. Differential tests wrap originals in
+  `GamePrecisionScope` and require 0 ULP.
+- fsin/fcos/fpatan are not affected by precision control: emulate them in double and round
+  only the following arithmetic. `TMath::ACos` etc. return their double result in ST0, so callers
+  that use the value directly (e.g. `TQuaternion::Slerp`) see a double.
+- Ghidra prints commutative operands in arbitrary order and reassociates x87 sums, so its sums are
+  not reliable. Take the evaluation order of **all float code** from
+  `tools/x87_expr.py <Module> <func|addr> [--args this,a] [--matrix] [--follow ADDR]`: symbolic x87
+  execution of an original function that prints each store as a fully parenthesised expression
+  (spills become `tN`).

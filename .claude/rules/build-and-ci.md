@@ -1,0 +1,41 @@
+---
+paths:
+  - ".github/**"
+  - ".githooks/**"
+  - "**/CMakeLists.txt"
+  - "CMakePresets.json"
+  - "cmake/**"
+  - "third_party/**"
+  - "tools/*.py"
+  - "pyproject.toml"
+  - "uv.lock"
+  - "requirements-dev.txt"
+---
+# Build, CI and dependencies
+
+- Presets: `x86-debug`, `x64-debug`, `x64-release`, `linux-debug`/`-release`/`-asan`,
+  `macos-debug`/`-release` → `build/<preset>/`. `tools/build.py` finds VS via vswhere (`tools/msvc.py`)
+  and runs CMake + Ninja + ctest; `build.bat` wraps it.
+- `ci.yml` builds every preset with `JPOG_WERROR=ON`. Changes to files on its skip list (docs, analysis
+  scripts, lint config, other workflows) skip the builds, but its `CI` gate job still reports: when a
+  build, test or `coverage.py` starts reading such a file, take it off the list. The gate passes with a
+  warning when GitHub had no Mac for the macOS build (it never started and all else passed); a macOS
+  build that ran and failed blocks. `ci.yml` also runs on `main` every Monday and Thursday, to keep the
+  caches alive and notice runner image changes. `checks.yml` runs the hook's checks on every change;
+  `codeql.yml` scans our code (results in `third_party/` dropped). Actions must be pinned to commit hashes (`# vX`;
+  Dependabot bumps them monthly).
+- `shaderc` (bgfx's shader compiler) is about 90% of a portable build. CI caches one per runner image,
+  keyed on `third_party/bgfx/`, `third_party/CMakeLists.txt` and `tools/build_shaderc.py`. Locally, run
+  `tools/build_shaderc.py` once and pass `-DJPOG_SHADERC=.cache/shaderc/shaderc.exe`; run it again
+  after a bgfx update.
+- The pre-commit hook (`.githooks/`) runs `check_repo.py --staged`, `format.py --check`,
+  `ruff check tools`.
+- `tools/coverage.py`: map new libs in its `MODULES` list; exports our design replaces go in its
+  `SUPERSEDED` list (excluded from the percentage). The cards are drawn by `tools/progress_card.py`.
+- `third_party/`: vendored, pinned, unmodified (README: versions/licenses/hashes); our warnings and
+  sanitizers are dropped there. Nested upstream `.gitignore`s can hide files: check
+  `git status --ignored third_party`, `git add -f`.
+- Python: project `.venv/` from `uv sync` (`pyproject.toml`/`uv.lock`; this machine needs
+  `--system-certs`): clang-format 20.1.8, ruff 0.17.1 (config in `pyproject.toml`). After dep changes:
+  `uv lock` and regenerate the pip fallback with
+  `uv export --only-group dev --no-hashes --no-header -o requirements-dev.txt`.
