@@ -9,6 +9,8 @@ the newest Visual Studio 2022+ install (found with vswhere), so no developer pro
 --keep-going builds every target it can after an error, to report all failures at once (CI).
 """
 import functools
+import glob
+import json
 import os
 import platform
 import shutil
@@ -50,6 +52,24 @@ def run(args, env):
     subprocess.run([executable, *args[1:]], cwd=ROOT, env=env, check=True)
 
 
+def write_compile_commands(preset):
+    """Write build/compile_commands.json, where clangd (code navigation in editors) looks for it.
+
+    It lists the files of the preset just configured, then those only other presets build.
+    """
+    others = sorted(glob.glob(os.path.join(ROOT, "build", "*", "compile_commands.json")))
+    current = os.path.join(ROOT, "build", preset, "compile_commands.json")
+    commands = {}
+    for path in [current, *(p for p in others if p != current)]:
+        with open(path, encoding="utf-8") as f:
+            for entry in json.load(f):
+                if os.path.basename(os.path.dirname(path)).startswith("x86"):
+                    entry["command"] += " -m32"  # clangd takes every cl.exe for a 64-bit compiler
+                commands.setdefault(entry["file"], entry)
+    with open(os.path.join(ROOT, "build", "compile_commands.json"), "w", encoding="utf-8") as f:
+        json.dump(list(commands.values()), f, indent=1)
+
+
 def main(argv):
     preset = argv[0] if argv and not argv[0].startswith("-") else default_preset()
     options = argv[1:] if argv and not argv[0].startswith("-") else argv
@@ -64,6 +84,7 @@ def main(argv):
             return 1
     try:
         run(["cmake", "--preset", preset, *options], env)
+        write_compile_commands(preset)
         run(["cmake", "--build", "--preset", preset, *(["--", "-k", "0"] if keep_going else [])], env)
         run(["ctest", "--test-dir", os.path.join("build", preset), "--output-on-failure"], env)
     except subprocess.CalledProcessError as error:

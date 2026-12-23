@@ -69,6 +69,8 @@ Without a preset it builds `x86-debug` or your system's debug build.
   once; pass `-DJPOG_SHADERC=.cache/shaderc/shaderc` (`shaderc.exe` on Windows) to reuse it.
 - Videos need FFmpeg 9: `python tools/fetch_ffmpeg.py --install build/x64-debug/src/shell` (Windows
   x64, Linux) or Homebrew's `ffmpeg` on macOS. Without it, `jpog` runs and skips the videos.
+- Editors that use [clangd](https://clangd.llvm.org/) work without setup after the first build:
+  `tools/build.py` writes `build/compile_commands.json`.
 - CI builds with `"-DJPOG_WERROR=ON"`; pass it locally to match.
 
 ## Issues and pull requests

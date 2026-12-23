@@ -41,6 +41,7 @@ paths:
   `git status --ignored third_party`, `git add -f`.
 - `tools/setup.py` sets up a clone (hooks, `.venv/`) and checks the build tools; the `linux-debug` CI job
   runs it. Linux packages for CI and contributors: `tools/linux-packages.txt`.
+- `tools/build.py` writes `build/compile_commands.json` for clangd (all configured presets; x86 with `-m32`).
 - Python: project `.venv/` from `uv sync` (`pyproject.toml`/`uv.lock`; this machine needs
   `--system-certs`): clang-format 20.1.8, ruff 0.17.1 (config in `pyproject.toml`). After dep changes:
   `uv lock` and regenerate the pip fallback with
