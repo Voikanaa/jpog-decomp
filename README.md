@@ -112,7 +112,7 @@ produces the standalone `jpog`: today an SDL3 window rendered with bgfx, with th
 |---|---|
 | Compiler | **Windows:** Visual Studio 2022+ or Build Tools with the C++ x86/x64 tools (found via `vswhere`). **Linux:** GCC or Clang with C++20, CMake 3.28+, Ninja. **macOS:** Xcode command line tools, CMake 3.28+, Ninja |
 | Tools | Python 3.10+, Git, [uv](https://docs.astral.sh/uv/) (recommended) |
-| Game | Your own PC copy of *Jurassic Park: Operation Genesis*, installed in `JPOG\` |
+| Game | Your own PC copy of *Jurassic Park: Operation Genesis*, in `original_game/` (copy the installed game folder there) |
 | Analysis (optional) | Ghidra 12.2 and JDK 21+ |
 
 ```bat
@@ -132,11 +132,12 @@ On Linux and macOS: `python3 tools/build.py linux-debug` (or `linux-release`, `l
 headers for the vendored SDL3 and bgfx; the list is `LINUX_DEV_PACKAGES` in
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
-- Copy the installed game to `game\` as a working copy. The x86 build installs `jpog.exe`,
-  `TKernelInterface.dll` and `PPropertyParser.dll` there, and the game runs from that folder.
+- The first x86 build copies `original_game/` to `game_run/`. Every build installs `jpog.exe`,
+  `TKernelInterface.dll` and `PPropertyParser.dll` there, and the game runs from that folder. Delete
+  it to start with a fresh copy; `original_game/` itself is never changed.
   `"-DJPOG_REPLACE_KERNEL=OFF"` or `"-DJPOG_REPLACE_PPROPERTYPARSER=OFF"` restores an original DLL.
-- Differential tests load the original DLLs from `JPOG\` (or `JPOG_ORIGINAL_DIR`) and are skipped
-  without the game, as in CI.
+- Differential tests load the original DLLs from `original_game/` and are skipped without the game,
+  as in CI. `-DJPOG_ORIGINAL_DIR=<folder>` uses a game installed somewhere else.
 - The portable `jpog` renders with Direct3D 12 on Windows, Vulkan on Linux and Metal on macOS by
   default. Windows x64 builds download the pinned DirectX Shader Compiler into `.cache/` for the
   Direct3D 12 shaders; `"-DJPOG_DXC=OFF"` builds offline with DXBC shaders instead.

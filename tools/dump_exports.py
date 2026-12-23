@@ -1,6 +1,6 @@
 """Dump PE exports/imports of every original JPOG binary into symbols/*.csv.
 
-Usage: python tools/dump_exports.py [game_dir]   (default: JPOG/)
+Usage: python tools/dump_exports.py [game_dir]   (default: original_game/)
 
 Outputs:
   symbols/<module>.exports.csv  ordinal, rva, va, name, demangled
@@ -121,7 +121,7 @@ def class_of(mangled):
 
 
 def main():
-    game = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "JPOG")
+    game = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "original_game")
     outdir = os.path.join(ROOT, "symbols")
     os.makedirs(outdir, exist_ok=True)
     paths = [os.path.join(game, "SimJP.exe")] + sorted(glob.glob(os.path.join(game, "*.dll"))) \

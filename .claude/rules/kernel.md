@@ -17,7 +17,7 @@ paths:
   `CRuntime.h` UTF-16/MSVC-compatible CRT; `win32/`, `posix/` backends).
 - `src/ppropertyparser/`: lib `ppropertyparser` + drop-in DLL, complete.
 - x86 builds `TKernelInterface.dll` and `PPropertyParser.dll` (exports from
-  `tools/make_module_def.py`) and installs them into `game/` (`JPOG_REPLACE_KERNEL` /
+  `tools/make_module_def.py`) and installs them into `game_run/` (`JPOG_REPLACE_KERNEL` /
   `JPOG_REPLACE_PPROPERTYPARSER`, default ON; `=OFF` restores the original).
 - Drop-in DLLs other than the kernel import it: kernel data they use must be `TIMPORT_DATA`
   (`JPOG_IMPORT_ENGINE_DATA`).
