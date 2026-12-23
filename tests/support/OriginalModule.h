@@ -72,6 +72,7 @@ public:
 	static OriginalModule& TApplication();
 	static OriginalModule& TInputDXInterface();
 	static OriginalModule& TInputInterface();
+	static OriginalModule& TRenderInterface();
 
 private:
 	void* m_handle = nullptr;

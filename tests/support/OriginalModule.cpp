@@ -70,6 +70,13 @@ OriginalModule& OriginalModule::TInputInterface()
 	return s_module;
 }
 
+OriginalModule& OriginalModule::TRenderInterface()
+{
+	Kernel(); // its dependency, loaded from the same directory first
+	static OriginalModule s_module("TRenderInterface.dll");
+	return s_module;
+}
+
 } // namespace jpog::test
 
 #endif

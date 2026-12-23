@@ -1,0 +1,279 @@
+#pragma once
+
+// A renderer of ours for the tests, and fakes of the resources that TRenderD3DInterface.dll and the
+// shader DLLs provide. The fakes work with the original TRenderInterface too, whose layout is ours.
+// They write what is done to them to s_aLog.
+
+#include "toshi/render/TIndexPoolResource.h"
+#include "toshi/render/TMaterial.h"
+#include "toshi/render/TRenderContext.h"
+#include "toshi/render/TRenderInterface.h"
+#include "toshi/render/TResource.h"
+#include "toshi/render/TSpriteShader.h"
+#include "toshi/render/TTextureResource.h"
+#include "toshi/render/TVertexPoolResource.h"
+
+#include <cstring>
+#include <string>
+#include <vector>
+
+namespace jpog::test
+{
+
+inline std::vector<std::string> s_aLog;
+
+template <class T> Toshi::TObject* TSTDCALL CreateFake()
+{
+	return new T();
+}
+
+template <class T> Toshi::TObject* TSTDCALL CreateFakeInPlace(void* memory)
+{
+	return new (memory) T();
+}
+
+inline void TSTDCALL InitialiseNothing()
+{
+}
+
+// Registers a fake under the name of the class it stands for.
+template <class T> struct FakeClass : Toshi::TClass
+{
+	FakeClass(const char* name, Toshi::TClass& parent)
+	    : TClass(name, &parent, &CreateFake<T>, &CreateFakeInPlace<T>, &InitialiseNothing, &InitialiseNothing, 0x10000)
+	{
+	}
+};
+
+template <class Material> class FakeBlendMaterial : public Material
+{
+public:
+	void SetBlendMode(int mode) override
+	{
+		s_aLog.push_back("SetBlendMode " + std::to_string(mode));
+		m_iBlendMode = mode;
+	}
+	int GetBlendMode() override { return m_iBlendMode; }
+
+private:
+	int m_iBlendMode = -1;
+};
+
+class FakeSkinMaterial : public FakeBlendMaterial<Toshi::TSkinMaterial>
+{
+public:
+	FakeSkinMaterial() { std::memset(m_apTextures, 0, sizeof(m_apTextures)); }
+	void InitAlphaMaterial() override { s_aLog.push_back("InitAlphaMaterial"); }
+};
+
+class FakeSpriteMaterial : public FakeBlendMaterial<Toshi::TSpriteMaterial>
+{
+public:
+	FakeSpriteMaterial() { m_pTexture = nullptr; }
+};
+
+inline FakeClass<FakeSkinMaterial> s_oSkinMaterialClass("TFakeSkinMaterial", Toshi::TMaterial::m_sClass);
+inline FakeClass<FakeSpriteMaterial> s_oSpriteMaterialClass("TFakeSpriteMaterial", Toshi::TMaterial::m_sClass);
+
+// A shader that logs when it is flushed and makes its materials as its children.
+template <class Shader, class Material> class FakeShaderOf : public Shader
+{
+public:
+	void Flush() override
+	{
+		s_aLog.push_back(std::string("Flush ") + this->GetName() +
+		                 (Toshi::TRenderInterface_GetFlushShaderSorted() ? " sorted" : ""));
+	}
+	void Render(Toshi::TRenderPacket*) override {}
+
+protected:
+	Material* CreateFakeMaterial(const Toshi::TClass& type, const char* name)
+	{
+		s_aLog.push_back(std::string("CreateMaterial ") + (name == nullptr ? "(null)" : name));
+		return static_cast<Material*>(this->GetRenderer()->CreateResource(&type, name, this));
+	}
+};
+
+class FakeSkinShader : public FakeShaderOf<Toshi::TSkinShader, Toshi::TSkinMaterial>
+{
+public:
+	Toshi::TSkinMaterial* CreateMaterial(const char* name) override
+	{
+		return CreateFakeMaterial(s_oSkinMaterialClass, name);
+	}
+	void SetSunTheta(float) override {}
+	void SetSunIntensity(float) override {}
+	void SetBetaRayMult(float) override {}
+	void SetBetaMieMult(float) override {}
+	void SetInscatteringMult(float) override {}
+	void SetHG(float) override {}
+	void SetReflectance(float) override {}
+	float GetSunTheta() override { return {}; }
+	float GetSunIntensity() override { return {}; }
+	float GetBetaRayMult() override { return {}; }
+	float GetBetaMieMult() override { return {}; }
+	float GetInscatteringMult() override { return {}; }
+	float GetHG() override { return {}; }
+	float GetReflectance() override { return {}; }
+	void EnableRenderEnvMap(bool) override {}
+	bool IsHighEndSkinning() override { return {}; }
+	void EnableHighEndSkinning(bool) override {}
+	bool IsCapableHighEndSkinning() override { return {}; }
+	bool IsLightScattering() override { return {}; }
+	void SetLightScattering(bool) override {}
+	bool IsAlphaBlendMaterial() override { return {}; }
+	void SetAlphaBlendMaterial(bool) override {}
+};
+
+class FakeSysShader : public FakeShaderOf<Toshi::TSysShader, Toshi::TSysMaterial>
+{
+public:
+	bool IsLightScattering() override { return {}; }
+	void SetLightScattering(bool) override {}
+	Toshi::TSysMaterial* CreateMaterial(const char*) override { return {}; }
+	Toshi::TSysMesh* CreateMesh(const char*) override { return {}; }
+};
+
+class FakeSpriteShader : public FakeShaderOf<Toshi::TSpriteShader, Toshi::TSpriteMaterial>
+{
+public:
+	Toshi::TSpriteMaterial* CreateMaterial(const char* name) override
+	{
+		return CreateFakeMaterial(s_oSpriteMaterialClass, name);
+	}
+	Toshi::TSpriteMesh* CreateMesh13(int, int&) override { return {}; }
+	Toshi::TSpriteMesh* CreateMesh14(const char*) override { return {}; }
+	void SetAlphaTestEnabled(bool) override {}
+	void SetAlphaBlendEnabled(bool) override {}
+	void SetDepthWriteEnabled(bool) override {}
+	void SetDepthReadEnabled(bool) override {}
+	void SetClipEnabled(bool) override {}
+	void Unknown20() override {}
+	void SetAlphaTest(CompareFunction, float) override {}
+	void SetAlphaBlendMode(BlendMode, BlendMode) override {}
+	void SetAlphaBlendOp(BlendOp) override {}
+	void SetDepthTest(CompareFunction) override {}
+	void SetMaterial(Toshi::TSpriteMaterial*) override {}
+	void SetColour(const Toshi::TGUIColour&) override {}
+	void SetFont(class Toshi::TGUIFont*) override {}
+	void SetClip(Toshi::TVector2, Toshi::TVector2) override {}
+	void Unknown29() override {}
+	void Unknown30() override {}
+	void Unknown31() override {}
+	void Unknown32() override {}
+	void Unknown33() override {}
+	void RenderRectangle(const Toshi::TVector2&, const Toshi::TVector2&, const Toshi::TVector2&, const Toshi::TVector2&,
+	                     float) override
+	{
+	}
+	void RenderTexturedRectangle(float, float, float, float, float, float, float, float, float) override {}
+};
+
+class FakeLineShader : public FakeShaderOf<Toshi::TShader, Toshi::TMaterial>
+{
+};
+
+class FakeTexture : public Toshi::TTextureResource
+{
+public:
+	int GetWidth() override { return m_iWidth; }
+	int GetHeight() override { return m_iHeight; }
+	using TTextureResource::Create;
+	bool Create(const char*, unsigned int) override { return true; }
+	bool Create(void*, unsigned int, unsigned int, unsigned int, unsigned int) override { return true; }
+
+	int m_iWidth = 0;
+	int m_iHeight = 0;
+};
+
+inline FakeClass<FakeTexture> s_oTextureClass("TFakeTexture", Toshi::TTextureResource::m_sClass);
+
+class FakeTextureFactory : public Toshi::TTextureFactory
+{
+public:
+	Toshi::TTextureResource* CreateTextureFromFile(const char*, unsigned int) override { return nullptr; }
+	Toshi::TTextureResource* CreateTextureFromMemory(void*, unsigned int, unsigned int, unsigned int,
+	                                                 unsigned int) override
+	{
+		return nullptr;
+	}
+	Toshi::TTextureResource* CreateEx(void* data, unsigned int size, unsigned int width, unsigned int height,
+	                                  unsigned int levels, Toshi::TTEXTURERESOURCEFORMAT format,
+	                                  unsigned int flags) override
+	{
+		unsigned int checksum = size;
+		for (unsigned int i = 0; i + 4 <= size; i += 4)
+		{
+			unsigned int word;
+			std::memcpy(&word, static_cast<const unsigned char*>(data) + i, 4);
+			checksum = (checksum << 5 | checksum >> 27) ^ word;
+		}
+		std::string line = "CreateEx";
+		for (const unsigned int value :
+		     {checksum, size, width, height, levels, static_cast<unsigned int>(format), flags})
+			line += " " + std::to_string(value);
+		s_aLog.push_back(line);
+		auto* texture = static_cast<FakeTexture*>(GetRenderer()->CreateResource(&s_oTextureClass, nullptr, this));
+		texture->m_iWidth = static_cast<int>(width);
+		texture->m_iHeight = static_cast<int>(height);
+		return texture;
+	}
+};
+
+class FakeVertexFactory : public Toshi::TVertexFactoryResourceInterface
+{
+public:
+	Toshi::TVertexPoolResourceInterface* CreatePool(unsigned short, unsigned int) override { return nullptr; }
+};
+
+class FakeIndexFactory : public Toshi::TIndexFactoryResourceInterface
+{
+public:
+	Toshi::TIndexPoolResourceInterface* CreatePool(unsigned short, unsigned int) override { return nullptr; }
+};
+
+class FakeScene : public Toshi::TNullResource
+{
+};
+
+inline FakeClass<FakeSkinShader> s_oSkinShaderClass("TSkinShaderHAL", Toshi::TShader::m_sClass);
+inline FakeClass<FakeSysShader> s_oSysShaderClass("TSysShaderHAL", Toshi::TShader::m_sClass);
+inline FakeClass<FakeLineShader> s_oLineShaderClass("TLineShaderHAL", Toshi::TShader::m_sClass);
+inline FakeClass<FakeSpriteShader> s_oSpriteShaderClass("TSpriteShaderHAL", Toshi::TShader::m_sClass);
+inline FakeClass<FakeTextureFactory> s_oTextureFactoryClass("TTextureFactoryHAL", Toshi::TTextureFactory::m_sClass);
+inline FakeClass<FakeVertexFactory> s_oVertexFactoryClass("TVertexFactoryResource",
+                                                          Toshi::TVertexFactoryResourceInterface::m_sClass);
+inline FakeClass<FakeIndexFactory> s_oIndexFactoryClass("TIndexFactoryResource",
+                                                        Toshi::TIndexFactoryResourceInterface::m_sClass);
+inline FakeClass<FakeScene> s_oSceneClass("TScene", Toshi::TResource::m_sClass);
+
+class FakeRenderContext : public Toshi::TRenderContext
+{
+public:
+	using TRenderContext::TRenderContext;
+	void Update() override {}
+};
+
+class FakeRenderer : public Toshi::TRenderInterface
+{
+public:
+	~FakeRenderer() override { DestroyAllResources(); }
+
+	bool CreateDisplay(const DisplayParams* params) override { return TRenderInterface::CreateDisplay(params); }
+	bool DestroyDisplay() override { return TRenderInterface::DestroyDisplay(); }
+	bool Update(float deltaTime) override { return TRenderInterface::Update(deltaTime); }
+	bool BeginScene() override { return TRenderInterface::BeginScene(); }
+	bool EndScene() override { return TRenderInterface::EndScene(); }
+	Toshi::TRenderAdapter::Mode::Device* GetCurrentDevice() const override { return nullptr; }
+	const DisplayParams* GetCurrentDisplayParams() override { return nullptr; }
+	Toshi::TRenderContext* CreateRenderContext() override { return new FakeRenderContext(*this); }
+	Toshi::TRenderCapture* CreateCapture() override { return nullptr; }
+	void DestroyCapture(Toshi::TRenderCapture*) override {}
+	Toshi::TModel* CreateModel(const char*, bool) override { return nullptr; }
+
+	using TRenderInterface::CreateSystemResources;
+	using TRenderInterface::DestroyShaders;
+	using TRenderInterface::DestroySystemResources;
+};
+
+} // namespace jpog::test

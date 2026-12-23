@@ -52,6 +52,18 @@ public:
 	JPOG_NO_SANITIZE_VPTR T* End() const { return static_cast<T*>(const_cast<TNode*>(&m_oRoot)); }
 	int Count() const { return m_iCount; }
 
+	void InsertHead(T* object)
+	{
+		TNode* node = object;
+		TNode* first = m_oRoot.m_pNext;
+		node->m_pList = this;
+		node->m_pNext = m_oRoot.m_pNext;
+		node->m_pPrev = End();
+		first->m_pPrev = object;
+		m_oRoot.m_pNext = object;
+		++m_iCount;
+	}
+
 	void InsertTail(T* object)
 	{
 		TNode* node = object;

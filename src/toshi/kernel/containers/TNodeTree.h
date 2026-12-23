@@ -108,6 +108,24 @@ public:
 		Node(node)->m_pTree = this;
 	}
 
+	// Calls `callback` for `first`, everything below it and, if asked, its siblings with everything
+	// below them, until the callback returns false. Returns whether it got to the end.
+	template <class Callback> static bool Recurse(Callback callback, T* first, bool siblings, void* data)
+	{
+		for (T* node = first; node != nullptr;)
+		{
+			T* next = Node(node)->m_pNext;
+			if (next == first || next == node || !siblings)
+				next = nullptr;
+			if (!callback(node, data))
+				return false;
+			if (Node(node)->m_pAttached != nullptr && !Recurse(callback, Node(node)->m_pAttached, true, data))
+				return false;
+			node = next;
+		}
+		return true;
+	}
+
 	// Deletes `node`, its siblings and all their children.
 	void DeleteRecurse(T* node)
 	{

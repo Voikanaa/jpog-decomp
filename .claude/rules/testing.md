@@ -4,7 +4,7 @@ paths:
 ---
 # Tests
 
-- doctest suite `jpog_tests` (ctest; `kernel/ input/ application/ ppropertyparser/ game/ support/`;
+- doctest suite `jpog_tests` (ctest; `kernel/ input/ application/ render/ ppropertyparser/ game/ support/`;
   `lsan.supp`: leaks the original has).
 - `support/OriginalModule` loads the original DLLs from `original_game/` (CMake option
   `JPOG_ORIGINAL_DIR`) for differential tests (x86 only, skipped without the game).
@@ -12,6 +12,10 @@ paths:
   `OriginalObject<Fake>` (an object of the original whose virtual calls go to a test class).
 - Code on a Windows API (DirectInput): run both versions on the same scripted fake and compare the
   recorded calls and events (`input/TInputDXInterfaceTests.cpp`).
-  `support/FloatCompare.h`: ULP compare + `InputGenerator`.
+- A class that is only partly reimplemented: let the original constructor build two objects and run
+  its functions on one, ours on the other (`render/TResourceTests.cpp`; the layout must match).
+- `render/FakeRenderer.h`: our renderer with fake shaders and textures that log their calls; the fakes work
+  in the original renderer too. `render/GameFiles.h`: opens files of a folder in our and the original kernel.
+- `support/FloatCompare.h`: ULP compare + `InputGenerator`.
 - Call `__thiscall` originals via `Method<R, Args...>`; by-value class returns pass the hidden
   result pointer first.

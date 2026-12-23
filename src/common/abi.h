@@ -33,3 +33,8 @@
 #else
 #define TINPUT_DATA TIMPORT_DATA
 #endif
+#if defined(JPOG_BUILD_TRENDERINTERFACE)
+#define TRENDER_DATA
+#else
+#define TRENDER_DATA TIMPORT_DATA
+#endif
