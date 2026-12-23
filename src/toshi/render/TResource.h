@@ -113,8 +113,21 @@ private:
 class TShader : public TResource
 {
 public:
+	TShader();
+	TShader(const TShader& other);
+	~TShader() override;
+
+	TClass& GetClass() const override;
 	virtual void Flush();
 	virtual void Render(TRenderPacket* packet) = 0;
+
+	TRENDER_DATA static TClass m_sClass;
+
+private:
+	static TObject* TSTDCALL CreateObject();
+	static TObject* TSTDCALL CreateObjectInPlace(void* memory);
+	static void TSTDCALL InitialiseStatic();
+	static void TSTDCALL DeinitialiseStatic();
 };
 
 // The terrain shader (TTerrainShaderHAL in TTerrainShaderD3D.dll). The engine defines the

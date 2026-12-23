@@ -44,6 +44,8 @@ add_executable(jpog_tests
   ppropertyparser/PPropertyReaderTests.cpp
   ppropertyparser/PPropertyValueTests.cpp
   ppropertyparser/PPropertyWriterTests.cpp
+  render/OriginalRender.h
+  render/TRenderResourceTests.cpp
   render/TResourceTests.cpp
 )
 if(JPOG_X86)

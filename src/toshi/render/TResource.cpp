@@ -1,18 +1,16 @@
 #include "toshi/render/TResource.h"
 
 #include "toshi/kernel/TSystem.h"
+#include "toshi/render/DefineClass.h"
 #include "toshi/render/TRenderInterface.h"
 
 #include <cstring>
-#include <new>
 
 namespace Toshi
 {
 
-TClass TResource::m_sClass("TResource", &TObject::m_sClass, CreateObject, CreateObjectInPlace, InitialiseStatic,
-                           DeinitialiseStatic, 0x10000);
-TClass TNullResource::m_sClass("TNullResource", &TResource::m_sClass, CreateObject, CreateObjectInPlace,
-                               InitialiseStatic, DeinitialiseStatic, 0x10000);
+JPOG_DEFINE_CLASS(TResource, TObject)
+JPOG_DEFINE_CLASS(TNullResource, TResource)
 
 // --- TResource ---------------------------------------------------------------------------------
 
@@ -25,11 +23,6 @@ TResource::TResource(const TResource& other) = default;
 TResource::~TResource()
 {
 	m_uiFlags |= FLAG_DESTRUCTED;
-}
-
-TClass& TResource::GetClass() const
-{
-	return m_sClass;
 }
 
 bool TResource::Create()
@@ -165,51 +158,10 @@ const char* TResource::GetDebugDyingInfo()
 	return "";
 }
 
-TObject* TResource::CreateObject()
-{
-	return new TResource();
-}
-
-TObject* TResource::CreateObjectInPlace(void* memory)
-{
-	return memory == nullptr ? nullptr : new (memory) TResource();
-}
-
-void TResource::InitialiseStatic()
-{
-}
-
-void TResource::DeinitialiseStatic()
-{
-}
-
 // --- TNullResource -----------------------------------------------------------------------------
 
 TNullResource::TNullResource() = default;
 TNullResource::TNullResource(const TNullResource& other) = default;
 TNullResource::~TNullResource() = default;
-
-TClass& TNullResource::GetClass() const
-{
-	return m_sClass;
-}
-
-TObject* TNullResource::CreateObject()
-{
-	return new TNullResource();
-}
-
-TObject* TNullResource::CreateObjectInPlace(void* memory)
-{
-	return memory == nullptr ? nullptr : new (memory) TNullResource();
-}
-
-void TNullResource::InitialiseStatic()
-{
-}
-
-void TNullResource::DeinitialiseStatic()
-{
-}
 
 } // namespace Toshi

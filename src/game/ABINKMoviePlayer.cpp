@@ -72,7 +72,7 @@ void ABINKMoviePlayer::InitializeVideoResource()
 		TTextureResource* texture =
 		    factory->CreateEx(white.data(), size, kTileSize, kTileSize, 1,
 		                      use32 ? TEXTUREFORMAT_A8R8G8B8 : TEXTUREFORMAT_A1R5G5B5, use32 ? 0x20 : 8);
-		texture->m_uiAddressMode = TTextureResource::ADDRESS_CLAMP;
+		texture->SetAddressModeMode(TTextureResource::ADDRESSMODE_CLAMP);
 		texture->Validate();
 		TSpriteMaterial* material = AGUISystem::GetGUISystem()->GetSpriteShader()->CreateMaterial(nullptr);
 		material->Create();

@@ -27,6 +27,8 @@ class TViewport;
 // TRefCounted part (offset 4) and delete the renderer when the count drops to zero.
 class TRenderInterface : public TObject, public TRefCounted
 {
+	friend class TTextureResource;
+
 public:
 	class DisplayParams
 	{

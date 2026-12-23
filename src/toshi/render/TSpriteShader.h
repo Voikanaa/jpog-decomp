@@ -2,6 +2,7 @@
 
 #include "common/abi.h"
 #include "common/layout.h"
+#include "toshi/render/TMaterial.h"
 #include "toshi/render/TResource.h"
 
 // The sprite shader, which draws the GUI, pictures and movies (TSpriteShaderHAL in
@@ -17,16 +18,6 @@ class TGUIColour
 {
 public:
 	unsigned int m_uiARGB;
-};
-
-class TMaterial : public TResource
-{
-public:
-	virtual void PreRender();
-	virtual void PostRender();
-
-private:
-	unsigned char m_aUnknown30[0x10];
 };
 
 class TSpriteMaterial : public TMaterial

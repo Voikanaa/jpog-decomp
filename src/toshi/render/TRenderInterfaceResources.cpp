@@ -52,6 +52,8 @@ void DumpResources(TResource* first, bool siblings, int depth)
 
 } // namespace
 
+TRenderInterface* TRenderInterface::s_Interface = nullptr;
+
 TResource* TRenderInterface::CreateResource(const TClass* type, const char* name, TResource* parent)
 {
 	auto* resource = static_cast<TResource*>(type->CreateObject());

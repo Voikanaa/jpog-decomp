@@ -1,5 +1,4 @@
-#include "support/Differential.h"
-#include "support/OriginalModule.h"
+#include "render/OriginalRender.h"
 #include "toshi/render/TRenderInterface.h"
 #include "toshi/render/TResource.h"
 #include "toshi/render/TResourceNameMap.h"
@@ -130,18 +129,6 @@ TEST_SUITE("TResource")
 
 namespace
 {
-
-bool RenderInterfaceMissing()
-{
-	return !OriginalModule::TRenderInterface().IsLoaded();
-}
-
-template <typename Fn> Fn OriginalRender(const char* mangledName)
-{
-	const Fn fn = OriginalModule::TRenderInterface().Get<Fn>(mangledName);
-	REQUIRE_MESSAGE(fn != nullptr, "export not found: " << doctest::String(mangledName));
-	return fn;
-}
 
 // A renderer built by the original constructor. Its layout is ours, so our functions work on it too;
 // a whole renderer of ours has to wait until the rest of the class is reimplemented (#88).
