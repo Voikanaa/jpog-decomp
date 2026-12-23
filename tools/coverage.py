@@ -90,7 +90,8 @@ def superseded(module, name):
 COMPILER_GENERATED = ("??_G", "??_E", "??_H", "??_R")  # + array constructors, C++ RTTI descriptors
 # Classes the original defines entirely inline (no exported members), so ours are header-only too.
 HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", "?$TEmitter@", "?$TListener@",
-                       "?$TNodeList@", "?$TMap@", "?$TNodeTree@", "?$TComparator@", "Comparator@TPCString@")
+                       "?$TNodeList@", "?$TMap@", "?$TNodeTree@", "?$TComparator@", "Comparator@TPCString@",
+                       "?$TStack@", "TTransformData@Toshi@@")
 
 
 def original_exports(module):
