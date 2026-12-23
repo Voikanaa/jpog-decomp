@@ -22,6 +22,8 @@ with the original (Windows only). The PC version was never patched, so every cop
 Without the game you can still build everything, run the other tests, and work on the portable
 `jpog`, the tools and the docs.
 
+AI coding tools find their instructions in [AGENTS.md](AGENTS.md).
+
 ## Ground rules
 - **No game files in git.** Never commit binaries, assets, saves or the ISO. CI and the pre-commit
   hook enforce this.
@@ -47,8 +49,8 @@ Without the game you can still build everything, run the other tests, and work o
 5. Run `python tools/coverage.py`. It updates the coverage table, the README badge and the progress
    cards; CI checks they are current.
 
-Credit new sources in `CREDITS.md`. The maintainer updates the progress log, the roadmap, `CLAUDE.md`
-and `.claude/rules/`, so leave those alone: it avoids merge conflicts.
+Credit new sources in `CREDITS.md`. The maintainer updates the progress log, the roadmap, `CLAUDE.md`,
+`AGENTS.md` and `.claude/rules/`, so leave those alone: it avoids merge conflicts.
 
 ## Builds and options
 `python tools/build.py <preset>`: `x86-debug`, `x64-debug` and `x64-release` on Windows;
