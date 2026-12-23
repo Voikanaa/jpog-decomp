@@ -45,8 +45,11 @@ add_executable(jpog_tests
   ppropertyparser/PPropertyValueTests.cpp
   ppropertyparser/PPropertyWriterTests.cpp
   render/OriginalRender.h
+  render/TKeyframeLibraryTests.cpp
+  render/TRenderContextTests.cpp
   render/TRenderResourceTests.cpp
   render/TResourceTests.cpp
+  render/TSunTests.cpp
 )
 if(JPOG_X86)
   target_sources(jpog_tests PRIVATE input/TInputDXInterfaceTests.cpp)

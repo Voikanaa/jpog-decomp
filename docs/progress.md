@@ -12,7 +12,7 @@ an x86 build); do not edit it by hand.
 | TApplication | 16 | 0 | 16 | 100.0% |
 | TInputInterface | 93 | 0 | 93 | 100.0% |
 | TInputDXInterface | 96 | 0 | 96 | 100.0% |
-| TRenderInterface | 1048 | 1 | 219 | 20.9% |
+| TRenderInterface | 1048 | 1 | 415 | 39.6% |
 | TRenderD3DInterface | 310 | 0 | 0 | 0.0% |
 | TTerrainInterface | 203 | 0 | 0 | 0.0% |
 | PPropertyParser | 245 | 0 | 245 | 100.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 0 | 0.0% |
 | TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **2273** | **11.1%** |
+| **Total** | **20452** | **38** | **2469** | **12.1%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,10 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-23: `TRenderInterface.dll` (#88): `TRenderContext`, `TSun`, `TAtmosphere` and the keyframe
+  libraries, which match the original bit for bit (all 12 `.tkl` files load the same). Material libraries
+  are written but not tested yet: that needs a renderer of our own. Finding: `TSun` and `TAtmosphere`
+  follow published models (Preetham 1999, Hoffman and Preetham 2002).
 - 2026-12-23: `TRenderInterface.dll` started (#88) with its resources: `TResource`, `TNullResource`,
   `ResourceName`, `TResourceNameMap`, materials, meshes, shaders, textures, vertex and index pools,
   render adapters and the renderer's resource tree (creating, finding, moving and

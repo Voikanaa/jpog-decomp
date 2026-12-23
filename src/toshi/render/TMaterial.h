@@ -7,7 +7,9 @@
 namespace Toshi
 {
 
+class TMatrix44;
 class TRegMaterial;
+class TTextureResource;
 
 // What a mesh is drawn with (TRenderInterface.dll); each shader has its own kind.
 class TMaterial : public TResource
@@ -49,5 +51,34 @@ private:
 };
 
 JPOG_ASSERT_SIZE(TMaterial, 0x40);
+
+// The shaders' materials. The engine defines them inline; TSkinMaterialHAL (TSkinShaderD3D.dll) and
+// the like implement them. SetBlendMode and GetBlendMode are our names, as the slots have none.
+class TSkinMaterial : public TMaterial
+{
+public:
+	virtual void SetBlendMode(int mode) = 0;
+	virtual int GetBlendMode() = 0;
+	virtual void InitAlphaMaterial() = 0;
+
+	TTextureResource* m_apTextures[4];
+};
+
+class TSysMaterial : public TMaterial
+{
+public:
+	virtual void SetBlendMode(int mode) = 0;
+	virtual int GetBlendMode() = 0;
+
+	TTextureResource* m_apTextures[4];
+};
+
+class TTerrainMaterial : public TMaterial
+{
+public:
+	virtual void SetUVMatrix(TMatrix44* matrix, int stage) = 0;
+
+	TTextureResource* m_apTextures[3];
+};
 
 } // namespace Toshi

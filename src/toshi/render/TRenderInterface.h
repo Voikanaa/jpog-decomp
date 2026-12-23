@@ -27,6 +27,8 @@ class TViewport;
 // TRefCounted part (offset 4) and delete the renderer when the count drops to zero.
 class TRenderInterface : public TObject, public TRefCounted
 {
+	friend class TMaterialLibrary;
+	friend class TMaterialLibraryManager;
 	friend class TTextureResource;
 
 public:
@@ -66,7 +68,7 @@ public:
 	virtual bool Update(float deltaTime) = 0;
 	virtual bool BeginScene() = 0;
 	virtual bool EndScene() = 0;
-	virtual void* GetCurrentDevice() = 0;
+	virtual TRenderAdapter::Mode::Device* GetCurrentDevice() const = 0;
 	virtual const DisplayParams* GetCurrentDisplayParams() = 0;
 	virtual bool Create(TKernelInterface* kernel);
 	virtual bool Destroy();

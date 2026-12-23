@@ -61,6 +61,16 @@ public:
 	int Count() const { return m_iCount; }
 	bool IsEmpty() const { return m_oRoot.m_pNext == &m_oRoot; }
 
+	void PushFront(T* element)
+	{
+		TNode* node = element;
+		node->m_pNext = m_oRoot.m_pNext;
+		node->m_pPrev = &m_oRoot;
+		m_oRoot.m_pNext->m_pPrev = node;
+		m_oRoot.m_pNext = node;
+		++m_iCount;
+	}
+
 	void PushBack(T* element)
 	{
 		TNode* node = element;

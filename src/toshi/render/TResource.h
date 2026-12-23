@@ -185,6 +185,20 @@ public:
 	virtual bool IsCapableHighEndTerrain() = 0;
 	virtual bool IsCapableTerrainDetailPass() = 0;
 	virtual bool IsCapableHighEndWater() = 0;
+	virtual bool IsCapableGrass() = 0;
+	virtual void ClearEnvMap(unsigned int colour) = 0;
+	virtual void SetSkySize(unsigned int width, unsigned int height, float a, float b) = 0;
+	virtual void SetWaterSize(unsigned int width, unsigned int height, float a, float b) = 0;
+	virtual void Unknown64() = 0;
+	virtual void Unknown65() = 0;
+	virtual void Unknown66() = 0;
+	virtual void Unknown67() = 0;
+	virtual void Unknown68() = 0;
+	virtual void Unknown69() = 0;
+	virtual void Unknown70() = 0;
+	virtual void Unknown71() = 0;
+	virtual class TTerrainMaterial* CreateMaterial(const char* name) = 0;
+	virtual class TTerrainMaterial* CreateDecalMaterial(const char* name) = 0;
 };
 
 // The grass shader (TGrassShaderHAL in TTerrainShaderD3D.dll); slots as TGrassShaderHAL's.
@@ -260,6 +274,7 @@ public:
 	virtual void SetLightScattering(bool enable) = 0;
 	virtual bool IsAlphaBlendMaterial() = 0;
 	virtual void SetAlphaBlendMaterial(bool enable) = 0;
+	virtual class TSkinMaterial* CreateMaterial(const char* name) = 0;
 };
 
 } // namespace Toshi
