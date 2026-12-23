@@ -39,6 +39,12 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-23: Game (#53): the core of `AGUISystem`, on the original GUI DLLs: the interface, the
+  texture and font factories (`AGUITextureFactory`), the sprite shader, the display and audio
+  contexts and the short month names. Loading a GUI material library now resolves the GUI's
+  textures. Tried on this base: `main.gui` loads, and 21 of its 92 textures resolve with
+  `gui_main.tml`. Finding: at exit the scheduler deletes this task without `OnDestroy`. Next: the
+  screen and its scenes, input and sounds.
 - 2026-12-23: Game (#21): `ARootTask` loads the material libraries (0x47B780): 26 names, reference
   counted, with the `.tml` chosen by model quality (`_lo`, `_md`, `_hi`) and texture depth ("16").
   Startup loads `misc` and `fences` through the original renderer; `particles` only counts its

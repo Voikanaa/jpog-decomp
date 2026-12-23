@@ -84,6 +84,7 @@ if(JPOG_X86)
   jpog_original_module(TGuiInterface)
   jpog_original_module(TTerrainInterface)
   jpog_original_module(PPropertyParser)
+  jpog_original_module(PGUIRenderer)
   add_subdirectory(src/game)
 endif()
 

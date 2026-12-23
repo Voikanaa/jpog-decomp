@@ -4,6 +4,7 @@
 #include "game/AConstants.h"
 #include "game/ADummyTask.h"
 #include "game/AFadeDist.h"
+#include "game/AGUISystem.h"
 #include "game/AMaterialLibraryFiles.h"
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
@@ -11,6 +12,7 @@
 #include "game/ARenderer.h"
 #include "game/ASystemTasks.h"
 #include "game/AWeatherManager.h"
+#include "pguirenderer/PGUIRenderer.h"
 #include "toshi/kernel/TKernelInterface.h"
 #include "toshi/kernel/file/TFile.h"
 #include "toshi/kernel/strings/TCString.h"
@@ -75,6 +77,11 @@ TManagedPtr<TRenderInterface> ARootTask::GetRenderInterface()
 AOptions* ARootTask::GetOptions()
 {
 	return m_pOptions;
+}
+
+AGUISystem* ARootTask::GetGUISystem()
+{
+	return m_pGUISystem;
 }
 
 bool ARootTask::OnCreate()
@@ -296,6 +303,8 @@ void TSTDCALL ARootTask::SetSkySettings(int segments, int slices, float height)
 namespace
 {
 
+constexpr int GUI_LIBRARY_COUNT = 7;
+
 // Quirk kept from the original: a path is probed by opening it.
 bool MaterialLibraryExists(const char* path)
 {
@@ -332,8 +341,8 @@ void ARootTask::LoadMaterialLibrary(int library)
 	const TCString path = AMaterialLibraryFiles::Choose(library, modelQuality, use16, MaterialLibraryExists);
 	entry.uiHandle =
 	    TRenderInterface::GetInterface()->GetMaterialLibraryManager()->LoadMaterialLibrary(path.GetString(0));
-	// TODO(#53): for the GUI's libraries (0-6) the original then calls ResolveMaterials on the GUI
-	// system's texture factory (AGUISystem +0xA8).
+	if (library < GUI_LIBRARY_COUNT)
+		m_pGUISystem->GetTextureFactory()->ResolveMaterials();
 }
 
 void ARootTask::UnloadMaterialLibrary(int library)
@@ -347,7 +356,8 @@ void ARootTask::UnloadMaterialLibrary(int library)
 		return;
 	TRenderInterface::GetInterface()->GetMaterialLibraryManager()->UnloadMaterialLibrary(entry.uiHandle);
 	entry.uiHandle = 0xFFFFFFFFu;
-	// TODO(#53): ResolveMaterials for libraries 0-6, as in LoadMaterialLibrary.
+	if (library < GUI_LIBRARY_COUNT)
+		m_pGUISystem->GetTextureFactory()->ResolveMaterials();
 }
 
 bool ARootTask::IsLoadedMaterialLibrary(int library)
@@ -393,8 +403,8 @@ void ARootTask::AllocateCameraManager()
 
 void ARootTask::AllocateGUISystem()
 {
-	m_pGUISystem =
-	    g_oTheApp.GetKernel()->GetScheduler()->CreateTask(AGUISystem::m_sClass, g_oTheApp.GetUpdate3RootTask());
+	m_pGUISystem = static_cast<AGUISystem*>(
+	    g_oTheApp.GetKernel()->GetScheduler()->CreateTask(AGUISystem::m_sClass, g_oTheApp.GetUpdate3RootTask()));
 }
 
 void ARootTask::AllocateAnimationSystem()
