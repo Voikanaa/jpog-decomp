@@ -4,6 +4,8 @@
 #include "common/layout.h"
 #include "toshi/kernel/TObject.h"
 
+class PPropertyName;
+
 // What the GUI needs from the game and the renderer (TGuiInterface.dll). Declarations only; the
 // virtual order matches the original vtables (symbols/vtables.csv).
 namespace Toshi
@@ -46,6 +48,22 @@ public:
 	virtual bool IsFontIDValid(int id) const = 0;
 };
 
+// Sound numbers for the GUI, by widget class and event.
+class TGUISoundFactory : public TObject
+{
+public:
+	TGUISoundFactory();
+	~TGUISoundFactory() override;
+	TClass& GetClass() const override;
+	virtual short GetSoundID(const PPropertyName& name) = 0;
+	virtual short FindSoundID(const PPropertyName& name) = 0;
+	virtual PPropertyName GetSoundName(short id) const = 0;
+
+	TIMPORT_DATA static TClass m_sClass;
+};
+
+JPOG_ASSERT_SIZE(TGUISoundFactory, 4);
+
 // Where a screen's sounds go.
 class TGUIAudioContext : public TObject
 {
@@ -60,8 +78,7 @@ public:
 
 JPOG_ASSERT_SIZE(TGUIAudioContext, 4);
 
-// What a screen draws on: its other virtuals are not declared yet, so nothing
-// may derive from it.
+// What a screen draws on. Its virtuals are not declared yet, so nothing may derive from it.
 class TGUIDisplayContext : public TObject
 {
 public:

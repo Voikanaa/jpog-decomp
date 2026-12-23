@@ -1,9 +1,11 @@
 #include "game/ARenderer.h"
 
 #include "game/AApplication.h"
+#include "game/AGUISystem.h"
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
 #include "game/ARootTask.h"
+#include "toshi/render/TScene.h"
 
 #include <new>
 
@@ -17,6 +19,30 @@ TClass& ARenderer::GetClass() const
 	return m_sClass;
 }
 
+namespace
+{
+
+void DrawScene(TScene* scene, float deltaTime)
+{
+	scene->Begin();
+	scene->Update(deltaTime);
+	scene->Render();
+	scene->End();
+}
+
+void DrawGUI(float deltaTime)
+{
+	const AGUISystem* gui = AGUISystem::GetGUISystem();
+	if (gui->GetScene(0) != nullptr)
+		DrawScene(gui->GetScene(0), deltaTime);
+	// TODO(#21): the original draws its own 3D objects (the front end's models) in between.
+	if (gui->GetScreen()->IsPaintContinued() && gui->GetScene(1) != nullptr)
+		DrawScene(gui->GetScene(1), deltaTime);
+}
+
+} // namespace
+
+// So far only the GUI: the original also draws movies, the world and the sky.
 bool ARenderer::OnUpdate(float deltaTime)
 {
 	const TManagedPtr<TRenderInterface> renderer = g_oTheApp.GetRootTask()->GetRenderInterface();
@@ -26,6 +52,7 @@ bool ARenderer::OnUpdate(float deltaTime)
 		return true;
 	}
 	renderer->BeginScene();
+	DrawGUI(deltaTime);
 	renderer->EndScene();
 	return true;
 }

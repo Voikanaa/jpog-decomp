@@ -2,11 +2,14 @@
 
 #include "common/abi.h"
 #include "toshi/gui/TGUIInterface.h"
+#include "toshi/gui/TGUIScreen.h"
 #include "toshi/kernel/TLocale.h"
 #include "toshi/kernel/TScheduler.h"
 #include "toshi/kernel/containers/TManagedPtr.h"
 
+class AGUITempSoundFactory;
 class AGUITextureFactory;
+class PGUIDialog;
 class PGUITRDisplayContext;
 class PGUITRFontFactory;
 class PGUITRTextureFactory;
@@ -15,14 +18,15 @@ namespace Toshi
 {
 class TGUIAudioContext;
 class TResource;
+class TScene;
 class TShader;
 } // namespace Toshi
 
 // The game's GUI task (SimJP.exe), under Update3: owns the GUI interface and what it draws with.
 //
-// So far the interface, the texture and font factories, the sprite shader and the display and
-// audio contexts. Not yet (issue #53): the screen and its scenes, input, sounds, `main.gui`, the
-// menus, the dialogs and the HUD. The layout is not the original's.
+// So far the interface with `main.gui`, its factories and contexts, the screen and the two scenes
+// that draw it. Not yet (issue #53): input, sounds, the menus, the dialogs and the HUD. The layout
+// is not the original's.
 class AGUISystem : public Toshi::TTask
 {
 public:
@@ -36,6 +40,17 @@ public:
 	PGUITRDisplayContext* GetDisplayContext() const;
 	PGUITRTextureFactory* GetTextureFactory() const;
 	PGUITRFontFactory* GetFontFactory() const;
+	Toshi::TGUIScreen* GetScreen() const;
+
+	// Scene 0 draws the screen, and scene 1 the rest of it if painting stopped halfway.
+	static constexpr int SCENE_COUNT = 2;
+	Toshi::TScene* GetScene(int index) const;
+
+	// A dialog of `main.gui`: its Windows version (`<name>_WIN`) if there is one.
+	PGUIDialog* GetSkuDialog(const char* name);
+
+	// Reads the GUI's definitions and its material library.
+	void LoadMain();
 
 	// Does nothing: the original formats the message but never prints it (the interface prints its own).
 	static bool TSTDCALL OnErrorEvent(AGUISystem* system, Toshi::TGUIInterface* interface_,
@@ -44,11 +59,17 @@ public:
 	static Toshi::TClass m_sClass;
 
 protected:
+	static bool TSTDCALL OnFocusChange(AGUISystem* system, Toshi::TGUIScreen* screen,
+	                                   Toshi::TGUIFocusChangeEvent* event);
+
 	bool OnCreate() override;
 	bool OnUpdate(float deltaTime) override;
 	void OnDestroy() override;
 
 private:
+	void CreateScreen();
+	void CreateScene(int index);
+
 	static Toshi::TObject* TSTDCALL CreateObject();
 	static Toshi::TObject* TSTDCALL CreateObjectInPlace(void* memory);
 	static void TSTDCALL InitialiseStatic();
@@ -57,12 +78,16 @@ private:
 	static constexpr int MONTH_COUNT = 12;
 
 	Toshi::TManagedPtr<Toshi::TGUIInterface> m_pInterface; // original +0x24
+	Toshi::TGUIScreen* m_pScreen = nullptr;                // original +0x28, the interface owns it
 	Toshi::TLString m_aMonthNames[MONTH_COUNT];            // original +0x74
 	PGUITRDisplayContext* m_pDisplayContext = nullptr;     // original +0xA4, owns the factories
 	AGUITextureFactory* m_pTextureFactory = nullptr;       // original +0xA8
 	PGUITRFontFactory* m_pFontFactory = nullptr;           // original +0xAC
 	Toshi::TGUIAudioContext* m_pAudioContext = nullptr;    // original +0xB0
+	AGUITempSoundFactory* m_pSoundFactory = nullptr;       // original +0xB4
 	Toshi::TListener<AGUISystem, Toshi::TGUIInterface, Toshi::TGUIInterface::RuntimeError> m_oErrorListener; // +0xEC
-	Toshi::TResource* m_pRootResource = nullptr; // original +0x140
-	Toshi::TShader* m_pSpriteShader = nullptr;   // original +0x144
+	Toshi::TListener<AGUISystem, Toshi::TGUIScreen, Toshi::TGUIFocusChangeEvent> m_oFocusListener; // original +0x12C
+	Toshi::TResource* m_pRootResource = nullptr;                                                   // original +0x140
+	Toshi::TShader* m_pSpriteShader = nullptr;                                                     // original +0x144
+	Toshi::TScene* m_apScenes[SCENE_COUNT] = {};                                                   // original +0x190
 };

@@ -64,9 +64,9 @@ Apache-2.0, LGPL linked dynamically).
   `PPropertyParser`), third-party (`binkw32`, `fmod`, `libmmd`), `Data/`, `Shaders/D3D/`, ISO.
   `game_run/` = the copy the x86 build makes once and runs in; safe to delete. Both gitignored.
 - `src/`: `common/` (ABI, layout checks), `platform/` (OS layer), `toshi/` (`kernel/` complete, the
-  other engine DLLs declarations only), `ppropertyparser/` (complete), `pguirenderer/` (declarations),
-  `game/` (**jpog.exe**, x86, on the original engine DLLs), `shell/` (portable **jpog**: SDL3 + bgfx,
-  not x86).
+  other engine DLLs declarations only), `ppropertyparser/` (complete), `pguicore/`, `pguirenderer/`
+  (declarations), `game/` (**jpog.exe**, x86, on the original engine DLLs), `shell/` (portable
+  **jpog**: SDL3 + bgfx, not x86).
 - `tests/` doctest suite: unit and differential tests. `symbols/` exports/imports, `classes.csv`,
   `vtables.csv` of every original module (generated). `docs/` roadmap, progress, binary map, formats.
 - `tools/` scripts, `cmake/`, `third_party/`. Gitignored: `analysis/decomp/` (Ghidra output), `build/`.
