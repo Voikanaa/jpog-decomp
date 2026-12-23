@@ -12,6 +12,8 @@ add_executable(jpog WIN32
   AFadeDist.h
   ALocale.cpp
   ALocale.h
+  AMaterialLibraryFiles.cpp
+  AMaterialLibraryFiles.h
   AOptionLogic.cpp
   AOptionLogic.h
   AOptions.cpp

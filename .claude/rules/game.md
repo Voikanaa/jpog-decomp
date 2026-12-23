@@ -9,8 +9,9 @@ paths:
 # jpog.exe on the original engine (x86)
 
 - `src/game/` (**jpog.exe**): WinMain, `AApplication` with the original task tree,
-  `ARootTask`/`ARenderer` skeletons, `AOptions`/`AOptionLogic` (`Options.ini`, display mode),
-  `AConstants` (`Constant.ini`), `ALocale`, `CrashHandler`.
+  `ARootTask`/`ARenderer` skeletons, `AMaterialLibraryFiles` (which `.tml` to load),
+  `AOptions`/`AOptionLogic` (`Options.ini`, display mode), `AConstants` (`Constant.ini`), `ALocale`,
+  `CrashHandler`.
 - Declarations only: `src/toshi/application/`, `render/`, `renderd3d/`, `gui/`, `terrain/`. They must
   match original signatures and vtable order.
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`
