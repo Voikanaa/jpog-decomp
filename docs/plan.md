@@ -79,7 +79,7 @@ Each milestone has a matching GitHub milestone, with an issue for every work ite
 | 2 | TKernelInterface (memory → strings → math → RTTI → containers → files → events → scheduler → timers → lexer) | **M2:** the game boots with the kernel fully replaced | In progress: every export reimplemented and verified (heap internals superseded); our `TKernelInterface.dll` runs L1; done when L2 boots on it |
 | 3 | File formats (tmd/tml/tkl, fsm/inx/nwt, ttx/tto, gui, strpool, saves) | Parsers load every file of each type in `Data/` | Catalogue of every `Data/` format in [formats/](formats/README.md); `.ini` done (PPropertyParser), the rest not started |
 | 4 | Remaining engine modules (render, property parser, GUI, input, terrain, PGUI, SimJPTerrain, Units) | **M3:** a mission loads through our render and resource code | `PPropertyParser` done (100%, drop-in DLL); the rest not started. `TRender*` is reimplemented on bgfx; an x86 drop-in `TRenderD3DInterface.dll` on bgfx lets the hybrid launch exercise it early |
-| 5 | Game code (SimJP.exe), subsystem by subsystem | **M4:** the full game is playable on our code | Not started |
+| 5 | Game code (SimJP.exe), subsystem by subsystem | **M4:** the full game is playable on our code | Started with what the launch needs: options, constants and the task tree (#21) |
 | 6 | Platform swap and portable builds | **M5:** the portable build reaches the menu on Windows, Linux and macOS. **M6:** it plays a full mission and loads/saves original saves on all three | Not started |
 
 ## Verification strategy

@@ -1,0 +1,21 @@
+# Debian/Ubuntu packages a build needs besides a compiler and CMake: Ninja, and the headers for the
+# vendored SDL3 (X11, Wayland, audio) and bgfx (OpenGL/EGL). Used by CI and tools/setup.py.
+libasound2-dev
+libdbus-1-dev
+libdecor-0-dev
+libegl1-mesa-dev
+libgl1-mesa-dev
+libpulse-dev
+libudev-dev
+libwayland-dev
+libx11-dev
+libxcursor-dev
+libxext-dev
+libxfixes-dev
+libxi-dev
+libxkbcommon-dev
+libxrandr-dev
+libxss-dev
+libxtst-dev
+ninja-build
+wayland-protocols
