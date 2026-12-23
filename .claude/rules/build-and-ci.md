@@ -16,10 +16,18 @@ paths:
 - Presets: `x86-debug`, `x64-debug`, `x64-release`, `linux-debug`/`-release`/`-asan`,
   `macos-debug`/`-release` → `build/<preset>/`. `tools/build.py` finds VS via vswhere (`tools/msvc.py`)
   and runs CMake + Ninja + ctest; `build.bat` wraps it.
-- `ci.yml` builds every preset with `JPOG_WERROR=ON`; docs-only changes skip the builds but its `CI`
-  gate job still reports. `checks.yml` runs the hook's checks on every change; `codeql.yml` scans our
-  code (results in `third_party/` dropped). Actions must be pinned to commit hashes (`# vX`;
+- `ci.yml` builds every preset with `JPOG_WERROR=ON`. Changes to files on its skip list (docs, analysis
+  scripts, lint config, other workflows) skip the builds, but its `CI` gate job still reports: when a
+  build, test or `coverage.py` starts reading such a file, take it off the list. The gate passes with a
+  warning when GitHub had no Mac for the macOS build (it never started and all else passed); a macOS
+  build that ran and failed blocks. `ci.yml` also runs on `main` every Monday and Thursday, to keep the
+  caches alive and notice runner image changes. `checks.yml` runs the hook's checks on every change;
+  `codeql.yml` scans our code (results in `third_party/` dropped). Actions must be pinned to commit hashes (`# vX`;
   Dependabot bumps them monthly).
+- `shaderc` (bgfx's shader compiler) is about 90% of a portable build. CI caches one per runner image,
+  keyed on `third_party/bgfx/`, `third_party/CMakeLists.txt` and `tools/build_shaderc.py`. Locally, run
+  `tools/build_shaderc.py` once and pass `-DJPOG_SHADERC=.cache/shaderc/shaderc.exe`; run it again
+  after a bgfx update.
 - The pre-commit hook (`.githooks/`) runs `check_repo.py --staged`, `format.py --check`,
   `ruff check tools`.
 - `tools/coverage.py`: map new libs in its `MODULES` list; exports our design replaces go in its
