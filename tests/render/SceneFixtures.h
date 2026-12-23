@@ -45,7 +45,7 @@ public:
 	bool Is32Bit() const override { return true; }
 	bool Is16Bit() const override { return false; }
 	unsigned int GetRefreshRate() const override { return 60; }
-	Device* GetDevice(int) override { return this; }
+	Toshi::TRenderAdapter::Mode::Device* GetDevice(int) override { return this; }
 };
 
 class SceneContext : public FakeRenderContext
