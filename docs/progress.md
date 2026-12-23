@@ -39,6 +39,12 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-23: **Mouse and keyboard in the main menu (#82).** New `AInputHandler` on the original input
+  DLLs. A click, Space, Enter or Escape skips the intro, the pointer and the arrow keys choose a
+  button, Quit closes the game, and after two minutes without input the intro plays again. Checked in
+  real runs with events thrown into the input system. Finding: the keyboard sends its virtual stick on
+  every update and the original menu counts that as input, so by its code the intro never returns
+  while the game has the keyboard; ours leaves the stick out.
 - 2026-12-23: **The main menu runs (L2, M2).** `jpog.exe`, on our kernel and `PPropertyParser.dll`,
   shows the licences and the Bink logo, plays the intro with sound and reaches the main menu with its
   looping movie and music. New: the state stack (`ARootState`, `ARootStateController`, the splash and

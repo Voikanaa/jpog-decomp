@@ -113,6 +113,15 @@ void AGUISystem::RemoveDialog(TGUIWidget* dialog)
 	m_pScreen->RemoveWidget(dialog);
 }
 
+// TODO(#53): the original asks the screen first while the pointer is over the toolbar.
+bool AGUISystem::NotifyInputEvent(TInputInterface::InputEvent* event)
+{
+	ARootStateController* controller = g_oTheApp.GetRootTask()->GetRootStateController();
+	if (m_pScreen->GetInputManager() == static_cast<TGUIInputManager*>(m_pScreen))
+		return controller->ProcessInput(event) || m_pScreen->NotifyInputEvent(event);
+	return m_pScreen->NotifyInputEvent(event) || controller->ProcessInput(event);
+}
+
 // TODO(#53): the original also draws its fades to and from black.
 bool TSTDCALL AGUISystem::OnScreenPaint(AGUISystem* system, TGUIScreen*, TGUIScreenPaintEvent* event)
 {
@@ -159,7 +168,7 @@ bool AGUISystem::OnCreate()
 	for (int i = 0; i < SCENE_COUNT; i++)
 		CreateScene(i);
 	m_pPicture = std::make_unique<AGUIMatLibPicture>(m_pSpriteShader);
-	// TODO(#53): the input context and AGUIMenu.
+	// TODO(#53): AGUIInputContext (the context buttons) and AGUIMenu.
 	LoadMain();
 	return true;
 }
@@ -232,7 +241,9 @@ void AGUISystem::LoadMain()
 	}
 	m_pInterface->LoadDefinitionFile(TCString("data/gui/main.gui"));
 	g_oTheApp.GetRootTask()->LoadMaterialLibrary(0);
-	// TODO(#53): SetupGUIMenus.
+	// TODO(#53): the rest of SetupGUIMenus.
+	const TPCString pointer = TSystem::GetCStringPool()->Get("cursor_default");
+	m_pScreen->SetPointerImage(m_pInterface->FindTextureSection(pointer), 0, 0);
 	TGUIMemory::ms_bAllocUsePile = false;
 }
 

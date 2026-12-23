@@ -7,6 +7,7 @@
 #include "game/AFadeDist.h"
 #include "game/AFrontEndSplashState.h"
 #include "game/AGUISystem.h"
+#include "game/AInputHandler.h"
 #include "game/AMaterialLibraryFiles.h"
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
@@ -134,7 +135,7 @@ bool ARootTask::OnCreate()
 	m_pOptions->SaveOptions();
 	m_pMoviePlayer = std::make_unique<ABINKMoviePlayer>();
 	ResetOptions();
-	m_pRootStateController->TransferControl(new AFrontEndSplashState());
+	m_pRootStateController->TransferControl(new AFrontEndSplashState(AFrontEndSplashState::Step::Licences));
 	return TTask::OnCreate();
 }
 

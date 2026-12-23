@@ -28,6 +28,8 @@ public:
 	// `track` is a place in `Music.ini`, from 0. It replaces a track of lower priority, which fades
 	// out in `fadeLength` seconds; otherwise it waits for the current one to end.
 	void PlayTrack(int track, float fadeLength);
+	// At once, without a fade.
+	void StopAllMusic();
 	int GetCurrentTrack() const { return m_iCurrent; }
 	void SetMasterVolume(float volume);
 

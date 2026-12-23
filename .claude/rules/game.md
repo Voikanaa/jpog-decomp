@@ -11,7 +11,7 @@ paths:
 
 - `src/game/` (**jpog.exe**): WinMain, `AApplication` with the original task tree,
   `ARootTask`/`ARenderer` skeletons, `AMaterialLibraryFiles` (which `.tml` to load),
-  `AGUISystem` (screen and scenes; no input or pop-up menus yet, #53, #82), `AOptions`/`AOptionLogic`
+  `AGUISystem` (screen and scenes; no pop-up menus yet, #53), `AOptions`/`AOptionLogic`
   (`Options.ini`, display mode), `AConstants` (`Constant.ini`), `ALocale`, `CrashHandler`.
 - **States:** `ARootStateController` runs a stack of `ARootState`s, the last one being current:
   `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState`. Each names the
@@ -20,6 +20,13 @@ paths:
   `AMusicManager` (fmod), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's
   flags, so sounds and music are **silent while the window is not in front**; movies are not.
 - Without input the main menu shows about 2 min 45 s after the start (the intro is 2.5 min).
+- **Input:** `AInputHandler` (mouse and keyboard; no controllers or `controls.ini` yet, #82) →
+  `AGUISystem::NotifyInputEvent` → the current state's `ProcessInput`, then the screen. The devices
+  work only while the window is in front. To test, throw events into
+  `TInputInterface::GetInputEventEmitter()` in a temporary build: the mouse sends relative
+  movements, and the pointer doubles those over 6. The keyboard sends its virtual stick on every
+  update, also at rest.
+- Of the main menu's buttons only Quit does something, without asking first.
 - Declarations only: `src/toshi/application/`, `render/`, `renderd3d/`, `gui/`, `input/`, `terrain/`,
   `src/pguicore/` and `src/pguirenderer/`. They must match the original signatures and vtable order.
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`

@@ -21,6 +21,10 @@ constexpr float kTitleTime = 3.0f;
 TClass AFrontEndSplashState::m_sClass("AFrontEndSplashState", &AFrontEndState::m_sClass, nullptr, nullptr, nullptr,
                                       nullptr, 0x10000);
 
+AFrontEndSplashState::AFrontEndSplashState(Step firstStep) : m_eStep(firstStep)
+{
+}
+
 TClass& AFrontEndSplashState::GetClass() const
 {
 	return m_sClass;
@@ -29,7 +33,7 @@ TClass& AFrontEndSplashState::GetClass() const
 void AFrontEndSplashState::OnInsertion()
 {
 	AFrontEndState::OnInsertion();
-	SetStep(Step::Licences);
+	SetStep(m_eStep);
 }
 
 void AFrontEndSplashState::OnActivate()
@@ -70,12 +74,25 @@ void AFrontEndSplashState::SetStep(Step step)
 	}
 }
 
+// The original gets Escape as the commands Back, Close and Cancel of `controls.ini`.
+bool AFrontEndSplashState::ProcessInput(const TInputInterface::InputEvent* event)
+{
+	const int doodad = event->m_iDoodad;
+	const bool skips = doodad == TInputDeviceMouse::BUTTON_1 || doodad == TInputDeviceKeyboard::KEY_SPACE ||
+	                   doodad == TInputDeviceKeyboard::KEY_RETURN || doodad == TInputDeviceKeyboard::KEY_ESCAPE;
+	if (!skips || event->m_eType != TInputInterface::EVENT_BUTTON_DOWN || m_eStep < Step::Intro)
+		return false;
+	g_oTheApp.GetRootTask()->GetMoviePlayer()->ShutdownMoviePlayer();
+	TransferControl(new AFrontEndMainMenuState());
+	return true;
+}
+
 bool AFrontEndSplashState::OnUpdate(float deltaTime)
 {
 	// The first update has a long time, as it includes loading; the sounds then load while the
 	// licences show.
 	const bool firstUpdate = m_eStep == Step::Licences && m_fTime == 0.0f;
-	if (!firstUpdate && !m_bLoadedSound)
+	if (m_eStep == Step::Licences && !firstUpdate && !m_bLoadedSound)
 	{
 		ASoundManager::GetInstance()->LoadInitialSections();
 		m_bLoadedSound = true;
