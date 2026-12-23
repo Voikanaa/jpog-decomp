@@ -17,7 +17,9 @@ class TGUIFontFactory;
 class TGUIScreen;
 class TGUISoundFactory;
 class TGUITextureFactory;
+class TGUIWidget;
 class TKernelInterface;
+class TPCString;
 
 // The GUI (TGuiInterface.dll): the fonts, styles, textures and dialogs read from `.gui` files.
 // Declaration only; the engine creates it (TClass::CreateObject), never we.
@@ -37,6 +39,8 @@ public:
 	void Create();
 	bool LoadDefinitionFile(const TCString& path);
 	void AddScreenInstance(TGUIScreen* screen);
+	// The dialogs of the `.gui` files, by name.
+	TGUIWidget* FindTopLevelInstance(const TPCString& name, unsigned int skus) const;
 	void SetKernelInterface(TKernelInterface* kernel);
 	void SetTextureFactory(TGUITextureFactory* factory);
 	void SetFontFactory(TGUIFontFactory* factory);

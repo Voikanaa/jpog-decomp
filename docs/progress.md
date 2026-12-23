@@ -39,6 +39,11 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-23: Game (#53): `jpog.exe` draws the original GUI. `AGUISystem` creates the screen and its
+  two scenes and loads `main.gui`; `ARenderer` draws the scenes; `AGUITempSoundFactory` has the 30
+  widget sounds (a screen asks for its sounds as soon as it is added). Tried with the game's
+  `FrontEndMainMenu` dialog: its eight buttons and the title show. Next: input, then the states that
+  open the dialogs.
 - 2026-12-23: Game (#53): the core of `AGUISystem`, on the original GUI DLLs: the interface, the
   texture and font factories (`AGUITextureFactory`), the sprite shader, the display and audio
   contexts and the short month names. Loading a GUI material library now resolves the GUI's

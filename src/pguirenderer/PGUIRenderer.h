@@ -6,11 +6,14 @@
 #include "toshi/kernel/containers/TManagedPtr.h"
 #include "toshi/kernel/strings/TCString.h"
 #include "toshi/render/TRenderInterface.h"
+#include "toshi/render/TResource.h"
 
 namespace Toshi
 {
 
+class TGUIScreen;
 class TTextureResource;
+class TViewport;
 
 } // namespace Toshi
 
@@ -87,3 +90,22 @@ private:
 };
 
 JPOG_ASSERT_SIZE(PGUITRDisplayContext, 0xABC);
+
+// Paints a screen when its viewport renders. Several objects can share one screen: the one with
+// the lowest order starts painting, the next ones go on where it stopped. The engine creates it.
+class PGUITRRenderObject final : public Toshi::TResource
+{
+public:
+	Toshi::TClass& GetClass() const override;
+	void OnDestroy() override;
+	virtual bool Create(int order);
+	using Toshi::TResource::Create;
+
+	Toshi::TViewport* SetViewport(Toshi::TViewport* viewport); // returns the new one
+	Toshi::TGUIScreen* SetScreen(Toshi::TGUIScreen* screen);   // returns the old one
+
+private:
+	unsigned char m_aUnknown30[0x64];
+};
+
+JPOG_ASSERT_SIZE(PGUITRRenderObject, 0x94);

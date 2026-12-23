@@ -14,6 +14,8 @@ add_executable(jpog WIN32
   AGUISystem.h
   AGUITempAudioContext.cpp
   AGUITempAudioContext.h
+  AGUITempSoundFactory.cpp
+  AGUITempSoundFactory.h
   AGUITextureFactory.cpp
   AGUITextureFactory.h
   ALocale.cpp
@@ -44,7 +46,7 @@ add_executable(jpog WIN32
 # Like SimJP.exe, jpog.exe links the engine modules it uses directly (our kernel DLL replaces the
 # original TKernelInterface.dll at run time) and imports their data explicitly.
 target_link_libraries(jpog PRIVATE jpog_common original::TKernelInterface original::TApplication original::TRenderInterface
-                                   original::TRenderD3DInterface original::TGuiInterface original::TTerrainInterface original::PGUIRenderer
+                                   original::TRenderD3DInterface original::TGuiInterface original::TTerrainInterface original::PGUIRenderer original::PGUICore
                                    original::PPropertyParser
                                    dbghelp)
 target_compile_definitions(jpog PRIVATE JPOG_IMPORT_ENGINE_DATA JPOG_IMPORT_PPROPERTYPARSER_DATA)
