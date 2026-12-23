@@ -67,7 +67,10 @@ TEST_SUITE("AConstants")
 	{
 		const std::filesystem::path original = JPOG_ORIGINAL_DIR;
 		if (!std::filesystem::exists(original / "Data" / "Constant.ini"))
-			return; // no game copy
+		{
+			MESSAGE("skipped: no original game in " << original.string());
+			return;
+		}
 		Initialise(original);
 		REQUIRE(AConstants::IsInitialised());
 		CHECK(AConstants::GetFloatConstant(C::GAMEYEARS_TO_ACTUALSECONDS) == 3600.0f);

@@ -1,6 +1,6 @@
 """Recover virtual method order from the exported vtables of the original modules.
 
-Usage: python tools/dump_vtables.py [game_dir]   (default: JPOG/)
+Usage: python tools/dump_vtables.py [game_dir]   (default: original_game/)
 
 Every exported vtable symbol (??_7<Class>@...@6B@) points at an array of function addresses in
 .rdata. Mapping each entry back to the exported function at that address gives the virtual
@@ -34,7 +34,7 @@ def load_imports(module_stem):
 
 
 def main():
-    game = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "JPOG")
+    game = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "original_game")
     paths = [os.path.join(game, "SimJP.exe")] + sorted(glob.glob(os.path.join(game, "*.dll"))) \
         + sorted(glob.glob(os.path.join(game, "Shaders", "D3D", "*.dll")))
     third_party = {"binkw32", "fmod", "libmmd"}

@@ -22,7 +22,8 @@ Apache-2.0, LGPL linked dynamically).
 git config core.hooksPath .githooks   # pre-commit: repo hygiene, clang-format, ruff
 uv sync                               # .venv with the pinned clang-format and ruff
 ```
-Put your game install in `JPOG/` and a working copy in `game/`. See the README for the toolchain.
+Put your installed game in `original_game/`; the x86 build makes the copy it runs in (`game_run/`).
+See the README for the toolchain.
 
 ## Workflow
 1. Analyse the function or format in Ghidra (`tools/ghidra_export.py` output, or REA). Record

@@ -4,7 +4,7 @@ Usage:
   python tools/ghidra_export.py TKernelInterface.dll [more modules...]
   python tools/ghidra_export.py --all
 
-Modules are looked up in JPOG/ (and JPOG/Shaders/D3D/). For each module this writes:
+Modules are looked up in original_game/ (and original_game/Shaders/D3D/). For each module this writes:
   analysis/decomp/<Module>.c    pseudocode of every function ("// ==== <addr> <name>" headers)
   analysis/decomp/<Module>.tsv  function index (address, size, name, signature)
 Ghidra projects are kept in analysis/ghidra/ so later runs can reuse the analysis.
@@ -18,7 +18,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GAME = os.path.join(ROOT, "JPOG")
+GAME = os.path.join(ROOT, "original_game")
 SCRIPT_DIR = os.path.join(ROOT, "tools", "ghidra")
 PROJECTS = os.path.join(ROOT, "analysis", "ghidra")
 OUTPUT = os.path.join(ROOT, "analysis", "decomp")
@@ -52,7 +52,7 @@ def resolve(name):
     for path in (os.path.join(GAME, name), os.path.join(GAME, "Shaders", "D3D", name)):
         if os.path.exists(path):
             return path
-    sys.exit(f"module not found in JPOG/: {name}")
+    sys.exit(f"module not found in original_game/: {name}")
 
 
 def export(module_path, headless):
