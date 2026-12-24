@@ -52,7 +52,7 @@ MODULES = [
     ("TSkinShaderD3D", "src/toshi/skinshader/toshi_skinshader.lib"),
     ("TSpriteShaderD3D", "src/toshi/spriteshader/toshi_spriteshader.lib"),
     ("TSysShaderD3D", "src/toshi/sysshader/toshi_sysshader.lib"),
-    ("TTerrainShaderD3D", None),
+    ("TTerrainShaderD3D", "src/toshi/terrainshader/toshi_terrainshader.lib"),
     ("SimJP", None),
 ]
 
@@ -96,7 +96,8 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "TD3DAdapter@Toshi@@",
                        "TSkinMaterial@Toshi@@", "TSkinMesh@Toshi@@", "TSkinShader@Toshi@@",
                        "TSysMaterial@Toshi@@", "TSysMesh@Toshi@@", "TSysShader@Toshi@@",
-                       "TSpriteMaterial@Toshi@@", "TSpriteMesh@Toshi@@", "TSpriteShader@Toshi@@")
+                       "TSpriteMaterial@Toshi@@", "TSpriteMesh@Toshi@@", "TSpriteShader@Toshi@@",
+                       "TGrassMaterial@Toshi@@", "TGrassMesh@Toshi@@", "TGrassShader@Toshi@@")
 
 
 def original_exports(module):

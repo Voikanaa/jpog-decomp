@@ -77,6 +77,8 @@ public:
 	static OriginalModule& TSysShaderD3D();
 	static OriginalModule& TSkinShaderD3D();
 	static OriginalModule& TSpriteShaderD3D();
+	static OriginalModule& TTerrainInterface();
+	static OriginalModule& TTerrainShaderD3D();
 	static OriginalModule& TRenderD3DInterface();
 
 private:

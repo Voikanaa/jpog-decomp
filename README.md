@@ -6,7 +6,7 @@
 
 <p>
 <a href="https://github.com/Voikanaa/jpog-decomp/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Voikanaa/jpog-decomp/ci.yml?branch=main&label=CI&style=flat-square&logo=githubactions&logoColor=white"></a>
-<a href="docs/progress.md"><!-- coverage-badge:begin --><img alt="Reimplemented" src="https://img.shields.io/badge/reimplemented-18.0%25-orange?style=flat-square"><!-- coverage-badge:end --></a>
+<a href="docs/progress.md"><!-- coverage-badge:begin --><img alt="Reimplemented" src="https://img.shields.io/badge/reimplemented-18.4%25-orange?style=flat-square"><!-- coverage-badge:end --></a>
 <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square"></a>
 <img alt="Status: early development" src="https://img.shields.io/badge/status-early%20development-orange?style=flat-square">
 <br>
@@ -148,6 +148,7 @@ src/
   toshi/sysshader/   Shaders/D3D/TSysShaderD3D.dll
   toshi/spriteshader/ Shaders/D3D/TSpriteShaderD3D.dll
   toshi/skinshader/  Shaders/D3D/TSkinShaderD3D.dll
+  toshi/terrainshader/ Shaders/D3D/TTerrainShaderD3D.dll (in progress: the grass is done)
   toshi/renderd3d/   TRenderD3DInterface.dll (Direct3D 8, x86 build only)
   toshi/…            declarations of the other engine DLLs: gui, terrain
   ppropertyparser/   PPropertyParser.dll

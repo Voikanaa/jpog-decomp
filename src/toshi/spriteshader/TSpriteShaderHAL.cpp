@@ -269,7 +269,7 @@ void TSpriteShaderHAL::Flush()
 	SetFirstTextureStage(device, D3DTA_CURRENT, D3DTA_TEXTURE);
 	if (m_bMipMapLODBias) // sharper
 		device->SetTextureStageState(0, D3D8TSS_MIPMAPLODBIAS, std::bit_cast<DWORD>(-2.0f));
-	DisableSecondTextureStage(device);
+	DisableTextureStage(device, 1);
 	device->SetRenderState(D3DRS_SPECULARENABLE, FALSE);
 	device->SetRenderState(D3DRS_LIGHTING, FALSE);
 	m_oOrderTable.Render();

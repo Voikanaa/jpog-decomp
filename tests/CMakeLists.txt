@@ -63,10 +63,10 @@ add_executable(jpog_tests
   render/TSunTests.cpp
 )
 if(JPOG_X86)
-  target_sources(jpog_tests PRIVATE input/TInputDXInterfaceTests.cpp renderd3d/BlockResourceTests.cpp renderd3d/D3DRenderer.h
-    renderd3d/FakeDevice.h renderd3d/TModelD3DTests.cpp renderd3d/TOrderTableTests.cpp renderd3d/TRenderContextD3DTests.cpp
+  target_sources(jpog_tests PRIVATE support/ImportOverride.h input/TInputDXInterfaceTests.cpp renderd3d/BlockResourceTests.cpp renderd3d/D3DRenderer.h
+    renderd3d/FakeDevice.h renderd3d/TModelD3DTests.cpp renderd3d/TGrassShaderTests.cpp renderd3d/TOrderTableTests.cpp renderd3d/TRenderContextD3DTests.cpp
     renderd3d/TRenderD3DInterfaceTests.cpp renderd3d/TSkinShaderTests.cpp renderd3d/TSpriteShaderTests.cpp renderd3d/TSysShaderTests.cpp renderd3d/TTextureResourceHALTests.cpp)
-  target_link_libraries(jpog_tests PRIVATE toshi_inputdx toshi_renderd3d toshi_skinshader toshi_spriteshader toshi_sysshader)
+  target_link_libraries(jpog_tests PRIVATE toshi_inputdx toshi_renderd3d toshi_skinshader toshi_spriteshader toshi_sysshader toshi_terrainshader)
 else()
   target_sources(jpog_tests PRIVATE shell/GameDataTests.cpp ../src/shell/GameData.cpp)
 endif()

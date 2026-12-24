@@ -248,4 +248,43 @@ inline void CompareClasses(OriginalModule& module, const Toshi::TClass& ours, co
 	}
 }
 
+// The functions for a sun and an atmosphere that the shader doesn't use.
+template <class Shader> void CompareUnusedSky(OriginalModule& module, const char* name)
+{
+	const GamePrecisionScope precision;
+	const auto use = [&](bool original)
+	{
+		InputGenerator numbers(5);
+		ShaderSide side(module, original, numbers);
+		auto* shader = side.Create<Shader>(name, side.GetShaders());
+		s_aLog.clear();
+		for (int i = 0; i < 20; ++i)
+		{
+			LogBits("sun ", shader->GetSunTheta());
+			LogBits("intensity ", shader->GetSunIntensity());
+			LogBits("rayleigh ", shader->GetBetaRayMult());
+			LogBits("mie ", shader->GetBetaMieMult());
+			LogBits("inscattering ", shader->GetInscatteringMult());
+			LogBits("hg ", shader->GetHG());
+			LogBits("reflectance ", shader->GetReflectance());
+			shader->SetSunTheta(numbers.NextFloat(0.0f, 1.5f));
+			shader->SetSunIntensity(numbers.NextFloat(0.0f, 100.0f));
+			shader->SetBetaRayMult(numbers.NextFloat(0.0f, 2.0f));
+			shader->SetBetaMieMult(numbers.NextFloat(0.0f, 2.0f));
+			shader->SetInscatteringMult(numbers.NextFloat(0.0f, 2.0f));
+			shader->SetHG(numbers.NextFloat(0.0f, 0.9f));
+			shader->SetReflectance(numbers.NextFloat(0.0f, 9.0f));
+		}
+		std::vector<std::string> log = std::move(s_aLog);
+		shader->DestroyResource();
+		side.GetRenderer().FlushDyingResources();
+		return log;
+	};
+	const std::vector<std::string> theirs = use(true);
+	const std::vector<std::string> ours = use(false);
+	REQUIRE(theirs.size() == ours.size());
+	for (std::size_t i = 0; i < ours.size(); ++i)
+		CHECK(ours[i] == theirs[i]);
+}
+
 } // namespace jpog::test

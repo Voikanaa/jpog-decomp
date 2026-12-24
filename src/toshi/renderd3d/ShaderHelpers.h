@@ -3,10 +3,12 @@
 // What the shader DLLs (Shaders/D3D) have in common.
 
 #include "toshi/kernel/TObject.h"
+#include "toshi/kernel/math/TMath.h"
 #include "toshi/kernel/math/TMatrix44.h"
 #include "toshi/kernel/math/TVector4.h"
 #include "toshi/render/ShaderAssembler.h"
 #include "toshi/render/TMaterial.h"
+#include "toshi/render/TRenderAdapter.h"
 #include "toshi/render/TRenderContext.h"
 #include "toshi/renderd3d/Direct3D8.h"
 #include "toshi/renderd3d/TRenderD3DInterface.h"
@@ -36,11 +38,38 @@ private:
 	static void TSTDCALL DoNothing() {}
 };
 
+// The sun and the air that a shader has functions for but doesn't use: it takes those of the render context.
+// Make it when it is first used, because it needs the renderer's constants.
+struct UnusedSky
+{
+	Toshi::TSun oSun{1.45f, Toshi::TMath::PI * 0.25f};
+	Toshi::TAtmosphere oAtmosphere{0.5f, 0.5f, 7.5f, 0.5f, -0.25f};
+	float fReflectance = 8.1f;
+};
+
 // Only until the end of the statement, as the shader is assembled there.
 inline const DWORD* GetTokens(const std::vector<std::uint32_t>& shader)
 {
 	static_assert(sizeof(DWORD) == sizeof(std::uint32_t));
 	return reinterpret_cast<const DWORD*>(shader.data());
+}
+
+inline unsigned int GetVertexShaderUsage(Toshi::TRenderInterface* renderer)
+{
+	return renderer->GetCurrentDevice()->SupportsHardwareTransfomations() ? 0 : D3DUSAGE_SOFTWAREPROCESSING;
+}
+
+inline unsigned long CreatePixelShader(IDirect3DDevice8* device, const char* source)
+{
+	DWORD shader;
+	return SUCCEEDED(device->CreatePixelShader(GetTokens(AssembleShader(source)), &shader)) ? shader : NO_SHADER;
+}
+
+inline void DeletePixelShader(IDirect3DDevice8* device, unsigned long& shader)
+{
+	if (shader != NO_SHADER)
+		device->DeletePixelShader(shader);
+	shader = NO_SHADER;
 }
 
 inline const D3DMATRIX* ToD3D(const Toshi::TMatrix44& matrix)
@@ -100,6 +129,15 @@ inline DWORD GetFogColour(const Toshi::TRenderContext& context)
 	return 0xFF000000 | channel(colour.x) << 16 | channel(colour.y) << 8 | channel(colour.z);
 }
 
+inline void SetFog(IDirect3DDevice8* device, const Toshi::TRenderContext& context, float start, float end)
+{
+	device->SetRenderState(D3DRS_FOGENABLE, TRUE);
+	device->SetRenderState(D3DRS_FOGCOLOR, GetFogColour(context));
+	device->SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
+	device->SetRenderState(D3DRS_FOGSTART, GetBits(start));
+	device->SetRenderState(D3DRS_FOGEND, GetBits(end));
+}
+
 // For vertex shaders that compute the fog, from 1 (none) to 0.
 inline void SetVertexShaderFog(IDirect3DDevice8* device, const Toshi::TRenderContext& context)
 {
@@ -123,16 +161,17 @@ inline void SetFirstTextureStage(IDirect3DDevice8* device, DWORD colour1, DWORD 
 	device->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
 }
 
-inline void DisableSecondTextureStage(IDirect3DDevice8* device)
+// And the ones after it.
+inline void DisableTextureStage(IDirect3DDevice8* device, DWORD stage)
 {
-	device->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
-	device->SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+	device->SetTextureStageState(stage, D3DTSS_COLOROP, D3DTOP_DISABLE);
+	device->SetTextureStageState(stage, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
 }
 
 inline void SetTextureStages(IDirect3DDevice8* device)
 {
 	SetFirstTextureStage(device, D3DTA_TEXTURE, D3DTA_CURRENT);
-	DisableSecondTextureStage(device);
+	DisableTextureStage(device, 1);
 }
 
 // How the materials of the system and the sprite shader draw over what is there.

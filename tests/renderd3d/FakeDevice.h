@@ -317,6 +317,8 @@ public:
 	DWORD m_uiPixelShaderVersion = 0xFFFF0101;
 	DWORD m_uiRasterCaps = 0;
 	DWORD m_uiDevCaps = 0;
+	DWORD m_uiTextureOpCaps = 0;
+	DWORD m_uiMaxSimultaneousTextures = 0;
 	HRESULT m_eCreateVertexShader = S_OK;
 	HRESULT m_eCreatePixelShader = S_OK;
 	HRESULT m_eCreateVertexBuffer = S_OK;
@@ -340,6 +342,8 @@ public:
 		caps->Caps2 = m_uiCaps2;
 		caps->RasterCaps = m_uiRasterCaps;
 		caps->DevCaps = m_uiDevCaps;
+		caps->TextureOpCaps = m_uiTextureOpCaps;
+		caps->MaxSimultaneousTextures = m_uiMaxSimultaneousTextures;
 		caps->VertexShaderVersion = m_uiVertexShaderVersion;
 		caps->PixelShaderVersion = m_uiPixelShaderVersion;
 		caps->TextureCaps = D3DPTEXTURECAPS_MIPMAP;
