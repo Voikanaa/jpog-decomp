@@ -7,21 +7,29 @@ set(game_sources
   AActionPoint.h
   AActionValues.cpp
   AActionValues.h
+  AAdvisorSystem.cpp
+  AAdvisorSystem.h
   AAnimatableObjectCreateData.cpp
   AAnimatableObjectCreateData.h
   AAnimationRepos.cpp
   AAnimationRepos.h
   AAttachedTransform.cpp
   AAttachedTransform.h
+  ABehavoirSimLOD.cpp
+  ABehavoirSimLOD.h
   ACollider2D.cpp
   ACollider2D.h
   ActiveUnitInfo.h
   ADebugProfile.cpp
   ADebugProfile.h
+  ADialogFieldManager.cpp
+  ADialogFieldManager.h
   ADinoConstants.cpp
   ADinoConstants.h
   ADinoEventTypes.cpp
   ADinoEventTypes.h
+  ADirectivesList.cpp
+  ADirectivesList.h
   ADrive.cpp
   ADrive.h
   ADriveGroups.cpp
@@ -32,6 +40,8 @@ set(game_sources
   ADriveTypes.h
   AExperienceModifiers.cpp
   AExperienceModifiers.h
+  AFeatureInfo.cpp
+  AFeatureInfo.h
   AFossilHuntRegion.cpp
   AFossilHuntRegion.h
   AGeom.cpp
@@ -43,12 +53,16 @@ set(game_sources
   AModel.h
   AMoveAnimationSet.cpp
   AMoveAnimationSet.h
+  ANeuralNet.cpp
+  ANeuralNet.h
   AParam.cpp
   AParam.h
   AParamNamedType.cpp
   AParamNamedType.h
   AParser.cpp
   AParser.h
+  APathfindingNetwork.cpp
+  APathfindingNetwork.h
   APerception.cpp
   APerception.h
   APrim.cpp
@@ -58,6 +72,8 @@ set(game_sources
   APrimShapes.cpp
   APrimShapes.h
   AQualities.h
+  AResearchEffect.cpp
+  AResearchEffect.h
   ASaveData.cpp
   ASaveData.h
   ASteer.cpp
@@ -68,9 +84,13 @@ set(game_sources
   ASteerKinematics.h
   ASteerTraits.cpp
   ASteerTraits.h
+  ATargetController.cpp
+  ATargetController.h
   ATransform.h
   AUnitProxy.cpp
   AUnitProxy.h
+  AUnitStaticData.cpp
+  AUnitStaticData.h
   AUnitTimer.cpp
   AUnitTimer.h
   AUnitTraits.cpp
@@ -81,6 +101,8 @@ set(game_sources
   AVisitorTemptation.h
   GameKernel.h
   ParkState.h
+  PrivateProfile.cpp
+  PrivateProfile.h
   UnitLink.h
 )
 add_library(jpog_game STATIC ${game_sources})

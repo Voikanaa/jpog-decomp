@@ -7,6 +7,8 @@
 class ADrivesEnumeration
 {
 public:
+	enum DRIVES_ENUMERATION : int; // the names are in scm_aDrives
+
 	virtual ~ADrivesEnumeration();
 
 	// The names in the game's data, without case; 0 for unknown ones.

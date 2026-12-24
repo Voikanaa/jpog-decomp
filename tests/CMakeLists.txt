@@ -11,9 +11,11 @@ add_executable(jpog_tests
   game/AConstantsTests.cpp
   game/ADinoDataTests.cpp
   game/ADriveTests.cpp
+  game/AFeatureTests.cpp
   game/AGeomTests.cpp
   game/AGraphicsDetailTests.cpp
   game/AMaterialLibraryFilesTests.cpp
+  game/ANeuralNetTests.cpp
   game/AOptionsTests.cpp
   game/AParamTests.cpp
   game/AParserTests.cpp
@@ -22,12 +24,12 @@ add_executable(jpog_tests
   game/ASteerTests.cpp
   game/AUnitTimerTests.cpp
   game/AVisitorDataTests.cpp
+  game/TestActiveUnit.cpp
+  game/TestActiveUnit.h
   game/TestGameKernel.cpp
   game/TestGameKernel.h
   game/TestParkState.cpp
   game/TestParkState.h
-  game/TestActiveUnit.cpp
-  game/TestActiveUnit.h
   game/TestUnit.cpp
   game/TestUnit.h
   ../src/game/AConstants.cpp
