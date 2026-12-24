@@ -1,11 +1,18 @@
 // The same as Unfinished.cpp, for functions of the park that the tests have doubles of (TestParkManagers.cpp).
 
-#include "game/AFossilHuntManager.h"
+#include "game/AActualStaffControllerList.h"
+#include "game/ACommonBuildingComponent.h"
+#include "game/AHeadOfficeGameEventDialog.h"
+#include "game/AMissionController.h"
+#include "game/AParkEntranceComponent.h"
 #include "game/AParkEventSystem.h"
-#include "game/AParkStatistics.h"
-#include "game/APlayerInfo.h"
-#include "game/AResearchItem.h"
-#include "game/AResearchManager.h"
+#include "game/AParkManager.h"
+#include "game/ARoadNetwork.h"
+#include "game/AUnitBuilding.h"
+#include "game/AUnitFactoryUnitType.h"
+#include "game/AVisitorCommentData.h"
+#include "game/AVisitorInterface.h"
+#include "game/AVisitorTypeInfo.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/strings/TCStringPool.h"
 
@@ -27,10 +34,52 @@ namespace
 
 } // namespace
 
-// ?SetDiggingEnabled@AFossilHuntManager@@QAEX_N@Z
-void AFossilHuntManager::SetDiggingEnabled(bool)
+// ?NumUnclaimedTargets@AActualStaffControllerList@@QBEHXZ
+int AActualStaffControllerList::NumUnclaimedTargets() const
 {
-	NotWritten("AFossilHuntManager::SetDiggingEnabled");
+	NotWritten("AActualStaffControllerList::NumUnclaimedTargets");
+}
+
+// ?FadeInEvent@AHeadOfficeGameEventDialog@@SGXW4EventType@1@@Z
+void AHeadOfficeGameEventDialog::FadeInEvent(AHeadOfficeGameEventDialog::EventType)
+{
+	NotWritten("AHeadOfficeGameEventDialog::FadeInEvent");
+}
+
+// ?IsFossilGroundUnlocked@AMissionController@@QAE_NABVTPCString@Toshi@@@Z
+bool AMissionController::IsFossilGroundUnlocked(const Toshi::TPCString&)
+{
+	NotWritten("AMissionController::IsFossilGroundUnlocked");
+}
+
+// ?IsMissionSiteB@AMissionController@@QBE_NH@Z
+bool AMissionController::IsMissionSiteB(int) const
+{
+	NotWritten("AMissionController::IsMissionSiteB");
+}
+
+// ?IsWorldBuilderGame@AMissionController@@QAE_NXZ
+bool AMissionController::IsWorldBuilderGame()
+{
+	NotWritten("AMissionController::IsWorldBuilderGame");
+}
+
+// ?FreeForArrival@AParkEntranceComponent@@QBE_NXZ
+bool AParkEntranceComponent::FreeForArrival() const
+{
+	NotWritten("AParkEntranceComponent::FreeForArrival");
+}
+
+// ?IsArrivalInProgress@AParkEntranceComponent@@QBE_NXZ
+bool AParkEntranceComponent::IsArrivalInProgress() const
+{
+	NotWritten("AParkEntranceComponent::IsArrivalInProgress");
+}
+
+// ?InitiateArrival@AParkEntranceComponent@@QAEXII@Z
+void AParkEntranceComponent::InitiateArrival(unsigned int, unsigned int)
+{
+	NotWritten("AParkEntranceComponent::InitiateArrival");
 }
 
 // ?GetParkEventSystem@AParkEventSystem@@SGPAV1@XZ
@@ -64,32 +113,98 @@ void AParkEventSystem::AddEvent(int, const PPropertyValue&, const PPropertyValue
 	NotWritten("AParkEventSystem::AddEvent");
 }
 
-// ?SetStatistic@AParkStatistics@@QAEXW4StatisticType@1@M@Z
-void AParkStatistics::SetStatistic(AParkStatistics::StatisticType, float)
+// ?GetCleanerControllerList@AParkManager@@QAEPAVACleanerControllerList@@XZ
+ACleanerControllerList* AParkManager::GetCleanerControllerList()
 {
-	NotWritten("AParkStatistics::SetStatistic");
+	NotWritten("AParkManager::GetCleanerControllerList");
 }
 
-// ?HaveCost@APlayerInfo@@QAE_NHW4MoneyType@1@@Z
-bool APlayerInfo::HaveCost(int, APlayerInfo::MoneyType)
+// ?GetRangerControllerList@AParkManager@@QAEPAVARangerControllerList@@XZ
+ARangerControllerList* AParkManager::GetRangerControllerList()
 {
-	NotWritten("APlayerInfo::HaveCost");
+	NotWritten("AParkManager::GetRangerControllerList");
 }
 
-// ?EarnProfit@APlayerInfo@@QAEXHW4MoneyType@1@@Z
-void APlayerInfo::EarnProfit(int, APlayerInfo::MoneyType)
+// ?ToggleParkOpenClosed@AParkManager@@QAE_NXZ
+bool AParkManager::ToggleParkOpenClosed()
 {
-	NotWritten("APlayerInfo::EarnProfit");
+	NotWritten("AParkManager::ToggleParkOpenClosed");
 }
 
-// ?FindItemByName@AResearchManager@@QBEPAVAResearchItem@@ABVTPCString@Toshi@@@Z
-AResearchItem* AResearchManager::FindItemByName(const Toshi::TPCString&) const
+// ?GetUnitFactoryType@ARoadAddonType@@QAEPAVAUnitFactoryUnitType@@XZ
+AUnitFactoryUnitType* ARoadAddonType::GetUnitFactoryType()
 {
-	NotWritten("AResearchManager::FindItemByName");
+	NotWritten("ARoadAddonType::GetUnitFactoryType");
 }
 
-// ?UpdateItems@AResearchManager@@QAEXXZ
-void AResearchManager::UpdateItems()
+// ?GetRoadAddonType@ARoadNetwork@@QAEPAVARoadAddonType@@H@Z
+ARoadAddonType* ARoadNetwork::GetRoadAddonType(int)
 {
-	NotWritten("AResearchManager::UpdateItems");
+	NotWritten("ARoadNetwork::GetRoadAddonType");
+}
+
+// ?GetRoadDensityScore@ARoadNetwork@@QAEMXZ
+float ARoadNetwork::GetRoadDensityScore()
+{
+	NotWritten("ARoadNetwork::GetRoadDensityScore");
+}
+
+// ?GetBinRoadAddonIndex@ARoadNetwork@@QAEHXZ
+int ARoadNetwork::GetBinRoadAddonIndex()
+{
+	NotWritten("ARoadNetwork::GetBinRoadAddonIndex");
+}
+
+// ?GetCommonBuildingComponent@AUnitBuilding@@QAEPAVACommonBuildingComponent@@XZ
+ACommonBuildingComponent* AUnitBuilding::GetCommonBuildingComponent()
+{
+	NotWritten("AUnitBuilding::GetCommonBuildingComponent");
+}
+
+// ?IsPerfectHealth@AUnitBuilding@@QAE_NXZ
+bool AUnitBuilding::IsPerfectHealth()
+{
+	NotWritten("AUnitBuilding::IsPerfectHealth");
+}
+
+// ?GetHealthRatio@AUnitBuilding@@QAEMXZ
+float AUnitBuilding::GetHealthRatio()
+{
+	NotWritten("AUnitBuilding::GetHealthRatio");
+}
+
+// ?SendDamageReminderEvent@AUnitBuilding@@QAEXXZ
+void AUnitBuilding::SendDamageReminderEvent()
+{
+	NotWritten("AUnitBuilding::SendDamageReminderEvent");
+}
+
+// ?GetVisitorTypeInfo@AVisitorInterface@@QAEAAVAVisitorTypeInfo@@XZ
+AVisitorTypeInfo& AVisitorInterface::GetVisitorTypeInfo()
+{
+	NotWritten("AVisitorInterface::GetVisitorTypeInfo");
+}
+
+// ?IsInPanicState@AVisitorInterface@@QAE_NXZ
+bool AVisitorInterface::IsInPanicState()
+{
+	NotWritten("AVisitorInterface::IsInPanicState");
+}
+
+// ?GetCommentDataForIndex@AVisitorInterface@@SGABUAVisitorCommentData@@H@Z
+const AVisitorCommentData& AVisitorInterface::GetCommentDataForIndex(int)
+{
+	NotWritten("AVisitorInterface::GetCommentDataForIndex");
+}
+
+// ?GetGuestbookWeightForIndex@AVisitorInterface@@SGMH@Z
+float AVisitorInterface::GetGuestbookWeightForIndex(int)
+{
+	NotWritten("AVisitorInterface::GetGuestbookWeightForIndex");
+}
+
+// ?GetShortTimeInParkModifier@AVisitorInterface@@QAEMXZ
+float AVisitorInterface::GetShortTimeInParkModifier()
+{
+	NotWritten("AVisitorInterface::GetShortTimeInParkModifier");
 }

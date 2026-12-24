@@ -4,7 +4,6 @@
 #include "game/AActiveUnit.h"
 #include "game/AAnimBreakpoint.h"
 #include "game/ABuildingSteer.h"
-#include "game/ACommonBuildingComponent.h"
 #include "game/ACreatureSteer.h"
 #include "game/ADefaultState.h"
 #include "game/ADinoBehaviourLOD.h"
@@ -18,9 +17,6 @@
 #include "game/AMissionController.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkManager.h"
-#include "game/AParkStatistics.h"
-#include "game/AResearchItem.h"
-#include "game/AResearchManager.h"
 #include "game/ARoadSegment.h"
 #include "game/ASafariSteer.h"
 #include "game/ASaveData.h"
@@ -52,7 +48,6 @@
 #include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/kernel/strings/TCString.h"
-#include "toshi/kernel/strings/TCStringPool.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -211,12 +206,6 @@ AMessagePopupState::AMessagePopupState(const Toshi::TLString&, const Toshi::TLSt
 	NotWritten("AMessagePopupState::AMessagePopupState");
 }
 
-// ?IsMissionSiteB@AMissionController@@QBE_NH@Z
-bool AMissionController::IsMissionSiteB(int) const
-{
-	NotWritten("AMissionController::IsMissionSiteB");
-}
-
 // ?AddLocationEvent@AParkEventSystem@@QAEXHABVTVector3@Toshi@@ABVPPropertyValue@@1@Z
 void AParkEventSystem::AddLocationEvent(int, const Toshi::TVector3&, const PPropertyValue&, const PPropertyValue&)
 {
@@ -229,6 +218,42 @@ void AParkEventSystem::AddUnitEvent(int, Toshi::TManagedPtr<AUnitProxy>, const P
 	NotWritten("AParkEventSystem::AddUnitEvent");
 }
 
+// ?GetClass@AParkManager@@UBEAAVTClass@Toshi@@XZ
+Toshi::TClass& AParkManager::GetClass() const
+{
+	NotWritten("AParkManager::GetClass");
+}
+
+// ?OnCreate@AParkManager@@UAE_NXZ
+bool AParkManager::OnCreate()
+{
+	NotWritten("AParkManager::OnCreate");
+}
+
+// ?OnUpdate@AParkManager@@UAE_NM@Z
+bool AParkManager::OnUpdate(float)
+{
+	NotWritten("AParkManager::OnUpdate");
+}
+
+// ?OnActivate@AParkManager@@UAEXXZ
+void AParkManager::OnActivate()
+{
+	NotWritten("AParkManager::OnActivate");
+}
+
+// ?OnDeactivate@AParkManager@@UAEXXZ
+void AParkManager::OnDeactivate()
+{
+	NotWritten("AParkManager::OnDeactivate");
+}
+
+// ?OnDestroy@AParkManager@@MAEXXZ
+void AParkManager::OnDestroy()
+{
+	NotWritten("AParkManager::OnDestroy");
+}
+
 // ?TriggerDinoRampagePopup@AParkManager@@QAEXXZ
 void AParkManager::TriggerDinoRampagePopup()
 {
@@ -239,24 +264,6 @@ void AParkManager::TriggerDinoRampagePopup()
 void AParkManager::TriggerFenceBreakPopup()
 {
 	NotWritten("AParkManager::TriggerFenceBreakPopup");
-}
-
-// ?AccumulateStatistic@AParkStatistics@@QAEXW4StatisticType@1@M@Z
-void AParkStatistics::AccumulateStatistic(AParkStatistics::StatisticType, float)
-{
-	NotWritten("AParkStatistics::AccumulateStatistic");
-}
-
-// ?GetStatus@AResearchItem@@QBE?AW4ResearchStatus@AResearchManager@@XZ
-AResearchManager::ResearchStatus AResearchItem::GetStatus() const
-{
-	NotWritten("AResearchItem::GetStatus");
-}
-
-// ?GetName@AResearchItem@@QBE?AVTPCString@Toshi@@XZ
-Toshi::TPCString AResearchItem::GetName() const
-{
-	NotWritten("AResearchItem::GetName");
 }
 
 // ?GetUserCount@ARoadSegment@@QBEHXZ
@@ -341,12 +348,6 @@ bool ATreeManager::GetType1PointInRegion(int, int, int, int, Toshi::TVector3&)
 void ATreeManager::ReduceDensity(unsigned int, unsigned int, unsigned int)
 {
 	NotWritten("ATreeManager::ReduceDensity");
-}
-
-// ?GetCommonBuildingComponent@AUnitBuilding@@QAEPAVACommonBuildingComponent@@XZ
-ACommonBuildingComponent* AUnitBuilding::GetCommonBuildingComponent()
-{
-	NotWritten("AUnitBuilding::GetCommonBuildingComponent");
 }
 
 // ?GetPathStartOrientation@AUnitBuilding@@QAE_NW4NetworkTypes@AInteriorNetworkNames@@HAAVTVector3@Toshi@@1@Z

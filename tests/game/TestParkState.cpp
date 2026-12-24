@@ -1,5 +1,6 @@
 #include "game/TestParkState.h"
 
+#include "game/AMaterialLibraryFiles.h"
 #include "game/Ground.h"
 #include "toshi/kernel/TLocale.h"
 #include "toshi/kernel/TSystem.h"
@@ -78,6 +79,26 @@ void jpog::StopSound(int)
 {
 }
 
+int jpog::FindMaterialLibrary(const char* name)
+{
+	return AMaterialLibraryFiles::Find(name);
+}
+
+const char* jpog::GetMaterialLibraryName(int library)
+{
+	return AMaterialLibraryFiles::GetName(library);
+}
+
+void jpog::LoadMaterialLibrary(int library)
+{
+	test::g_iMaterialLibrary = library;
+}
+
+bool jpog::IsNewPark()
+{
+	return true;
+}
+
 bool jpog::IsMissionRunning()
 {
 	return test::g_bMissionRunning;
@@ -86,6 +107,26 @@ bool jpog::IsMissionRunning()
 bool jpog::IsCheatMode()
 {
 	return test::g_bCheatMode;
+}
+
+void jpog::QueueGameEvent(GameEvent event)
+{
+	test::g_aShown.push_back("event " + std::to_string(event));
+}
+
+void jpog::QueueMovie(GameMovie movie, float)
+{
+	test::g_aShown.push_back("movie " + std::to_string(movie));
+}
+
+void jpog::ShowHintMessage(const Toshi::TLString&)
+{
+	test::g_aShown.push_back("hint");
+}
+
+bool jpog::IsMoneyIgnored()
+{
+	return test::g_bMoneyIgnored;
 }
 
 bool jpog::IsCheatActive(int cheat)

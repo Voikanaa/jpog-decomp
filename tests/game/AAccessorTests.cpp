@@ -21,10 +21,10 @@ class Unit : public TObject
 public:
 	void GetHealth(PPropertyValue& value) { value = PPropertyValue(m_iHealth); }
 	void SetHealth(const PPropertyValue& value) { m_iHealth = value.GetInteger(); }
-	void CanModifyHealth(bool& canIncrease, bool& canDecrease)
+	void CanModifyHealth(bool& canDecrease, bool& canIncrease)
 	{
-		canIncrease = m_iHealth < 100;
 		canDecrease = m_iHealth > 0;
+		canIncrease = m_iHealth < 100;
 	}
 	void ModifyHealth(const PPropertyValue& value) { m_iHealth += value.GetInteger(); }
 
@@ -33,7 +33,7 @@ public:
 		value = PPropertyValue(m_aNeeds[count == 2 ? indices[0] * 2 + indices[1] : indices[0]]);
 	}
 	void SetNeed(int* const indices, int, const PPropertyValue& value) { m_aNeeds[indices[0]] = value.GetInteger(); }
-	void CanModifyNeed(int* const indices, int, bool& canIncrease, bool&) { canIncrease = indices[0] == 1; }
+	void CanModifyNeed(int* const indices, int, bool& canDecrease, bool&) { canDecrease = indices[0] == 1; }
 	void ModifyNeed(int* const indices, int, const PPropertyValue& value)
 	{
 		m_aNeeds[indices[0]] += value.GetInteger();
@@ -67,16 +67,16 @@ TEST_SUITE("AAccessor")
 		CHECK(clone->CallAccessSet(&unit, PPropertyValue(90)));
 		CHECK(clone->CallAccessModify(&unit, PPropertyValue(10)));
 		CHECK(unit.m_iHealth == 100);
-		bool canIncrease = true;
 		bool canDecrease = false;
-		CHECK(clone->CallAccessCanModify(&unit, canIncrease, canDecrease));
-		CHECK(!canIncrease);
+		bool canIncrease = true;
+		CHECK(clone->CallAccessCanModify(&unit, canDecrease, canIncrease));
 		CHECK(canDecrease);
+		CHECK(!canIncrease);
 
 		AAccessor nothing("Nothing", nullptr, nullptr, nullptr, nullptr);
 		CHECK(!nothing.CallAccessGet(&unit, value));
 		CHECK(!nothing.CallAccessSet(&unit, value));
-		CHECK(!nothing.CallAccessCanModify(&unit, canIncrease, canDecrease));
+		CHECK(!nothing.CallAccessCanModify(&unit, canDecrease, canIncrease));
 		CHECK(!nothing.CallAccessModify(&unit, value));
 
 		ABaseAccessor base("Base");
@@ -102,10 +102,10 @@ TEST_SUITE("AAccessor")
 		CHECK(one.CallAccessSet(&unit, PPropertyValue(20)));
 		CHECK(one.CallAccessModify(&unit, PPropertyValue(1)));
 		CHECK(unit.m_aNeeds[1] == 21);
-		bool canIncrease = false;
 		bool canDecrease = false;
-		CHECK(one.CallAccessCanModify(&unit, canIncrease, canDecrease));
-		CHECK(canIncrease);
+		bool canIncrease = false;
+		CHECK(one.CallAccessCanModify(&unit, canDecrease, canIncrease));
+		CHECK(canDecrease);
 
 		// Only four fit.
 		AIndexedAccessor many("Need", indices, 5, get, set, nullptr, nullptr);
@@ -164,12 +164,12 @@ TEST_SUITE("AAccessor")
 		CHECK(collection.AccessModify(Name("Health"), PPropertyValue(-1)));
 		CHECK(first.m_iHealth == 0);
 		CHECK(!collection.AccessSet(Name("Age"), value));
-		bool canIncrease = false;
 		bool canDecrease = false;
-		CHECK(!collection.AccessCanModify(Name("Age"), canIncrease, canDecrease));
-		CHECK(canIncrease);
+		bool canIncrease = false;
+		CHECK(!collection.AccessCanModify(Name("Age"), canDecrease, canIncrease));
 		CHECK(canDecrease);
-		CHECK(collection.AccessCanModify(Name("Health"), canIncrease, canDecrease));
+		CHECK(canIncrease);
+		CHECK(collection.AccessCanModify(Name("Health"), canDecrease, canIncrease));
 		CHECK(!canDecrease);
 
 		collection.Clear();

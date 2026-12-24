@@ -10,6 +10,7 @@
 #include "game/AUnitManager.h"
 #include "game/ParkState.h"
 #include "game/UnitLink.h"
+#include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/TSystem.h"
 #include "toshi/kernel/math/TRandom.h"
 #include "toshi/render/DefineClass.h"
@@ -63,6 +64,17 @@ bool IsSaved(const DiseasedUnit& node)
 }
 
 } // namespace
+
+DISEASE_TYPES jpog::ReadDisease(const PPropertyValue& name)
+{
+	static const char* const NAMES[DISEASE_COUNT] = {"None",   "DINO_BELLY", "TICK_INFESTATION", "DINO_FLU",
+	                                                 "RABIES", "BUMBLEFOOT", "GASTRIC_POISON"};
+	if (name.IsType(PPropertyValue::TYPE_TPCSTRING))
+		for (int i = 0; i < DISEASE_COUNT; ++i)
+			if (name.GetTPCString().GetCString().CompareNoCase(NAMES[i], -1) == 0)
+				return static_cast<DISEASE_TYPES>(i);
+	return static_cast<DISEASE_TYPES>(0);
+}
 
 ADiseaseManager::ADiseaseManager()
     : m_fLastCheck(AParkManager::GetParkTime()->GetTotalGameMonths()), m_abDiseaseFound(), m_abVaccineFound(),

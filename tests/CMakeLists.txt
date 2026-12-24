@@ -19,6 +19,7 @@ add_executable(jpog_tests
   game/ADriveTests.cpp
   game/AFeatureTests.cpp
   game/AFlockTests.cpp
+  game/AFossilHuntTests.cpp
   game/AFSMParserTests.cpp
   game/AGeomTemplateTests.cpp
   game/AGeomTests.cpp
@@ -32,10 +33,14 @@ add_executable(jpog_tests
   game/AnimationFixture.h
   game/AOptionsTests.cpp
   game/AParamTests.cpp
+  game/AParkInfoTests.cpp
   game/AParkTimeTests.cpp
   game/AParserTests.cpp
+  game/APlayerInfoTests.cpp
   game/APrimTests.cpp
+  game/AResearchTests.cpp
   game/ASaveDataTests.cpp
+  game/AServiceTargetTests.cpp
   game/ASteerKinematics2DTests.cpp
   game/ASteerTests.cpp
   game/AToshiAnimationSystemTests.cpp

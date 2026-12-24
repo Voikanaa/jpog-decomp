@@ -76,8 +76,17 @@ private:
 	static void TSTDCALL DeinitialiseStatic();
 };
 
+#include <vector>
+
 namespace jpog::test
 {
+
+struct FloatingText
+{
+	unsigned int argb;
+	float height;
+};
+inline std::vector<FloatingText> g_aFloatingTexts;
 
 inline AAnimationSystem* g_pAnimationSystem = nullptr; // what jpog::GetAnimationSystem returns
 

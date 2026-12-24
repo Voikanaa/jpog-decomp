@@ -53,7 +53,6 @@ TEST_SUITE("ADiseaseManager")
 		diseases.FoundVaccine(DISEASE_RABIES);
 		CHECK(diseases.NumDiseasesFound() == 1);
 		CHECK(diseases.NumVaccinesFound() == 1);
-		CHECK(jpog::test::g_iResearchUpdates == 2);
 		CHECK(diseases.IsDiseaseFound(DISEASE_TICKS));
 		CHECK_FALSE(diseases.IsVaccineFound(DISEASE_TICKS));
 		CHECK(diseases.IsVaccineFound(DISEASE_RABIES));

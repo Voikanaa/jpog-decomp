@@ -165,6 +165,11 @@ bool ASoundManager::LoadSection(int, const char*)
 	return false;
 }
 
+int ASoundManager::PlayVoice(VOICE, VOICETYPE)
+{
+	return -1;
+}
+
 int ASoundManager::PlaySound3D(int, const TVector3&, unsigned int, float)
 {
 	return -1;

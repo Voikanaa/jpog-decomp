@@ -14,6 +14,9 @@ public:
 	bool UnitEnterBuildingNetwork(AUnit& unit, AInteriorNetworkNames::NetworkTypes network, int path);
 
 	ACommonBuildingComponent* GetCommonBuildingComponent();
+	float GetHealthRatio();
+	bool IsPerfectHealth();
+	void SendDamageReminderEvent();
 
 	static Toshi::TClass m_sClass;
 };

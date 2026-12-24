@@ -22,7 +22,7 @@ public:
 	// They return whether the value supports the operation.
 	virtual bool CallAccessGet(Toshi::TObject* object, PPropertyValue& value);
 	virtual bool CallAccessSet(Toshi::TObject* object, const PPropertyValue& value);
-	virtual bool CallAccessCanModify(Toshi::TObject* object, bool& canIncrease, bool& canDecrease); // our names
+	virtual bool CallAccessCanModify(Toshi::TObject* object, bool& canDecrease, bool& canIncrease); // our names
 	virtual bool CallAccessModify(Toshi::TObject* object, const PPropertyValue& value);
 	virtual ABaseAccessor* Clone();
 
@@ -39,7 +39,7 @@ public:
 	// Our names.
 	using GetMethod = void (Toshi::TObject::*)(PPropertyValue& value);
 	using SetMethod = void (Toshi::TObject::*)(const PPropertyValue& value);
-	using CanModifyMethod = void (Toshi::TObject::*)(bool& canIncrease, bool& canDecrease);
+	using CanModifyMethod = void (Toshi::TObject::*)(bool& canDecrease, bool& canIncrease);
 
 	AAccessor(const char* name, GetMethod get, SetMethod set, CanModifyMethod canModify, SetMethod modify);
 	AAccessor(const AAccessor& other);
@@ -48,7 +48,7 @@ public:
 
 	bool CallAccessGet(Toshi::TObject* object, PPropertyValue& value) override;
 	bool CallAccessSet(Toshi::TObject* object, const PPropertyValue& value) override;
-	bool CallAccessCanModify(Toshi::TObject* object, bool& canIncrease, bool& canDecrease) override;
+	bool CallAccessCanModify(Toshi::TObject* object, bool& canDecrease, bool& canIncrease) override;
 	bool CallAccessModify(Toshi::TObject* object, const PPropertyValue& value) override;
 	ABaseAccessor* Clone() override;
 
@@ -66,8 +66,8 @@ public:
 	// Our names.
 	using GetMethod = void (Toshi::TObject::*)(int* const indices, int count, PPropertyValue& value);
 	using SetMethod = void (Toshi::TObject::*)(int* const indices, int count, const PPropertyValue& value);
-	using CanModifyMethod = void (Toshi::TObject::*)(int* const indices, int count, bool& canIncrease,
-	                                                 bool& canDecrease);
+	using CanModifyMethod = void (Toshi::TObject::*)(int* const indices, int count, bool& canDecrease,
+	                                                 bool& canIncrease);
 
 	AIndexedAccessor(const char* name, int* const indices, int count, GetMethod get, SetMethod set,
 	                 CanModifyMethod canModify, SetMethod modify);
@@ -79,7 +79,7 @@ public:
 
 	bool CallAccessGet(Toshi::TObject* object, PPropertyValue& value) override;
 	bool CallAccessSet(Toshi::TObject* object, const PPropertyValue& value) override;
-	bool CallAccessCanModify(Toshi::TObject* object, bool& canIncrease, bool& canDecrease) override;
+	bool CallAccessCanModify(Toshi::TObject* object, bool& canDecrease, bool& canIncrease) override;
 	bool CallAccessModify(Toshi::TObject* object, const PPropertyValue& value) override;
 	ABaseAccessor* Clone() override;
 
@@ -96,6 +96,25 @@ private:
 
 namespace jpog
 {
+
+// Only gets a value, with a member function without parameters.
+template <class Owner, class Value> class GetAccessor : public ABaseAccessor
+{
+public:
+	using Method = Value (Owner::*)();
+
+	GetAccessor(const char* name, Method get) : ABaseAccessor(name), m_pGet(get) {}
+
+	bool CallAccessGet(Toshi::TObject* object, PPropertyValue& value) override
+	{
+		value = (static_cast<Owner*>(object)->*m_pGet)();
+		return true;
+	}
+	ABaseAccessor* Clone() override { return new GetAccessor(*this); }
+
+private:
+	Method m_pGet;
+};
 
 struct AccessorNameComparator
 {
@@ -152,7 +171,7 @@ public:
 	// They return false if no table has the name, or if the value doesn't support the operation.
 	bool AccessGet(const Toshi::TPCString& name, PPropertyValue& value);
 	bool AccessSet(const Toshi::TPCString& name, const PPropertyValue& value);
-	bool AccessCanModify(const Toshi::TPCString& name, bool& canIncrease, bool& canDecrease);
+	bool AccessCanModify(const Toshi::TPCString& name, bool& canDecrease, bool& canIncrease);
 	bool AccessModify(const Toshi::TPCString& name, const PPropertyValue& value);
 
 private:

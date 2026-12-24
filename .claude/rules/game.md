@@ -22,20 +22,21 @@ paths:
   drives (`ADrive*`: what a dinosaur or a visitor wants most, #116), `ANeuralNet` (what units learn with), `ATreeDistribution` (where trees grow), `AOptions`,
   `AUnitFactory` (the types of units, from `Data/Units`), `AGeomTemplate` (their collision shapes),
   `AUnit`, `AUnitManager`, `AUnitHash` (units near a place), `AUnitOrders`, `AFSM*` (their state machines; test with `tests/game/TestUnit.h`), `AUnitBehaviour` (runs them), `AUnitNNPerception` (what
-  units see in others), `AVisibleUnit` (with a model; test with `tests/game/TestVisibleUnit.h`), `AActiveUnit*` (dinosaurs and people: what their state machines call, one file for each subject), `AUnitIcons`, `AFlock*` (herds), `ADinoInfo`/`ADinoList` (the species and their DNA; test with `tests/game/SpeciesPark.h`), `ADNAManager` (fossils, market, sequencing), `ADiseaseManager`, `AUnitComponent` (a part of a unit), `ACommonBuildingData`, `AVisData`, `AKinematicsObstruction*`, `AConstants` (`Constant.ini`), `ALocale`, animations by name (`AAnimationState`), `ALocator` (places on a model), `AModelRepos`,
+  units see in others), `AVisibleUnit` (with a model; test with `tests/game/TestVisibleUnit.h`), `AActiveUnit*` (dinosaurs and people: what their state machines call, one file for each subject), `AUnitIcons`, `AFlock*` (herds), `ADinoInfo`/`ADinoList` (the species and their DNA; test with `tests/game/SpeciesPark.h`), `ADNAManager` (fossils, market, sequencing), `AFossilHunt*` (where they are dug up), `AResearch*` and `AAward*` (requirements and effects), `APlayerInfo` (money), `AParkStatistics`, `AParkInfo` (visitors and the rating), `AHeadOfficePerformanceData`, `ACorporateInfo`, `ADiseaseManager`, `AUnitComponent` (a part of a unit), `ACommonBuildingData`, `AVisData`, `AKinematicsObstruction*`, `AConstants` (`Constant.ini`), `ALocale`, animations by name (`AAnimationState`), `ALocator` (places on a model), `AModelRepos`,
   `AVisitorAllTypes`, `AToshiAnimationSystem` (animates, moves and attaches the models), `AAnimatableObject` (a unit's model with its
   animations; test it with `tests/game/AnimationFixture.h`), `ASteerKinematics*` (moves a unit; `Ground.h` is the terrain's height),
   `AParkTime` (the park's calendar; test saving with `tests/game/SaveFixture.h`). Expected values are worked
   out by hand from the disassembly, as SimJP.exe can't run in tests; `Data/Missions/Islands/*.sav` are text saves written
   by the original: their `[Class]` block has the version of every class, and
-  their objects show what the original calculated (`ADriveTests.cpp` compares 451 dinosaurs). Helpers that the original doesn't have go in
+  their objects show what the original calculated (`ADriveTests.cpp` compares 451 dinosaurs). For each class that they
+  contain, add a `CheckOriginalSaves` test (`tests/game/OriginalSaves.h`): what we load and save again must be the same text. Helpers that the original doesn't have go in
   namespace `jpog` or an anonymous one, or the coverage check fails.
 - What `jpog_game` needs of unfinished code is declared in `GameKernel.h` (the kernel), `ParkState.h` (the park and the root
   task), `UnitLink.h` (the animation system, units' links to unfinished classes) and `ActiveUnitInfo.h` (what the drives ask an `AActiveUnit`, until `AUnitDinosaur` is done), and defined by jpog.exe (`AApplication.cpp`) and by the tests (`tests/game/Test*.cpp`).
 - Large classes land in parts: the header declares the whole class, and `Unfinished.cpp` (jpog.exe and the tests only, so it never
   counts) has a loud stub for each function that finished code calls but that is not written yet. Delete the stub with the real function.
   `tests/game/UnfinishedGame.cpp` has the same for functions that only jpog.exe defines, and `UnfinishedPark.cpp` for the
-  park's managers, which the tests replace with ones that remember what was asked (`tests/game/TestParkManagers.h`).
+  park's managers, which the tests replace with ones that remember what was asked (`tests/game/TestParkManagers.h`, `TestVisitors.h`).
 - **States:** `ARootStateController` runs a stack of `ARootState`s, the last one being current:
   `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState`. Each names the
   picture behind the GUI in its `AGUIGameHUD`; `AGUISystem::OnScreenPaint` draws it, then the movie.

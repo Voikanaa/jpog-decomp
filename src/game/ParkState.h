@@ -50,6 +50,27 @@ ARootStateController& GetRootStateController();
 bool IsLoadingGame();
 void IncrementLoadingProgress(float amount);
 
+// The root task's material libraries, by index; AMaterialLibraryFiles::COUNT if there is none.
+int FindMaterialLibrary(const char* name);
+const char* GetMaterialLibraryName(int library);
+void LoadMaterialLibrary(int library);
+
+bool IsNewPark(); // rather than a saved one (AGameController::sm_bInitializePark)
+
+// The boxes of the head office's messages (AGameController::QueueGameEventPopup), and the movies between the game
+// (QueueMovie). Our names.
+enum GameEvent
+{
+	GAME_EVENT_MONEY_WARNING = 2
+};
+enum GameMovie
+{
+	GAME_MOVIE_BIRTHDAY = 2 // of the park
+};
+void QueueGameEvent(GameEvent event);
+void QueueMovie(GameMovie movie, float delay);
+void ShowHintMessage(const Toshi::TLString& text); // AGUIGameHUD::SetHintMessage of the ADefaultState
+
 void StopSound(int channel); // of the root task's ASoundManager
 
 // The root task's AMusicManager. The numbers of the music are in ADinoList.cpp.
@@ -58,6 +79,7 @@ bool IsMusicPlaying();
 
 bool IsMissionRunning(); // of the AMissionController
 bool IsCheatMode();      // of the ARootTask
+bool IsMoneyIgnored();   // everything is free (AGameController::DisableGameSystems with 2)
 // Whether the player turned a cheat on (ACheatActivator).
 bool IsCheatActive(int cheat);
 

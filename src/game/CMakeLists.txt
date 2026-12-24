@@ -41,6 +41,10 @@ set(game_sources
   AAttachmentObjectTypeData.h
   AAutosaveManager.cpp
   AAutosaveManager.h
+  AAwardItem.cpp
+  AAwardItem.h
+  AAwardManager.cpp
+  AAwardManager.h
   ABehavoirSimLOD.cpp
   ABehavoirSimLOD.h
   ACollider2D.cpp
@@ -50,6 +54,8 @@ set(game_sources
   AConstantNames.inl
   AConstants.cpp
   AConstants.h
+  ACorporateInfo.cpp
+  ACorporateInfo.h
   ActiveUnitInfo.h
   ADebugProfile.cpp
   ADebugProfile.h
@@ -91,6 +97,13 @@ set(game_sources
   AFlock.h
   AFlockManager.cpp
   AFlockManager.h
+  AFossilHuntDigSite.cpp
+  AFossilHuntDigSite.h
+  AFossilHuntGround.cpp
+  AFossilHuntGround.h
+  AFossilHuntGroundSet.cpp
+  AFossilHuntGroundSet.h
+  AFossilHuntManager.cpp
   AFossilHuntManager.h
   AFossilHuntRegion.cpp
   AFossilHuntRegion.h
@@ -108,6 +121,8 @@ set(game_sources
   AGeomTemplateInstance.h
   AGUIMenuItem.cpp
   AGUIMenuItem.h
+  AHeadOfficePerformanceData.cpp
+  AHeadOfficePerformanceData.h
   AInteriorNetworkNames.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
@@ -131,8 +146,12 @@ set(game_sources
   AParam.h
   AParamNamedType.cpp
   AParamNamedType.h
+  AParkInfo.cpp
+  AParkInfo.h
   AParkManager.cpp
   AParkManager.h
+  AParkStatistics.cpp
+  AParkStatistics.h
   AParkTime.cpp
   AParkTime.h
   AParser.cpp
@@ -143,6 +162,7 @@ set(game_sources
   APerception.h
   APhotoAnalyserComponent.cpp
   APhotoAnalyserComponent.h
+  APlayerInfo.cpp
   APlayerInfo.h
   APrim.cpp
   APrim.h
@@ -150,17 +170,24 @@ set(game_sources
   APrimIntersectResult.h
   APrimShapes.cpp
   APrimShapes.h
+  AQualities.cpp
   AQualities.h
   ARandomAnimations.cpp
   ARandomAnimations.h
   AResearchEffect.cpp
   AResearchEffect.h
+  AResearchItem.cpp
   AResearchItem.h
+  AResearchManager.cpp
   AResearchManager.h
+  AResearchRequirement.cpp
+  AResearchRequirement.h
   ASaveData.cpp
   ASaveData.h
   ASecurityManager.cpp
   ASecurityManager.h
+  AServiceTarget.cpp
+  AServiceTarget.h
   AStationarySteer.cpp
   AStationarySteer.h
   ASteer.cpp
@@ -190,6 +217,8 @@ set(game_sources
   AUnitBehaviourMgr.h
   AUnitComponent.cpp
   AUnitComponent.h
+  AUnitDinosaur.cpp
+  AUnitDinosaur.h
   AUnitFactory.cpp
   AUnitFactory.h
   AUnitFactoryUnitType.cpp
@@ -222,6 +251,8 @@ set(game_sources
   AVersion.h
   AVisData.cpp
   AVisData.h
+  AVisFoodData.cpp
+  AVisFoodData.h
   AVisibleUnit.cpp
   AVisibleUnit.h
   AVisitorAllTypes.cpp

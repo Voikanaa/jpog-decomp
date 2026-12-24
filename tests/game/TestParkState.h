@@ -5,6 +5,8 @@
 #include "toshi/kernel/math/TRandom.h"
 
 #include <functional>
+#include <string>
+#include <vector>
 
 namespace Toshi
 {
@@ -28,7 +30,10 @@ inline float g_fVisibility = 1.0f; // from any place to another; they are obstru
 
 inline AFeatureInfo g_oFeatures;
 inline bool g_bMissionRunning = false;
+inline int g_iMaterialLibrary = -1; // the last one loaded
 inline bool g_bCheatMode = false;
+inline bool g_bMoneyIgnored = false;
+inline std::vector<std::string> g_aShown; // the messages and movies
 inline int g_iActiveCheat = -1;
 inline int g_iMusic = -1;
 

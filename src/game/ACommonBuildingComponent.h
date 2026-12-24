@@ -7,4 +7,5 @@ class ACommonBuildingComponent : public AUnitComponent
 {
 public:
 	int GetPopulation() const override;
+	int GetCapacity() const override;
 };

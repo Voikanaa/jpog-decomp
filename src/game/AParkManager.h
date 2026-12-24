@@ -62,7 +62,14 @@ class AParkManager : public Toshi::TTask
 public:
 	class ParkStateEvent;
 	enum ISLAND_CREATION : int;
-	enum ParkState : int;
+	enum ParkState : int // our names
+	{
+		PARK_CLOSED,
+		PARK_CLOSING,
+		PARK_OPEN,
+		PARK_STATE_3,
+		PARK_EMERGENCY
+	};
 
 	AParkManager();
 	~AParkManager() override;
