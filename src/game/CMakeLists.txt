@@ -66,6 +66,10 @@ set(game_sources
   AFadeDist.h
   AFeatureInfo.cpp
   AFeatureInfo.h
+  AFlock.cpp
+  AFlock.h
+  AFlockManager.cpp
+  AFlockManager.h
   AFossilHuntRegion.cpp
   AFossilHuntRegion.h
   AFSM.cpp

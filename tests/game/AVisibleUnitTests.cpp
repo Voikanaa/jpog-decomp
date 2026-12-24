@@ -5,13 +5,12 @@
 #include "game/AAnimatableObjectType.h"
 #include "game/AAnimationState.h"
 #include "game/AGeomTemplateInstance.h"
-#include "game/AStationarySteer.h"
+#include "game/ASteer.h"
 #include "game/AUnitComponent.h"
 #include "game/AUnitTraits.h"
-#include "game/AVisibleUnit.h"
-#include "game/AnimationFixture.h"
 #include "game/SaveFixture.h"
 #include "game/TestSoundManager.h"
+#include "game/TestVisibleUnit.h"
 #include "toshi/kernel/math/TMath.h"
 #include "toshi/render/DefineClass.h"
 #include "toshi/render/TGFXFileObject.h"
@@ -77,38 +76,8 @@ private:
 	static void TSTDCALL DeinitialiseStatic();
 };
 
-class TestVisibleUnit : public AVisibleUnit
-{
-public:
-	TClass& GetClass() const override;
-	void FootstepCallback(const AAnimBreakpoint*) override { ++m_iSteps; }
-	void OnRenderChange(bool isRendered) override { m_iRenderChanges += isRendered ? 1 : 100; }
-	void OnLODChange() override { ++m_iLODChanges; }
-
-	using AVisibleUnit::AddAnimBreakPoint;
-	using AVisibleUnit::GetLoopingSound;
-	using AVisibleUnit::m_uiSatisfiedDrives;
-	using AVisibleUnit::StopLoopSound;
-
-	static TClass m_sClass;
-	int m_iSteps = 0;
-	int m_iRenderChanges = 0;
-	int m_iLODChanges = 0;
-
-protected:
-	TClass& GetSteerClass() const override { return AStationarySteer::m_sClass; }
-	void LoadINX() override { LoadSoundBreakPointsFromINX(); }
-
-private:
-	static TObject* TSTDCALL CreateObject();
-	static TObject* TSTDCALL CreateObjectInPlace(void* memory);
-	static void TSTDCALL InitialiseStatic();
-	static void TSTDCALL DeinitialiseStatic();
-};
-
 JPOG_DEFINE_CLASS(CountingComponent, AUnitComponent)
 JPOG_DEFINE_CLASS(SpecialComponent, CountingComponent)
-JPOG_DEFINE_CLASS(TestVisibleUnit, AVisibleUnit)
 
 constexpr char RAPTOR[] = R"(Unit { TClass = TestVisibleUnit; }
 Flags { UnitFlags = 2048; }
@@ -134,41 +103,14 @@ Sound_BreakPoints {
 }
 )";
 
-// A park with the unit "raptor".
-struct Park : jpog::test::AnimationFixture
+struct Fixture : jpog::test::VisiblePark
 {
-	Park() : AnimationFixture("jpog_visible_unit_tests"), manager(std::make_unique<AUnitManager>())
-	{
-		jpog::test::UnitManagerAccess::CreateManagers(*manager);
-		folder.Write("Data/Models/raptor.tmd", jpog::test::MakeModel(jpog::test::MakeSkeleton(Options())));
-		const std::string traits = std::string("Traits { ") + AUnitTraits::GetTraitString(0xB) + " = 3.0; " +
-		                           AUnitTraits::GetTraitString(0xC) + " = 2.0; " + AUnitTraits::GetTraitString(0xD) +
-		                           " = 6.0; }\n";
-		jpog::test::WriteUnit(folder, "raptor.ini", RAPTOR + traits);
-	}
-	~Park() { manager->DestroyAllUnits(); }
-
-	static jpog::test::SkeletonOptions Options()
-	{
-		jpog::test::SkeletonOptions options;
-		options.sequenceNames[0] = "idle_brth_lp";
-		options.sequenceNames[1] = "walk_lp";
-		return options;
-	}
-	TestVisibleUnit& Create()
-	{
-		AUnit* unit = manager->CreateUnit("raptor", TVector3(10.0f, 0.0f, 20.0f), TVector3(1.0f, 0.0f, 0.0f));
-		REQUIRE(unit != nullptr);
-		return static_cast<TestVisibleUnit&>(*unit);
-	}
-
-	ASoundManager sounds;
-	std::unique_ptr<AUnitManager> manager;
+	Fixture() : VisiblePark(RAPTOR) {}
 };
 
 } // namespace
 
-TEST_CASE_FIXTURE(Park, "AVisibleUnit: is created from its file")
+TEST_CASE_FIXTURE(Fixture, "AVisibleUnit: is created from its file")
 {
 	TestVisibleUnit& unit = Create();
 	AAnimatableObject* object = unit.GetAnimatableObject();
@@ -205,7 +147,7 @@ TEST_CASE_FIXTURE(Park, "AVisibleUnit: is created from its file")
 	CHECK(unit.GetAnimatableObject() != nullptr);
 }
 
-TEST_CASE_FIXTURE(Park, "AVisibleUnit: flags and hashing")
+TEST_CASE_FIXTURE(Fixture, "AVisibleUnit: flags and hashing")
 {
 	TestVisibleUnit& unit = Create();
 	// All are on at first.
@@ -252,7 +194,7 @@ TEST_CASE_FIXTURE(Park, "AVisibleUnit: flags and hashing")
 	CHECK(unit.GetAnimatableObject()->IsRender());
 }
 
-TEST_CASE_FIXTURE(Park, "AVisibleUnit: walking speeds are a part of the running speed")
+TEST_CASE_FIXTURE(Fixture, "AVisibleUnit: walking speeds are a part of the running speed")
 {
 	TestVisibleUnit& unit = Create();
 	unit.SetToRunMode(AVisibleUnit::SETMODE_MODIFIER, 0.75f);
@@ -267,7 +209,7 @@ TEST_CASE_FIXTURE(Park, "AVisibleUnit: walking speeds are a part of the running 
 	CHECK(unit.GetSteer().GetSpeedModifier() == 0.5f / 1.5f);
 }
 
-TEST_CASE_FIXTURE(Park, "AVisibleUnit: components")
+TEST_CASE_FIXTURE(Fixture, "AVisibleUnit: components")
 {
 	g_iComponents = 0;
 	TestVisibleUnit& unit = Create();
@@ -308,7 +250,7 @@ TEST_CASE_FIXTURE(Park, "AVisibleUnit: components")
 	CHECK(g_iComponents == 0);
 }
 
-TEST_CASE_FIXTURE(Park, "AVisibleUnit: saves its components")
+TEST_CASE_FIXTURE(Fixture, "AVisibleUnit: saves its components")
 {
 	TestVisibleUnit& unit = Create();
 	unit.AddNewComponent(SpecialComponent::m_sClass);
@@ -339,7 +281,7 @@ TEST_CASE_FIXTURE(Park, "AVisibleUnit: saves its components")
 	CHECK(without.find("NumComponents") == std::string::npos);
 }
 
-TEST_CASE_FIXTURE(Park, "AVisibleUnit: sounds and steps of its animations")
+TEST_CASE_FIXTURE(Fixture, "AVisibleUnit: sounds and steps of its animations")
 {
 	TestVisibleUnit& unit = Create();
 	AAnimationState* walk = unit.GetAnimatableObject()->GetObjectType()->GetState(OBJECT_ANIM_WALK);

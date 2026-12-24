@@ -22,7 +22,7 @@ paths:
   drives (`ADrive*`: what a dinosaur or a visitor wants most, #116), `ANeuralNet` (what units learn with), `ATreeDistribution` (where trees grow), `AOptions`,
   `AUnitFactory` (the types of units, from `Data/Units`), `AGeomTemplate` (their collision shapes),
   `AUnit`, `AUnitManager`, `AUnitHash` (units near a place), `AUnitOrders`, `AFSM*` (their state machines; test with `tests/game/TestUnit.h`), `AUnitBehaviour` (runs them), `AUnitNNPerception` (what
-  units see in others), `AVisibleUnit` (with a model; test sounds with `tests/game/TestSoundManager.h`), `AUnitComponent` (a part of a unit), `ACommonBuildingData`, `AVisData`, `AKinematicsObstruction*`, `AConstants` (`Constant.ini`), `ALocale`, animations by name (`AAnimationState`), `ALocator` (places on a model), `AModelRepos`,
+  units see in others), `AVisibleUnit` (with a model; test with `tests/game/TestVisibleUnit.h`), `AFlock*` (herds), `AUnitComponent` (a part of a unit), `ACommonBuildingData`, `AVisData`, `AKinematicsObstruction*`, `AConstants` (`Constant.ini`), `ALocale`, animations by name (`AAnimationState`), `ALocator` (places on a model), `AModelRepos`,
   `AVisitorAllTypes`, `AToshiAnimationSystem` (animates, moves and attaches the models), `AAnimatableObject` (a unit's model with its
   animations; test it with `tests/game/AnimationFixture.h`), `ASteerKinematics*` (moves a unit; `Ground.h` is the terrain's height),
   `AParkTime` (the park's calendar; test saving with `tests/game/SaveFixture.h`). Expected values are worked

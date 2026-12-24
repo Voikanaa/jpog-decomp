@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 2999 | 21.9% |
-| **Total** | **20452** | **38** | **9536** | **46.7%** |
+| SimJP | 13680 | 12 | 3059 | 22.4% |
+| **Total** | **20452** | **38** | **9596** | **47.0%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -41,7 +41,8 @@ gap is #42.
 ## Log
 - 2026-12-24: units with a model (#116): `AVisibleUnit` has the model, the collision shape, the components (which it
   saves), and the sounds and steps at certain times of its animations. Five functions with particles and the shaking
-  camera are not written yet.
+  camera are not written yet. `AFlock` and `AFlockManager` have the herds: who leads, where the herd is and goes, and
+  what it hunts.
 - 2026-12-24: how units behave and see others (#116): `AUnitBehaviour` runs the state machines of a unit, with calls of
   other machines and a second one for looking around; `AUnitNNManager` and `AUnitNNPerception` have the neural nets that
   tell a unit whether another one is food, a threat or company. `ADinoBehaviourLOD` still needs `AActiveUnit`.

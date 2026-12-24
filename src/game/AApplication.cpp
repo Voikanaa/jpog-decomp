@@ -85,6 +85,11 @@ Toshi::TResource* jpog::GetSceneNode(bool, int)
 	return nullptr;
 }
 
+Toshi::TResource* jpog::GetFlockSceneNode()
+{
+	return nullptr;
+}
+
 void jpog::StopOwnedParticles(AUnit&)
 {
 }

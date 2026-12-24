@@ -25,6 +25,8 @@ Toshi::TResource* GetSceneNode();
 
 // The part of the park's scene for a kind of units, with or without shadows (AVisibleUnit::GetSceneGraphType).
 Toshi::TResource* GetSceneNode(bool hasShadow, int kind);
+// The part for members of a herd.
+Toshi::TResource* GetFlockSceneNode();
 
 // ASecurityCameraComponent::AlertBreakout: gives whether the camera saw the unit that broke out.
 bool AlertCameraOfBreakout(ASecurityCameraComponent& camera, const Toshi::TVector2& position,

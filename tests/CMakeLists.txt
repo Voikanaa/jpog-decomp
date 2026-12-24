@@ -15,6 +15,7 @@ add_executable(jpog_tests
   game/ADinoDataTests.cpp
   game/ADriveTests.cpp
   game/AFeatureTests.cpp
+  game/AFlockTests.cpp
   game/AFSMParserTests.cpp
   game/AGeomTemplateTests.cpp
   game/AGeomTests.cpp
@@ -55,6 +56,7 @@ add_executable(jpog_tests
   game/TestSoundManager.cpp
   game/TestUnit.cpp
   game/TestUnit.h
+  game/TestVisibleUnit.cpp
   game/UnfinishedGame.cpp
   game/UnitFiles.h
   ../src/game/AMaterialLibraryFiles.cpp

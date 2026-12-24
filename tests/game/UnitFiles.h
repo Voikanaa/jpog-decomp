@@ -2,6 +2,7 @@
 
 // Unit files for the tests, in a folder that looks like the game's. Needs a TestGameKernel.
 
+#include "game/AFlockManager.h"
 #include "game/AUnitBehaviourMgr.h"
 #include "game/AUnitManager.h"
 #include "game/AUnitNNManager.h"
@@ -32,7 +33,7 @@ inline void WriteUnit(const TemporaryFolder& folder, const char* name, const std
 	folder.Write((std::string("Data/Units/") + name).c_str(), Bytes(text.begin(), text.end()));
 }
 
-// Gives a unit manager the managers for behaviours and neural nets. OnCreate also makes those that need the GUI.
+// Gives a unit manager the managers for behaviours, neural nets and herds. OnCreate also makes those that need the GUI.
 struct UnitManagerAccess
 {
 	static void CreateManagers(AUnitManager& manager)
@@ -41,6 +42,7 @@ struct UnitManagerAccess
 		manager.m_pNNetManager->Create();
 		manager.m_pBehaviourManager = new AUnitBehaviourMgr;
 		manager.m_pBehaviourManager->Create();
+		manager.m_pFlockManager = new AFlockManager;
 	}
 };
 

@@ -7,7 +7,6 @@
 #include "game/ADiseaseManager.h"
 #include "game/ADrivesEnumeration.h"
 #include "game/AEnvironmentManager.h"
-#include "game/AFlockManager.h"
 #include "game/AGUICommands.h"
 #include "game/AGUISystem.h"
 #include "game/AGameDialog.h"
@@ -122,54 +121,6 @@ void ADiseaseManager::Update(float)
 void AEnvironmentManager::RecomputeTerrainScore(unsigned int, unsigned int)
 {
 	NotWritten("AEnvironmentManager::RecomputeTerrainScore");
-}
-
-// ??0AFlockManager@@QAE@XZ
-AFlockManager::AFlockManager()
-{
-	NotWritten("AFlockManager::AFlockManager");
-}
-
-// ??1AFlockManager@@UAE@XZ
-AFlockManager::~AFlockManager()
-{
-	NotWritten("AFlockManager::~AFlockManager");
-}
-
-// ?GetClass@AFlockManager@@UBEAAVTClass@Toshi@@XZ
-Toshi::TClass& AFlockManager::GetClass() const
-{
-	NotWritten("AFlockManager::GetClass");
-}
-
-// ?Create@AFlockManager@@QAE_NXZ
-bool AFlockManager::Create()
-{
-	NotWritten("AFlockManager::Create");
-}
-
-// ?Deserialise@AFlockManager@@QAE_NAAVASaveData@@@Z
-bool AFlockManager::Deserialise(ASaveData&)
-{
-	NotWritten("AFlockManager::Deserialise");
-}
-
-// ?Serialise@AFlockManager@@QAE_NAAVASaveData@@@Z
-bool AFlockManager::Serialise(ASaveData&)
-{
-	NotWritten("AFlockManager::Serialise");
-}
-
-// ?RenderDebugData@AFlockManager@@QAEXXZ
-void AFlockManager::RenderDebugData()
-{
-	NotWritten("AFlockManager::RenderDebugData");
-}
-
-// ?Update@AFlockManager@@QAEXM@Z
-void AFlockManager::Update(float)
-{
-	NotWritten("AFlockManager::Update");
 }
 
 // ?GetCachedGameDialog@AGUISystem@@QAEPAVAGameDialog@@PBVTClass@Toshi@@@Z
