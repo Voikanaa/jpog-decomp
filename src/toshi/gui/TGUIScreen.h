@@ -125,6 +125,8 @@ public:
 	void PushInputManager(TGUIInputManager* manager);
 	void PopInputManager(TGUIInputManager* manager);
 	bool NotifyInputEvent(TInputInterface::InputEvent* event);
+	using TGUIWidget::NotifyFocusGained;
+	using TGUIWidget::NotifyFocusLost;
 	void NotifyFocusGained(); // these two do nothing
 	void NotifyFocusLost();
 

@@ -23,9 +23,14 @@ inline std::string g_oGuiLog;
 
 template <typename... Args> void Log(const char* format, Args... args)
 {
-	char text[1024];
-	std::snprintf(text, sizeof text, format, args...);
-	g_oGuiLog += text;
+	if constexpr (sizeof...(Args) == 0)
+		g_oGuiLog += format;
+	else
+	{
+		char text[1024];
+		std::snprintf(text, sizeof text, format, args...);
+		g_oGuiLog += text;
+	}
 }
 
 // Numbers the names it is asked for.
