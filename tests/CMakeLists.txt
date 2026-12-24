@@ -92,4 +92,8 @@ foreach(source ${test_sources})
   # Leaks the original has on purpose (linux-asan); ignored by other builds.
   set_tests_properties(${source} PROPERTIES ENVIRONMENT
     "TMP=${test_temp};TEMP=${test_temp};TMPDIR=${test_temp};LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/lsan.supp")
+  # The kernel opens files for itself alone, like the original, so tests that read the same ones take turns.
+  if(source MATCHES "TModelTests|TModelD3DTests|TKeyframeLibraryTests|TMaterialLibraryTests")
+    set_tests_properties(${source} PROPERTIES RESOURCE_LOCK game_data)
+  endif()
 endforeach()

@@ -39,6 +39,12 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: `TRenderD3DInterface.dll` (#94) is complete and a drop-in DLL: `jpog.exe` plays the intro and shows
+  the main menu on it in a window. Part 4 is the display, window, graphics cards, colour correction, screen capture
+  and models. The original and ours make the same device calls, also when the display is lost and comes back, and
+  load the game's models alike. Two model files (`HuntPlat`, `STurret`) have an older format that the original
+  can't read; ours refuses them. The renderer can now be deleted, so the workaround for the crash on exit (#20)
+  is gone. Not tested yet: full screen in the game.
 - 2026-12-24: `TRenderD3DInterface.dll` (#94), part 3: textures. The original loads pictures with D3DX, which is
   linked into the DLL; `ImageFile` replaces it with a small portable reader for the two kinds the game has (DDS and
   TGA) and a mipmap filter. All 239 pictures of the game and 800 random ones equal the original's, byte for byte

@@ -13,7 +13,7 @@ and load when a matching file is read or edited.
 - Order: TKernelInterface → file formats → other engine modules → SimJP game code → platform swap;
   the portable foundation (phase P: multi-OS CI, `src/platform/`, shell) runs in parallel.
 - **Current state:** kernel, PPropertyParser, TApplication, TInputInterface, TInputDXInterface,
-  TRenderInterface and TLineShaderD3D 100% (drop-in DLLs), TRenderD3DInterface in progress (16.5%); M2 reached:
+  TRenderInterface, TRenderD3DInterface and TLineShaderD3D 100% (drop-in DLLs, 17.0% of all); M2 reached:
   `jpog.exe` boots to the main menu with video, audio, mouse and keyboard on our kernel (L2, #21). Phase P done: kernel, tests and the portable shell
   `jpog` pass on Windows, Linux (GCC, Clang, ASan/UBSan) and macOS in CI.
 - Portable stack: SDL3, bgfx, miniaudio, FFmpeg (loaded at run time), Dear ImGui, Tracy,

@@ -145,7 +145,8 @@ src/
   toshi/application/ TApplication.dll
   toshi/render/      TRenderInterface.dll (resources, scenes, models, animation)
   toshi/lineshader/  Shaders/D3D/TLineShaderD3D.dll
-  toshi/…            renderd3d in progress; declarations of the other engine DLLs: gui, terrain
+  toshi/renderd3d/   TRenderD3DInterface.dll (Direct3D 8, x86 build only)
+  toshi/…            declarations of the other engine DLLs: gui, terrain
   ppropertyparser/   PPropertyParser.dll
   pguicore/, pguirenderer/   declarations of PGUICore.dll and PGUIRenderer.dll
   game/              jpog.exe: startup, intro, main menu, video, sound, options

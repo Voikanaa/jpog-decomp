@@ -33,7 +33,7 @@ bool TRenderCaptureD3D::Request()
 	ReleaseBuffer();
 	if (m_iWidth <= 0 || m_iHeight <= 0)
 		return false;
-	auto* renderer = static_cast<TRenderD3DInterface*>(TRenderInterface::GetInterface());
+	auto* renderer = static_cast<TRenderD3DInterface*>(TRenderInterface::GetRenderer());
 	IDirect3DDevice8* device = renderer->GetD3DDevice();
 	auto* mode = static_cast<TD3DAdapter::Mode*>(renderer->GetCurrentDevice()->GetMode());
 	const TD3DAdapter::Mode& desktop = static_cast<TD3DAdapter*>(mode->GetAdapter())->m_oDesktopMode;

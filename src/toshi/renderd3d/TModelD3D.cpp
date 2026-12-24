@@ -173,7 +173,7 @@ void TModelD3D::Unload()
 // The original doesn't check the file.
 bool TModelD3D::LoadTMDHAL(TFile* file)
 {
-	TRenderInterface* renderer = TRenderInterface::GetInterface();
+	TRenderInterface* renderer = TRenderInterface::GetRenderer();
 	auto* shader = static_cast<TSkinShader*>(renderer->GetSystemResource(TRenderInterface::SYSRESOURCE_SHSKIN));
 	FileMeshes header;
 	if (!ReadAll(file, &header, sizeof(header)) || header.iLODCount > MAX_LODS)
