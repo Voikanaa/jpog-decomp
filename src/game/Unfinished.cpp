@@ -8,7 +8,6 @@
 #include "game/ACreatureSteer.h"
 #include "game/ADefaultState.h"
 #include "game/ADinoBehaviourLOD.h"
-#include "game/ADiseaseManager.h"
 #include "game/ADrivesEnumeration.h"
 #include "game/AEnvironmentManager.h"
 #include "game/AGUICommands.h"
@@ -21,6 +20,7 @@
 #include "game/AParkManager.h"
 #include "game/AParkStatistics.h"
 #include "game/AResearchItem.h"
+#include "game/AResearchManager.h"
 #include "game/ARoadSegment.h"
 #include "game/ASafariSteer.h"
 #include "game/ASaveData.h"
@@ -179,48 +179,6 @@ void ADinoBehaviourLOD::UpdateBehaviour(AActiveUnit*, ADrivesEnumeration::DRIVES
 	NotWritten("ADinoBehaviourLOD::UpdateBehaviour");
 }
 
-// ??0ADiseaseManager@@QAE@XZ
-ADiseaseManager::ADiseaseManager()
-{
-	NotWritten("ADiseaseManager::ADiseaseManager");
-}
-
-// ??1ADiseaseManager@@UAE@XZ
-ADiseaseManager::~ADiseaseManager()
-{
-	NotWritten("ADiseaseManager::~ADiseaseManager");
-}
-
-// ?GetClass@ADiseaseManager@@UBEAAVTClass@Toshi@@XZ
-Toshi::TClass& ADiseaseManager::GetClass() const
-{
-	NotWritten("ADiseaseManager::GetClass");
-}
-
-// ?Create@ADiseaseManager@@QAE_NXZ
-bool ADiseaseManager::Create()
-{
-	NotWritten("ADiseaseManager::Create");
-}
-
-// ?Deserialise@ADiseaseManager@@QAE_NAAVASaveData@@@Z
-bool ADiseaseManager::Deserialise(ASaveData&)
-{
-	NotWritten("ADiseaseManager::Deserialise");
-}
-
-// ?Serialise@ADiseaseManager@@QAE_NAAVASaveData@@@Z
-bool ADiseaseManager::Serialise(ASaveData&)
-{
-	NotWritten("ADiseaseManager::Serialise");
-}
-
-// ?Update@ADiseaseManager@@QAEXM@Z
-void ADiseaseManager::Update(float)
-{
-	NotWritten("ADiseaseManager::Update");
-}
-
 // ?RecomputeTerrainScore@AEnvironmentManager@@QAEXII@Z
 void AEnvironmentManager::RecomputeTerrainScore(unsigned int, unsigned int)
 {
@@ -287,6 +245,12 @@ void AParkManager::TriggerFenceBreakPopup()
 void AParkStatistics::AccumulateStatistic(AParkStatistics::StatisticType, float)
 {
 	NotWritten("AParkStatistics::AccumulateStatistic");
+}
+
+// ?GetStatus@AResearchItem@@QBE?AW4ResearchStatus@AResearchManager@@XZ
+AResearchManager::ResearchStatus AResearchItem::GetStatus() const
+{
+	NotWritten("AResearchItem::GetStatus");
 }
 
 // ?GetName@AResearchItem@@QBE?AVTPCString@Toshi@@XZ
@@ -456,6 +420,12 @@ const char* AUnitDinosaur::GetKillCauseString(unsigned int)
 float AUnitDinosaur::GetRampageTime()
 {
 	NotWritten("AUnitDinosaur::GetRampageTime");
+}
+
+// ?GetDinoIndex@AUnitDinosaur@@QAEHXZ
+int AUnitDinosaur::GetDinoIndex()
+{
+	NotWritten("AUnitDinosaur::GetDinoIndex");
 }
 
 // ?GetKillCause@AUnitDinosaur@@QBEIXZ

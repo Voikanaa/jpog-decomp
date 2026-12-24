@@ -14,6 +14,13 @@ class PPropertyValue;
 class AParkEventSystem
 {
 public:
+	static AParkEventSystem* TSTDCALL GetParkEventSystem();
+	// The number of the event is that of its description in the game's data.
+	void AddEvent(int event, bool, unsigned int, float);
+	void AddEvent(int event, const PPropertyValue& value, bool, unsigned int, float);
+	void AddEvent(int event, const PPropertyValue& value, const PPropertyValue& value2, bool, unsigned int, float);
+	void AddEvent(int event, const PPropertyValue& value, const PPropertyValue& value2, const PPropertyValue& value3,
+	              bool, unsigned int, float);
 	void AddUnitEvent(int event, Toshi::TManagedPtr<AUnitProxy> unit);
 	void AddUnitEvent(int event, Toshi::TManagedPtr<AUnitProxy> unit, const PPropertyValue& value);
 	void AddLocationEvent(int event, const Toshi::TVector3& position, const PPropertyValue& value,

@@ -13,6 +13,7 @@ public:
 	unsigned int GetKillCause() const;
 	const char* GetKillCauseString(unsigned int cause);
 
+	int GetDinoIndex(); // in the ADinoList
 	bool IsComatose() const;
 	void ClearComatose();
 	void MusterUnit(const Toshi::TVector3& position, const AUnit& unit, EMUSTERPRIORITY priority);

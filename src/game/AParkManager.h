@@ -51,6 +51,11 @@ class AUnitSelection;
 class AWallManager;
 class AWeatherManager;
 
+namespace jpog::test
+{
+struct ParkManagerAccess; // tests set the managers that they need
+} // namespace jpog::test
+
 // The running park (SimJP.exe): owns the managers of everything in it. Only its accessors are written so far.
 class AParkManager : public Toshi::TTask
 {
@@ -179,6 +184,8 @@ private:
 	void CreateInitialStaff();
 	void CreateDebugIsland();
 	void CreateDebugIslaNubla();
+	friend struct jpog::test::ParkManagerAccess;
+
 	static AAdvisorSystem* m_pAdvisorSystem;
 	static AAmbientSoundManager* m_pAmbSoundManager;
 	static AAutosaveManager* m_pAutosaveManager;

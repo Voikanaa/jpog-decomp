@@ -22,7 +22,7 @@ paths:
   drives (`ADrive*`: what a dinosaur or a visitor wants most, #116), `ANeuralNet` (what units learn with), `ATreeDistribution` (where trees grow), `AOptions`,
   `AUnitFactory` (the types of units, from `Data/Units`), `AGeomTemplate` (their collision shapes),
   `AUnit`, `AUnitManager`, `AUnitHash` (units near a place), `AUnitOrders`, `AFSM*` (their state machines; test with `tests/game/TestUnit.h`), `AUnitBehaviour` (runs them), `AUnitNNPerception` (what
-  units see in others), `AVisibleUnit` (with a model; test with `tests/game/TestVisibleUnit.h`), `AActiveUnit*` (dinosaurs and people: what their state machines call, one file for each subject), `AUnitIcons`, `AFlock*` (herds), `AUnitComponent` (a part of a unit), `ACommonBuildingData`, `AVisData`, `AKinematicsObstruction*`, `AConstants` (`Constant.ini`), `ALocale`, animations by name (`AAnimationState`), `ALocator` (places on a model), `AModelRepos`,
+  units see in others), `AVisibleUnit` (with a model; test with `tests/game/TestVisibleUnit.h`), `AActiveUnit*` (dinosaurs and people: what their state machines call, one file for each subject), `AUnitIcons`, `AFlock*` (herds), `ADinoInfo`/`ADinoList` (the species and their DNA; test with `tests/game/SpeciesPark.h`), `ADNAManager` (fossils, market, sequencing), `ADiseaseManager`, `AUnitComponent` (a part of a unit), `ACommonBuildingData`, `AVisData`, `AKinematicsObstruction*`, `AConstants` (`Constant.ini`), `ALocale`, animations by name (`AAnimationState`), `ALocator` (places on a model), `AModelRepos`,
   `AVisitorAllTypes`, `AToshiAnimationSystem` (animates, moves and attaches the models), `AAnimatableObject` (a unit's model with its
   animations; test it with `tests/game/AnimationFixture.h`), `ASteerKinematics*` (moves a unit; `Ground.h` is the terrain's height),
   `AParkTime` (the park's calendar; test saving with `tests/game/SaveFixture.h`). Expected values are worked
@@ -34,7 +34,8 @@ paths:
   task), `UnitLink.h` (the animation system, units' links to unfinished classes) and `ActiveUnitInfo.h` (what the drives ask an `AActiveUnit`, until `AUnitDinosaur` is done), and defined by jpog.exe (`AApplication.cpp`) and by the tests (`tests/game/Test*.cpp`).
 - Large classes land in parts: the header declares the whole class, and `Unfinished.cpp` (jpog.exe and the tests only, so it never
   counts) has a loud stub for each function that finished code calls but that is not written yet. Delete the stub with the real function.
-  `tests/game/UnfinishedGame.cpp` has the same for functions that only jpog.exe defines.
+  `tests/game/UnfinishedGame.cpp` has the same for functions that only jpog.exe defines, and `UnfinishedPark.cpp` for the
+  park's managers, which the tests replace with ones that remember what was asked (`tests/game/TestParkManagers.h`).
 - **States:** `ARootStateController` runs a stack of `ARootState`s, the last one being current:
   `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState`. Each names the
   picture behind the GUI in its `AGUIGameHUD`; `AGUISystem::OnScreenPaint` draws it, then the movie.

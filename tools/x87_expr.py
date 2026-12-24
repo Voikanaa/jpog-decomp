@@ -115,6 +115,7 @@ class Machine:
         self.rows = tsv_rows
         self.args = args
         self.st = []  # x87 stack, top at the end
+        self.truncates = False  # between a pair of fldcw: fist truncates instead of rounding to nearest
         self.regs = {r: ("sym", r) for r in ("eax", "ebx", "edx", "esi", "edi", "ebp")}
         self.regs["esp"] = ("ptr", "sp", 0)
         self.regs["ecx"] = ("ptr", args[0], 0) if args else ("sym", "ecx")
@@ -124,6 +125,9 @@ class Machine:
         self.temps = 0
 
     # -- values ----------------------------------------------------------------------------------
+    def to_int(self, value):
+        return f"{'int' if self.truncates else 'round'}({value})"
+
     def name(self, base, offset):
         if self.matrix and offset % 4 == 0 and 0 <= offset < 64:
             return f"{base}[{offset // 16}][{offset % 16 // 4}]"
@@ -289,7 +293,7 @@ class Machine:
             if m:
                 self.st[self.sti(int(m.group(1)))] = value
             else:
-                self.store(ops, ("sym", f"int({value})" if mnem.startswith("fi") else value))
+                self.store(ops, ("sym", self.to_int(value) if mnem.startswith("fi") else value))
             if mnem.endswith("p"):
                 self.pop()
         elif mnem == "fxch":
@@ -316,8 +320,10 @@ class Machine:
                 f"; {addr:08X} compare {self.text(('sym', self.st[-1]))} with {self.text(('sym', other))}")
             for _ in range(mnem.count("p")):
                 self.pop()
-        elif mnem in ("fnstsw", "sahf", "test", "cmp", "fldcw", "fnstcw", "fwait", "nop", "int3"):
+        elif mnem in ("fnstsw", "sahf", "test", "cmp", "fnstcw", "fwait", "nop", "int3"):
             pass
+        elif mnem == "fldcw":
+            self.truncates = not self.truncates
         elif mnem.startswith("j"):
             target = int(ops.split()[-1], 16) if re.fullmatch(r"[0-9A-F]{8}", ops.split()[-1]) else None
             if mnem != "jmp":

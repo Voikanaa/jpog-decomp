@@ -52,4 +52,13 @@ void IncrementLoadingProgress(float amount);
 
 void StopSound(int channel); // of the root task's ASoundManager
 
+// The root task's AMusicManager. The numbers of the music are in ADinoList.cpp.
+void PlayMusic(int music, float fadeLength);
+bool IsMusicPlaying();
+
+bool IsMissionRunning(); // of the AMissionController
+bool IsCheatMode();      // of the ARootTask
+// Whether the player turned a cheat on (ACheatActivator).
+bool IsCheatActive(int cheat);
+
 } // namespace jpog

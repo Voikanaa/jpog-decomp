@@ -27,6 +27,10 @@ inline std::function<float(float x, float z)> g_fnGroundHeight;
 inline float g_fVisibility = 1.0f; // from any place to another; they are obstructed below 1
 
 inline AFeatureInfo g_oFeatures;
+inline bool g_bMissionRunning = false;
+inline bool g_bCheatMode = false;
+inline int g_iActiveCheat = -1;
+inline int g_iMusic = -1;
 
 // The screen of the game, whose icons are ten times as far from the corner as in the park.
 inline Toshi::TGUIInterface* g_pGuiInterface = nullptr;

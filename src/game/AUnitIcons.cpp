@@ -42,7 +42,10 @@ bool IsOfUnit(const AUnitIconNode& icon, unsigned int id)
 void DeleteIcon(TNodeList<AUnitIconNode>& icons, AUnitIconNode* icon)
 {
 	icons.Remove(icon);
-	delete icon;
+	if (icon->m_uiFlags & AUnitIconNode::FLAG_ANIMATED)
+		delete static_cast<AUnitAnimIconNode*>(icon);
+	else
+		delete icon;
 }
 
 void SetUnit(AUnitIconNode& icon, unsigned int id, unsigned int flags)
@@ -118,8 +121,11 @@ AUnitIcons::AUnitIcons()
 
 AUnitIcons::~AUnitIcons()
 {
-	sm_oUnitIcons.DeleteAll();
-	sm_oUnitIconsAnimating.DeleteAll();
+	for (auto* icons : {&sm_oUnitIcons, &sm_oUnitIconsAnimating})
+	{
+		while (!icons->IsEmpty())
+			DeleteIcon(*icons, icons->Begin());
+	}
 	DestroyIcons();
 }
 
@@ -194,8 +200,8 @@ bool AUnitIcons::UpdateIcons()
 		}
 
 		jpog::ConvertToScreenCoords(position);
-		icon->m_iX = x + static_cast<int>(position.x);
-		icon->m_iY = y + static_cast<int>(position.y);
+		icon->m_iX = x + TMath::RoundToInt(position.x);
+		icon->m_iY = y + TMath::RoundToInt(position.y);
 		if (!(icon->m_uiFlags & AUnitIconNode::FLAG_ONLY_IN_INFO_MODE) || GetShowInfoMode())
 		{
 			icon->m_fSize = TMath::IncrMaxf(icon->m_fSize, sizeChange, 1.0f);

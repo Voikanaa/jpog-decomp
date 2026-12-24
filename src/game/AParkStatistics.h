@@ -6,7 +6,11 @@
 class AParkStatistics
 {
 public:
-	enum StatisticType : int; // names unknown
+	enum StatisticType : int // our names
+	{
+		STATISTIC_DINO_SPECIES = 10
+	};
 
+	void SetStatistic(StatisticType type, float value);
 	void AccumulateStatistic(StatisticType type, float amount);
 };

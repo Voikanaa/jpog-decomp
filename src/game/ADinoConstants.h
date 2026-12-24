@@ -30,13 +30,22 @@ public:
 		LOCATION_EUROPE,
 		LOCATION_COUNT
 	};
+	enum DinoWorth : int // stars, from 0 to 5
+	{
+		DINO_WORTH_MAX = 5
+	};
 	enum ItemScore : int
 	{
 		ITEM_SCORE_COUNT = 6
 	};
 	enum ItemType : int
 	{
-		ITEM_TYPE_COUNT = 5
+		ITEM_TYPE_FOSSIL,
+		ITEM_TYPE_AMBER,
+		ITEM_TYPE_GOLD,
+		ITEM_TYPE_OPALS,
+		ITEM_TYPE_SILVER,
+		ITEM_TYPE_COUNT
 	};
 	enum DinoClass : int
 	{

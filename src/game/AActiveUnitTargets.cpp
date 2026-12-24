@@ -204,9 +204,9 @@ AParam AActiveUnit::AcquireTree(const AParams& params)
 			range = maxRange;
 		}
 		const TVector3 position = m_pSteer->GetPosition();
-		int left = static_cast<int>(position.x) - range;
+		int left = Toshi::TMath::RoundToInt(position.x) - range;
 		int right = left + range * 2;
-		int top = static_cast<int>(position.z) - range;
+		int top = Toshi::TMath::RoundToInt(position.z) - range;
 		int bottom = top + range * 2;
 		moveInside(left, right, maxX);
 		moveInside(top, bottom, maxZ);

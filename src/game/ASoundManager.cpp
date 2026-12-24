@@ -160,6 +160,11 @@ int ASoundManager::PlaySound(int sound)
 }
 
 // TODO(#116): the park's sounds. Until then no unit has any.
+bool ASoundManager::LoadSection(int, const char*)
+{
+	return false;
+}
+
 int ASoundManager::PlaySound3D(int, const TVector3&, unsigned int, float)
 {
 	return -1;

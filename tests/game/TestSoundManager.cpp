@@ -37,6 +37,17 @@ void ASoundManager::OnDestroy()
 	TTask::OnDestroy();
 }
 
+bool ASoundManager::LoadSection(int, const char* name)
+{
+	jpog::test::g_aSections.push_back(name);
+	return true;
+}
+
+int ASoundManager::PlaySound(int sound)
+{
+	return PlaySound3D(sound, Toshi::TVector3(0.0f, 0.0f, 0.0f), 0, 1.0f);
+}
+
 int ASoundManager::PlaySound3D(int sound, const Toshi::TVector3&, unsigned int, float)
 {
 	static int channel = 0;

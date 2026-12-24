@@ -61,8 +61,18 @@ set(game_sources
   ADinoConstants.h
   ADinoEventTypes.cpp
   ADinoEventTypes.h
+  ADinoInfo.cpp
+  ADinoInfo.h
+  ADinoList.cpp
+  ADinoList.h
   ADirectivesList.cpp
   ADirectivesList.h
+  ADiseaseManager.cpp
+  ADiseaseManager.h
+  ADNAItem.cpp
+  ADNAItem.h
+  ADNAManager.cpp
+  ADNAManager.h
   ADrive.cpp
   ADrive.h
   ADriveGroups.cpp
@@ -81,6 +91,7 @@ set(game_sources
   AFlock.h
   AFlockManager.cpp
   AFlockManager.h
+  AFossilHuntManager.h
   AFossilHuntRegion.cpp
   AFossilHuntRegion.h
   AFSM.cpp
@@ -132,6 +143,7 @@ set(game_sources
   APerception.h
   APhotoAnalyserComponent.cpp
   APhotoAnalyserComponent.h
+  APlayerInfo.h
   APrim.cpp
   APrim.h
   APrimIntersection.cpp
@@ -144,6 +156,7 @@ set(game_sources
   AResearchEffect.cpp
   AResearchEffect.h
   AResearchItem.h
+  AResearchManager.h
   ASaveData.cpp
   ASaveData.h
   ASecurityManager.cpp
@@ -224,7 +237,9 @@ set(game_sources
   ParkState.h
   PrivateProfile.cpp
   PrivateProfile.h
+  SaveSection.h
   UnitLink.h
+  WeightedChoice.h
 )
 add_library(jpog_game STATIC ${game_sources})
 target_link_libraries(jpog_game PUBLIC pguicore ppropertyparser simjpterrain toshi_kernel toshi_render toshi_terrain)
@@ -292,6 +307,7 @@ add_executable(jpog WIN32
   main.cpp
   Memory.cpp
   Unfinished.cpp
+  UnfinishedPark.cpp
 )
 # Like SimJP.exe, jpog.exe links the engine modules it uses directly (our kernel DLL replaces the
 # original TKernelInterface.dll at run time) and imports their data explicitly.

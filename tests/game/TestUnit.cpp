@@ -63,7 +63,7 @@ Toshi::TGUIScreen* jpog::GetGUIScreen()
 
 Toshi::TGUITextureSection* jpog::FindTextureSection(const Toshi::TPCString& name)
 {
-	return test::g_pGuiInterface->FindTextureSection(name);
+	return test::g_pGuiInterface ? test::g_pGuiInterface->FindTextureSection(name) : nullptr;
 }
 
 bool jpog::AreUnitIconsShown()

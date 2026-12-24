@@ -3,6 +3,7 @@
 #include "game/ADummyTask.h"
 #include "game/AGUISystem.h"
 #include "game/ALocale.h"
+#include "game/AMusicManager.h"
 #include "game/ARootTask.h"
 #include "game/ASteerTraits.h"
 #include "game/ActiveUnitInfo.h"
@@ -132,6 +133,31 @@ void jpog::ConvertToScreenCoords(Toshi::TVector3&)
 bool jpog::IsMissionAction(int)
 {
 	return false;
+}
+
+bool jpog::IsMissionRunning()
+{
+	return false;
+}
+
+bool jpog::IsCheatMode()
+{
+	return false;
+}
+
+bool jpog::IsCheatActive(int)
+{
+	return false;
+}
+
+void jpog::PlayMusic(int music, float fadeLength)
+{
+	AMusicManager::GetInstance()->PlayTrack(music, fadeLength);
+}
+
+bool jpog::IsMusicPlaying()
+{
+	return AMusicManager::GetInstance()->GetCurrentTrack() != AMusicManager::NO_TRACK;
 }
 
 void jpog::CreateFootstepSplash(const Toshi::TVector3&, const Toshi::TVector3&)

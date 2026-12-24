@@ -19,3 +19,5 @@ paths:
   `tools/x87_expr.py <Module> <func|addr> [--args this,a] [--matrix] [--follow ADDR]`: symbolic x87
   execution of an original function that prints each store as a fully parenthesised expression
   (spills become `tN`).
+- `(int)` in Ghidra's output says nothing about rounding: `fistp` truncates only between two `fldcw`, and rounds to
+  nearest without them (`round(...)` in `x87_expr.py`). Use `TMath::RoundToInt` for those.

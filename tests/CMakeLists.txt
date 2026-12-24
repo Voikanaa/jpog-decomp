@@ -14,6 +14,8 @@ add_executable(jpog_tests
   game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
   game/ADinoDataTests.cpp
+  game/ADiseaseManagerTests.cpp
+  game/ADNAManagerTests.cpp
   game/ADriveTests.cpp
   game/AFeatureTests.cpp
   game/AFlockTests.cpp
@@ -49,10 +51,13 @@ add_executable(jpog_tests
   game/AVisitorAllTypesTests.cpp
   game/AVisitorDataTests.cpp
   game/SaveFixture.h
+  game/SpeciesPark.h
   game/TestActiveUnit.cpp
   game/TestActiveUnit.h
   game/TestGameKernel.cpp
   game/TestGameKernel.h
+  game/TestParkManagers.cpp
+  game/TestParkManagers.h
   game/TestParkState.cpp
   game/TestParkState.h
   game/TestSoundManager.cpp
