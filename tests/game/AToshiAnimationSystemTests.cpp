@@ -89,7 +89,9 @@ TEST_CASE_FIXTURE(Fixture, "AToshiAnimationSystem: files")
 		AModel* better = system->LoadModel("dino");
 		REQUIRE(better != nullptr);
 		CHECK(better->m_sName == "dino_hi.tmd");
-		CHECK(system->LoadModel("hat") == system->GetModel("hat")); // has only one quality
+		const AModel* hat = system->LoadModel("hat"); // has only one quality
+		CHECK(hat != nullptr);
+		CHECK(hat == system->GetModel("hat"));
 	}
 	CHECK(system->UnloadModel(model));
 	CHECK(system->GetModel("dino") == nullptr);
