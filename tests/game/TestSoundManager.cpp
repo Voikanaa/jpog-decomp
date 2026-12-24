@@ -1,0 +1,86 @@
+#include "game/TestSoundManager.h"
+
+#include "toshi/kernel/math/TVector3.h"
+#include "toshi/kernel/strings/TCStringPool.h"
+
+using jpog::test::g_aChannels;
+using jpog::test::TestSound;
+using Toshi::TPCString;
+
+Toshi::TClass ASoundManager::m_sClass("ASoundManager", &Toshi::TTask::m_sClass, nullptr, nullptr, nullptr, nullptr,
+                                      0x10000);
+ASoundManager* ASoundManager::s_pInstance;
+
+ASoundManager::ASoundManager()
+{
+	s_pInstance = this;
+	g_aChannels.clear();
+}
+
+Toshi::TClass& ASoundManager::GetClass() const
+{
+	return m_sClass;
+}
+
+bool ASoundManager::OnCreate()
+{
+	return TTask::OnCreate();
+}
+
+bool ASoundManager::OnUpdate(float)
+{
+	return true;
+}
+
+void ASoundManager::OnDestroy()
+{
+	TTask::OnDestroy();
+}
+
+int ASoundManager::PlaySound3D(int sound, const Toshi::TVector3&, unsigned int, float)
+{
+	static int channel = 0;
+	g_aChannels[++channel].sound = sound;
+	return channel;
+}
+
+bool ASoundManager::SetVolume(int channel, float volume)
+{
+	g_aChannels.at(channel).volume = volume;
+	return true;
+}
+
+bool ASoundManager::SetPitch(int channel, float pitch)
+{
+	g_aChannels.at(channel).pitch = pitch;
+	return true;
+}
+
+bool ASoundManager::SetPaused(int channel, bool isPaused)
+{
+	g_aChannels.at(channel).isPaused = isPaused;
+	return true;
+}
+
+bool ASoundManager::StopSound(int channel)
+{
+	return g_aChannels.erase(channel) != 0;
+}
+
+int ASoundManager::GetSound(int channel) const
+{
+	const auto found = g_aChannels.find(channel);
+	return found == g_aChannels.end() ? -1 : found->second.sound;
+}
+
+bool TSTDCALL ASoundManager::IsLoopingSample(int sound)
+{
+	return sound == jpog::test::LOOPING_SOUND;
+}
+
+int TSTDCALL ASoundManager::FindSampleByEnumName(const TPCString& name)
+{
+	if (name.GetCString() == "SFX_ONCE")
+		return 1;
+	return name.GetCString() == "SFX_LOOP" ? jpog::test::LOOPING_SOUND : -1;
+}

@@ -1,6 +1,6 @@
 #include "game/AAnimBreakpoint.h"
 
-#include "game/UnitLink.h"
+#include "game/AVisibleUnit.h"
 #include "toshi/kernel/strings/TCString.h"
 
 #include <iterator>
@@ -51,7 +51,7 @@ void AAnimBreakpoint::SetBPData(unsigned char type, float time, const AParams& u
 
 void AAnimBreakpoint::ExecuteCallback(AVisibleUnit& unit)
 {
-	jpog::CallUnit(unit, m_oCallback, *this);
+	(unit.*m_oCallback.m_pMethod)(this);
 }
 
 unsigned char AAnimBreakpoint::GetType() const

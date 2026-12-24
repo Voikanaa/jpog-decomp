@@ -12,9 +12,6 @@ class TVector2;
 class AAnimationSystem;
 class AUnit;
 class ASecurityCameraComponent;
-class AAnimBreakpoint;
-class JPOG_MULTIPLE_INHERITANCE AVisibleUnit;
-struct AAnimFnPtrWrapper;
 
 namespace jpog
 {
@@ -26,12 +23,12 @@ AAnimationSystem* GetAnimationSystem();
 // The part of the park's scene for objects without a shadow.
 Toshi::TResource* GetSceneNode();
 
+// The part of the park's scene for a kind of units, with or without shadows (AVisibleUnit::GetSceneGraphType).
+Toshi::TResource* GetSceneNode(bool hasShadow, int kind);
+
 // ASecurityCameraComponent::AlertBreakout: gives whether the camera saw the unit that broke out.
 bool AlertCameraOfBreakout(ASecurityCameraComponent& camera, const Toshi::TVector2& position,
                            const Toshi::TManagedPtr<AUnitProxy>& unit);
-
-// Calls the member function of a unit.
-void CallUnit(AVisibleUnit& unit, const AAnimFnPtrWrapper& method, const AAnimBreakpoint& breakpoint);
 
 // What AParticleSystem::StopOwnedParticles does: ends the effects that belong to a unit.
 void StopOwnedParticles(AUnit& unit);

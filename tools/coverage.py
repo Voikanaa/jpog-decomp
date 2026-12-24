@@ -87,7 +87,7 @@ def superseded(module, name):
 
 
 # Helpers the compiler emits on its own (scalar/vector deleting destructors and the like); never our code.
-COMPILER_GENERATED = ("??_G", "??_E", "??_H", "??_I", "??_R")  # + array constructors, C++ RTTI descriptors
+COMPILER_GENERATED = ("??_G", "??_E", "??_H", "??_I", "??_R", "??_9")  # + array constructors, RTTI, vcall thunks
 # Classes the original defines entirely inline (no exported members), so ours are header-only too.
 HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", "?$TEmitter@", "?$TListener@",
                        "?$TNodeList@", "?$TMap@", "?$TNodeTree@", "?$TComparator@", "Comparator@TPCString@",
@@ -120,7 +120,7 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "RayIntersectList@APrim@@Q", "?AddChild@APrimComposite@@", "ATransform@@Q",
                        "Child@APrimComposite@@Q", "0AAttachmentObjectTypeData@@Q",
                        "1AAttachmentObjectTypeData@@Q",
-                       "AUnitNNNode@AUnitNNManager@@")
+                       "AUnitNNNode@AUnitNNManager@@", "?GetInstance@ASoundManager@")
 
 
 def original_exports(module):

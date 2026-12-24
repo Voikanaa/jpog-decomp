@@ -1,6 +1,7 @@
 // Functions of SimJP.exe that finished classes call but that are not written yet. jpog.exe and the tests compile this
 // file, the library jpog_game does not, so nothing here counts as done. Remove a function when the real one exists.
 
+#include "game/AAnimBreakpoint.h"
 #include "game/ADefaultState.h"
 #include "game/ADinoBehaviourLOD.h"
 #include "game/ADiseaseManager.h"
@@ -12,6 +13,7 @@
 #include "game/AGameDialog.h"
 #include "game/AMessagePopupState.h"
 #include "game/AMissionController.h"
+#include "game/AResearchItem.h"
 #include "game/ARoadSegment.h"
 #include "game/ASaveData.h"
 #include "game/ASelectState.h"
@@ -26,11 +28,13 @@
 #include "game/AUnitOrdersState.h"
 #include "game/AUnitProxy.h"
 #include "game/AUnitSelection.h"
+#include "game/AVisibleUnit.h"
 #include "game/AVisitorInterface.h"
 #include "pguicore/PGUIMenuTreeItemStyle.h"
 #include "toshi/kernel/TLocale.h"
 #include "toshi/kernel/TObject.h"
 #include "toshi/kernel/containers/TManagedPtr.h"
+#include "toshi/kernel/strings/TCStringPool.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -200,6 +204,12 @@ bool AMissionController::IsMissionSiteB(int) const
 	NotWritten("AMissionController::IsMissionSiteB");
 }
 
+// ?GetName@AResearchItem@@QBE?AVTPCString@Toshi@@XZ
+Toshi::TPCString AResearchItem::GetName() const
+{
+	NotWritten("AResearchItem::GetName");
+}
+
 // ?GetUserCount@ARoadSegment@@QBEHXZ
 int ARoadSegment::GetUserCount() const
 {
@@ -312,6 +322,36 @@ AUnit* AUnitSelection::GetSelectedUnit()
 void AUnitSelection::SetSelectedUnit(const AUnit*)
 {
 	NotWritten("AUnitSelection::SetSelectedUnit");
+}
+
+// ?BloodCallback@AVisibleUnit@@UAEXPBVAAnimBreakpoint@@@Z
+void AVisibleUnit::BloodCallback(const AAnimBreakpoint*)
+{
+	NotWritten("AVisibleUnit::BloodCallback");
+}
+
+// ?FootstepCallback@AVisibleUnit@@UAEXPBVAAnimBreakpoint@@@Z
+void AVisibleUnit::FootstepCallback(const AAnimBreakpoint*)
+{
+	NotWritten("AVisibleUnit::FootstepCallback");
+}
+
+// ?LoadParticlesFromINX@AVisibleUnit@@IAEXXZ
+void AVisibleUnit::LoadParticlesFromINX()
+{
+	NotWritten("AVisibleUnit::LoadParticlesFromINX");
+}
+
+// ?SparkCallback@AVisibleUnit@@UAEXPBVAAnimBreakpoint@@@Z
+void AVisibleUnit::SparkCallback(const AAnimBreakpoint*)
+{
+	NotWritten("AVisibleUnit::SparkCallback");
+}
+
+// ?SplashCallback@AVisibleUnit@@UAEXPBVAAnimBreakpoint@@@Z
+void AVisibleUnit::SplashCallback(const AAnimBreakpoint*)
+{
+	NotWritten("AVisibleUnit::SplashCallback");
 }
 
 // ?StaticUpdate@AVisitorInterface@@SGXM@Z

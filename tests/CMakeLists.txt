@@ -42,6 +42,7 @@ add_executable(jpog_tests
   game/AUnitManagerTests.cpp
   game/AUnitNNPerceptionTests.cpp
   game/AUnitTimerTests.cpp
+  game/AVisibleUnitTests.cpp
   game/AVisitorAllTypesTests.cpp
   game/AVisitorDataTests.cpp
   game/SaveFixture.h
@@ -51,6 +52,7 @@ add_executable(jpog_tests
   game/TestGameKernel.h
   game/TestParkState.cpp
   game/TestParkState.h
+  game/TestSoundManager.cpp
   game/TestUnit.cpp
   game/TestUnit.h
   game/UnfinishedGame.cpp

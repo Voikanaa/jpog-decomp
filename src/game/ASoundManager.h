@@ -7,6 +7,12 @@
 
 #include <vector>
 
+namespace Toshi
+{
+class TPCString;
+class TVector3;
+} // namespace Toshi
+
 class AOptionLoadEvent;
 class AOptions;
 struct FSOUND_SAMPLE;
@@ -26,6 +32,16 @@ public:
 	void LoadInitialSections();
 	// `sound` is a place in `Sound.ini`, from 0. Returns its channel, or -1 if it did not play.
 	int PlaySound(int sound);
+
+	// Not written yet: the park's sounds.
+	int PlaySound3D(int sound, const Toshi::TVector3& position, unsigned int priority, float volume); // starts paused
+	bool SetVolume(int channel, float volume);
+	bool SetPitch(int channel, float pitch);
+	bool SetPaused(int channel, bool isPaused);
+	bool StopSound(int channel);
+	int GetSound(int channel) const;
+	static bool TSTDCALL IsLoopingSample(int sound);
+	static int TSTDCALL FindSampleByEnumName(const Toshi::TPCString& name); // -1 if there is none
 
 	// Calls nest. While paused only the GUI's sounds play, and new music starts silent.
 	static void TSTDCALL Pause();

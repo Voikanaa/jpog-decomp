@@ -80,6 +80,11 @@ Toshi::TResource* jpog::GetSceneNode()
 	return nullptr;
 }
 
+Toshi::TResource* jpog::GetSceneNode(bool, int)
+{
+	return nullptr;
+}
+
 void jpog::StopOwnedParticles(AUnit&)
 {
 }
@@ -92,10 +97,6 @@ AVisitorTypeInfo::VisitorExperienceType jpog::GetRandomVisitorExperienceType()
 Toshi::TLString jpog::GetCommandKeyName(const TPCString&)
 {
 	return TLString();
-}
-
-void jpog::CallUnit(AVisibleUnit&, const AAnimFnPtrWrapper&, const AAnimBreakpoint&)
-{
 }
 
 bool jpog::AlertCameraOfBreakout(ASecurityCameraComponent&, const Toshi::TVector2&,

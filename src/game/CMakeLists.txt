@@ -128,6 +128,7 @@ set(game_sources
   ARandomAnimations.h
   AResearchEffect.cpp
   AResearchEffect.h
+  AResearchItem.h
   ASaveData.cpp
   ASaveData.h
   ASecurityManager.cpp
@@ -189,6 +190,8 @@ set(game_sources
   AVersion.h
   AVisData.cpp
   AVisData.h
+  AVisibleUnit.cpp
+  AVisibleUnit.h
   AVisitorAllTypes.cpp
   AVisitorAllTypes.h
   AVisitorInterface.cpp
