@@ -115,6 +115,8 @@ public:
 	virtual bool Allocate() = 0;
 	virtual void Deallocate() = 0;
 
+	void SetPosition(const TVector3& position) { m_oPosition = position; } // our name
+
 	using TMesh::Create;
 	using TMesh::SetMaterial;
 	using TMesh::SetShader;

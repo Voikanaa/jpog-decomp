@@ -23,6 +23,8 @@ paths:
   and logs what happens (`gui/GuiComparison.cpp`, test `gui/GuiComparison`). Its kernel saves relative paths into the
   game folder: use `abs:` paths. `gui/GuiStandIns.h`: what the game and the renderer give the GUI;
   `gui/TestGui.h`: an interface with a screen, for tests with GUI files of their own; `gui/Player.h`: the input.
+  `terrain/TerrainComparison.cpp` does the same for SimJPTerrain.dll; a line number as its last argument logs that line's
+  numbers. It uses the original kernel: results that depend on the kernel's own flaws show up there.
 - Before pushing, run the tests as CI does, without the game: copy `jpog_tests.exe` with the `original_game` in its
   path changed to a name of the same length. Differential suites must skip, the rest must pass.
 - `support/FloatCompare.h`: ULP compare + `InputGenerator`.

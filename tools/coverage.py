@@ -46,7 +46,7 @@ MODULES = [
     ("TGuiInterface", "src/toshi/gui/toshi_gui.lib"),
     ("PGUICore", "src/pguicore/pguicore.lib"),
     ("PGUIRenderer", "src/pguirenderer/pguirenderer.lib"),
-    ("SimJPTerrain", None),
+    ("SimJPTerrain", "src/simjpterrain/simjpterrain.lib"),
     ("Units", None),
     ("TLineShaderD3D", "src/toshi/lineshader/toshi_lineshader.lib"),
     ("TSkinShaderD3D", "src/toshi/skinshader/toshi_skinshader.lib"),
@@ -107,7 +107,10 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "TGUIStateVarInfo@Toshi@@", "TGUIStateRule@Toshi@@", "TGUIInputManager@Toshi@@",
                        "ContextCommandInfo@TGUIInputContext@", "TopLevelInfo@TGUIInterface@",
                        "StateSlaveInfo@TGUIWidget@", "Neighbour@TGUIWindow@", "Cache@TGUIFrameComponent@",
-                       "Data@TGUIComponentCache@", "?GetCount@TSumOfMinterms@", "?IsSame@TSumOfMinterms@")
+                       "Data@TGUIComponentCache@", "?GetCount@TSumOfMinterms@", "?IsSame@TSumOfMinterms@",
+                       "?GetHeight@THeightFieldBuffer@", "?GetHighestPoint@TTerrainSection@",
+                       "?GetTypes@TStrataFieldBuffer@", "?GetSunlight@TShadowFieldBuffer@",
+                       "?GetStrengths@TShadowFieldBuffer@")
 
 
 def original_exports(module):
@@ -118,7 +121,8 @@ def original_exports(module):
 
 
 # Library and compiler symbols that can appear in a module's library.
-NOT_MODULE_SYMBOLS = ("@std@@", "??_C@", "__empty_global_delete", "??2@Y", "??3@Y", "??_U@Y", "??_V@Y")
+NOT_MODULE_SYMBOLS = ("@std@@", "@std@@YA", "std@@YA_NUstrong_ordering@", "?fabs@@YAMM@Z", "?sqrt@@YAMM@Z", "??_C@",
+                      "__empty_global_delete", "??2@Y", "??3@Y", "??_U@Y", "??_V@Y")
 
 
 def original_name(symbol):
