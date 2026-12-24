@@ -1,5 +1,6 @@
 #pragma once
 
+#include "common/abi.h"
 #include "game/AUnitProxy.h"
 
 #include <functional>
@@ -17,6 +18,9 @@ class ASteerTraits;
 class AUnit;
 class AUnitFactoryUnitType;
 class ASecurityCameraComponent;
+class AAnimBreakpoint;
+class JPOG_MULTIPLE_INHERITANCE AVisibleUnit;
+struct AAnimFnPtrWrapper;
 
 namespace jpog
 {
@@ -48,5 +52,8 @@ AnimatedSkeleton GetAnimatedSkeleton(AAnimatableObject& object);
 // ASecurityCameraComponent::AlertBreakout: gives whether the camera saw the unit that broke out.
 bool AlertCameraOfBreakout(ASecurityCameraComponent& camera, const Toshi::TVector2& position,
                            const Toshi::TManagedPtr<AUnitProxy>& unit);
+
+// Calls the member function of a unit.
+void CallUnit(AVisibleUnit& unit, const AAnimFnPtrWrapper& method, const AAnimBreakpoint& breakpoint);
 
 } // namespace jpog

@@ -7,6 +7,7 @@ add_executable(jpog_tests
   application/TApplicationTests.cpp
   game/AAccessorTests.cpp
   game/AAnimationDataTests.cpp
+  game/AAnimationStateTests.cpp
   game/AAutosaveManagerTests.cpp
   game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
@@ -17,6 +18,7 @@ add_executable(jpog_tests
   game/AGeomTests.cpp
   game/AGraphicsDetailTests.cpp
   game/AKinematicsObstructionTests.cpp
+  game/ALocatorTests.cpp
   game/AMaterialLibraryFilesTests.cpp
   game/ANeuralNetTests.cpp
   game/AOptionsTests.cpp
@@ -85,6 +87,7 @@ add_executable(jpog_tests
   render/ImageFileTests.cpp
   render/OriginalRender.h
   render/SceneFixtures.h
+  render/ModelFixtures.h
   render/SkeletonFixtures.h
   render/ShaderAssemblerTests.cpp
   render/TDImpTests.cpp

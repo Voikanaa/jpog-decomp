@@ -114,6 +114,10 @@ jpog::AnimatedSkeleton jpog::GetAnimatedSkeleton(AAnimatableObject&)
 	return AnimatedSkeleton();
 }
 
+void jpog::CallUnit(AVisibleUnit&, const AAnimFnPtrWrapper&, const AAnimBreakpoint&)
+{
+}
+
 bool jpog::AlertCameraOfBreakout(ASecurityCameraComponent&, const Toshi::TVector2&,
                                  const Toshi::TManagedPtr<AUnitProxy>&)
 {

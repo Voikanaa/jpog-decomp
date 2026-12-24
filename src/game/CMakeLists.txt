@@ -11,10 +11,16 @@ set(game_sources
   AAdvisorSystem.h
   AAnimatableObjectCreateData.cpp
   AAnimatableObjectCreateData.h
+  AAnimatableObjectType.cpp
+  AAnimatableObjectType.h
   AAnimationRepos.cpp
   AAnimationRepos.h
+  AAnimationState.cpp
+  AAnimationState.h
   AAnimationSystem.cpp
   AAnimationSystem.h
+  AAnimBreakpoint.cpp
+  AAnimBreakpoint.h
   AAttachedTransform.cpp
   AAttachedTransform.h
   AAutosaveManager.cpp
@@ -61,10 +67,14 @@ set(game_sources
   AInteriorNetworkNames.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
+  ALocator.cpp
+  ALocator.h
   AModel.cpp
   AModel.h
   AMoveAnimationSet.cpp
   AMoveAnimationSet.h
+  ANamedAnimation.cpp
+  ANamedAnimation.h
   ANeuralNet.cpp
   ANeuralNet.h
   AOptions.cpp
