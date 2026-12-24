@@ -41,6 +41,10 @@ set(game_sources
   AAttachmentObjectTypeData.h
   AAutosaveManager.cpp
   AAutosaveManager.h
+  AAwardItem.cpp
+  AAwardItem.h
+  AAwardManager.cpp
+  AAwardManager.h
   ABehavoirSimLOD.cpp
   ABehavoirSimLOD.h
   ACollider2D.cpp
@@ -158,17 +162,24 @@ set(game_sources
   APrimIntersectResult.h
   APrimShapes.cpp
   APrimShapes.h
+  AQualities.cpp
   AQualities.h
   ARandomAnimations.cpp
   ARandomAnimations.h
   AResearchEffect.cpp
   AResearchEffect.h
+  AResearchItem.cpp
   AResearchItem.h
+  AResearchManager.cpp
   AResearchManager.h
+  AResearchRequirement.cpp
+  AResearchRequirement.h
   ASaveData.cpp
   ASaveData.h
   ASecurityManager.cpp
   ASecurityManager.h
+  AServiceTarget.cpp
+  AServiceTarget.h
   AStationarySteer.cpp
   AStationarySteer.h
   ASteer.cpp
@@ -230,6 +241,8 @@ set(game_sources
   AVersion.h
   AVisData.cpp
   AVisData.h
+  AVisFoodData.cpp
+  AVisFoodData.h
   AVisibleUnit.cpp
   AVisibleUnit.h
   AVisitorAllTypes.cpp

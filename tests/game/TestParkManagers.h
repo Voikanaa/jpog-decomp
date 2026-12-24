@@ -25,7 +25,6 @@ inline int g_iMoney = 0;
 inline int g_iParkRating = 0; // half stars
 inline bool g_bMissionSiteB = false;
 inline std::string g_sUnlockedGround; // by the mission
-inline int g_iResearchUpdates = 0;
 
 // Sets the park's managers, and removes them again.
 struct ParkManagerAccess
@@ -38,7 +37,6 @@ struct ParkManagerAccess
 		g_iParkRating = 0;
 		g_bMissionSiteB = false;
 		g_sUnlockedGround.clear();
-		g_iResearchUpdates = 0;
 		AParkManager::m_pParkTime = &time;
 		AParkManager::m_pParkStats = &statistics;
 		AParkManager::m_pParkEventSystem = &events;

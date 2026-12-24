@@ -9,7 +9,8 @@ public:
 	enum MoneyType : int // our names
 	{
 		MONEY_FOSSILS_SOLD = 3,
-		MONEY_FOSSILS_BOUGHT = 6
+		MONEY_FOSSILS_BOUGHT = 6,
+		MONEY_RESEARCH = 7
 	};
 
 	bool HaveCost(int amount, MoneyType type); // pays it; false if there is not enough

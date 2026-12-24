@@ -71,9 +71,11 @@ inline bool HasCurrentVersions(const std::vector<std::string>& lines, const std:
 }
 
 // Loads the first object of a class from each of the saves with `load` and expects that `save` writes the same.
-// Lines that match `ignored` can differ. Gives the number of saves that were compared; none if the game isn't there.
+// Lines that match `ignored` can differ; saves with a line that matches `outdated` are only loaded. Gives the number of
+// saves that were compared; none if the game isn't there.
 inline int CheckOriginalSaves(const std::string& className, const std::function<void(ASaveData&)>& load,
-                              const std::function<void(ASaveData&)>& save, const std::string& ignored = "$^")
+                              const std::function<void(ASaveData&)>& save, const std::string& ignored = "$^",
+                              const std::string& outdated = "$^")
 {
 	const std::filesystem::path saves = std::filesystem::path(JPOG_ORIGINAL_DIR) / "Data/Missions/Islands";
 	if (!std::filesystem::exists(saves))
@@ -81,6 +83,7 @@ inline int CheckOriginalSaves(const std::string& className, const std::function<
 	int count = 0;
 	const TemporaryFolder folder("jpog_original_saves");
 	const std::regex ignoredLine(ignored);
+	const std::regex outdatedLine(outdated);
 	for (const auto& entry : std::filesystem::directory_iterator(saves))
 	{
 		if (entry.path().extension() != ".sav")
@@ -115,7 +118,9 @@ inline int CheckOriginalSaves(const std::string& className, const std::function<
 		const std::vector<std::string> saved = GetSection(SplitLines(SaveText(folder, save)), "ARootTask");
 
 		INFO(entry.path().filename().string());
-		if (!HasCurrentVersions(lines, section, className))
+		if (!HasCurrentVersions(lines, section, className) ||
+		    std::any_of(section.begin(), section.end(),
+		                [&](const std::string& line) { return std::regex_search(line, outdatedLine); }))
 			continue;
 		++count;
 		CHECK(saved.size() == section.size());

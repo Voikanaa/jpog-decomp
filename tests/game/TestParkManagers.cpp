@@ -61,13 +61,3 @@ bool AMissionController::IsFossilGroundUnlocked(const Toshi::TPCString& ground)
 {
 	return ground.GetCString() == jpog::test::g_sUnlockedGround.c_str();
 }
-
-AResearchItem* AResearchManager::FindItemByName(const Toshi::TPCString&) const
-{
-	return nullptr;
-}
-
-void AResearchManager::UpdateItems()
-{
-	++jpog::test::g_iResearchUpdates;
-}

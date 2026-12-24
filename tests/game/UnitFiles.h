@@ -2,6 +2,7 @@
 
 // Unit files for the tests, in a folder that looks like the game's. Needs a TestGameKernel.
 
+#include "game/ADiseaseManager.h"
 #include "game/AFlockManager.h"
 #include "game/AUnitBehaviourMgr.h"
 #include "game/AUnitIcons.h"
@@ -46,6 +47,8 @@ struct UnitManagerAccess
 		manager.m_pFlockManager = new AFlockManager;
 		manager.m_pUnitIcons = new AUnitIcons;
 	}
+	// Needs the park's managers.
+	static void CreateDiseaseManager(AUnitManager& manager) { manager.m_pDiseaseManager = new ADiseaseManager; }
 };
 
 } // namespace jpog::test

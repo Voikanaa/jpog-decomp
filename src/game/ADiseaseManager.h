@@ -13,6 +13,7 @@ class TGUITextureSection;
 } // namespace Toshi
 
 class ASaveData;
+class PPropertyValue;
 
 enum DISEASE_TYPES : int // our names, after the icons of the vaccines
 {
@@ -33,6 +34,9 @@ struct DiseasedUnit : public Toshi::TNodeList<DiseasedUnit>::TNode
 {
 	Toshi::TManagedPtr<AUnitProxy> m_pUnit;
 };
+
+// A disease by its name in the game's data; the first one if there is none with it.
+DISEASE_TYPES ReadDisease(const PPropertyValue& name);
 
 } // namespace jpog
 

@@ -19,8 +19,6 @@
 #include "game/AParkEventSystem.h"
 #include "game/AParkManager.h"
 #include "game/AParkStatistics.h"
-#include "game/AResearchItem.h"
-#include "game/AResearchManager.h"
 #include "game/ARoadSegment.h"
 #include "game/ASafariSteer.h"
 #include "game/ASaveData.h"
@@ -52,7 +50,6 @@
 #include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/kernel/strings/TCString.h"
-#include "toshi/kernel/strings/TCStringPool.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -239,18 +236,6 @@ void AParkManager::TriggerFenceBreakPopup()
 void AParkStatistics::AccumulateStatistic(AParkStatistics::StatisticType, float)
 {
 	NotWritten("AParkStatistics::AccumulateStatistic");
-}
-
-// ?GetStatus@AResearchItem@@QBE?AW4ResearchStatus@AResearchManager@@XZ
-AResearchManager::ResearchStatus AResearchItem::GetStatus() const
-{
-	NotWritten("AResearchItem::GetStatus");
-}
-
-// ?GetName@AResearchItem@@QBE?AVTPCString@Toshi@@XZ
-Toshi::TPCString AResearchItem::GetName() const
-{
-	NotWritten("AResearchItem::GetName");
 }
 
 // ?GetUserCount@ARoadSegment@@QBEHXZ

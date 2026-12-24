@@ -5,8 +5,6 @@
 #include "game/AParkInfo.h"
 #include "game/AParkStatistics.h"
 #include "game/APlayerInfo.h"
-#include "game/AResearchItem.h"
-#include "game/AResearchManager.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/strings/TCStringPool.h"
 
@@ -93,16 +91,4 @@ bool APlayerInfo::HaveCost(int, APlayerInfo::MoneyType)
 void APlayerInfo::EarnProfit(int, APlayerInfo::MoneyType)
 {
 	NotWritten("APlayerInfo::EarnProfit");
-}
-
-// ?FindItemByName@AResearchManager@@QBEPAVAResearchItem@@ABVTPCString@Toshi@@@Z
-AResearchItem* AResearchManager::FindItemByName(const Toshi::TPCString&) const
-{
-	NotWritten("AResearchManager::FindItemByName");
-}
-
-// ?UpdateItems@AResearchManager@@QAEXXZ
-void AResearchManager::UpdateItems()
-{
-	NotWritten("AResearchManager::UpdateItems");
 }

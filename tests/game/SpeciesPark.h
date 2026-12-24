@@ -38,7 +38,7 @@ public:
 		    "SellPriceModifierHighMarketLevel = 1.2; SellPriceModifierSellChangeMin = -.25; "
 		    "SellPriceModifierSellChangeMax = -.25; DiseasePeriodCheck = 6; "
 		    "FossilHuntChanceAmber = 0; FossilHuntMinFailProb = 0; FossilHuntMaxFailProb = 0; "
-		    "FossilHuntFailCRPScale = .025; }\n"
+		    "FossilHuntFailCRPScale = .025; ResearchWorkPerScientist = 1; }\n"
 		    "IntConstants { DinoCompleteGenomeCRP = 20; DinoMinimumHatchableDNA = 50; DinoGiveInitialDNA = 70; "
 		    "DinoGive2ndInitialDNA = 50; DinoGiveRestInitialDNA = 10; DinoCostRoundTo = 15; "
 		    "FossilStorageMaxItems = 2; FossilMarketMaxItems = 3; FossilHuntMinFossilCRP = 1; "
@@ -61,6 +61,7 @@ public:
 		g_iMusic = -1;
 		g_aSections.clear();
 		units = std::make_unique<AUnitManager>();
+		UnitManagerAccess::CreateDiseaseManager(*units);
 		dna = std::make_unique<ADNAManager>();
 		ParkManagerAccess::SetDNAManager(dna.get());
 		fossilHunt = std::make_unique<AFossilHuntManager>();

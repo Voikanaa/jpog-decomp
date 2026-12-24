@@ -36,7 +36,9 @@ add_executable(jpog_tests
   game/AParkTimeTests.cpp
   game/AParserTests.cpp
   game/APrimTests.cpp
+  game/AResearchTests.cpp
   game/ASaveDataTests.cpp
+  game/AServiceTargetTests.cpp
   game/ASteerKinematics2DTests.cpp
   game/ASteerTests.cpp
   game/AToshiAnimationSystemTests.cpp
