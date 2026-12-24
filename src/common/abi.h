@@ -48,6 +48,11 @@
 #else
 #define PGUIRENDERER_DATA TIMPORT_DATA
 #endif
+#if defined(JPOG_BUILD_PGUICORE)
+#define PGUICORE_DATA
+#else
+#define PGUICORE_DATA TIMPORT_DATA
+#endif
 #if defined(JPOG_BUILD_TRENDERD3DINTERFACE)
 #define TRENDERD3D_DATA
 #else

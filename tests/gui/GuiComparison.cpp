@@ -17,6 +17,7 @@
 #undef GetCurrentTime
 #undef PlaySound
 
+#include <algorithm>
 #include <cstdio>
 #include <float.h>
 #include <string>
@@ -90,6 +91,44 @@ void LogTree(const char* what, TGUIWidget& root)
 	}
 }
 
+void LogProperty(const TGUIPropertySpec* property, const TClass* owner)
+{
+	const TClass* type = property->GetType();
+	const TClass* source = property->GetSourceClass();
+	Log("  %s type %s from %s\n", property->GetName().GetCString().GetString(0),
+	    type != nullptr ? type->GetName() : "none", source != nullptr ? source->GetName() : "none");
+	// The original leaves it out when it copies the properties of the parent class.
+	if (source == owner)
+		Log("   hint %d\n", property->GetSortHint());
+	for (int i = 0; i < property->GetEnumCount(); ++i)
+		Log("   %s\n", property->GetEnumName(i).GetCString().GetString(0));
+}
+
+// The classes of widgets and layout managers with their properties, states and parts.
+void LogClasses()
+{
+	const TNodeList<TGUIWidgetInfo>& widgets = TGUIInterface::GetWidgetClassList();
+	for (TGUIWidgetInfo* info = widgets.Begin(); info != widgets.End(); info = info->Next())
+	{
+		Log("widget class %s '%s' concrete %d actions %x\n", info->GetWidgetName().GetCString().GetString(0),
+		    info->GetWidgetLabel().GetCString().GetString(0), info->IsConcrete(), info->GetInputActions());
+		for (int i = 0; i < info->GetComponentCount(); ++i)
+			Log(" part %s\n", info->GetComponentName(i).GetCString().GetString(0));
+		for (int i = 0; i < info->GetStateVarCount(); ++i)
+			Log(" state %s %x\n", info->GetStateVarInfo(i)->m_oName.GetCString().GetString(0),
+			    info->GetStateVarInfo(i)->m_uiMask);
+	}
+	const TNodeList<TGUILayoutInfo>& layouts = TGUIInterface::GetLayoutClassList();
+	for (TGUILayoutInfo* info = layouts.Begin(); info != layouts.End(); info = info->Next())
+	{
+		Log("layout class %s '%s'\n", info->GetLayoutName().GetCString().GetString(0),
+		    info->GetLayoutLabel().GetCString().GetString(0));
+		const TClass* type = TClass::Find(info->GetLayoutName().GetCString().GetString(0), nullptr);
+		for (int i = 0; i < info->GetPropertyCount(); ++i)
+			LogProperty(info->GetPropertyInfo(i), type);
+	}
+}
+
 class Comparison
 {
 public:
@@ -101,6 +140,7 @@ public:
 	void Run(TGUIWidget& original)
 	{
 		LogTree("dialog", original);
+		LogProperties(original);
 		TGUIWidget* dialog = original.Clone();
 		LogTree("clone", *dialog);
 		m_oScreen.AddWidget(dialog, false);
@@ -156,6 +196,21 @@ private:
 		{
 			widget->SetState(ALL_STATES, state & ALL_STATES);
 			state += factor;
+		}
+	}
+
+	// Of each class of widgets once.
+	void LogProperties(TGUIWidget& root)
+	{
+		for (TGUIWidget* widget : GetTree(root))
+		{
+			const TClass* type = &widget->GetClass();
+			if (std::find(m_aLoggedClasses.begin(), m_aLoggedClasses.end(), type) != m_aLoggedClasses.end())
+				continue;
+			m_aLoggedClasses.push_back(type);
+			Log("properties of %s\n", type->GetName());
+			for (int i = 0; i < widget->TGUIDeserialisable::GetPropertyCount(); ++i)
+				LogProperty(widget->TGUIDeserialisable::GetPropertyInfo(i), type);
 		}
 	}
 
@@ -226,6 +281,7 @@ private:
 	TGUIScreen& m_oScreen;
 	DisplayContext& m_oContext;
 	const TClass* m_pMenuClass;
+	std::vector<const TClass*> m_aLoggedClasses;
 	Device m_oDevice;
 };
 
@@ -298,6 +354,7 @@ int main(int argc, char** argv)
 
 	// The original's crashes when it is full.
 	TGUIMemory::ms_bAllocUsePile = false;
+	LogClasses();
 	Comparison comparison(*screen, context);
 	int count = 0;
 	for (TGUIInterface::TopLevelInfo* info = gui->GetTopLevelInstanceList().Begin();

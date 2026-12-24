@@ -43,6 +43,14 @@ JPOG_ASSERT_SIZE(TGUILayoutInfo, 0x1C);
 class TGUILayoutManager : public TGUIDeserialisable
 {
 public:
+	enum Alignment : int // the values' names are ours
+	{
+		JUSTIFY_START, // left or top
+		JUSTIFY_CENTER,
+		JUSTIFY_END,
+		JUSTIFY_COUNT,
+	};
+
 	TGUILayoutManager();
 	~TGUILayoutManager() override;
 
