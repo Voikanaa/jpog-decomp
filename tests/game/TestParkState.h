@@ -30,6 +30,7 @@ inline AFeatureInfo g_oFeatures;
 inline bool g_bMissionRunning = false;
 inline int g_iMaterialLibrary = -1; // the last one loaded
 inline bool g_bCheatMode = false;
+inline bool g_bMoneyIgnored = false;
 inline int g_iActiveCheat = -1;
 inline int g_iMusic = -1;
 

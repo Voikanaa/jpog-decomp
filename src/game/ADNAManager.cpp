@@ -221,7 +221,7 @@ bool ADNAManager::Purchase(ADNAItem* item)
 {
 	if (IsStorageFull())
 		return false;
-	if (!AParkManager::GetPlayerInfo()->HaveCost(item->GetBuyValue(), APlayerInfo::MONEY_FOSSILS_BOUGHT))
+	if (!AParkManager::GetPlayerInfo()->HaveCost(item->GetBuyValue(), APlayerInfo::MONEY_DINOSAURS))
 		return false;
 	m_oMarket.Remove(item);
 	AddStoredItem(item);

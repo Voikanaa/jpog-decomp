@@ -96,6 +96,10 @@ void jpog::StopOwnedParticles(AUnit&)
 {
 }
 
+void jpog::ShowFloatingText(const Toshi::TLString&, const Toshi::TGUIColour&, const Toshi::TVector3&, float, float)
+{
+}
+
 AVisitorTypeInfo::VisitorExperienceType jpog::GetRandomVisitorExperienceType()
 {
 	return AVisitorTypeInfo::EXPERIENCE_NEUTRAL;
@@ -161,6 +165,11 @@ bool jpog::IsMissionRunning()
 }
 
 bool jpog::IsCheatMode()
+{
+	return false;
+}
+
+bool jpog::IsMoneyIgnored()
 {
 	return false;
 }

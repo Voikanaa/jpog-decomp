@@ -5,8 +5,10 @@
 
 namespace Toshi
 {
+class TGUIColour;
 class TGUIScreen;
 class TGUITextureSection;
+class TLString;
 class TPCString;
 class TResource;
 class TVector2;
@@ -53,6 +55,9 @@ Toshi::TGUITextureSection* FindTextureSection(const Toshi::TPCString& name);
 bool AreUnitIconsShown();
 // ARenderer::ConvertToScreenCoords: from a place in the park to pixels.
 void ConvertToScreenCoords(Toshi::TVector3& position);
+// AFloatHudElement::AddTimedFloat: a text that rises from a place in the park for some seconds.
+void ShowFloatingText(const Toshi::TLString& text, const Toshi::TGUIColour& colour, const Toshi::TVector3& position,
+                      float duration, float height);
 
 // What AParticleSystem::StopOwnedParticles does: ends the effects that belong to a unit.
 void StopOwnedParticles(AUnit& unit);

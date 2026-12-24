@@ -3,8 +3,6 @@
 #include "game/AMissionController.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkInfo.h"
-#include "game/AParkStatistics.h"
-#include "game/APlayerInfo.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/strings/TCStringPool.h"
 
@@ -36,6 +34,12 @@ bool AMissionController::IsFossilGroundUnlocked(const Toshi::TPCString&)
 bool AMissionController::IsMissionSiteB(int) const
 {
 	NotWritten("AMissionController::IsMissionSiteB");
+}
+
+// ?IsWorldBuilderGame@AMissionController@@QAE_NXZ
+bool AMissionController::IsWorldBuilderGame()
+{
+	NotWritten("AMissionController::IsWorldBuilderGame");
 }
 
 // ?GetParkEventSystem@AParkEventSystem@@SGPAV1@XZ
@@ -75,20 +79,14 @@ int AParkInfo::GetCurrent10Rating() const
 	NotWritten("AParkInfo::GetCurrent10Rating");
 }
 
-// ?SetStatistic@AParkStatistics@@QAEXW4StatisticType@1@M@Z
-void AParkStatistics::SetStatistic(AParkStatistics::StatisticType, float)
+// ?UpdateFinancialQuarter@AParkInfo@@QAEXXZ
+void AParkInfo::UpdateFinancialQuarter()
 {
-	NotWritten("AParkStatistics::SetStatistic");
+	NotWritten("AParkInfo::UpdateFinancialQuarter");
 }
 
-// ?HaveCost@APlayerInfo@@QAE_NHW4MoneyType@1@@Z
-bool APlayerInfo::HaveCost(int, APlayerInfo::MoneyType)
+// ?UpdateThroughput@AParkInfo@@QAEXXZ
+void AParkInfo::UpdateThroughput()
 {
-	NotWritten("APlayerInfo::HaveCost");
-}
-
-// ?EarnProfit@APlayerInfo@@QAEXHW4MoneyType@1@@Z
-void APlayerInfo::EarnProfit(int, APlayerInfo::MoneyType)
-{
-	NotWritten("APlayerInfo::EarnProfit");
+	NotWritten("AParkInfo::UpdateThroughput");
 }

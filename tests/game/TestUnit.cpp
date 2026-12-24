@@ -3,6 +3,7 @@
 #include "game/AStationarySteer.h"
 #include "game/TestParkState.h"
 #include "game/UnitLink.h"
+#include "toshi/gui/TGUIColour.h"
 #include "toshi/gui/TGUIInterface.h"
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/render/DefineClass.h"
@@ -91,4 +92,10 @@ void jpog::CreateSparks(const Toshi::TVector3&)
 
 void jpog::StopOwnedParticles(AUnit&)
 {
+}
+
+void jpog::ShowFloatingText(const Toshi::TLString&, const Toshi::TGUIColour& colour, const Toshi::TVector3&, float,
+                            float height)
+{
+	test::g_aFloatingTexts.push_back({colour.GetARGB(), height});
 }

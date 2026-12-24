@@ -54,6 +54,8 @@ set(game_sources
   AConstantNames.inl
   AConstants.cpp
   AConstants.h
+  ACorporateInfo.cpp
+  ACorporateInfo.h
   ActiveUnitInfo.h
   ADebugProfile.cpp
   ADebugProfile.h
@@ -145,6 +147,8 @@ set(game_sources
   AParkInfo.h
   AParkManager.cpp
   AParkManager.h
+  AParkStatistics.cpp
+  AParkStatistics.h
   AParkTime.cpp
   AParkTime.h
   AParser.cpp
@@ -155,6 +159,7 @@ set(game_sources
   APerception.h
   APhotoAnalyserComponent.cpp
   APhotoAnalyserComponent.h
+  APlayerInfo.cpp
   APlayerInfo.h
   APrim.cpp
   APrim.h

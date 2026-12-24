@@ -14,7 +14,6 @@
 #include <vector>
 
 using jpog::test::g_aEvents;
-using jpog::test::g_iMoney;
 using jpog::test::SpeciesPark;
 using Toshi::TPCString;
 
@@ -159,16 +158,16 @@ TEST_SUITE("AResearchManager")
 		CHECK(research.GetResearchRate() == 2.0f);
 		CHECK(research.GetCurrentProgress() == 0.0f);
 
-		g_iMoney = 100;
+		park.park.player.SetInitialMoney(100);
 		research.StartResearch(&park.Item("Food"));
 		CHECK(research.GetCurrentResearch() == &park.Item("Food"));
-		CHECK(g_iMoney == 60);
+		CHECK(park.park.player.GetPlayerMoney() == 60);
 		time.IncrementTime(25.0f, true);
 		CHECK(research.GetCurrentProgress() == 0.5f);
 
 		// Something else first; it is paid for once.
 		research.StartResearch(&park.Item("Vaccine"));
-		CHECK(g_iMoney == 55);
+		CHECK(park.park.player.GetPlayerMoney() == 55);
 		CHECK(park.Item("Food").GetProgress() == 0.5f);
 		Update(research);
 		CHECK(park.Item("Vaccine").GetStatus() == AResearchManager::RESEARCH_AVAILABLE);
@@ -182,7 +181,7 @@ TEST_SUITE("AResearchManager")
 
 		// More scientists keep what is done.
 		research.StartResearch(&park.Item("Food"));
-		CHECK(g_iMoney == 55);
+		CHECK(park.park.player.GetPlayerMoney() == 55);
 		CHECK(research.GetCurrentProgress() == 0.5f);
 		research.SetTeamSize(9);
 		CHECK(research.GetTeamSize() == 1);
@@ -211,7 +210,7 @@ TEST_SUITE("AResearchManager")
 	{
 		ResearchPark park;
 		park.research.SetTeamSize(3);
-		g_iMoney = 100;
+		park.park.player.SetInitialMoney(100);
 		park.research.StartResearch(&park.Item("Food"));
 		park.park.time.IncrementTime(1.0f, true);
 		AResearchManager other;

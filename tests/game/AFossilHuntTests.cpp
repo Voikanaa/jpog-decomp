@@ -208,7 +208,7 @@ TEST_SUITE("AFossilHunt")
 		park.Dino(TREX).SetDNA(100);
 		park.Dig(ground);
 		CHECK(g_aEvents == std::vector<int>{0x62});
-		CHECK(jpog::test::g_iMoney > 0);
+		CHECK(park.park.player.GetPlayerMoney() > 0);
 		CHECK(park.dna->GetItemsStored().Count() == 1);
 
 		// The second item fills the storage, so the digging stops.

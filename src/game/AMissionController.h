@@ -6,6 +6,7 @@
 class AMissionController
 {
 public:
+	bool IsWorldBuilderGame();              // building a park, without a mission or in one that is about that
 	bool IsMissionSiteB(int mission) const; // -1 for the current one
 	bool IsFossilGroundUnlocked(const Toshi::TPCString& ground);
 

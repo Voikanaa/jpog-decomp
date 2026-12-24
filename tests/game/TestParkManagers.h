@@ -2,6 +2,7 @@
 
 // The parts of the park that are not reimplemented yet, for the tests: they remember what the game code asks of them.
 
+#include "game/ACorporateInfo.h"
 #include "game/AFossilHuntManager.h"
 #include "game/AMissionController.h"
 #include "game/AParkEventSystem.h"
@@ -12,16 +13,14 @@
 #include "game/APlayerInfo.h"
 #include "game/AResearchManager.h"
 
-#include <map>
 #include <string>
 #include <vector>
 
 namespace jpog::test
 {
 
-inline std::vector<int> g_aEvents;         // the numbers of the park's messages
-inline std::map<int, float> g_oStatistics; // by StatisticType
-inline int g_iMoney = 0;
+inline std::vector<int> g_aEvents; // the numbers of the park's messages
+inline int g_iFinancialQuarters = 0;
 inline int g_iParkRating = 0; // half stars
 inline bool g_bMissionSiteB = false;
 inline std::string g_sUnlockedGround; // by the mission
@@ -32,8 +31,7 @@ struct ParkManagerAccess
 	ParkManagerAccess()
 	{
 		g_aEvents.clear();
-		g_oStatistics.clear();
-		g_iMoney = 0;
+		g_iFinancialQuarters = 0;
 		g_iParkRating = 0;
 		g_bMissionSiteB = false;
 		g_sUnlockedGround.clear();
@@ -41,6 +39,7 @@ struct ParkManagerAccess
 		AParkManager::m_pParkStats = &statistics;
 		AParkManager::m_pParkEventSystem = &events;
 		AParkManager::m_pPlayerInfo = &player;
+		AParkManager::m_pCorporateInfo = &corporate;
 		AParkManager::m_pResearchManager = &research;
 		AParkManager::m_pParkInfo = &info;
 		AMissionController::s_pInstance = &missions;
@@ -51,6 +50,7 @@ struct ParkManagerAccess
 		AParkManager::m_pParkStats = nullptr;
 		AParkManager::m_pParkEventSystem = nullptr;
 		AParkManager::m_pPlayerInfo = nullptr;
+		AParkManager::m_pCorporateInfo = nullptr;
 		AParkManager::m_pResearchManager = nullptr;
 		AParkManager::m_pFossilHuntManager = nullptr;
 		AParkManager::m_pParkInfo = nullptr;
@@ -67,6 +67,7 @@ struct ParkManagerAccess
 	AParkStatistics statistics;
 	AParkEventSystem events;
 	APlayerInfo player;
+	ACorporateInfo corporate;
 	AResearchManager research;
 	AParkInfo info;
 	AMissionController missions;

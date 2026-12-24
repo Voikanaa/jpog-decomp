@@ -7,4 +7,12 @@ class AParkInfo
 {
 public:
 	int GetCurrent10Rating() const; // half stars, from 0 to 10
+	float GetAverageSec() const { return m_fAverageSec; }
+	float GetAveragePop() const { return m_fAveragePop; }
+	void UpdateThroughput();       // how many visitors come
+	void UpdateFinancialQuarter(); // at its end
+
+private:
+	float m_fAverageSec = 0.0f; // how safe visitors feel
+	float m_fAveragePop = 0.0f; // how many there are
 };

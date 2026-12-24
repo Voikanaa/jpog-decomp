@@ -124,13 +124,18 @@ inline int CheckOriginalSaves(const std::string& className, const std::function<
 			continue;
 		++count;
 		CHECK(saved.size() == section.size());
+		// The original's runtime library writes exponents with three digits.
+		static const std::regex longExponent("e([+-])0(\\d\\d)f");
 		int differences = 0;
 		for (std::size_t i = 0; i < std::min(saved.size(), section.size()) && differences < 5; ++i)
-			if (saved[i] != section[i] && !std::regex_search(section[i], ignoredLine))
+		{
+			const std::string line = std::regex_replace(section[i], longExponent, "e$1$2f");
+			if (saved[i] != line && !std::regex_search(line, ignoredLine))
 			{
-				CHECK(saved[i] == section[i]);
+				CHECK(saved[i] == line);
 				++differences;
 			}
+		}
 	}
 	return count;
 }

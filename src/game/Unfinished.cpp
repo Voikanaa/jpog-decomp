@@ -18,7 +18,6 @@
 #include "game/AMissionController.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkManager.h"
-#include "game/AParkStatistics.h"
 #include "game/ARoadSegment.h"
 #include "game/ASafariSteer.h"
 #include "game/ASaveData.h"
@@ -230,12 +229,6 @@ void AParkManager::TriggerDinoRampagePopup()
 void AParkManager::TriggerFenceBreakPopup()
 {
 	NotWritten("AParkManager::TriggerFenceBreakPopup");
-}
-
-// ?AccumulateStatistic@AParkStatistics@@QAEXW4StatisticType@1@M@Z
-void AParkStatistics::AccumulateStatistic(AParkStatistics::StatisticType, float)
-{
-	NotWritten("AParkStatistics::AccumulateStatistic");
 }
 
 // ?GetUserCount@ARoadSegment@@QBEHXZ

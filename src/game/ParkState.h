@@ -65,6 +65,7 @@ bool IsMusicPlaying();
 
 bool IsMissionRunning(); // of the AMissionController
 bool IsCheatMode();      // of the ARootTask
+bool IsMoneyIgnored();   // everything is free (AGameController::DisableGameSystems with 2)
 // Whether the player turned a cheat on (ACheatActivator).
 bool IsCheatActive(int cheat);
 

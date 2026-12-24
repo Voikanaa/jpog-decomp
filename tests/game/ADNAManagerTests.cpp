@@ -10,7 +10,6 @@
 #include <set>
 
 using jpog::test::g_aEvents;
-using jpog::test::g_iMoney;
 using jpog::test::Pooled;
 using jpog::test::SpeciesPark;
 using Item = ADinoConstants;
@@ -155,7 +154,7 @@ TEST_SUITE("ADNAManager")
 		CHECK(dinos.GetDinoPopForGroup(static_cast<Item::DinoClassSizeGroup>(0)) == 2);
 		CHECK(dinos.GetTotalDinoStarRatingInPark() == 14);
 		dinos.RefreshDinoSpeciesCounts();
-		CHECK(jpog::test::g_oStatistics[AParkStatistics::STATISTIC_DINO_SPECIES] == 4.0f);
+		CHECK(park.park.statistics.GetStatistic(AParkStatistics::STATISTIC_DINO_SPECIES).GetTotal() == 4.0f);
 		CHECK(park.Dino(TREX).BeenInPark());
 	}
 
@@ -223,7 +222,7 @@ TEST_SUITE("ADNAManager")
 		g_aEvents.clear();
 		dna.TimeUpdate(SEQUENCE_TIME + 1.0f);
 		CHECK(g_aEvents == std::vector<int>{0x9A, 0x6D});
-		CHECK(g_iMoney == 750 + 5 * 450);
+		CHECK(park.park.player.GetPlayerMoney() == 750 + 5 * 450);
 		CHECK(dna.GetItemsStored().IsEmpty());
 		CHECK(dna.GetSequenceItem() == nullptr);
 	}
@@ -240,11 +239,11 @@ TEST_SUITE("ADNAManager")
 		CHECK(g_aEvents == std::vector<int>{0x61});
 		ADNAItem* item = dna.GetMarketItems().Begin();
 		CHECK(item->GetDinoIndex() == STEG);
-		g_iMoney = item->GetBuyValue() - 1;
+		park.park.player.SetInitialMoney(item->GetBuyValue() - 1);
 		CHECK_FALSE(dna.Purchase(item));
-		++g_iMoney;
+		park.park.player.CheatGiveMoney(1);
 		CHECK(dna.Purchase(item));
-		CHECK(g_iMoney == 0);
+		CHECK(park.park.player.GetPlayerMoney() == 0);
 		CHECK(dna.GetItemsStored().Begin() == item);
 		CHECK(dna.GetMarketItems().Count() == 2);
 
@@ -252,7 +251,7 @@ TEST_SUITE("ADNAManager")
 		auto* gold = new ADNAItem(Item::ITEM_TYPE_GOLD, 0, 2, 0);
 		REQUIRE(dna.AddStoredItem(gold));
 		dna.Sell(gold);
-		CHECK(g_iMoney == 12000);
+		CHECK(park.park.player.GetPlayerMoney() == 12000);
 		gold = new ADNAItem(Item::ITEM_TYPE_GOLD, 0, 2, 0);
 		CHECK(dna.GetSellValue(gold) == 9000);
 		delete gold;

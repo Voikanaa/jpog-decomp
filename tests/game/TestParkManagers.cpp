@@ -1,7 +1,6 @@
 #include "game/TestParkManagers.h"
 
 using jpog::test::g_aEvents;
-using jpog::test::g_iMoney;
 
 AParkEventSystem* AParkEventSystem::GetParkEventSystem()
 {
@@ -29,27 +28,23 @@ void AParkEventSystem::AddEvent(int event, const PPropertyValue&, const PPropert
 	g_aEvents.push_back(event);
 }
 
-void AParkStatistics::SetStatistic(StatisticType type, float value)
+void AParkInfo::UpdateThroughput()
 {
-	jpog::test::g_oStatistics[type] = value;
 }
 
-bool APlayerInfo::HaveCost(int amount, MoneyType)
+void AParkInfo::UpdateFinancialQuarter()
 {
-	if (g_iMoney < amount)
-		return false;
-	g_iMoney -= amount;
-	return true;
-}
-
-void APlayerInfo::EarnProfit(int amount, MoneyType)
-{
-	g_iMoney += amount;
+	++jpog::test::g_iFinancialQuarters;
 }
 
 int AParkInfo::GetCurrent10Rating() const
 {
 	return jpog::test::g_iParkRating;
+}
+
+bool AMissionController::IsWorldBuilderGame()
+{
+	return true;
 }
 
 bool AMissionController::IsMissionSiteB(int) const

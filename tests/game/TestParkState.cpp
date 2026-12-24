@@ -109,6 +109,11 @@ bool jpog::IsCheatMode()
 	return test::g_bCheatMode;
 }
 
+bool jpog::IsMoneyIgnored()
+{
+	return test::g_bMoneyIgnored;
+}
+
 bool jpog::IsCheatActive(int cheat)
 {
 	return cheat == test::g_iActiveCheat;
