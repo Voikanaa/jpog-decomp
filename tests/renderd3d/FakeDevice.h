@@ -304,6 +304,7 @@ public:
 	DWORD m_uiCaps2 = 0;
 	DWORD m_uiVertexShaderVersion = 0xFFFE0101;
 	DWORD m_uiPixelShaderVersion = 0xFFFF0101;
+	DWORD m_uiRasterCaps = 0;
 	HRESULT m_eCreateVertexShader = S_OK;
 	HRESULT m_eCreatePixelShader = S_OK;
 
@@ -324,6 +325,7 @@ public:
 		*caps = {};
 		caps->DeviceType = D3DDEVTYPE_HAL;
 		caps->Caps2 = m_uiCaps2;
+		caps->RasterCaps = m_uiRasterCaps;
 		caps->VertexShaderVersion = m_uiVertexShaderVersion;
 		caps->PixelShaderVersion = m_uiPixelShaderVersion;
 		caps->TextureCaps = D3DPTEXTURECAPS_MIPMAP;

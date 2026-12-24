@@ -35,7 +35,11 @@ paths:
   (`FOLDER` in `jpog_drop_in_dll`); `Setup/Shaders/` has other builds with asserts, not the reference.
 - `src/toshi/sysshader/`: TSysShaderD3D.dll (#93), x86 only. Write GPU programs as text: the portable
   `src/toshi/render/ShaderAssembler` turns them into the tokens of Direct3D 8 (vs/ps 1.x), and the tests compare
-  those with the original's. In tests, count the calls too: a comparison of two empty logs passes.
+  those with the original's. `tests/renderd3d/ShaderFixtures.h` compares a shader DLL's use with the original's,
+  and counts the calls too: two empty logs are equal.
+- `src/toshi/spriteshader/`: TSpriteShaderD3D.dll (#93), x86 only. Its base, `src/toshi/render/TSpriteShader`, is
+  portable: it collects triangles and lines into meshes. `src/toshi/renderd3d/ShaderHelpers.h` is what the shader
+  DLLs share. The shader ignores alpha, depth and clip states, and `RenderString`, as the original does.
 - `src/toshi/renderd3d/`: all of TRenderD3DInterface.dll (#94), x86 only. `Direct3D8.h` declares Direct3D 8
   ourselves (the SDK has no d3d8.h) and `d3d8.dll` is loaded at run time. Tests compare the calls logged by
   `tests/renderd3d/FakeDevice.h`; call our virtuals non-virtually there, the fake renderer has its own vtable.

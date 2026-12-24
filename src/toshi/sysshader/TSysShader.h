@@ -18,15 +18,6 @@ class TSysShaderHAL;
 class TSysMaterialHAL : public TSysMaterial
 {
 public:
-	enum BlendMode : int // our names
-	{
-		BLENDMODE_NONE, // writes the depth too
-		BLENDMODE_ALPHA,
-		BLENDMODE_SUBTRACT,
-		BLENDMODE_ADD,
-	};
-	static constexpr unsigned int FLAG_TWO_SIDED = 0x1;
-
 	TSysMaterialHAL();
 	TSysMaterialHAL(const TSysMaterialHAL& other);
 	~TSysMaterialHAL() override;
