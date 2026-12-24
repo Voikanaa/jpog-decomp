@@ -2,9 +2,10 @@
 // file, the library jpog_game does not, so nothing here counts as done. Remove a function when the real one exists.
 
 #include "game/ADefaultState.h"
+#include "game/ADinoBehaviourLOD.h"
 #include "game/ADiseaseManager.h"
+#include "game/ADrivesEnumeration.h"
 #include "game/AEnvironmentManager.h"
-#include "game/AFSM.h"
 #include "game/AFlockManager.h"
 #include "game/AGUICommands.h"
 #include "game/AGUISystem.h"
@@ -17,12 +18,10 @@
 #include "game/ASteerManager.h"
 #include "game/ATerritoryDecalUpdate.h"
 #include "game/AUnit.h"
-#include "game/AUnitBehaviour.h"
 #include "game/AUnitBuildingDialog.h"
 #include "game/AUnitFactoryUnitType.h"
 #include "game/AUnitIcons.h"
 #include "game/AUnitInfoState.h"
-#include "game/AUnitNNManager.h"
 #include "game/AUnitOrders.h"
 #include "game/AUnitOrdersState.h"
 #include "game/AUnitProxy.h"
@@ -66,6 +65,12 @@ Toshi::TClass AUnitInfoState::m_sClass("AUnitInfoState", nullptr, nullptr, nullp
 
 // ?s_pInstance@AMissionController@@2PAV1@A
 AMissionController* AMissionController::s_pInstance = nullptr;
+
+// ?UpdateBehaviour@ADinoBehaviourLOD@@UAEXPAVAActiveUnit@@W4DRIVES_ENUMERATION@ADrivesEnumeration@@M@Z
+void ADinoBehaviourLOD::UpdateBehaviour(AActiveUnit*, ADrivesEnumeration::DRIVES_ENUMERATION, float)
+{
+	NotWritten("ADinoBehaviourLOD::UpdateBehaviour");
+}
 
 // ??0ADiseaseManager@@QAE@XZ
 ADiseaseManager::ADiseaseManager()
@@ -243,18 +248,6 @@ void ATerritoryDecalUpdate::SetUpdateOn(AUnitTerritory&, float)
 	NotWritten("ATerritoryDecalUpdate::SetUpdateOn");
 }
 
-// ?PopCall@AUnitBehaviour@@QAEPAUAFSMState@@XZ
-AFSMState* AUnitBehaviour::PopCall()
-{
-	NotWritten("AUnitBehaviour::PopCall");
-}
-
-// ?PushCall@AUnitBehaviour@@QAEXPAUAFSM@@PAUAFSMState@@@Z
-void AUnitBehaviour::PushCall(AFSM*, AFSMState*)
-{
-	NotWritten("AUnitBehaviour::PushCall");
-}
-
 // ?ShowMaintenancePopup@AUnitBuildingDialog@@QAEX_N@Z
 void AUnitBuildingDialog::ShowMaintenancePopup(bool)
 {
@@ -301,30 +294,6 @@ bool AUnitIcons::Serialise(ASaveData&)
 AUnitInfoState::AUnitInfoState(Toshi::TManagedPtr<AUnitProxy>)
 {
 	NotWritten("AUnitInfoState::AUnitInfoState");
-}
-
-// ??0AUnitNNManager@@QAE@XZ
-AUnitNNManager::AUnitNNManager()
-{
-	NotWritten("AUnitNNManager::AUnitNNManager");
-}
-
-// ??1AUnitNNManager@@UAE@XZ
-AUnitNNManager::~AUnitNNManager()
-{
-	NotWritten("AUnitNNManager::~AUnitNNManager");
-}
-
-// ?GetClass@AUnitNNManager@@UBEAAVTClass@Toshi@@XZ
-Toshi::TClass& AUnitNNManager::GetClass() const
-{
-	NotWritten("AUnitNNManager::GetClass");
-}
-
-// ?Create@AUnitNNManager@@QAEXXZ
-void AUnitNNManager::Create()
-{
-	NotWritten("AUnitNNManager::Create");
 }
 
 // ??0AUnitOrdersState@@QAE@V?$TManagedPtr@VAUnitProxy@@@Toshi@@W4Type@AUnitOrder@@@Z

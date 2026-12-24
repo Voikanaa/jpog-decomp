@@ -119,7 +119,8 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "??0AUnitHashRef@@", "??0AUnitProxyNode@@", "??1AUnitProxyNode@@",
                        "RayIntersectList@APrim@@Q", "?AddChild@APrimComposite@@", "ATransform@@Q",
                        "Child@APrimComposite@@Q", "0AAttachmentObjectTypeData@@Q",
-                       "1AAttachmentObjectTypeData@@Q")
+                       "1AAttachmentObjectTypeData@@Q",
+                       "AUnitNNNode@AUnitNNManager@@")
 
 
 def original_exports(module):

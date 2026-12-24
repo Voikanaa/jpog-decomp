@@ -17,6 +17,7 @@ public:
 
 	void SetFlag(Flags flag) { m_uiFlags |= flag; }
 	using AUnit::SetUID;
+	using AUnit::SetUnitManagerPtr;
 
 	void SetSimLOD(AUnitLOD lod) override { m_eLOD = lod; }
 	AUnitLOD GetSimLOD() const override { return m_eLOD; }

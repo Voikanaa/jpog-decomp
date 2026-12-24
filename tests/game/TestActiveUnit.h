@@ -4,14 +4,21 @@
 #include "game/ActiveUnitInfo.h"
 #include "game/TestUnit.h"
 
+// The real class has two bases as well, which matters for the functions that state machines point to.
+struct SecondBase
+{
+	int m_iUnused = 0;
+};
+
 // Stands in for the class of dinosaurs and people, which isn't reimplemented yet: jpog::GetActiveUnitInfo returns the
 // unit itself. Tests set the members.
-class AActiveUnit : public jpog::ActiveUnitInfo
+class AActiveUnit : public jpog::ActiveUnitInfo, public SecondBase
 {
 public:
 	AActiveUnit(AUIDMap& map, unsigned int id) : m_oUnit(map, id) {}
 
 	const AUnit& GetUnit() const override { return m_oUnit; }
+	TestUnit& GetTestUnit() { return m_oUnit; }
 	Toshi::TVector3 GetPosition() const override { return m_vPosition; }
 	APerception* GetPerception() const override { return m_pPerception; }
 	float GetVar(unsigned int index) const override { return m_afVars[index]; }

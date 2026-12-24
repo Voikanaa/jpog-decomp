@@ -44,6 +44,7 @@ set(game_sources
   ADebugProfile.h
   ADialogFieldManager.cpp
   ADialogFieldManager.h
+  ADinoBehaviourLOD.cpp
   ADinoBehaviourLOD.h
   ADinoConstants.cpp
   ADinoConstants.h
@@ -154,6 +155,7 @@ set(game_sources
   ATreeDistribution.h
   AUnit.cpp
   AUnit.h
+  AUnitBehaviour.cpp
   AUnitBehaviour.h
   AUnitBehaviourMgr.cpp
   AUnitBehaviourMgr.h
@@ -167,6 +169,10 @@ set(game_sources
   AUnitHash.h
   AUnitManager.cpp
   AUnitManager.h
+  AUnitNNManager.cpp
+  AUnitNNManager.h
+  AUnitNNPerception.cpp
+  AUnitNNPerception.h
   AUnitOrders.cpp
   AUnitOrders.h
   AUnitProxy.cpp

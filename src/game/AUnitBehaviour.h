@@ -42,7 +42,8 @@ public:
 	bool SetLookFSM(const Toshi::TCString& name);
 	void ClearLookFSM();
 
-	// Calls of other machines, at most 16. PopCall gives the state to go on with, null without a call.
+	// Calls of other machines, at most 16 (the original crashes with more). PopCall gives the state to go on with, null
+	// without a call.
 	void PushCall(AFSM* machine, AFSMState* returnState);
 	AFSMState* PopCall();
 	bool IsCallStackEmpty();

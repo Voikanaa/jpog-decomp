@@ -37,6 +37,11 @@ struct UnitTypeNameHash
 
 } // namespace jpog
 
+namespace jpog::test
+{
+struct UnitManagerAccess; // tests create only the managers that need no GUI
+}
+
 // Has everything that is in the park (SimJP.exe): makes the units, updates them, saves them and finds them.
 class AUnitManager : public Toshi::TTask
 {
@@ -177,6 +182,8 @@ protected:
 	bool OnUpdate(float time) override;
 
 private:
+	friend struct jpog::test::UnitManagerAccess;
+
 	static constexpr int NUM_DRIVES = 26; // our name
 
 	void OnDestroy() override;

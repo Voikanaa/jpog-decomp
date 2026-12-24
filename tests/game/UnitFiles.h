@@ -2,6 +2,9 @@
 
 // Unit files for the tests, in a folder that looks like the game's. Needs a TestGameKernel.
 
+#include "game/AUnitBehaviourMgr.h"
+#include "game/AUnitManager.h"
+#include "game/AUnitNNManager.h"
 #include "render/GameFiles.h"
 #include "toshi/kernel/TSystem.h"
 #include "toshi/kernel/file/TFile.h"
@@ -28,5 +31,17 @@ inline void WriteUnit(const TemporaryFolder& folder, const char* name, const std
 	std::filesystem::create_directories(folder.Get() / "Data/Units");
 	folder.Write((std::string("Data/Units/") + name).c_str(), Bytes(text.begin(), text.end()));
 }
+
+// Gives a unit manager the managers for behaviours and neural nets. OnCreate also makes those that need the GUI.
+struct UnitManagerAccess
+{
+	static void CreateManagers(AUnitManager& manager)
+	{
+		manager.m_pNNetManager = new AUnitNNManager;
+		manager.m_pNNetManager->Create();
+		manager.m_pBehaviourManager = new AUnitBehaviourMgr;
+		manager.m_pBehaviourManager->Create();
+	}
+};
 
 } // namespace jpog::test
