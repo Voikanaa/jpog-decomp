@@ -24,8 +24,7 @@ class ARootStateController;
 //
 // So far the options, the constants, the renderer (with its material library manager), ARenderer
 // and the subsystem tasks in the original order (some are placeholders, ASystemTasks.h), the movie
-// player and the front end's first state. The original OnCreate also initialises the APrim statics
-// (issue #21).
+// player and the front end's first state (issue #21).
 // The layout is not the original's.
 class ARootTask : public Toshi::TTask
 {
