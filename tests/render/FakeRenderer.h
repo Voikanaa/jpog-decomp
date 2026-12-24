@@ -14,6 +14,7 @@
 #include "toshi/render/TVertexPoolResource.h"
 
 #include <cstring>
+#include <initializer_list>
 #include <string>
 #include <vector>
 
@@ -195,14 +196,22 @@ class FakeTextureFactory : public Toshi::TTextureFactory
 {
 public:
 	Toshi::TTextureResource* CreateTextureFromFile(const char*, unsigned int) override { return nullptr; }
-	Toshi::TTextureResource* CreateTextureFromMemory(void*, unsigned int, unsigned int, unsigned int,
-	                                                 unsigned int) override
+	Toshi::TTextureResource* CreateTextureFromMemory(void* data, unsigned int size, unsigned int flags,
+	                                                 unsigned int width, unsigned int height) override
 	{
-		return nullptr;
+		return Create("CreateTextureFromMemory", data, size, width, height, {flags});
 	}
 	Toshi::TTextureResource* CreateEx(void* data, unsigned int size, unsigned int width, unsigned int height,
 	                                  unsigned int levels, Toshi::TTEXTURERESOURCEFORMAT format,
 	                                  unsigned int flags) override
+	{
+		return Create("CreateEx", data, size, width, height, {levels, static_cast<unsigned int>(format), flags});
+	}
+
+private:
+	using TResource::Create;
+	Toshi::TTextureResource* Create(const char* what, const void* data, unsigned int size, unsigned int width,
+	                                unsigned int height, std::initializer_list<unsigned int> others)
 	{
 		unsigned int checksum = size;
 		for (unsigned int i = 0; i + 4 <= size; i += 4)
@@ -211,9 +220,10 @@ public:
 			std::memcpy(&word, static_cast<const unsigned char*>(data) + i, 4);
 			checksum = (checksum << 5 | checksum >> 27) ^ word;
 		}
-		std::string line = "CreateEx";
-		for (const unsigned int value :
-		     {checksum, size, width, height, levels, static_cast<unsigned int>(format), flags})
+		std::string line = what;
+		for (const unsigned int value : {checksum, size, width, height})
+			line += " " + std::to_string(value);
+		for (const unsigned int value : others)
 			line += " " + std::to_string(value);
 		s_aLog.push_back(line);
 		auto* texture = static_cast<FakeTexture*>(GetRenderer()->CreateResource(&s_oTextureClass, nullptr, this));

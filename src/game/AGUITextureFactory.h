@@ -1,7 +1,7 @@
 #pragma once
 
 #include "common/abi.h"
-#include "pguirenderer/PGUIRenderer.h"
+#include "pguirenderer/PGUITRTextureFactory.h"
 
 // The game's GUI textures (SimJP.exe).
 class AGUITextureFactory : public PGUITRTextureFactory

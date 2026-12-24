@@ -2,6 +2,7 @@
 
 #include "common/abi.h"
 #include "common/layout.h"
+#include "toshi/gui/TGUIColour.h"
 #include "toshi/kernel/containers/TNodeList.h"
 #include "toshi/kernel/math/TMatrix44.h"
 #include "toshi/kernel/math/TVector2.h"
@@ -21,17 +22,6 @@ namespace Toshi
 class TGUIFont;
 class TTextureResource;
 class TWString;
-
-class TGUIColour
-{
-public:
-	unsigned char m_uiAlpha;
-	unsigned char m_uiRed;
-	unsigned char m_uiGreen;
-	unsigned char m_uiBlue;
-};
-
-JPOG_ASSERT_SIZE(TGUIColour, 4);
 
 class TSpriteMaterial : public TMaterial
 {
@@ -196,7 +186,7 @@ protected:
 	int m_iBlendOp = 0;
 	int m_iDepthTest = 4;
 	TSpriteMaterial* m_pMaterial = nullptr;
-	TGUIColour m_oColour = {0xFF, 0xFF, 0xFF, 0xFF};
+	TGUIColour m_oColour;
 	TVector4 m_oColourScale{1.0f, 1.0f, 1.0f, 1.0f};
 	TVector4 m_oColourOffset{0.0f, 0.0f, 0.0f, 0.0f};
 	TGUIFont* m_pFont = nullptr;

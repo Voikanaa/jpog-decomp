@@ -68,8 +68,10 @@ public:
 	}
 
 	static OriginalModule& Kernel();
+	static OriginalModule& PGUIRenderer();
 	static OriginalModule& PPropertyParser();
 	static OriginalModule& TApplication();
+	static OriginalModule& TGuiInterface();
 	static OriginalModule& TInputDXInterface();
 	static OriginalModule& TInputInterface();
 	static OriginalModule& TRenderInterface();

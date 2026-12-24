@@ -53,14 +53,17 @@ paths:
   by the portable `src/toshi/render/ImageFile`, which replaces D3DX: its mipmaps equal D3DX's byte for byte,
   except those of compressed files without any, which stay uncompressed. `LoadAndAssembleShader` (unused) is
   the only function that does nothing.
-- Declarations only: `src/toshi/gui/`, `terrain/`,
-  `src/pguicore/` and `src/pguirenderer/`. They must match the original signatures and vtable order.
+- `src/pguirenderer/`: PGUIRenderer.dll (#106), portable: draws the GUI with the sprite shader. It links our part of
+  `src/toshi/gui/` (TGuiInterface.dll, begun); the drop-in DLL takes the rest from the original TGuiInterface.dll.
+  In `tests/gui/PGUIRendererTests.cpp` the parts of TGuiInterface we don't have yet are forwarded to the original.
+- Declarations only: `src/toshi/terrain/`, `src/pguicore/` and most of `src/toshi/gui/`. They must match the
+  original signatures and vtable order.
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`
   (`tools/make_import_lib.py`, `cmake/OriginalModules.cmake`, `jpog_original_module(Name)`).
   Configuring copies `original_game/` to `game_run/` if that is missing; each build installs
   `jpog.exe` there, and it must run there. Crashes write `game_run/jpog_crash.log`.
 - L2 (the main menu) is reached, on **our** kernel, PPropertyParser, TApplication, TInputInterface,
-  TInputDXInterface, TRenderInterface and TRenderD3DInterface DLLs.
+  TInputDXInterface, TRenderInterface, TRenderD3DInterface, shader and PGUIRenderer DLLs.
 - The original can't delete its renderer (#20), so the game crashes on exit with
   `JPOG_REPLACE_TRENDERD3DINTERFACE=OFF`; ours can.
 - No hook DLL yet (deferred, #2).

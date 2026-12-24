@@ -16,9 +16,9 @@ an x86 build); do not edit it by hand.
 | TRenderD3DInterface | 310 | 0 | 310 | 100.0% |
 | TTerrainInterface | 203 | 0 | 0 | 0.0% |
 | PPropertyParser | 245 | 0 | 245 | 100.0% |
-| TGuiInterface | 1157 | 1 | 0 | 0.0% |
+| TGuiInterface | 1157 | 1 | 119 | 10.3% |
 | PGUICore | 823 | 0 | 0 | 0.0% |
-| PGUIRenderer | 144 | 0 | 0 | 0.0% |
+| PGUIRenderer | 144 | 0 | 144 | 100.0% |
 | SimJPTerrain | 263 | 1 | 0 | 0.0% |
 | Units | 194 | 0 | 0 | 0.0% |
 | TLineShaderD3D | 58 | 0 | 58 | 100.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **3964** | **19.4%** |
+| **Total** | **20452** | **38** | **4227** | **20.7%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,12 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: `PGUIRenderer.dll` (#106), which draws the GUI, and with it the first part of `TGuiInterface.dll` (colours,
+  parts of textures, formatted text, the base of the display context). `jpog.exe` shows the main menu on it. 3000 random
+  runs of drawing (lines, tiled and turned textures, pies, text) give the same calls of the sprite shader as the
+  original, bit for bit; so do 600 runs of the textures and of the painting of screens. Too many nested clips, colours or
+  turns, a missing texture and a damaged picture file no longer crash. The tests' random numbers now use the
+  generator's high bits: the low ones repeated after a few numbers.
 - 2026-12-24: the rest of `TTerrainShaderD3D.dll` (#93): terrain, sky and water, so all shader DLLs are done. 160 random
   runs give the same GPU programs, textures, vertices and device calls as the original, on five kinds of graphics
   cards from one texture to volume textures with mipmaps, with a lost device and failing GPU programs. The game starts

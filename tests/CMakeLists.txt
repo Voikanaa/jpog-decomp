@@ -15,6 +15,7 @@ add_executable(jpog_tests
   ../src/game/AParticleSystem.cpp
   ../src/game/AOptions.cpp
   ../src/game/AUnitFactoryUnitType.cpp
+  gui/TGUIClassesTests.cpp
   input/TInputDeviceTests.cpp
   kernel/TDebugTests.cpp
   kernel/TEventTests.cpp
@@ -63,15 +64,15 @@ add_executable(jpog_tests
   render/TSunTests.cpp
 )
 if(JPOG_X86)
-  target_sources(jpog_tests PRIVATE support/ImportOverride.h input/TInputDXInterfaceTests.cpp renderd3d/BlockResourceTests.cpp renderd3d/D3DRenderer.h
+  target_sources(jpog_tests PRIVATE support/ImportOverride.h gui/PGUIRendererTests.cpp input/TInputDXInterfaceTests.cpp renderd3d/BlockResourceTests.cpp renderd3d/D3DRenderer.h
     renderd3d/FakeDevice.h renderd3d/TModelD3DTests.cpp renderd3d/TGrassShaderTests.cpp renderd3d/TOrderTableTests.cpp renderd3d/TRenderContextD3DTests.cpp
     renderd3d/TRenderD3DInterfaceTests.cpp renderd3d/TSkinShaderTests.cpp renderd3d/TSpriteShaderTests.cpp renderd3d/TSysShaderTests.cpp renderd3d/TTerrainShaderTests.cpp renderd3d/TTextureResourceHALTests.cpp)
-  target_link_libraries(jpog_tests PRIVATE toshi_inputdx toshi_renderd3d toshi_skinshader toshi_spriteshader toshi_sysshader toshi_terrainshader)
+  target_link_libraries(jpog_tests PRIVATE pguirenderer toshi_inputdx toshi_renderd3d toshi_skinshader toshi_spriteshader toshi_sysshader toshi_terrainshader)
 else()
   target_sources(jpog_tests PRIVATE shell/GameDataTests.cpp ../src/shell/GameData.cpp)
 endif()
 target_include_directories(jpog_tests PRIVATE .)
-target_link_libraries(jpog_tests PRIVATE toshi_kernel toshi_application toshi_input toshi_render toshi_lineshader ppropertyparser doctest)
+target_link_libraries(jpog_tests PRIVATE toshi_kernel toshi_application toshi_input toshi_render toshi_lineshader toshi_gui ppropertyparser doctest)
 target_compile_definitions(jpog_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
 if(NOT JPOG_X86 AND NOT MSVC)
   # Helpers that only the x86 differential tests use are unused in portable builds.

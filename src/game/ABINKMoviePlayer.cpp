@@ -200,7 +200,7 @@ void ABINKMoviePlayer::Render()
 	TSpriteShader* shader = gui->GetSpriteShader();
 	const float scaleX = static_cast<float>(gui->GetScreen()->GetWidth()) / kMovieWidth;
 	const float scaleY = static_cast<float>(gui->GetScreen()->GetHeight()) / kMovieHeight;
-	shader->SetColour(TGUIColour{0xFF, 0xFF, 0xFF, 0xFF});
+	shader->SetColour(TGUIColour());
 	for (int i = 0; i < TILE_COUNT; i++)
 	{
 		const Tile& tile = kTiles[i];

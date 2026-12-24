@@ -82,6 +82,7 @@ public:
 
 	TGUIScreen(); // allocate with TGUINew: the interface deletes its screens
 
+	TGUIDisplayContext* GetDisplayContext() const;
 	void SetDisplayContext(TGUIDisplayContext* context);
 	void SetAudioContext(TGUIAudioContext* context);
 	void SetInputContext(TGUIInputContext* context);
@@ -90,6 +91,8 @@ public:
 	TEmitter<TGUIScreen, TGUIScreenPaintEvent>* GetPaintEmitter();
 	// Whether painting stopped halfway and goes on in the second scene.
 	bool IsPaintContinued();
+	void RestartPaint();  // from the first widget
+	void ContinuePaint(); // from where it stopped, if it did
 	void InvalidateWidgetUnderPointer();
 	// The one that takes the input now.
 	TGUIInputManager* GetInputManager();
