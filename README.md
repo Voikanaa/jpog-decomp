@@ -6,7 +6,7 @@
 
 <p>
 <a href="https://github.com/Voikanaa/jpog-decomp/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Voikanaa/jpog-decomp/ci.yml?branch=main&label=CI&style=flat-square&logo=githubactions&logoColor=white"></a>
-<a href="docs/progress.md"><!-- coverage-badge:begin --><img alt="Reimplemented" src="https://img.shields.io/badge/reimplemented-25.8%25-orange?style=flat-square"><!-- coverage-badge:end --></a>
+<a href="docs/progress.md"><!-- coverage-badge:begin --><img alt="Reimplemented" src="https://img.shields.io/badge/reimplemented-29.8%25-orange?style=flat-square"><!-- coverage-badge:end --></a>
 <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square"></a>
 <img alt="Status: early development" src="https://img.shields.io/badge/status-early%20development-orange?style=flat-square">
 <br>
@@ -154,7 +154,7 @@ src/
   toshi/terrain/     declarations of TTerrainInterface.dll
   ppropertyparser/   PPropertyParser.dll
   pguirenderer/      PGUIRenderer.dll (draws the GUI with the sprite shader)
-  pguicore/          declarations of PGUICore.dll
+  pguicore/          PGUICore.dll (the widgets: buttons, lists, tables, menus, layouts)
   game/              jpog.exe: startup, intro, main menu, video, sound, options
   shell/             portable jpog: SDL3 window, bgfx, Dear ImGui developer menu, miniaudio
 tests/               doctest suite: unit and differential tests, original-DLL loader

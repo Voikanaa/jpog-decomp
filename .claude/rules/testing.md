@@ -21,7 +21,8 @@ paths:
   `render/SceneFixtures.h`: logs what a scene draws; `Side` calls the original's function or ours.
 - A whole DLL: a small program linked to its import library runs the original or ours, whichever `PATH` finds first,
   and logs what happens (`gui/GuiComparison.cpp`, test `gui/GuiComparison`). Its kernel saves relative paths into the
-  game folder: use `abs:` paths. `gui/GuiStandIns.h`: what the game and the renderer give the GUI.
+  game folder: use `abs:` paths. `gui/GuiStandIns.h`: what the game and the renderer give the GUI;
+  `gui/TestGui.h`: an interface with a screen, for tests with GUI files of their own; `gui/Player.h`: the input.
 - Before pushing, run the tests as CI does, without the game: copy `jpog_tests.exe` with the `original_game` in its
   path changed to a name of the same length. Differential suites must skip, the rest must pass.
 - `support/FloatCompare.h`: ULP compare + `InputGenerator`.

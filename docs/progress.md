@@ -17,7 +17,7 @@ an x86 build); do not edit it by hand.
 | TTerrainInterface | 203 | 0 | 0 | 0.0% |
 | PPropertyParser | 245 | 0 | 245 | 100.0% |
 | TGuiInterface | 1157 | 1 | 1156 | 100.0% |
-| PGUICore | 823 | 0 | 0 | 0.0% |
+| PGUICore | 823 | 0 | 823 | 100.0% |
 | PGUIRenderer | 144 | 0 | 144 | 100.0% |
 | SimJPTerrain | 263 | 1 | 0 | 0.0% |
 | Units | 194 | 0 | 0 | 0.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **5264** | **25.8%** |
+| **Total** | **20452** | **38** | **6087** | **29.8%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,13 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: `PGUICore.dll` (#111), the game's own widgets, so all GUI DLLs are done: layout managers, panels, labels,
+  buttons, sliders, lists, tables and menus. `jpog.exe` shows the main menu on it. The test that runs the game's 134
+  dialogs now also fills and uses their lists and tables, moves the sliders and opens menus: the original DLLs, one of
+  ours and both of ours give the same log (213,000 lines). Tests without game files cover the widgets on every system.
+  Flaws of the original that are fixed (each has a comment): a slider without a range or track divides by zero; lists and
+  tables use a removed row, never return when asked for no row, and crash when no row fits; copies of rows share their
+  values; menus keep pointers to deleted items; and a disc menu that runs anticlockwise finds the wrong item.
 - 2026-12-24: the rest of `TGuiInterface.dll` (#108), so the DLL is done: elements, components, styles, widgets, layout,
   windows, screens, input, and the reader and writer of the `.gui` files. `jpog.exe` shows the main menu on it. A new test
   runs all 134 dialogs of the game with the original DLL and with ours: loaded, saved, copied, laid out, painted, and

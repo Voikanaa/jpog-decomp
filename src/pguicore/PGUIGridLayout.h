@@ -8,9 +8,6 @@ class PGUIGridLayout : public Toshi::PGUILayoutManager
 	PGUI_DECLARE_CLASS(TGUILayoutInfo, ms_layout_info)
 
 public:
-	static constexpr int MAX_ROWS = 64; // our names
-	static constexpr int MAX_COLUMNS = 16;
-
 	PGUIGridLayout();
 	~PGUIGridLayout() override;
 

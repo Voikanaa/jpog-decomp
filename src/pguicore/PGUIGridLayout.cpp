@@ -14,6 +14,9 @@ using namespace Toshi;
 namespace
 {
 
+constexpr int MAX_ROWS = 64;
+constexpr int MAX_COLUMNS = 16;
+
 // A row or a column.
 struct Line
 {
@@ -28,8 +31,8 @@ class Grid
 public:
 	// The original writes past its arrays when a program sets more rows or columns than files can.
 	Grid(const TGUIWidget& widget, int rows, int columns)
-	    : m_aRows(m_aRowData, static_cast<std::size_t>(std::clamp(rows, 0, PGUIGridLayout::MAX_ROWS))),
-	      m_aColumns(m_aColumnData, static_cast<std::size_t>(std::clamp(columns, 0, PGUIGridLayout::MAX_COLUMNS)))
+	    : m_aRows(m_aRowData, static_cast<std::size_t>(std::clamp(rows, 0, MAX_ROWS))),
+	      m_aColumns(m_aColumnData, static_cast<std::size_t>(std::clamp(columns, 0, MAX_COLUMNS)))
 	{
 		if (m_aRows.empty() || m_aColumns.empty())
 			return;
@@ -66,8 +69,8 @@ private:
 			line.m_eSizeMode = mode;
 	}
 
-	Line m_aRowData[PGUIGridLayout::MAX_ROWS];
-	Line m_aColumnData[PGUIGridLayout::MAX_COLUMNS];
+	Line m_aRowData[MAX_ROWS];
+	Line m_aColumnData[MAX_COLUMNS];
 };
 
 // Gives all lines the size of the largest one.
