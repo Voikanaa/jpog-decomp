@@ -13,6 +13,7 @@ namespace Toshi
 class AMoviePlayer;
 } // namespace Toshi
 
+class AAnimationSystem;
 class AOptions;
 class ARenderer;
 class AGUISystem;
@@ -126,7 +127,7 @@ private:
 	AOptions* m_pOptions = nullptr;                                 // original +0x24
 	Toshi::TManagedPtr<Toshi::TRenderInterface> m_pRenderInterface; // original +0xD0
 	ARenderer* m_pARenderer = nullptr;                              // original +0xD4
-	Toshi::TTask* m_pAnimationSystem = nullptr;                     // original +0x30
+	AAnimationSystem* m_pAnimationSystem = nullptr;                 // original +0x30
 	AGUISystem* m_pGUISystem = nullptr;                             // original +0x34
 	Toshi::TTask* m_pInputHandler = nullptr;                        // original +0x38
 	ARootStateController* m_pRootStateController = nullptr;         // original +0xD8

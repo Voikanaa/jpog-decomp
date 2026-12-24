@@ -29,6 +29,7 @@ add_executable(jpog_tests
   game/APrimTests.cpp
   game/ASaveDataTests.cpp
   game/ASteerTests.cpp
+  game/AToshiAnimationSystemTests.cpp
   game/ATreeDistributionTests.cpp
   game/AUnitComponentTests.cpp
   game/AUnitFactoryTests.cpp

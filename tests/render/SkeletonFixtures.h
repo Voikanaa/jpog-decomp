@@ -31,6 +31,8 @@ struct SkeletonOptions
 	std::uint16_t uiKeyIndex = 1;
 	std::uint32_t uiBones = kBase + 0x40;
 	std::uint16_t uiKeys = 2;
+	const char* boneNames[3] = {"Root", "Neck", "Hat"};
+	const char* sequenceNames[2] = {"turn", "Nod"};
 };
 
 // Three bones in a row along x, one apart, of which the last is manual. "turn" loops and moves and turns
@@ -57,7 +59,7 @@ inline Bytes MakeSkeleton(const SkeletonOptions& options = {})
 		Append(bytes, Toshi::TQuaternion(0.0f, 0.0f, 0.0f, 1.0f));
 		Append(bytes, transform);
 		Append(bytes, inverse);
-		AppendName(bytes, i == 0 ? "Root" : i == 1 ? "Neck" : "Hat");
+		AppendName(bytes, options.boneNames[i]);
 		Append(bytes, i == 0 ? options.iFirstParent : static_cast<std::int16_t>(i - 1));
 		Append(bytes, static_cast<std::uint16_t>(i == 2));
 		Append(bytes, Toshi::TVector3(i == 0 ? 0.0f : 1.0f, 0.0f, 0.0f));
@@ -71,7 +73,7 @@ inline Bytes MakeSkeleton(const SkeletonOptions& options = {})
 	for (std::uint32_t i = 0; i < 2; ++i)
 	{
 		const std::uint32_t start = kFirst + i * kSequenceSize;
-		AppendName(bytes, i == 0 ? "turn" : "Nod");
+		AppendName(bytes, options.sequenceNames[i]);
 		Append(bytes, i); // overlay
 		Append(bytes, i); // once
 		Append(bytes, std::uint32_t{3});

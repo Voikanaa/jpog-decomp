@@ -82,8 +82,20 @@ struct AModelInstanceData : Toshi::TNodeList<AModelInstanceData>::TNode
 	void GetAsMatrix(Toshi::TMatrix44& matrix);
 	Toshi::TGFXFileInstanceObject* GetSequence();
 
-	// The original leaves all of these unset. The meaning of m_uiFlags is spread over AAnimatableObject and
-	// AToshiAnimationSystem.
+	enum : unsigned int // our names
+	{
+		FLAG_NO_IDLE_LOCK = 8,      // no animation keeps the object from moving
+		FLAG_RENDERED = 0x200,      // may be shown at all
+		FLAG_OWN_TRANSFORM = 0x400, // doesn't follow the position and direction below
+		FLAG_BONES_UPDATED = 0x800, // for what is attached
+		FLAG_NOT_MOVED_BY_PARENT = 0x1000,
+		FLAG_NOT_UPDATED = 0x10000,
+		FLAG_VISIBLE = 0x40000,
+		FLAG_HAS_INSTANCE = 0x80000, // of its own
+		FLAG_CACHED = 0x100000,      // has one only while it is visible
+	};
+
+	// The original leaves all of these unset.
 	AInstanceNode* m_pInstanceNode = nullptr;
 	ALocatorSet* m_pLocators = nullptr;
 	Toshi::TVector3 m_oPosition = Toshi::TVector3(0.0f, 0.0f, 0.0f);

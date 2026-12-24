@@ -13,6 +13,8 @@ set(game_sources
   AAnimatableObjectCreateData.h
   AAnimatableObjectType.cpp
   AAnimatableObjectType.h
+  AAnimationRef.cpp
+  AAnimationRef.h
   AAnimationRepos.cpp
   AAnimationRepos.h
   AAnimationState.cpp
@@ -124,6 +126,8 @@ set(game_sources
   ASteerTraits.h
   ATargetController.cpp
   ATargetController.h
+  AToshiAnimationSystem.cpp
+  AToshiAnimationSystem.h
   ATransform.h
   ATreeDistribution.cpp
   ATreeDistribution.h
