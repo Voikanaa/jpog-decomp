@@ -45,24 +45,15 @@ template <class T> struct FakeClass : Toshi::TClass
 	}
 };
 
-template <class Material> class FakeBlendMaterial : public Material
+class FakeSkinMaterial : public Toshi::TSkinMaterial
 {
 public:
-	void SetBlendMode(int mode) override
+	bool Create(int blendMode) override
 	{
-		s_aLog.push_back("SetBlendMode " + std::to_string(mode));
-		m_iBlendMode = mode;
+		s_aLog.push_back("Create " + std::to_string(blendMode));
+		m_iBlendMode = blendMode;
+		return true;
 	}
-	int GetBlendMode() override { return m_iBlendMode; }
-
-private:
-	int m_iBlendMode = -1;
-};
-
-class FakeSkinMaterial : public FakeBlendMaterial<Toshi::TSkinMaterial>
-{
-public:
-	FakeSkinMaterial() { std::memset(m_apTextures, 0, sizeof(m_apTextures)); }
 	void InitAlphaMaterial() override { s_aLog.push_back("InitAlphaMaterial"); }
 };
 
@@ -285,6 +276,7 @@ public:
 	{
 		// The class registered last is the one found, so these hide the real ones, which need Direct3D.
 		static FakeClass<FakeTextureFactory> s_oTextures("TTextureFactoryHAL", Toshi::TTextureFactory::m_sClass);
+		static FakeClass<FakeSkinShader> s_oSkinShader("TSkinShaderHAL", Toshi::TShader::m_sClass);
 		static FakeClass<FakeSpriteShader> s_oSpriteShader("TSpriteShaderHAL", Toshi::TShader::m_sClass);
 		static FakeClass<FakeSysShader> s_oSysShader("TSysShaderHAL", Toshi::TShader::m_sClass);
 		return TRenderInterface::CreateSystemResources();

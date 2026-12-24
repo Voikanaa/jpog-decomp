@@ -7,10 +7,12 @@
 #include "toshi/kernel/math/TVector4.h"
 #include "toshi/render/ShaderAssembler.h"
 #include "toshi/render/TMaterial.h"
+#include "toshi/render/TRenderContext.h"
 #include "toshi/renderd3d/Direct3D8.h"
 #include "toshi/renderd3d/TRenderD3DInterface.h"
 #include "toshi/renderd3d/TTextureResourceHAL.h"
 
+#include <bit>
 #include <cstdint>
 #include <vector>
 
@@ -84,6 +86,30 @@ inline void SetMatrix(IDirect3DDevice8* device, DWORD firstRegister, const Toshi
 inline void SetConstant(IDirect3DDevice8* device, DWORD index, const Toshi::TVector4& value)
 {
 	device->SetVertexShaderConstant(index, &value, 1);
+}
+
+inline DWORD GetBits(float value)
+{
+	return std::bit_cast<DWORD>(value);
+}
+
+inline DWORD GetFogColour(const Toshi::TRenderContext& context)
+{
+	const auto channel = [](float value) { return static_cast<DWORD>(static_cast<std::int64_t>(value * 255.0f)); };
+	const Toshi::TVector4& colour = context.GetFogColour();
+	return 0xFF000000 | channel(colour.x) << 16 | channel(colour.y) << 8 | channel(colour.z);
+}
+
+// For vertex shaders that compute the fog, from 1 (none) to 0.
+inline void SetVertexShaderFog(IDirect3DDevice8* device, const Toshi::TRenderContext& context)
+{
+	device->SetRenderState(D3DRS_FOGENABLE, TRUE);
+	device->SetRenderState(D3DRS_FOGCOLOR, GetFogColour(context));
+	device->SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
+	device->SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_NONE);
+	device->SetRenderState(D3DRS_RANGEFOGENABLE, FALSE);
+	device->SetRenderState(D3DRS_FOGSTART, GetBits(1.0f));
+	device->SetRenderState(D3DRS_FOGEND, GetBits(0.0f));
 }
 
 // The texture times the vertex colour.

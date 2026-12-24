@@ -115,6 +115,8 @@ public:
 private:
 	TQuaternion m_oQuaternion; // relative to the parent
 	TVector3 m_oTranslate;
+
+public:
 	TMatrix44 m_oTransform; // from the base pose to this one, in model space
 };
 

@@ -22,12 +22,12 @@ an x86 build); do not edit it by hand.
 | SimJPTerrain | 263 | 1 | 0 | 0.0% |
 | Units | 194 | 0 | 0 | 0.0% |
 | TLineShaderD3D | 58 | 0 | 58 | 100.0% |
-| TSkinShaderD3D | 81 | 0 | 0 | 0.0% |
+| TSkinShaderD3D | 81 | 0 | 81 | 100.0% |
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **3595** | **17.6%** |
+| **Total** | **20452** | **38** | **3676** | **18.0%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,11 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: `TSkinShaderD3D.dll` (#93), which draws the dinosaurs, people and other models. 400 random runs give the
+  same shaders, vertices and device calls as the original: with bones moved by the graphics card or by the processor,
+  light scattering, fading models, reflections and a lost device. The game starts with it, but the main menu shows no
+  models, so it hasn't drawn the game's own yet. Graphics memory running out, a mesh without vertices and a material
+  without its faded twin no longer crash.
 - 2026-12-24: `TSpriteShaderD3D.dll` (#93), which draws the GUI, pictures and movies. `jpog.exe` shows the main menu
   on it. 300 random runs give the same buffers and device calls as the original, also with a lost device and more
   figures than there is room for. The part without Direct3D is portable. A full order table and a device that is

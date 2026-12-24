@@ -46,8 +46,8 @@ struct FileSubMesh
 	std::uint32_t uiIndexCount;
 	std::uint32_t uiVertexCount;
 	std::uint32_t uiBoneCount;
-	std::uint32_t uiUnknownC; // TSkinMesh::SubMesh::uiUnknown6
-	std::uint32_t aUnknown10[6];
+	std::uint32_t uiNumVertices; // TSkinMesh::SubMesh::uiNumVertices
+	float aBounds[6];
 };
 static_assert(sizeof(FileSubMesh) == 0x28);
 
@@ -67,7 +67,7 @@ TMaterial* GetMaterial(TRenderInterface* renderer, TSkinShader* shader, const ch
 		return material;
 	// Without the right material the mesh shows the renderer's texture for missing ones.
 	TSkinMaterial* replacement = shader->CreateMaterial(nullptr);
-	replacement->SetBlendMode(0);
+	replacement->Create(0);
 	replacement->SetFlag(1, false);
 	replacement->m_apTextures[0] = renderer->GetInvalidTexture();
 	return replacement;
@@ -87,9 +87,9 @@ bool ReadSubMesh(TFile* file, TSkinMesh* mesh, TSkinMesh::SubMesh& subMesh, unsi
 		subMesh.pIndexPool = factory->CreatePool(maxIndices, 9);
 	}
 	subMesh.uiNumBones = header.uiBoneCount;
-	subMesh.uiUnknown6 = static_cast<unsigned short>(header.uiUnknownC);
-	for (int i = 0; i < 6; ++i)
-		subMesh.aUnknownC[i] = header.aUnknown10[i];
+	subMesh.uiNumVertices = static_cast<unsigned short>(header.uiNumVertices);
+	const float* bounds = header.aBounds;
+	subMesh.oBounds.SetBox(bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5]);
 
 	if (header.uiVertexCount != 0)
 	{

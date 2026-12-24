@@ -266,7 +266,7 @@ bool TMaterialLibrary::LoadSkinMaterial(int index, TFile* file, TMLDISKMATERIALH
 		return false;
 	m_ppMaterials[index] = material;
 	const int blendMode = BlendMode(header.uiFlags);
-	material->SetBlendMode(blendMode);
+	material->Create(blendMode);
 	material->SetNumTextures(header.uiNumTextures);
 	if (!ReadTextures(file, header.uiNumTextures, m_ppTextures, m_uiNumTextures, material->m_apTextures))
 		return false;

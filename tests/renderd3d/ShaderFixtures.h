@@ -3,6 +3,8 @@
 // What the tests of the shader DLLs (Shaders/D3D) share.
 
 #include "renderd3d/D3DRenderer.h"
+#include "toshi/kernel/strings/TCString.h"
+#include "toshi/render/TSkinMesh.h"
 #include "toshi/renderd3d/TIndexBlockResource.h"
 #include "toshi/renderd3d/TRenderContextD3D.h"
 #include "toshi/renderd3d/TTextureResourceHAL.h"
@@ -55,11 +57,37 @@ private:
 #undef JPOG_EMPTY_SLOTS
 inline FakeClass<FakeTerrainShader> s_oTerrainClass("TTestTerrainShader", Toshi::TShader::m_sClass);
 
+// A graphics card with a name, and with or without hardware for moving vertices.
+class FakeCard : public Toshi::TRenderAdapter, public DisplayDevice
+{
+public:
+	Toshi::TCString m_sDescription = "card";
+	bool m_bHardwareTransform = true;
+
+	Toshi::TRenderAdapter* GetAdapter() const override { return const_cast<FakeCard*>(this); }
+	bool SupportsHardwareTransfomations() const override { return m_bHardwareTransform; }
+
+	int GetIndex() override { return 0; }
+	const Toshi::TCString& GetDriver() override { return m_sDescription; }
+	const Toshi::TCString& GetDescription() override { return m_sDescription; }
+	unsigned int GetProductID() override { return 0; }
+	unsigned int GetVersion() override { return 0; }
+	unsigned int GetSubVersion() override { return 0; }
+	unsigned int GetBuild() override { return 0; }
+	const Identifier* GetIdentifier() override { return nullptr; }
+	int GetNumSupportedDevices() override { return 1; }
+};
+
 class ShaderRenderer : public D3DRenderer
 {
 public:
 	ShaderRenderer() { m_bInScene = true; }
+	Toshi::TRenderAdapter::Mode::Device* GetCurrentDevice() const override { return const_cast<FakeCard*>(&m_oCard); }
+	FakeCard& GetCard() { return m_oCard; }
 	void SetSystemResource(SYSRESOURCES index, Toshi::TResource* resource) { m_apSystemResources[index] = resource; }
+
+private:
+	FakeCard m_oCard;
 };
 
 // A shader DLL of the original or our code for it, on our renderer with a fake device.
@@ -80,16 +108,20 @@ public:
 		format.m_aStreams[0].uiVertexSize = VERTEX_SIZE;
 		auto* vertices = Create<Toshi::TVertexFactoryResource>("TVertexFactoryResource");
 		static_cast<Toshi::TVertexFactoryResourceInterface*>(vertices)->Create(&format, 200, 0);
+		format.m_aStreams[0].uiVertexSize = Toshi::TSkinMesh::VERTEX_SIZE;
+		auto* skinVertices = Create<Toshi::TVertexFactoryResource>("TVertexFactoryResource");
+		static_cast<Toshi::TVertexFactoryResourceInterface*>(skinVertices)->Create(&format, 200, 0);
 		auto* indices = Create<Toshi::TIndexFactoryResource>("TIndexFactoryResource");
 		static_cast<Toshi::TIndexFactoryResourceInterface*>(indices)->Create(500, 0);
 		m_oRenderer.SetSystemResource(Toshi::TRenderInterface::SYSRESOURCE_VFSYSVNDUV1, vertices);
+		m_oRenderer.SetSystemResource(Toshi::TRenderInterface::SYSRESOURCE_VFSKIN, skinVertices);
 		m_oRenderer.SetSystemResource(Toshi::TRenderInterface::SYSRESOURCE_IFSYS, indices);
 		m_pTextures = Create<Toshi::TTextureFactoryHAL>("TTextureFactoryHAL");
 		m_oRenderer.CreateResource(&s_oTerrainClass, random.NextInt(0, 9) == 0 ? "other" : "SHTERRAIN", nullptr);
 		m_pShaders = m_oRenderer.CreateResource(&s_oTerrainClass, "shaders", nullptr);
 		m_oRenderer.SetSystemResource(Toshi::TRenderInterface::SYSRESOURCE_SHADERS, m_pShaders);
 
-		m_apResources = {m_pTextures, vertices, indices, m_pShaders};
+		m_apResources = {m_pTextures, vertices, skinVertices, indices, m_pShaders};
 
 		m_oContext.SetViewportParameters({0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f});
 		m_oContext.SetProjectionParameters({320.0f, 240.0f, random.NextFloat(100.0f, 900.0f),

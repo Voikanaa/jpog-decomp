@@ -56,6 +56,7 @@ set(toshi_render_sources
   TSkeletonInstance.h
   TSkinMesh.h
   TSun.cpp
+  TSkinMesh.cpp
   TSpriteShader.cpp
   TSpriteShader.h
   TSun.h

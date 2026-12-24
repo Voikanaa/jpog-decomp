@@ -49,7 +49,7 @@ MODULES = [
     ("SimJPTerrain", None),
     ("Units", None),
     ("TLineShaderD3D", "src/toshi/lineshader/toshi_lineshader.lib"),
-    ("TSkinShaderD3D", None),
+    ("TSkinShaderD3D", "src/toshi/skinshader/toshi_skinshader.lib"),
     ("TSpriteShaderD3D", "src/toshi/spriteshader/toshi_spriteshader.lib"),
     ("TSysShaderD3D", "src/toshi/sysshader/toshi_sysshader.lib"),
     ("TTerrainShaderD3D", None),
@@ -93,7 +93,8 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "?$TNodeList@", "?$TMap@", "?$TNodeTree@", "?$TComparator@", "Comparator@TPCString@",
                        "?$TStack@", "TTransformData@Toshi@@", "TLineShader@Toshi@@",
                        "TVertexFactoryResource@Toshi@@", "TIndexFactoryResource@Toshi@@",
-                       "TD3DAdapter@Toshi@@", "TSkinMesh@Toshi@@",
+                       "TD3DAdapter@Toshi@@",
+                       "TSkinMaterial@Toshi@@", "TSkinMesh@Toshi@@", "TSkinShader@Toshi@@",
                        "TSysMaterial@Toshi@@", "TSysMesh@Toshi@@", "TSysShader@Toshi@@",
                        "TSpriteMaterial@Toshi@@", "TSpriteMesh@Toshi@@", "TSpriteShader@Toshi@@")
 

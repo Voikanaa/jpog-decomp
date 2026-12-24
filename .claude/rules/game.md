@@ -40,6 +40,8 @@ paths:
 - `src/toshi/spriteshader/`: TSpriteShaderD3D.dll (#93), x86 only. Its base, `src/toshi/render/TSpriteShader`, is
   portable: it collects triangles and lines into meshes. `src/toshi/renderd3d/ShaderHelpers.h` is what the shader
   DLLs share. The shader ignores alpha, depth and clip states, and `RenderString`, as the original does.
+- `src/toshi/skinshader/`: TSkinShaderD3D.dll (#93), x86 only, draws the models. A vertex shader moves the vertices
+  with their bones ("high-end"), or the processor does. The menu has no models: only the tests exercise it so far.
 - `src/toshi/renderd3d/`: all of TRenderD3DInterface.dll (#94), x86 only. `Direct3D8.h` declares Direct3D 8
   ourselves (the SDK has no d3d8.h) and `d3d8.dll` is loaded at run time. Tests compare the calls logged by
   `tests/renderd3d/FakeDevice.h`; call our virtuals non-virtually there, the fake renderer has its own vtable.

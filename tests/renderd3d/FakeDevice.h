@@ -186,6 +186,9 @@ private:
 	std::vector<FakeSurface*> m_apLevels;
 };
 
+// How many of the next locks fail, of the buffers that are written every frame and aren't new.
+inline int s_iFailingLocks = 0;
+
 // A vertex or index buffer with its number in the order of creation, logged with its contents when it is unlocked.
 template <class Interface> class FakeBuffer : public FakeResource<Interface>
 {
@@ -200,6 +203,13 @@ public:
 	DWORD STDMETHODCALLTYPE GetType() override { return 0; }
 	HRESULT STDMETHODCALLTYPE Lock(UINT offset, UINT size, BYTE** data, DWORD flags) override
 	{
+		if (m_bWritten && (flags & D3DLOCK_NOSYSLOCK) != 0 && s_iFailingLocks > 0)
+		{
+			--s_iFailingLocks;
+			Log("LockFailed", m_uiNumber);
+			return E_FAIL;
+		}
+		m_bWritten = true;
 		*data = m_aData.data() + offset;
 		return Log("Lock", m_uiNumber, offset, size, flags);
 	}
@@ -214,6 +224,7 @@ protected:
 
 private:
 	unsigned int m_uiNumber;
+	bool m_bWritten = false;
 	std::vector<BYTE> m_aData;
 };
 
@@ -305,8 +316,10 @@ public:
 	DWORD m_uiVertexShaderVersion = 0xFFFE0101;
 	DWORD m_uiPixelShaderVersion = 0xFFFF0101;
 	DWORD m_uiRasterCaps = 0;
+	DWORD m_uiDevCaps = 0;
 	HRESULT m_eCreateVertexShader = S_OK;
 	HRESULT m_eCreatePixelShader = S_OK;
+	HRESULT m_eCreateVertexBuffer = S_OK;
 
 	HRESULT STDMETHODCALLTYPE CreateTexture(UINT width, UINT height, UINT levels, DWORD usage, D3DFORMAT format,
 	                                        D3DPOOL pool, IDirect3DTexture8** texture) override
@@ -326,6 +339,7 @@ public:
 		caps->DeviceType = D3DDEVTYPE_HAL;
 		caps->Caps2 = m_uiCaps2;
 		caps->RasterCaps = m_uiRasterCaps;
+		caps->DevCaps = m_uiDevCaps;
 		caps->VertexShaderVersion = m_uiVertexShaderVersion;
 		caps->PixelShaderVersion = m_uiPixelShaderVersion;
 		caps->TextureCaps = D3DPTEXTURECAPS_MIPMAP;
@@ -464,6 +478,11 @@ public:
 	HRESULT STDMETHODCALLTYPE CreateVertexBuffer(UINT size, DWORD usage, DWORD fvf, D3DPOOL pool,
 	                                             IDirect3DVertexBuffer8** buffer) override
 	{
+		if (FAILED(m_eCreateVertexBuffer))
+		{
+			Log("CreateVertexBuffer failed");
+			return m_eCreateVertexBuffer;
+		}
 		*buffer = new FakeVertexBuffer(++m_uiLastBuffer, size);
 		return Log("CreateVertexBuffer", m_uiLastBuffer, size, usage, fvf, int{pool});
 	}
@@ -510,14 +529,24 @@ public:
 	}
 	HRESULT STDMETHODCALLTYPE SetViewport(const D3DVIEWPORT9*) override { return Unexpected("SetViewport"); }
 	HRESULT STDMETHODCALLTYPE GetViewport(D3DVIEWPORT9*) override { return Unexpected("GetViewport"); }
-	HRESULT STDMETHODCALLTYPE SetMaterial(const D3DMATERIAL9*) override { return Unexpected("SetMaterial"); }
+	HRESULT STDMETHODCALLTYPE SetMaterial(const D3DMATERIAL9* material) override
+	{
+		return Log("SetMaterial", BytesText(material, sizeof(*material)));
+	}
 	HRESULT STDMETHODCALLTYPE GetMaterial(D3DMATERIAL9*) override { return Unexpected("GetMaterial"); }
-	HRESULT STDMETHODCALLTYPE SetLight(DWORD, const D3DLIGHT9*) override { return Unexpected("SetLight"); }
+	HRESULT STDMETHODCALLTYPE SetLight(DWORD index, const D3DLIGHT9* light) override
+	{
+		return Log("SetLight", index, BytesText(light, sizeof(*light)));
+	}
 	HRESULT STDMETHODCALLTYPE GetLight(DWORD, D3DLIGHT9*) override { return Unexpected("GetLight"); }
 	HRESULT STDMETHODCALLTYPE GetLightEnable(DWORD, BOOL*) override { return Unexpected("GetLightEnable"); }
 	HRESULT STDMETHODCALLTYPE SetClipPlane(DWORD, const float*) override { return Unexpected("SetClipPlane"); }
 	HRESULT STDMETHODCALLTYPE GetClipPlane(DWORD, float*) override { return Unexpected("GetClipPlane"); }
-	HRESULT STDMETHODCALLTYPE GetRenderState(DWORD, DWORD*) override { return Unexpected("GetRenderState"); }
+	HRESULT STDMETHODCALLTYPE GetRenderState(DWORD state, DWORD* value) override
+	{
+		*value = 1;
+		return Log("GetRenderState", state);
+	}
 	HRESULT STDMETHODCALLTYPE BeginStateBlock() override { return Unexpected("BeginStateBlock"); }
 	HRESULT STDMETHODCALLTYPE EndStateBlock(DWORD*) override { return Unexpected("EndStateBlock"); }
 	HRESULT STDMETHODCALLTYPE ApplyStateBlock(DWORD) override { return Unexpected("ApplyStateBlock"); }
@@ -569,9 +598,9 @@ public:
 	}
 	HRESULT STDMETHODCALLTYPE GetIndices(IDirect3DIndexBuffer8**, UINT*) override { return Unexpected("GetIndices"); }
 	HRESULT STDMETHODCALLTYPE GetPixelShader(DWORD*) override { return Unexpected("GetPixelShader"); }
-	HRESULT STDMETHODCALLTYPE SetPixelShaderConstant(DWORD, const void*, DWORD) override
+	HRESULT STDMETHODCALLTYPE SetPixelShaderConstant(DWORD firstRegister, const void* data, DWORD count) override
 	{
-		return Unexpected("SetPixelShaderConstant");
+		return Log("SetPixelShaderConstant", firstRegister, BytesText(data, std::size_t{count} * 16));
 	}
 	HRESULT STDMETHODCALLTYPE GetPixelShaderConstant(DWORD, void*, DWORD) override
 	{

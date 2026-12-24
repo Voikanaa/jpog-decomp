@@ -53,16 +53,31 @@ private:
 JPOG_ASSERT_SIZE(TMaterial, 0x40);
 
 // The shaders' materials. The engine defines them inline; TSkinMaterialHAL (TSkinShaderD3D.dll) and
-// the like implement them. SetBlendMode and GetBlendMode are our names, as the slots have none.
+// the like implement them. SetBlendMode is our name, as the slots have none.
 class TSkinMaterial : public TMaterial
 {
 public:
-	virtual void SetBlendMode(int mode) = 0;
-	virtual int GetBlendMode() = 0;
-	virtual void InitAlphaMaterial() = 0;
+	static constexpr unsigned int FLAG_BLENDED = 0x2; // drawn after everything opaque
 
-	TTextureResource* m_apTextures[4];
+	virtual bool Create(int blendMode)
+	{
+		SetBlendMode(blendMode);
+		return TMaterial::Create();
+	}
+	virtual void SetBlendMode(int mode) // only whether it is 0 matters
+	{
+		m_iBlendMode = mode;
+		SetFlag(FLAG_BLENDED, mode != 0);
+	}
+	virtual void InitAlphaMaterial() = 0; // after everything else is set
+	using TMaterial::Create;
+	using TMaterial::SetShader;
+
+	TTextureResource* m_apTextures[4] = {};
+	int m_iBlendMode = 0;
 };
+
+JPOG_ASSERT_SIZE(TSkinMaterial, 0x54);
 
 class TSysMaterial : public TMaterial
 {
