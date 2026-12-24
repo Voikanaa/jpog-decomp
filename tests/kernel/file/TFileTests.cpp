@@ -336,7 +336,7 @@ TEST_SUITE("TFile differential" * doctest::skip(KernelMissing()))
 		std::vector<unsigned char> content(5000 + gen.NextInt(0, 3000));
 		for (auto& byte : content)
 			byte = static_cast<unsigned char>(gen.NextU32());
-		// One copy per side: files are opened exclusively (share mode 0).
+		// One copy per side: the original opens files exclusively (share mode 0).
 		for (const char* file : {"data_original.bin", "data_ours.bin"})
 		{
 			std::ofstream out(directory / file, std::ios::binary);
@@ -483,7 +483,7 @@ TEST_SUITE("TFile differential" * doctest::skip(KernelMissing()))
 		std::vector<unsigned char> content(3000 + gen.NextInt(0, 2000));
 		for (auto& byte : content)
 			byte = static_cast<unsigned char>(gen.NextU32());
-		// Path-based opens leak the source handle (share mode 0), so each side gets its own files.
+		// The original leaks the handles of path-based opens (share mode 0), so each side gets its own files.
 		for (const char* file : {"src_original.bin", "src_ours.bin", "path_original.bin", "path_ours.bin"})
 		{
 			std::ofstream out(directory / file, std::ios::binary);
@@ -583,14 +583,21 @@ TEST_SUITE("TFile differential" * doctest::skip(KernelMissing()))
 			ourMemory->DestroyFile(ours);
 		}
 
-		// The first path-based open loads the file; the leaked handle makes the second one empty.
 		const TCString originalPath("local:path_original.bin"), ourPath("local:path_ours.bin");
-		for (int round = 0; round < 2; ++round)
 		{
 			TFile* original = memCreatePath(originalMemory, &originalPath, 1);
 			TFile* ours = ourMemory->CreateFile(ourPath, 1);
 			exercise(original, ours);
-			CHECK(ours->GetSize() == (round == 0 ? static_cast<int>(content.size()) : 0));
+			CHECK(ours->GetSize() == static_cast<int>(content.size()));
+			memDestroy(originalMemory, original);
+			ourMemory->DestroyFile(ours);
+		}
+		{
+			// The original never closes the file, so its second open finds nothing. Ours does.
+			TFile* original = memCreatePath(originalMemory, &originalPath, 1);
+			TFile* ours = ourMemory->CreateFile(ourPath, 1);
+			CHECK(original->GetSize() == 0);
+			CHECK(ours->GetSize() == static_cast<int>(content.size()));
 			memDestroy(originalMemory, original);
 			ourMemory->DestroyFile(ours);
 		}
@@ -601,7 +608,7 @@ TEST_SUITE("TFile differential" * doctest::skip(KernelMissing()))
 		memDtor(originalMemory);
 		nativeDtor(originalLocal);
 		managerDtor(originalManager);
-		std::error_code ignored; // the leaked handles keep the path files open
+		std::error_code ignored; // the original's leaked handles keep its file open
 		fs::remove_all(directory, ignored);
 	}
 }

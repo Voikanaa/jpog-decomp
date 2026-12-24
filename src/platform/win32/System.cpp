@@ -47,7 +47,10 @@ void* FileOpen(const char* path, FileAccess access, bool create)
 		desired |= GENERIC_READ;
 	if ((static_cast<unsigned int>(access) & static_cast<unsigned int>(FileAccess::Write)) != 0)
 		desired |= GENERIC_WRITE;
-	return CreateFileA(path, desired, 0, nullptr, create ? CREATE_ALWAYS : OPEN_EXISTING, 0, nullptr);
+	// The original shares nothing, so that reading fails while another program, such as a virus scanner, reads the
+	// file.
+	const DWORD share = desired == GENERIC_READ ? FILE_SHARE_READ : 0;
+	return CreateFileA(path, desired, share, nullptr, create ? CREATE_ALWAYS : OPEN_EXISTING, 0, nullptr);
 }
 
 void FileClose(void* file)

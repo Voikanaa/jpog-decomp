@@ -98,6 +98,7 @@ class TTerrainMaterial : public TMaterial
 {
 public:
 	virtual void SetUVMatrix(TMatrix44* matrix, int stage) = 0;
+	using TMaterial::SetShader;
 
 	TTextureResource* m_apTextures[3];
 };
@@ -114,5 +115,18 @@ public:
 };
 
 JPOG_ASSERT_SIZE(TGrassMaterial, 0x4C);
+
+class TWaterMaterial : public TMaterial
+{
+public:
+	virtual void SetUVMatrix(TMatrix44* matrix) { m_pUVMatrix = matrix; } // our name; nothing uses it
+	using TMaterial::SetShader;
+
+	TTextureResource* m_pTexture = nullptr;
+	int m_iUnknown44 = 0;
+	TMatrix44* m_pUVMatrix = nullptr;
+};
+
+JPOG_ASSERT_SIZE(TWaterMaterial, 0x4C);
 
 } // namespace Toshi

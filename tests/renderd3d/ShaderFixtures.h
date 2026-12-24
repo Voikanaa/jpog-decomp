@@ -3,6 +3,8 @@
 // What the tests of the shader DLLs (Shaders/D3D) share.
 
 #include "renderd3d/D3DRenderer.h"
+#include "toshi/kernel/TKernelInterface.h"
+#include "toshi/kernel/TScheduler.h"
 #include "toshi/kernel/strings/TCString.h"
 #include "toshi/render/TSkinMesh.h"
 #include "toshi/renderd3d/TIndexBlockResource.h"
@@ -11,6 +13,9 @@
 #include "toshi/renderd3d/TVertexBlockResource.h"
 
 #include <algorithm>
+#include <array>
+#include <cstddef>
+#include <cstring>
 #include <doctest/doctest.h>
 #include <map>
 #include <string>
@@ -78,6 +83,12 @@ public:
 	int GetNumSupportedDevices() override { return 1; }
 };
 
+// Changes a member that the classes don't give access to.
+template <class T> void Write(void* object, std::size_t offset, const T& value)
+{
+	std::memcpy(static_cast<unsigned char*>(object) + offset, &value, sizeof(value));
+}
+
 class ShaderRenderer : public D3DRenderer
 {
 public:
@@ -88,6 +99,37 @@ public:
 
 private:
 	FakeCard m_oCard;
+};
+
+// Gives the renderer a kernel whose time stands still.
+class FakeKernel
+{
+public:
+	explicit FakeKernel(Toshi::TRenderInterface& renderer)
+	{
+		constexpr std::size_t KERNEL_OFFSET = 0x1C; // in the renderer
+		Write(&renderer, KERNEL_OFFSET, Get());
+		Write(Get(), SCHEDULER_OFFSET, m_aScheduler.data());
+		REQUIRE(renderer.GetKernelInterface() == Get());
+	}
+	void SetTimeDelta(float seconds)
+	{
+		Write(Get()->GetScheduler(), 0x24, seconds);
+		REQUIRE(Get()->GetScheduler()->GetCurrentTimeDelta() == seconds);
+	}
+	void SetTime(float seconds)
+	{
+		Write(Get()->GetSystemTimer(), sizeof(long long), seconds);
+		REQUIRE(Get()->GetSystemTimer()->GetCurrent() == seconds);
+	}
+
+private:
+	Toshi::TKernelInterface* Get() { return reinterpret_cast<Toshi::TKernelInterface*>(m_aBytes.data()); }
+
+	static constexpr std::size_t SCHEDULER_OFFSET = 0x30; // in the kernel
+
+	alignas(8) std::array<unsigned char, sizeof(Toshi::TKernelInterface)> m_aBytes = {};
+	alignas(4) std::array<unsigned char, sizeof(Toshi::TScheduler)> m_aScheduler = {};
 };
 
 // A shader DLL of the original or our code for it, on our renderer with a fake device.

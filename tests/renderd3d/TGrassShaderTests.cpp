@@ -1,6 +1,5 @@
 #include "renderd3d/ShaderFixtures.h"
 #include "support/ImportOverride.h"
-#include "toshi/kernel/TKernelInterface.h"
 #include "toshi/terrain/TTerrainInterface.h"
 #include "toshi/terrainshader/TGrassShaderHAL.h"
 
@@ -24,6 +23,18 @@ TTerrainShader* TTerrainInterface::GetTerrainShader()
 	    "?GetTerrainShader@TTerrainInterface@Toshi@@QAEPAVTTerrainShader@2@XZ")(this);
 }
 
+bool TTerrainInterface::OnLostDevice()
+{
+	return OriginalModule::TTerrainInterface().Get<Method<bool>>("?OnLostDevice@TTerrainInterface@Toshi@@QAE_NXZ")(
+	    this);
+}
+
+bool TTerrainInterface::OnResetDevice()
+{
+	return OriginalModule::TTerrainInterface().Get<Method<bool>>("?OnResetDevice@TTerrainInterface@Toshi@@QAE_NXZ")(
+	    this);
+}
+
 float TTerrainInterface::GetLODHeight(float x, float z) const
 {
 	return OriginalModule::TTerrainInterface().Get<Method<float, float, float>>(
@@ -34,11 +45,6 @@ float TTerrainInterface::GetLODHeight(float x, float z) const
 
 namespace
 {
-
-template <class T> void Write(void* object, std::size_t offset, const T& value)
-{
-	std::memcpy(static_cast<unsigned char*>(object) + offset, &value, sizeof(value));
-}
 
 // The terrain shader with the functions that the grass uses, slots 51 and 60, and its two textures.
 class GrassTerrainShader : public FakeTerrainShader
@@ -104,28 +110,6 @@ private:
 	alignas(4) std::array<unsigned char, SIZE * SIZE * 0x50> m_aSections = {};
 	alignas(4) std::array<unsigned char, 0x40> m_aHeightField = {};
 	alignas(4) std::array<unsigned char, 0x508> m_aTerrain = {};
-};
-
-// Gives the renderer a kernel whose time stands still.
-class FakeKernel
-{
-public:
-	explicit FakeKernel(TRenderInterface& renderer)
-	{
-		constexpr std::size_t KERNEL_OFFSET = 0x1C; // in the renderer
-		Write(&renderer, KERNEL_OFFSET, Get());
-		REQUIRE(renderer.GetKernelInterface() == Get());
-	}
-	void SetTime(float seconds)
-	{
-		Write(Get()->GetSystemTimer(), sizeof(long long), seconds);
-		REQUIRE(Get()->GetSystemTimer()->GetCurrent() == seconds);
-	}
-
-private:
-	TKernelInterface* Get() { return reinterpret_cast<TKernelInterface*>(m_aBytes.data()); }
-
-	alignas(8) std::array<unsigned char, sizeof(TKernelInterface)> m_aBytes = {};
 };
 
 // Loads the texture files.

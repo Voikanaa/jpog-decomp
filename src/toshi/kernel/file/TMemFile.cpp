@@ -38,12 +38,9 @@ bool TMemFile::Open(const TCString& path, unsigned int flags)
 	TFile* file = TFileManager::GetFileManager()->CreateFile(path, flags);
 	if (file == nullptr)
 		return true;
-	m_iSize = file->GetSize();
-	if (m_iSize <= 0)
-		return true;
-	m_pData = static_cast<unsigned char*>(tmalloc(static_cast<unsigned int>(m_iSize), nullptr, -1));
-	m_pCursor = m_pData;
-	return file->Read(m_pData, m_iSize) == m_iSize;
+	const bool opened = Open(file);
+	TFile::Destroy(file); // the original leaves it open, so that nothing can open it again
+	return opened;
 }
 
 bool TMemFile::Open(TFile* file)

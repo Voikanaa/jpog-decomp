@@ -78,15 +78,18 @@ public:
 	}
 
 	// Makes `node` the first top-level node (inserted before the previous first).
-	void InsertHead(T* node)
+	void InsertHead(T* node) { InsertHead(Root(), node); }
+
+	// Makes `node` the first child of `parent`.
+	void InsertHead(T* parent, T* node)
 	{
 		Remove(node, false);
-		T* first = m_oRoot.m_pAttached;
-		if (first != nullptr)
+		TNode* parentNode = Node(parent);
+		if (T* first = parentNode->m_pAttached; first != nullptr)
 			LinkBefore(first, node);
 		++m_iCount;
-		Node(node)->m_pParent = Root();
-		m_oRoot.m_pAttached = node;
+		Node(node)->m_pParent = parent;
+		parentNode->m_pAttached = node;
 		Node(node)->m_pTree = this;
 	}
 
