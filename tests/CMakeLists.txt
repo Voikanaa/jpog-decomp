@@ -16,6 +16,7 @@ add_executable(jpog_tests
   game/AGeomTemplateTests.cpp
   game/AGeomTests.cpp
   game/AGraphicsDetailTests.cpp
+  game/AKinematicsObstructionTests.cpp
   game/AMaterialLibraryFilesTests.cpp
   game/ANeuralNetTests.cpp
   game/AOptionsTests.cpp
@@ -25,6 +26,7 @@ add_executable(jpog_tests
   game/ASaveDataTests.cpp
   game/ASteerTests.cpp
   game/ATreeDistributionTests.cpp
+  game/AUnitComponentTests.cpp
   game/AUnitFactoryTests.cpp
   game/AUnitTimerTests.cpp
   game/AVisitorDataTests.cpp
@@ -36,6 +38,7 @@ add_executable(jpog_tests
   game/TestParkState.h
   game/TestUnit.cpp
   game/TestUnit.h
+  game/UnitFiles.h
   ../src/game/AConstants.cpp
   ../src/game/AFadeDist.cpp
   ../src/game/AMaterialLibraryFiles.cpp

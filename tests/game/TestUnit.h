@@ -18,6 +18,7 @@ public:
 	Toshi::TManagedPtr<AUnitProxy> m_pProxy;
 	unsigned int m_uiId;
 	ASteerTraits m_oSteerTraits;
+	const Toshi::TClass* m_pClass = &AUIDMap::m_sClass; // any
 	AUnitFactoryUnitType* m_pType = nullptr;
 	bool m_bIsDying = false;
 	bool m_bHasIdentifier = true;

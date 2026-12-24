@@ -44,6 +44,11 @@ const ASteerTraits& jpog::GetUnitSteerTraits(AUnit& unit)
 	return unit.m_oSteerTraits;
 }
 
+const Toshi::TClass& jpog::GetUnitClass(const AUnit& unit)
+{
+	return *unit.m_pClass;
+}
+
 AUnitFactoryUnitType* jpog::GetUnitType(const AUnit& unit)
 {
 	return unit.m_pType;

@@ -9,14 +9,12 @@
 #include "game/AUnitStaticData.h"
 #include "game/TestGameKernel.h"
 #include "game/TestUnit.h"
+#include "game/UnitFiles.h"
 #include "ppropertyparser/PProperties.h"
 #include "ppropertyparser/PPropertyName.h"
 #include "ppropertyparser/PPropertyValue.h"
-#include "render/GameFiles.h"
 #include "simjpterrain/ATerrainFootprintObstructionData.h"
 #include "support/OriginalModule.h"
-#include "toshi/kernel/TSystem.h"
-#include "toshi/kernel/file/TFile.h"
 #include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/math/TVector3.h"
 
@@ -28,27 +26,14 @@
 #include <string>
 #include <vector>
 
+using jpog::test::Pooled;
+using jpog::test::SetGameFolder;
+using jpog::test::WriteUnit;
 using Toshi::TPCString;
 using Toshi::TVector3;
 
 namespace
 {
-
-TPCString Name(const char* name)
-{
-	return Toshi::TSystem::GetCStringPool()->Get(name);
-}
-
-void SetGameFolder(const std::filesystem::path& folder)
-{
-	Toshi::TFileManager::GetFileManager()->FindFileSystem("local")->SetPrefix(folder.string().c_str());
-}
-
-void WriteUnit(const jpog::test::TemporaryFolder& folder, const char* name, const std::string& text)
-{
-	std::filesystem::create_directories(folder.Get() / "Data/Units");
-	folder.Write((std::string("Data/Units/") + name).c_str(), jpog::test::Bytes(text.begin(), text.end()));
-}
 
 struct ShapeList : AGeom::ConstVisitor
 {
@@ -136,14 +121,14 @@ TEST_CASE("AUnitFactory: reads a type of units")
 
 	AUnitFactory factory;
 	CHECK(factory.Create(""));
-	CHECK(factory.GetUnitType(Name("missing")) == nullptr);
+	CHECK(factory.GetUnitType(Pooled("missing")) == nullptr);
 	CHECK(factory.GetUnitList().Count() == 0);
-	AUnitFactoryUnitType* type = factory.GetUnitType(Name("Raptor"));
+	AUnitFactoryUnitType* type = factory.GetUnitType(Pooled("Raptor"));
 	REQUIRE(type != nullptr);
-	CHECK(factory.GetUnitType(Name("raptor")) == type);
+	CHECK(factory.GetUnitType(Pooled("raptor")) == type);
 	CHECK(factory.GetUnitList().Count() == 1);
 	CHECK(std::string(type->GetName()) == "raptor");
-	CHECK(type->GetTypeName() == Name("raptor"));
+	CHECK(type->GetTypeName() == Pooled("raptor"));
 	CHECK(type->GetTClass() == &AUnitStaticData::m_sClass);
 	CHECK(type->GetNumUnitsAllowed() == 7);
 
@@ -173,7 +158,7 @@ TEST_CASE("AUnitFactory: reads a type of units")
 	CHECK(static_cast<const APrimCapsule*>(shapes.prims[1])->GetRadius() == 0.5f);
 	CHECK(shapes.transforms[1](3, 2) == -5.0f);
 
-	AUnitFactoryUnitType* stone = factory.GetUnitType(Name("stone"));
+	AUnitFactoryUnitType* stone = factory.GetUnitType(Pooled("stone"));
 	REQUIRE(stone != nullptr);
 	CHECK(stone->GetTClass() == nullptr);
 	CHECK(GetShapes(*stone).names.empty()); // UseINX is 0
@@ -195,7 +180,7 @@ TEST_CASE("AUnitFactoryUnitType: attributes")
 	SetGameFolder(folder.Get());
 	WriteUnit(folder, "raptor.ini", RAPTOR);
 	AUnitFactory factory;
-	AUnitFactoryUnitType* type = factory.GetUnitType(Name("raptor"));
+	AUnitFactoryUnitType* type = factory.GetUnitType(Pooled("raptor"));
 	REQUIRE(type != nullptr);
 
 	float number = 1.0f;
@@ -205,14 +190,14 @@ TEST_CASE("AUnitFactoryUnitType: attributes")
 	CHECK_FALSE(type->GetUnitAttribute(number, "Name", "Unit"));
 	CHECK(number == 9.5f);
 	int integer = 0;
-	CHECK(type->GetUnitAttribute(integer, Name("UnitsAllowed"), Name("UnitSpecific")));
+	CHECK(type->GetUnitAttribute(integer, Pooled("UnitsAllowed"), Pooled("UnitSpecific")));
 	CHECK(integer == 7);
 	unsigned int natural = 0;
 	CHECK(type->GetUnitAttribute(natural, "UnitsAllowed", "UnitSpecific"));
 	CHECK(natural == 7);
 	TPCString text;
 	CHECK(type->GetUnitAttribute(text, "Name", "Unit"));
-	CHECK(text == Name("Raptor"));
+	CHECK(text == Pooled("Raptor"));
 	TVector3 vector(0.0f, 0.0f, 0.0f);
 	CHECK(type->GetUnitAttribute(vector, "Size", "UnitSpecific"));
 	CHECK(vector.z == 4.0f);
@@ -273,11 +258,11 @@ TEST_CASE("AUnitFactory: numbers the units of a type")
 	WriteUnit(folder, "raptor.ini", RAPTOR);
 	WriteUnit(folder, "tree.ini", "Unit { TClass = AUnitStaticData; }\n");
 	AUnitFactory factory;
-	CHECK(factory.CreateUnit(Name("missing")) == nullptr);
-	const std::unique_ptr<AUnit> first(factory.CreateUnit(Name("raptor")));
-	const std::unique_ptr<AUnit> tree(factory.CreateUnit(Name("tree")));
-	const std::unique_ptr<AUnit> second(factory.CreateUnit(Name("raptor")));
-	const std::unique_ptr<AUnit> third(factory.CreateUnit(Name("raptor")));
+	CHECK(factory.CreateUnit(Pooled("missing")) == nullptr);
+	const std::unique_ptr<AUnit> first(factory.CreateUnit(Pooled("raptor")));
+	const std::unique_ptr<AUnit> tree(factory.CreateUnit(Pooled("tree")));
+	const std::unique_ptr<AUnit> second(factory.CreateUnit(Pooled("raptor")));
+	const std::unique_ptr<AUnit> third(factory.CreateUnit(Pooled("raptor")));
 	REQUIRE(third != nullptr);
 	CHECK(third->m_pType->GetNumUnits() == 3);
 	CHECK(third->m_uiIdentifier == 3);
@@ -317,7 +302,7 @@ TEST_CASE("AUnitFactory: the game's units")
 		++files;
 		const std::string name = entry.path().stem().string();
 		INFO(name);
-		AUnitFactoryUnitType* type = factory.GetUnitType(Name(name.c_str()));
+		AUnitFactoryUnitType* type = factory.GetUnitType(Pooled(name.c_str()));
 		REQUIRE(type != nullptr);
 		CHECK(type->GetSteerTraits()->m_fMass > 0.0f);
 		const PProperties* shapes = type->GetSubSection("BoundingGeometry");
@@ -331,7 +316,7 @@ TEST_CASE("AUnitFactory: the game's units")
 		{
 			TPCString bone;
 			if (!AUnitFactoryUnitType::GetUnitAttribute(bone, "BoneName", it->GetValue()->GetProperties()) ||
-			    bone == Name("Scene Root"))
+			    bone == Pooled("Scene Root"))
 				++fixed;
 		}
 		CHECK(static_cast<int>(GetShapes(*type).names.size()) == fixed);
@@ -339,7 +324,7 @@ TEST_CASE("AUnitFactory: the game's units")
 	CHECK(files == factory.GetUnitList().Count());
 	MESSAGE(files << " types, " << withShapes << " with " << shapeCount << " shapes");
 
-	const AUnitFactoryUnitType* acro = factory.GetUnitType(Name("Acro"));
+	const AUnitFactoryUnitType* acro = factory.GetUnitType(Pooled("Acro"));
 	const ASteerTraits& traits = *acro->GetSteerTraits();
 	CHECK(traits.m_fMass == 6500.0f);
 	CHECK(traits.m_fRadius == 2.0f);

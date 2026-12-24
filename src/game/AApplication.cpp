@@ -72,6 +72,11 @@ const ASteerTraits& jpog::GetUnitSteerTraits(AUnit&)
 	return none;
 }
 
+const TClass& jpog::GetUnitClass(const AUnit&)
+{
+	return Toshi::TObject::m_sClass;
+}
+
 AUnitFactoryUnitType* jpog::GetUnitType(const AUnit&)
 {
 	return nullptr;
@@ -107,6 +112,12 @@ void jpog::ForEachUnit(const std::function<void(AUnit&)>&)
 jpog::AnimatedSkeleton jpog::GetAnimatedSkeleton(AAnimatableObject&)
 {
 	return AnimatedSkeleton();
+}
+
+bool jpog::AlertCameraOfBreakout(ASecurityCameraComponent&, const Toshi::TVector2&,
+                                 const Toshi::TManagedPtr<AUnitProxy>&)
+{
+	return false;
 }
 
 const jpog::ActiveUnitInfo& jpog::GetActiveUnitInfo(const AActiveUnit&)

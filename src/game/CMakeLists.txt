@@ -23,6 +23,8 @@ set(game_sources
   ABehavoirSimLOD.h
   ACollider2D.cpp
   ACollider2D.h
+  ACommonBuildingData.cpp
+  ACommonBuildingData.h
   ActiveUnitInfo.h
   ADebugProfile.cpp
   ADebugProfile.h
@@ -57,6 +59,8 @@ set(game_sources
   AGeomTemplateInstance.cpp
   AGeomTemplateInstance.h
   AInteriorNetworkNames.h
+  AKinematicsObstruction.cpp
+  AKinematicsObstruction.h
   AModel.cpp
   AModel.h
   AMoveAnimationSet.cpp
@@ -88,6 +92,8 @@ set(game_sources
   AResearchEffect.h
   ASaveData.cpp
   ASaveData.h
+  ASecurityManager.cpp
+  ASecurityManager.h
   ASteer.cpp
   ASteer.h
   ASteerInteraction.cpp
@@ -101,6 +107,8 @@ set(game_sources
   ATransform.h
   ATreeDistribution.cpp
   ATreeDistribution.h
+  AUnitComponent.cpp
+  AUnitComponent.h
   AUnitFactory.cpp
   AUnitFactory.h
   AUnitFactoryUnitType.cpp
@@ -113,10 +121,16 @@ set(game_sources
   AUnitTimer.h
   AUnitTraits.cpp
   AUnitTraits.h
+  AUnitTypeList.cpp
+  AUnitTypeList.h
   AVersion.cpp
   AVersion.h
+  AVisData.cpp
+  AVisData.h
   AVisitorTemptation.cpp
   AVisitorTemptation.h
+  AVisitorTypeInfo.cpp
+  AVisitorTypeInfo.h
   GameKernel.h
   ParkState.h
   PrivateProfile.cpp
