@@ -16,6 +16,7 @@
 #include <cstring>
 #include <doctest/doctest.h>
 #include <memory>
+#include <optional>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -313,12 +314,12 @@ private:
 class TestGui
 {
 public:
-	explicit TestGui(bool original)
-	    : m_oSide(original),
-	      m_oFindClass(GetModuleHandleW(L"PGUIRenderer.dll"), "?Find@TClass@Toshi@@SGPBV12@PBDPBV12@@Z",
-	                   reinterpret_cast<void*>(&FindOurClass)),
-	      m_oRenderer(original), m_pContext(m_oSide.Create<PGUITRDisplayContext>("PGUITRDisplayContext"))
+	explicit TestGui(bool original) : m_oSide(original), m_oRenderer(original)
 	{
+		if (original)
+			m_oFindClass.emplace(GetModuleHandleW(L"PGUIRenderer.dll"), "?Find@TClass@Toshi@@SGPBV12@PBDPBV12@@Z",
+			                     reinterpret_cast<void*>(&FindOurClass));
+		m_pContext = m_oSide.Create<PGUITRDisplayContext>("PGUITRDisplayContext"); // looks for the class
 		s_aLog.clear();
 		using Create = void (PGUITRDisplayContext::*)(TManagedPtr<TRenderInterface>);
 		if (original)
@@ -358,7 +359,7 @@ public:
 
 private:
 	GuiSide m_oSide;
-	ImportOverride m_oFindClass;
+	std::optional<ImportOverride> m_oFindClass;
 	GuiTestRenderer m_oRenderer;
 	PGUITRDisplayContext* m_pContext;
 };
