@@ -41,8 +41,8 @@ gap is #42.
 ## Log
 - 2026-12-24: saved games and steering (#116). `ASaveData` reads and writes the game's saves, as text (missions) and binary
   (saved games), and reads all 19 missions; `AParam`, `AParams` and the named types hold the arguments of the units' scripts.
-  `ASteer`, its kinematics and interactions decide how units move, and `AUIDMap` finds units by their ids. Finding: text
-  saves lose wide strings when they are read again, which the game never does.
+  `ASteer`, its kinematics and interactions decide how units move, and `AUIDMap` finds units by their ids. Finding: wide
+  strings in text saves come back empty, in the original too.
 - 2026-12-24: the first of `SimJP.exe`'s classes that need no unfinished class (#116): models and their instances,
   animation sets, attached transforms, timers, the text parser, accessors, versions, and the tables about drives, events,
   traits, actions, experience modifiers and visitors' temptations. Expected values come from the disassembly. Fixed on

@@ -39,7 +39,7 @@ A pattern documents the layout; the C++ parser stays the reference and reads fie
 | `.nwt` | 28 | Neural-net weights for dinosaur AI (text, `[NeuralNet]`) | INI-style text | SimJP | partial | Jurassic Mainframe | #16 |
 | `.ini` | 188 | Game, GUI and unit settings | INI text ([PPropertyParser](../../src/ppropertyparser/)) | SimJP, TRenderD3D | ours | — | #25 |
 | `.mis` | 21 | Mission scripts: `mission`, `.info`, `.systemactive`, `state … action/transition` | Text, `/* */` and `;` comments | SimJP | partial | Jurassic Mods | #38 |
-| `.sav` | 19 | Island/save header (`[Header]`, `Name=`…) | INI-style text | SimJP | done (`src/game/ASaveData`) | — | #17 |
+| `.sav` | 19 | Island/save header (`[Header]`, `Name=`…) | INI-style text | SimJP | ours (`src/game/ASaveData`) | — | #17 |
 | `.s00` | 19 | Island/save main data (~1 MB) | Binary | SimJP | partial | equinox- (reader) | #17 |
 | `.s01`, `.s02` | 19 each | Island/save extra layers (small, run-length-like) | Binary | SimJP | unknown | — | #17 |
 | `.ppm` | 55 | Images from Blue Tongue's Photoshop plugin | `P7` + comment + `w h` + `255`, then raw pixels; *not* standard PAM | SimJPTerrain, TRenderD3D, SimJP | external | HENDRIX-ZT2 (convert-ppm) | #38 |
