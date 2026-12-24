@@ -175,9 +175,10 @@ std::vector<TVector2> MakeWaterVertices(unsigned int segments, unsigned int ring
 		for (unsigned int i = 0; i < segments; ++i, ++vertex)
 		{
 			// The first ring starts one step further on.
-			const double angle = static_cast<float>(ring == 1 ? (i + 1) % segments : i) * step * direction;
-			*vertex =
-			    TVector2(static_cast<float>(std::cos(angle) * radius), static_cast<float>(std::sin(angle) * radius));
+			const float angle = static_cast<float>(ring == 1 ? (i + 1) % segments : i) * step * direction;
+			const double cosine = std::cos(static_cast<double>(angle));
+			const double sine = std::sin(static_cast<double>(angle));
+			*vertex = TVector2(static_cast<float>(cosine * radius), static_cast<float>(sine * radius));
 		}
 	}
 	return vertices;
