@@ -76,6 +76,9 @@ TPCString* TGUIElement::ms_saElementTypeName = nullptr;
 
 void TGUIElement::InitialiseStatic()
 {
+	// The interface and the components both call this. The original makes the names again and loses the first ones.
+	if (ms_saElementTypeName != nullptr)
+		return;
 	ms_saElementTypeName = new TPCString[static_cast<std::size_t>(ms_iElementTypeCount)];
 	for (int i = 0; i < ms_iElementTypeCount; ++i)
 		ms_saElementTypeName[i] = Name(ms_csaElementTypeNameStr[i]);

@@ -185,6 +185,7 @@ public:
 	~Gui()
 	{
 		m_oErrors.Disconnect();
+		m_pShown = nullptr; // the screen only lets go of its widgets
 		delete m_pInterface;
 	}
 
@@ -215,6 +216,15 @@ public:
 		return static_cast<TestWindow*>(m_pInterface->FindTopLevelInstance(Name("Dialog"), 0));
 	}
 
+	// A copy of the dialog, on the screen.
+	TGUIWidget* Show()
+	{
+		m_pShown.reset(GetDialog()->Clone());
+		m_pScreen->AddWidget(m_pShown.get(), false);
+		m_pShown->Layout(200, 100);
+		return m_pShown.get();
+	}
+
 	const TemporaryFolder& m_oFolder;
 	LocalFiles m_oFiles;
 	TextureFactory m_oTextures;
@@ -236,6 +246,7 @@ private:
 	}
 
 	TListener<Gui, TGUIInterface, TGUIInterface::RuntimeError> m_oErrors;
+	std::unique_ptr<TGUIWidget> m_pShown;
 };
 
 } // namespace
@@ -292,9 +303,7 @@ TEST_SUITE("TGUIInterface")
 		const TemporaryFolder folder("jpog_gui_painting");
 		Gui gui(folder);
 		REQUIRE(gui.Load(GUI_FILE));
-		TGUIWidget* dialog = gui.GetDialog()->Clone();
-		gui.m_pScreen->AddWidget(dialog, false);
-		dialog->Layout(200, 100);
+		TGUIWidget* dialog = gui.Show();
 		// Alphas of 0.5 and 0.75, times the colour's.
 		CHECK(gui.Paint(0.0f).find(" picture Glow 7e7f3f1f ") != std::string::npos);
 		CHECK(gui.Paint(0.5f).find(" picture Glow be7f3f1f ") != std::string::npos);
@@ -307,13 +316,11 @@ TEST_SUITE("TGUIInterface")
 		const TemporaryFolder folder("jpog_gui_focus");
 		Gui gui(folder);
 		REQUIRE(gui.Load(GUI_FILE));
-		TGUIWidget* dialog = gui.GetDialog()->Clone();
+		TGUIWidget* dialog = gui.Show();
 		TGUIWidget* first = dialog->FindNamedChild(Name("First"));
 		TGUIWidget* second = dialog->FindNamedChild(Name("Second"));
 		REQUIRE(first != nullptr);
 		REQUIRE(second != nullptr);
-		gui.m_pScreen->AddWidget(dialog, false);
-		dialog->Layout(200, 100);
 		gui.m_pScreen->ChangeWidgetFocus(dialog, false);
 		CHECK(gui.m_pScreen->GetFocusedWidget() == first);
 		CHECK(gui.m_pScreen->MoveFocus(TGUIWidget::NEIGHBOUR_RIGHT));
