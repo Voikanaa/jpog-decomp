@@ -8,6 +8,10 @@
 #include <cstdio>
 #include <cstdlib>
 
+#if defined(_MSC_VER)
+#pragma warning(disable : 4722) // destructors that never return
+#endif
+
 namespace
 {
 

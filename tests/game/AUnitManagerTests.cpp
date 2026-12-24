@@ -39,6 +39,8 @@ struct Park
 		jpog::test::WriteUnit(folder, "visfvln1.ini", "Unit { TClass = TestUnit; } Flags { UnitFlags = 32768; }\n");
 	}
 
+	~Park() { manager->DestroyAllUnits(); }
+
 	TestUnit& Create(const char* type, const TVector3& position)
 	{
 		AUnit* unit = manager->CreateUnit(type, position, TVector3(1.0f, 0.0f, 0.0f));
