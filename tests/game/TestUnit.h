@@ -3,6 +3,7 @@
 #include "game/ASteerTraits.h"
 #include "game/AUnitProxy.h"
 
+class AAnimationSystem;
 class AUnitFactoryUnitType;
 
 // Stands in for the unit class, which isn't reimplemented yet: what jpog::GetUnit... in UnitLink.h return.
@@ -24,3 +25,10 @@ public:
 	bool m_bHasIdentifier = true;
 	unsigned int m_uiIdentifier = 0;
 };
+
+namespace jpog::test
+{
+
+inline AAnimationSystem* g_pAnimationSystem = nullptr; // what jpog::GetAnimationSystem returns
+
+} // namespace jpog::test

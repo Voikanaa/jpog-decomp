@@ -106,6 +106,17 @@ public:
 		}
 	}
 
+	// Moves the nodes of the other list to the end of this one.
+	void TakeAll(TNodeList& other)
+	{
+		while (other.Begin() != other.End())
+		{
+			T* node = other.Begin();
+			other.Remove(node);
+			InsertTail(node);
+		}
+	}
+
 	// The original does not check that the node is in this list.
 	void Remove(T* object)
 	{

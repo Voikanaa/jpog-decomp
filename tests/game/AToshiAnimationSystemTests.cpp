@@ -7,17 +7,13 @@
 #include "game/AModelRepos.h"
 #include "game/AOptions.h"
 #include "game/AToshiAnimationSystem.h"
-#include "game/TestGameKernel.h"
-#include "game/UnitFiles.h"
-#include "render/ModelFixtures.h"
+#include "game/AnimationFixture.h"
 #include "toshi/kernel/math/TMath.h"
 #include "toshi/kernel/math/TMatrix44.h"
 #include "toshi/kernel/math/TQuaternion.h"
 #include "toshi/render/TGFXFileObject.h"
 
 #include <doctest/doctest.h>
-#include <filesystem>
-#include <memory>
 #include <string>
 
 using Toshi::TCString;
@@ -33,48 +29,9 @@ void CheckNear(const TVector3& value, float x, float y, float z)
 	CHECK(value.z == doctest::Approx(z));
 }
 
-struct Fixture
+struct Fixture : jpog::test::AnimationFixture
 {
-	Fixture()
-	{
-		jpog::test::SkeletonOptions options;
-		options.boneNames[0] = "point01";
-		options.boneNames[1] = "D";
-		options.sequenceNames[0] = "idle_brth_lp";
-		options.sequenceNames[1] = "walk_lp";
-		const auto dino = jpog::test::MakeModel(jpog::test::MakeSkeleton(options));
-		std::filesystem::create_directories(folder.Get() / "Data/Models");
-		folder.Write("dino.tmd", dino);
-		folder.Write("dino_hi.tmd", dino);
-		folder.Write("hat.tmd", jpog::test::MakeModel(jpog::test::MakeSkeleton()));
-		folder.Write("Data/Models/struct.tkl", jpog::test::MakeLibrary());
-		jpog::test::SetGameFolder(folder.Get());
-		REQUIRE(renderer.CreateSystemResources());
-		system = new AToshiAnimationSystem();
-		REQUIRE(system->OnCreate());
-		REQUIRE(system->LoadKeyFrameLibrary(8));
-	}
-	~Fixture()
-	{
-		system->OnDestroy();
-		delete system;
-	}
-
-	AModelInstanceData* MakeObject(const char* name, bool cached)
-	{
-		AAnimatableObjectCreateData data;
-		data.SetModelName(name);
-		data.SetModelSize(2.0f);
-		data.SetWalkAnimSpeed(3.0f);
-		data.SetCached(cached);
-		data.SetFadeType(AFadeDist::TYPE_COUNT);
-		return system->InstantiateNewModel(data, nullptr);
-	}
-
-	jpog::test::TemporaryFolder folder{"jpog_animation_system_tests"};
-	TestGameKernel kernel;
-	jpog::test::ModelRenderer renderer;
-	AToshiAnimationSystem* system = nullptr;
+	Fixture() : AnimationFixture("jpog_animation_system_tests") {}
 };
 
 } // namespace

@@ -45,11 +45,6 @@ std::string Count(AModelRepos& repos)
 
 } // namespace
 
-TGFXFileInstanceObject* jpog::GetModelInstance(AAnimatableObject&)
-{
-	return nullptr;
-}
-
 TEST_CASE_FIXTURE(Fixture, "AModelRepos: loads each model once")
 {
 	AModelRepos repos;

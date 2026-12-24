@@ -9,6 +9,8 @@ set(game_sources
   AActionValues.h
   AAdvisorSystem.cpp
   AAdvisorSystem.h
+  AAnimatableObject.cpp
+  AAnimatableObject.h
   AAnimatableObjectCreateData.cpp
   AAnimatableObjectCreateData.h
   AAnimatableObjectType.cpp
@@ -110,6 +112,8 @@ set(game_sources
   APrimShapes.cpp
   APrimShapes.h
   AQualities.h
+  ARandomAnimations.cpp
+  ARandomAnimations.h
   AResearchEffect.cpp
   AResearchEffect.h
   ASaveData.cpp

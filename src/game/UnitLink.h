@@ -8,13 +8,11 @@
 namespace Toshi
 {
 class TClass;
-class TGFXFileInstanceObject;
-class TSkeleton;
-class TSkeletonInstance;
+class TResource;
 class TVector2;
 } // namespace Toshi
 
-class AAnimatableObject;
+class AAnimationSystem;
 class ASteerTraits;
 class AUnit;
 class AUnitFactoryUnitType;
@@ -42,14 +40,10 @@ AUnit* CreateUnit(const Toshi::TClass& unitClass);
 // Those of AUnitManager, without the ones about to go.
 void ForEachUnit(const std::function<void(AUnit&)>& function);
 
-// The same for AAnimatableObject: the skeleton of its model, and its current pose.
-struct AnimatedSkeleton
-{
-	Toshi::TSkeleton* skeleton;
-	Toshi::TSkeletonInstance* instance;
-};
-AnimatedSkeleton GetAnimatedSkeleton(AAnimatableObject& object);
-Toshi::TGFXFileInstanceObject* GetModelInstance(AAnimatableObject& object);
+// The root task's; null before it has one.
+AAnimationSystem* GetAnimationSystem();
+// The part of the park's scene for objects without a shadow.
+Toshi::TResource* GetSceneNode();
 
 // ASecurityCameraComponent::AlertBreakout: gives whether the camera saw the unit that broke out.
 bool AlertCameraOfBreakout(ASecurityCameraComponent& camera, const Toshi::TVector2& position,

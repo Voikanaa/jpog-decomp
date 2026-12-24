@@ -184,8 +184,8 @@ bool AToshiAnimationSystem::OnUpdate(float)
 {
 	for (AModelInstanceData* model = m_oCachedModels.Begin(); model != m_oCachedModels.End(); model = model->Next())
 	{
-		if ((model->m_uiFlags & (AModelInstanceData::FLAG_RENDERED | AModelInstanceData::FLAG_OWN_TRANSFORM)) ==
-		    AModelInstanceData::FLAG_RENDERED)
+		if ((model->m_uiFlags & (AModelInstanceData::FLAG_VISIBLE | AModelInstanceData::FLAG_OWN_TRANSFORM)) ==
+		    AModelInstanceData::FLAG_VISIBLE)
 			MoveToObject(*model);
 	}
 	for (AModelInstanceData* model = m_oModels.Begin(); model != m_oModels.End(); model = model->Next())
@@ -237,7 +237,7 @@ AModelInstanceData* AToshiAnimationSystem::InstantiateNewModel(AAnimatableObject
 	model->m_fWalkAnimSpeed = data.m_fWalkAnimSpeed;
 	model->m_fRunAnimSpeed = data.m_fRunAnimSpeed;
 	model->m_uiFlags =
-	    AModelInstanceData::FLAG_CACHED | AModelInstanceData::FLAG_RENDERED | AModelInstanceData::FLAG_NO_IDLE_LOCK;
+	    AModelInstanceData::FLAG_CACHED | AModelInstanceData::FLAG_VISIBLE | AModelInstanceData::FLAG_STATIONARY;
 	model->m_iSeekState = OBJECT_ANIM_LOOK;
 	model->m_fSeekSpeed = 1.0f;
 	model->m_iLastLockedPose = -1;
@@ -472,9 +472,9 @@ void AToshiAnimationSystem::SetFacingDirect(AModelInstanceData* model, const TVe
 void AToshiAnimationSystem::SetVisible(AModelInstanceData* model, bool isVisible, bool isUpdated)
 {
 	if (isVisible)
-		model->m_uiFlags |= AModelInstanceData::FLAG_VISIBLE;
+		model->m_uiFlags |= AModelInstanceData::FLAG_RENDER;
 	else
-		model->m_uiFlags &= ~AModelInstanceData::FLAG_VISIBLE;
+		model->m_uiFlags &= ~AModelInstanceData::FLAG_RENDER;
 	if (isUpdated)
 		UpdateInstance(model);
 	model->GetSequence()->SetVisible(isVisible);
@@ -570,11 +570,11 @@ void AToshiAnimationSystem::UpdateAttachments()
 	{
 		if (attachment->lastFrame == frame)
 			continue;
-		constexpr unsigned int SHOWN = AModelInstanceData::FLAG_VISIBLE | AModelInstanceData::FLAG_RENDERED;
+		constexpr unsigned int SHOWN = AModelInstanceData::FLAG_RENDER | AModelInstanceData::FLAG_VISIBLE;
 		AModelInstanceData& parent = *attachment->parent;
 		AModelInstanceData& child = *attachment->child;
 		const bool isShown =
-		    (parent.m_uiFlags & SHOWN) == SHOWN && (child.m_uiFlags & AModelInstanceData::FLAG_RENDERED) != 0;
+		    (parent.m_uiFlags & SHOWN) == SHOWN && (child.m_uiFlags & AModelInstanceData::FLAG_VISIBLE) != 0;
 		SetVisible(&child, isShown, false);
 		if (!isShown || (child.m_uiFlags & AModelInstanceData::FLAG_NOT_MOVED_BY_PARENT) != 0)
 			continue;
@@ -751,7 +751,7 @@ bool AToshiAnimationSystem::SetupLocators(AModelInstanceData* model)
 
 void AToshiAnimationSystem::UpdateInstance(AModelInstanceData* model)
 {
-	const bool isVisible = (model->m_uiFlags & AModelInstanceData::FLAG_VISIBLE) != 0;
+	const bool isVisible = (model->m_uiFlags & AModelInstanceData::FLAG_RENDER) != 0;
 	const bool hasInstance = (model->m_uiFlags & AModelInstanceData::FLAG_HAS_INSTANCE) != 0;
 	if (isVisible == hasInstance)
 		return;

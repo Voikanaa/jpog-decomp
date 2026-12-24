@@ -36,6 +36,7 @@ public:
 	Toshi::TClass& GetClass() const override;
 	Toshi::TManagedPtr<Toshi::TRenderInterface> GetRenderInterface();
 	AOptions* GetOptions();
+	AAnimationSystem* GetAnimationSystem() { return m_pAnimationSystem; }
 	AGUISystem* GetGUISystem();
 	ARootStateController* GetRootStateController() { return m_pRootStateController; }
 	Toshi::AMoviePlayer* GetMoviePlayer();

@@ -49,9 +49,13 @@ public:
 	enum : unsigned int // our names
 	{
 		FLAG_PLAYING = 2,
-		FLAG_ADDED = 4, // the model has it
-		FLAG_NOTIFY = 8,
+		FLAG_ADDED = 4,       // the model has it
+		FLAG_NOTIFY = 8,      // the object keeps a notification of the end
+		FLAG_STOPPING = 0x10, // ends after this round
 		FLAG_STOPPED = 0x20,
+		FLAG_NO_LINK = 0x40,                // nothing follows it by itself
+		FLAG_FREEZE_ATTACHED = 0x80,        // what is attached doesn't move any more after the end
+		FLAG_LINK_FREEZES_ATTACHED = 0x100, // the same for the linked animation
 		FLAG_LOCK_LAST_POSE = 0x200,
 	};
 

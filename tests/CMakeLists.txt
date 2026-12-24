@@ -6,6 +6,7 @@ add_executable(jpog_tests
   support/OriginalModule.h
   application/TApplicationTests.cpp
   game/AAccessorTests.cpp
+  game/AAnimatableObjectTests.cpp
   game/AAnimationDataTests.cpp
   game/AAnimationStateTests.cpp
   game/AAutosaveManagerTests.cpp
@@ -23,6 +24,7 @@ add_executable(jpog_tests
   game/AMaterialLibraryFilesTests.cpp
   game/AModelReposTests.cpp
   game/ANeuralNetTests.cpp
+  game/AnimationFixture.h
   game/AOptionsTests.cpp
   game/AParamTests.cpp
   game/AParserTests.cpp

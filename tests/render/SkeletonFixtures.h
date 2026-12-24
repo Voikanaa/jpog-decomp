@@ -10,6 +10,7 @@
 
 #include <cstdint>
 #include <cstring>
+#include <vector>
 
 namespace jpog::test
 {
@@ -33,6 +34,7 @@ struct SkeletonOptions
 	std::uint16_t uiKeys = 2;
 	const char* boneNames[3] = {"Root", "Neck", "Hat"};
 	const char* sequenceNames[2] = {"turn", "Nod"};
+	std::vector<const char*> moreSequences; // like "turn"
 };
 
 // Three bones in a row along x, one apart, of which the last is manual. "turn" loops and moves and turns
@@ -40,10 +42,11 @@ struct SkeletonOptions
 inline Bytes MakeSkeleton(const SkeletonOptions& options = {})
 {
 	constexpr std::uint32_t kSequences = 0x40 + 3 * 0xB0;
+	const auto sequenceCount = static_cast<std::uint32_t>(2 + options.moreSequences.size());
 	Bytes bytes;
 	Append(bytes, std::int32_t{0});
-	for (const std::int16_t value :
-	     {std::int16_t{3}, options.iManualBones, std::int16_t{2}, std::int16_t{2}, std::int16_t{0}, std::int16_t{0}})
+	for (const std::int16_t value : {std::int16_t{3}, options.iManualBones, static_cast<std::int16_t>(sequenceCount),
+	                                 static_cast<std::int16_t>(sequenceCount), std::int16_t{0}, std::int16_t{0}})
 		Append(bytes, value);
 	for (int i = 0; i < 10; ++i)
 		Append(bytes, std::uint32_t{0});
@@ -67,13 +70,14 @@ inline Bytes MakeSkeleton(const SkeletonOptions& options = {})
 
 	constexpr std::uint32_t kKeysSize = 4 + 2 * 8;
 	constexpr std::uint32_t kSequenceSize = 0x20 + 3 * 4 + 3 * kKeysSize;
-	constexpr std::uint32_t kFirst = kSequences + 2 * 4;
-	Append(bytes, kBase + kFirst);
-	Append(bytes, kBase + kFirst + kSequenceSize);
-	for (std::uint32_t i = 0; i < 2; ++i)
+	const std::uint32_t first = kSequences + sequenceCount * 4;
+	for (std::uint32_t i = 0; i < sequenceCount; ++i)
+		Append(bytes, kBase + first + i * kSequenceSize);
+	for (std::uint32_t index = 0; index < sequenceCount; ++index)
 	{
-		const std::uint32_t start = kFirst + i * kSequenceSize;
-		AppendName(bytes, options.sequenceNames[i]);
+		const std::uint32_t start = first + index * kSequenceSize;
+		const std::uint32_t i = index == 1 ? 1 : 0;
+		AppendName(bytes, index < 2 ? options.sequenceNames[index] : options.moreSequences[index - 2]);
 		Append(bytes, i); // overlay
 		Append(bytes, i); // once
 		Append(bytes, std::uint32_t{3});
@@ -87,10 +91,10 @@ inline Bytes MakeSkeleton(const SkeletonOptions& options = {})
 			Append(bytes, options.uiKeys);
 			for (std::uint16_t key = 0; key < 2; ++key)
 			{
-				const auto index = static_cast<std::uint16_t>(animated ? key * options.uiKeyIndex : 0);
+				const auto keyIndex = static_cast<std::uint16_t>(animated ? key * options.uiKeyIndex : 0);
 				Append(bytes, static_cast<float>(key) * 2.0f);
-				Append(bytes, index);
-				Append(bytes, index);
+				Append(bytes, keyIndex);
+				Append(bytes, keyIndex);
 			}
 		}
 	}

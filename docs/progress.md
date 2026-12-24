@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 2138 | 15.6% |
-| **Total** | **20452** | **38** | **8487** | **41.6%** |
+| SimJP | 13680 | 12 | 2299 | 16.8% |
+| **Total** | **20452** | **38** | **8648** | **42.4%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,9 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: the animations of the units (#116): `AToshiAnimationSystem` animates, moves and attaches the models, now also
+  in `jpog.exe`, and `AAnimatableObject` chooses what they play: starts, loops and ends, walking, running, turning and
+  looking at something. `ARandomAnimations` adds some from time to time. 42.4% of all functions.
 - 2026-12-24: animations and models (#116): the names and states of animations and what happens during them
   (`AAnimationState`, `AAnimatableObjectType`, `ANamedAnimation`, `AAnimBreakpoint`), places on a model to attach things to
   (`ALocator`), which units share a model's instance (`AModelRepos`), texts with money, distances, times and tags
