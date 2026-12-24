@@ -6,7 +6,7 @@
 namespace Toshi
 {
 
-TDebugText::TDebugText() : m_aUnknown4()
+TDebugText::TDebugText() : m_pRenderer(nullptr), m_uiBufferSize(0), m_pBufferEnd(nullptr)
 {
 }
 

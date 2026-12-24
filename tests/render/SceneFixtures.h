@@ -31,14 +31,13 @@ class DisplayDevice : public Toshi::TRenderAdapter::Mode::Device, public Toshi::
 {
 public:
 	Mode* GetMode() const override { return const_cast<DisplayDevice*>(this); }
-	int Unknown2() const override { return 0; }
 	const char* GetTypeString() const override { return "HAL"; }
 	bool IsSoftware() const override { return false; }
 	bool CanRenderWindowed() const override { return true; }
 	bool SupportsHardwareTransfomations() const override { return true; }
 	bool IsDepthStencilFormatSupported(DEPTHSTENCILFORMAT) const override { return true; }
 
-	void* Unknown1() const override { return nullptr; }
+	Toshi::TRenderAdapter* GetAdapter() const override { return nullptr; }
 	int GetIndex() const override { return 0; }
 	unsigned int GetWidth() const override { return 1024; }
 	unsigned int GetHeight() const override { return 768; }

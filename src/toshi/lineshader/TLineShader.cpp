@@ -3,7 +3,6 @@
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/render/DefineClass.h"
 #include "toshi/render/TRenderInterface.h"
-#include "toshi/renderd3d/TRenderD3DInterface.h"
 
 #include <cstdint>
 
@@ -146,7 +145,8 @@ void TLineShaderHAL::RenderLine(TVector3& from, TVector3& to, unsigned int fromC
 
 TRenderD3DInterface* TLineShaderHAL::GetRenderer() const
 {
-	return static_cast<TRenderD3DInterface*>(TShader::GetRenderer());
+	// A static_cast would need the header of the Direct3D renderer, which only builds on Windows.
+	return reinterpret_cast<TRenderD3DInterface*>(TShader::GetRenderer());
 }
 
 } // namespace Toshi

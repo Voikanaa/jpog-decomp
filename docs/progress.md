@@ -13,7 +13,7 @@ an x86 build); do not edit it by hand.
 | TInputInterface | 93 | 0 | 93 | 100.0% |
 | TInputDXInterface | 96 | 0 | 96 | 100.0% |
 | TRenderInterface | 1048 | 1 | 1047 | 100.0% |
-| TRenderD3DInterface | 310 | 0 | 208 | 67.1% |
+| TRenderD3DInterface | 310 | 0 | 310 | 100.0% |
 | TTerrainInterface | 203 | 0 | 0 | 0.0% |
 | PPropertyParser | 245 | 0 | 245 | 100.0% |
 | TGuiInterface | 1157 | 1 | 0 | 0.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 0 | 0.0% |
 | TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **3367** | **16.5%** |
+| **Total** | **20452** | **38** | **3469** | **17.0%** |
 <!-- coverage:end -->
 
 ## Verification

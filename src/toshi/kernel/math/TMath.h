@@ -5,10 +5,12 @@
 #include <cmath>
 #include <cstdint>
 
-// <math.h> on glibc and macOS defines MAXFLOAT (XSI), which is also the name of an original export.
-#ifdef MAXFLOAT
+// <math.h> on glibc and macOS defines MAXFLOAT (XSI), and windows.h the others. They are also names of original
+// exports.
 #undef MAXFLOAT
-#endif
+#undef MAXINT
+#undef MAXUINT
+#undef MININT
 
 namespace Toshi
 {
