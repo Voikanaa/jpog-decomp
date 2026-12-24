@@ -39,6 +39,10 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: the first of `SimJP.exe`'s classes that need no unfinished class (#116): models and their instances,
+  animation sets, attached transforms, timers, the text parser, accessors, versions, and the tables about drives, events,
+  traits, actions, experience modifiers and visitors' temptations. Expected values come from the disassembly. Fixed on
+  the way: values the original leaves unset, and names of textures too short for the extension it looks for.
 - 2026-12-24: the first complete, portable game code of `SimJP.exe` (#51), which counts as progress from now on: the
   collision primitives (sphere, box, capsule, composite and plug-in, tested against each other and against rays) and
   `AGeom`, which gives them a place and a name. SimJP.exe can't run in tests, so the expected values are worked out by hand
