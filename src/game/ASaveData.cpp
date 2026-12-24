@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdlib>
+#include <initializer_list>
 #include <vector>
 
 using Toshi::TClass;
@@ -61,6 +62,8 @@ namespace
 constexpr unsigned int READ = 1;
 constexpr unsigned int CREATE = 10;
 constexpr unsigned int CREATE_SUB_FILE = 12;
+
+int s_iNumObjects = 0; // of ASaveData
 
 TPCString Pooled(const char* text)
 {
@@ -225,6 +228,19 @@ struct SaveDataHelpers
 		ASaveData::sm_bInitialisedStatics = true;
 	}
 
+	// When the last save object goes: the kernel deletes its strings when it ends, even those still in use.
+	static void ReleaseNames()
+	{
+		for (TPCString* name :
+		     {&ASaveData::sm_psHeaderBlockName, &ASaveData::sm_psClassBlockName, &ASaveData::sm_psDataBlockName,
+		      &ASaveData::sm_psOurHeader, &ASaveData::sm_psOurVersion, &ASaveData::sm_psName, &ASaveData::sm_psVersion,
+		      &ASaveData::sm_psPlayerMoney, &ASaveData::sm_psGameYear, &ASaveData::sm_psGameMonth,
+		      &ASaveData::sm_psParkRating, &ASaveData::sm_psSaveName, &ASaveData::sm_psLocalTime1,
+		      &ASaveData::sm_psLocalTime2, &ASaveData::sm_psFreePlay, &ASaveData::sm_psNumBinarySubFiles})
+			*name = TPCString();
+		ASaveData::sm_bInitialisedStatics = false;
+	}
+
 	static void Advance(ASaveData& data)
 	{
 		if (data.m_oNext.Get() != nullptr)
@@ -265,11 +281,14 @@ ASaveData::ASaveData(bool text)
       m_iSaveSize(0), m_iUnknownA4(0), m_iUnknownA8(0), m_iUnknownAC(0), m_bUnknownB0(false),
       m_eLastError(SAVEDATA_ERROR_NONE)
 {
+	++s_iNumObjects;
 }
 
 ASaveData::~ASaveData()
 {
 	Destroy();
+	if (--s_iNumObjects == 0)
+		SaveDataHelpers::ReleaseNames();
 }
 
 bool ASaveData::Open(const TCString& directory, const TCString& fileName, const TWString& displayName)
