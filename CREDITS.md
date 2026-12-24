@@ -26,7 +26,7 @@ combined with our GPL-3.0-or-later. Third-party libraries that we vendor are cre
 | [OpenBarnyard](https://github.com/InfiniteC0re/OpenBarnyard) | InfiniteC0re | Custom, non-commercial | Decompilation of *Barnyard* (2006) and Toshi 2.0, the engine's later evolution. |
 | [OpenToshi](https://github.com/AdventureT/OpenToshi) | AdventureT | Custom, non-commercial | Decompilation of Toshi and *de Blob*. |
 | [TrbMultiTool](https://github.com/AdventureT/TrbMultiTool), [TrbModelConverter](https://github.com/AdventureT/TrbModelConverter), [ToshiLevelEditor](https://github.com/AdventureT/ToshiLevelEditor) | AdventureT | MIT / none / none | TRB/TTL containers of later Toshi games. JPOG predates them, so they are background only. |
-| [JPOG-Modernize](https://github.com/Newbie1337x/JPOG-Modernize) | Newbie1337x | None | `.asi` fixes (input, widescreen, texture replacement), a D3D8→D3D11 experiment and RE notes. |
+| JPOG-Modernize (no longer public) | Newbie1337x | None | `.asi` fixes (input, widescreen, texture replacement), a D3D8→D3D11 experiment and RE notes. |
 
 ## File-format research
 

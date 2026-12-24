@@ -17,20 +17,23 @@ template <typename T> struct TComparator
 	}
 };
 
+// A key and its value in a TMap. The comparator is part of the name only.
+template <typename Key, typename Value, typename Comparator> class TMap_TPair
+{
+public:
+	TMap_TPair() : first(), second() {}
+	~TMap_TPair() {} // user-declared, so arrays of pairs carry a count cookie like the original's
+
+	Key first;
+	Value second;
+};
+
 // Sorted array map with duplicate keys (TKernelInterface.dll; the original defines it inline).
 // Lookups are binary searches; Insert places a pair after any equal keys.
 template <typename Key, typename Value, typename Comparator> class TMap
 {
 public:
-	class TPair
-	{
-	public:
-		TPair() : first(), second() {}
-		~TPair() {} // user-declared, so arrays of pairs carry a count cookie like the original's
-
-		Key first;
-		Value second;
-	};
+	using TPair = TMap_TPair<Key, Value, Comparator>;
 
 	explicit TMap(int growSize, int capacity = 0) : m_oPairs(growSize, capacity) {}
 	TMap(const TMap& other) : m_oPairs(other.m_oPairs.growSize) { m_oPairs.CopyFrom(other.m_oPairs); }

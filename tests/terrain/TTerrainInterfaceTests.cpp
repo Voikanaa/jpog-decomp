@@ -67,7 +67,7 @@ template <typename M> M Theirs(const char* name)
 
 template <typename T> T* TheirData(const char* name)
 {
-	T* data = static_cast<T*>(OriginalModule::TerrainInterface().Find(name));
+	T* data = static_cast<T*>(OriginalModule::TTerrainInterface().Find(name));
 	REQUIRE_MESSAGE(data != nullptr, "export not found: " << doctest::String(name));
 	return data;
 }
@@ -515,7 +515,7 @@ TEST_SUITE("TTerrainInterface differential" * doctest::skip(TerrainInterfaceMiss
 				CHECK(std::memcmp(theirBuffer->m_afHeights, ourBuffer->m_afHeights, sizeof(ourBuffer->m_afHeights)) ==
 				      0);
 				// The original's buffer came from its allocator.
-				Toshi::TNodeList<THeightFieldBuffer>::Remove(*theirBuffer);
+				theirBuffer->List()->Remove(theirBuffer);
 				originalFree(theirBuffer);
 			}
 		}

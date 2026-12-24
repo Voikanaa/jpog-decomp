@@ -55,6 +55,9 @@ void Read(T* values, const char* const* names, int count, const PProperties* gro
 
 } // namespace
 
+AConstants::AConstants() = default;
+AConstants::~AConstants() = default;
+
 void TSTDCALL AConstants::Initialise()
 {
 	PPropertyReader reader;

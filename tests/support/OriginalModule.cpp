@@ -49,10 +49,101 @@ OriginalModule& OriginalModule::PPropertyParser()
 	return s_module;
 }
 
-OriginalModule& OriginalModule::TerrainInterface()
+OriginalModule& OriginalModule::TApplication()
 {
-	Kernel(); // its dependencies (TRenderInterface.dll is found next to it)
+	Kernel(); // its dependency, loaded from the same directory first
+	static OriginalModule s_module("TApplication.dll");
+	return s_module;
+}
+
+OriginalModule& OriginalModule::PGUIRenderer()
+{
+	TRenderInterface(); // its dependencies, loaded from the same directory first
+	TGuiInterface();
+	static OriginalModule s_module("PGUIRenderer.dll");
+	return s_module;
+}
+
+OriginalModule& OriginalModule::TGuiInterface()
+{
+	PPropertyParser(); // its dependencies, loaded from the same directory first
+	TInputInterface();
+	static OriginalModule s_module("TGuiInterface.dll");
+	return s_module;
+}
+
+OriginalModule& OriginalModule::TInputDXInterface()
+{
+	TInputInterface(); // its dependency, loaded from the same directory first
+	static OriginalModule s_module("TInputDXInterface.dll");
+	return s_module;
+}
+
+OriginalModule& OriginalModule::TInputInterface()
+{
+	Kernel(); // its dependency, loaded from the same directory first
+	static OriginalModule s_module("TInputInterface.dll");
+	return s_module;
+}
+
+OriginalModule& OriginalModule::TRenderInterface()
+{
+	Kernel(); // its dependency, loaded from the same directory first
+	static OriginalModule s_module("TRenderInterface.dll");
+	return s_module;
+}
+
+OriginalModule& OriginalModule::TLineShaderD3D()
+{
+	TRenderInterface(); // its dependency, which is in another directory
+	static OriginalModule s_module("Shaders/D3D/TLineShaderD3D.dll");
+	return s_module;
+}
+
+OriginalModule& OriginalModule::TSysShaderD3D()
+{
+	TRenderD3DInterface(); // its dependency, which is in another directory
+	static OriginalModule s_module("Shaders/D3D/TSysShaderD3D.dll");
+	return s_module;
+}
+
+OriginalModule& OriginalModule::TSkinShaderD3D()
+{
+	TRenderD3DInterface(); // its dependency, which is in another directory
+	// It makes a TSun when it is loaded, for which the renderer works out an angle that it keeps.
+	const GamePrecisionScope precision;
+	static OriginalModule s_module("Shaders/D3D/TSkinShaderD3D.dll");
+	return s_module;
+}
+
+OriginalModule& OriginalModule::TSpriteShaderD3D()
+{
+	TRenderD3DInterface(); // its dependency, which is in another directory
+	static OriginalModule s_module("Shaders/D3D/TSpriteShaderD3D.dll");
+	return s_module;
+}
+
+OriginalModule& OriginalModule::TTerrainInterface()
+{
+	TRenderInterface(); // its dependency, loaded from the same directory first
 	static OriginalModule s_module("TTerrainInterface.dll");
+	return s_module;
+}
+
+OriginalModule& OriginalModule::TTerrainShaderD3D()
+{
+	TRenderD3DInterface(); // its dependencies, which are in another directory
+	TTerrainInterface();
+	const GamePrecisionScope precision; // like the skin shader's
+	static OriginalModule s_module("Shaders/D3D/TTerrainShaderD3D.dll");
+	return s_module;
+}
+
+OriginalModule& OriginalModule::TRenderD3DInterface()
+{
+	TRenderInterface(); // its dependencies, loaded from the same directory first
+	TInputDXInterface();
+	static OriginalModule s_module("TRenderD3DInterface.dll");
 	return s_module;
 }
 

@@ -4,6 +4,7 @@
 #include "terrain/TerrainTestSupport.h"
 #include "toshi/kernel/file/TFile.h"
 #include "toshi/terrain/THeightField.h"
+#include "toshi/terrain/Truncation.h"
 
 #include <algorithm>
 #include <cmath>
@@ -81,6 +82,30 @@ TEST_SUITE("THeightField")
 		CHECK(field.LockBuffer(0, 1) == buffer);                                            // reused from the free list
 		field.UnlockBuffer(buffer);
 	}
+
+	// The same on every processor: a plain conversion would give other results on ARM.
+	TEST_CASE("numbers that no integer can hold are truncated like on x86")
+	{
+		constexpr float INFINITE = std::numeric_limits<float>::infinity();
+		constexpr float NOT_A_NUMBER = std::numeric_limits<float>::quiet_NaN();
+		CHECK(jpog::TruncateLow32(3.9f) == 3);
+		CHECK(jpog::TruncateLow32(-3.9f) == 0xFFFFFFFDu);
+		CHECK(jpog::TruncateLow32(4294967296.0f + 512.0f) == 512); // the low half
+		for (const float value : {1e20f, -1e20f, INFINITE, -INFINITE, NOT_A_NUMBER})
+			CHECK(jpog::TruncateLow32(value) == 0);
+		CHECK(jpog::TruncateThroughDouble(3.9f) == 3);
+		CHECK(jpog::TruncateThroughDouble(-3.9f) == -3);
+		CHECK(jpog::TruncateThroughDouble(0.9f) == 0);
+
+		BufferFile in(RandomField(3, 2, 12));
+		THeightField field;
+		REQUIRE(field.Deserialise(&in));
+		for (const float value : {1e20f, INFINITE, NOT_A_NUMBER})
+		{
+			CHECK(std::isfinite(field.GetHeight(value, 1.0f)) == std::isfinite(value));
+			field.GetRawOffset(value, value);
+		}
+	}
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -99,7 +124,7 @@ public:
 	OriginalField() { OriginalTerrain<Method<void>>("??0THeightField@Toshi@@QAE@XZ")(m_memory); }
 	~OriginalField()
 	{
-		OriginalModule::TerrainInterface().Get<Method<void>>("??1THeightField@Toshi@@UAE@XZ")(m_memory);
+		OriginalModule::TTerrainInterface().Get<Method<void>>("??1THeightField@Toshi@@UAE@XZ")(m_memory);
 	}
 	void* Self() { return m_memory; }
 	const uint8_t* Elements() const { return *reinterpret_cast<uint8_t* const*>(m_memory + 4); }
@@ -299,6 +324,29 @@ TEST_SUITE("THeightField differential" * doctest::skip(TerrainInterfaceMissing()
 		}
 	}
 
+	TEST_CASE("heights at places that are no numbers or far away match the original")
+	{
+		const std::vector<uint8_t> stream = RandomField(3, 2, 77);
+		OriginalField original;
+		THeightField ours;
+		BufferFile a(stream), b(stream);
+		REQUIRE(Fn().deserialise(original.Self(), &a));
+		REQUIRE(ours.Deserialise(&b));
+		const float inf = std::numeric_limits<float>::infinity();
+		const float places[] = {5.25f, -7.5f, 3e9f,   -3e9f, 1e10f, 1e18f,
+		                        1e19f, 1e20f, -1e20f, inf,   -inf,  std::nanf("")};
+		GamePrecisionScope precision;
+		for (const float x : places)
+		{
+			for (const float z : places)
+			{
+				INFO(x, ", ", z);
+				CHECK(Same(Fn().heightBetween(original.Self(), x, z), ours.GetHeight(x, z)));
+				CHECK(Fn().rawBetween(original.Self(), x, z) == ours.GetRawOffset(x, z));
+			}
+		}
+	}
+
 	TEST_CASE("locking and editing sections matches the original")
 	{
 		const std::vector<uint8_t> stream = RandomField(3, 3, 0xF1E1D);
@@ -342,6 +390,20 @@ TEST_SUITE("THeightField differential" * doctest::skip(TerrainInterfaceMissing()
 			previousOriginal = originalBuffer;
 			previousOurs = ourBuffer;
 			REQUIRE(SerialiseOriginal(original) == SerialiseOurs(ours));
+		}
+
+		// Heights whose mean no integer can hold.
+		const float inf = std::numeric_limits<float>::infinity();
+		for (const float value : {1e9f, 3e9f, -3e9f, 1e20f, -1e20f, 1e38f, inf, -inf, std::nanf("")})
+		{
+			INFO(value);
+			auto* originalBuffer = static_cast<uint8_t*>(Fn().lock(original.Self(), 1, 1));
+			THeightFieldBuffer* ourBuffer = ours.LockBuffer(1, 1);
+			reinterpret_cast<float*>(originalBuffer + 0x14)[7] = value;
+			ourBuffer->m_afHeights[7] = value;
+			Fn().unlock(original.Self(), originalBuffer);
+			ours.UnlockBuffer(ourBuffer);
+			CHECK(SerialiseOriginal(original) == SerialiseOurs(ours));
 		}
 
 		// Locked buffers left behind are freed by the destructors.

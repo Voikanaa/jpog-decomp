@@ -3,6 +3,7 @@
 #include "toshi/kernel/file/TFile.h"
 #include "toshi/kernel/math/TMath.h"
 #include "toshi/kernel/memory/TMemory.h"
+#include "toshi/terrain/Truncation.h"
 
 #include <cstdint>
 #include <initializer_list>
@@ -20,7 +21,7 @@ constexpr float kOffsetsPerUnit = 8.0f; // 1 / s_fSectionHRangeOn128
 // mode set to chop) and keeps the low 32, so negative coordinates wrap to large cells.
 unsigned int CellOf(float coordinate)
 {
-	return static_cast<unsigned int>(static_cast<int64_t>(coordinate));
+	return jpog::TruncateLow32(coordinate);
 }
 
 // The coordinate's position inside its cell. The original converts the cell back exactly (fild)
@@ -98,7 +99,7 @@ THeightField::~THeightField()
 		while (!list->IsEmpty())
 		{
 			THeightFieldBuffer* buffer = list->Begin();
-			TNodeList<THeightFieldBuffer>::Remove(*buffer);
+			list->Remove(buffer);
 			tfree(buffer);
 		}
 	}
@@ -330,7 +331,7 @@ THeightFieldBuffer* THeightField::LockBuffer(unsigned int sectionX, unsigned int
 	if (!m_oFreeBuffers.IsEmpty())
 	{
 		buffer = m_oFreeBuffers.Begin();
-		TNodeList<THeightFieldBuffer>::Remove(*buffer);
+		m_oFreeBuffers.Remove(buffer);
 	}
 	else
 	{
@@ -349,13 +350,13 @@ THeightFieldBuffer* THeightField::LockBuffer(unsigned int sectionX, unsigned int
 		for (unsigned int x = 0; x < kSectionSize; x++)
 			buffer->m_afHeights[z * kSectionSize + x] = row[x].GetHeight(base);
 	}
-	m_oLockedBuffers.InsertTail(*buffer);
+	m_oLockedBuffers.InsertTail(buffer);
 	return buffer;
 }
 
 void THeightField::UnlockBuffer(THeightFieldBuffer* buffer)
 {
-	TNodeList<THeightFieldBuffer>::Remove(*buffer);
+	buffer->List()->Remove(buffer);
 
 	// The new base: the mean height, truncated to a whole number of offsets.
 	float sum = 0.0f;
@@ -363,7 +364,7 @@ void THeightField::UnlockBuffer(THeightFieldBuffer* buffer)
 		sum += height;
 	const float mean = sum * (1.0f / (kSectionSize * kSectionSize)) * kOffsetsPerUnit;
 	THeightFieldSection& section = m_pSections[buffer->m_uiSectionX + buffer->m_uiSectionZ * m_uiSectionsX];
-	section.m_fBaseHeight = static_cast<float>(static_cast<int>(mean)) * s_fSectionHRangeOn128;
+	section.m_fBaseHeight = static_cast<float>(jpog::TruncateThroughDouble(mean)) * s_fSectionHRangeOn128;
 
 	THeightFieldElement* row = m_pElements + (buffer->m_uiSectionX + buffer->m_uiSectionZ * m_uiSizeX) * kSectionSize;
 	for (unsigned int z = 0; z < kSectionSize; z++, row += m_uiSizeX)
@@ -371,7 +372,7 @@ void THeightField::UnlockBuffer(THeightFieldBuffer* buffer)
 		for (unsigned int x = 0; x < kSectionSize; x++)
 			row[x].SetHeight(section.m_fBaseHeight, buffer->m_afHeights[z * kSectionSize + x]);
 	}
-	m_oFreeBuffers.InsertHead(*buffer);
+	m_oFreeBuffers.InsertHead(buffer);
 }
 
 TObject* TSTDCALL THeightField::CreateObject()

@@ -32,14 +32,14 @@ A pattern documents the layout; the C++ parser stays the reference and reads fie
 | Ext | Files | Purpose | Header / container | Seen in | Status | Sources | Issue |
 |---|---|---|---|---|---|---|---|
 | `.tmd` | 360 | Model: scene graph, meshes, LODs, animation | Magic `TMDL`; u32 0; u32 size = file − 12; 8-byte category (`Struct`, `Misc`, `Flora`, `Vehicle`, `People`, dinosaur groups) | SimJP | external | Andres James, equinox-, HENDRIX-ZT2 | #15 |
-| `.tml` | 195 | Material library: named textures | Magic `TML1`; u32 0; u32 count; per-texture format code | SimJP | external | Andres James, HENDRIX-ZT2, JPOG-Modernize | #15 |
-| `.tkl` | 12 | Skeletal animation library ("dig site" shared by several dinosaurs) | Magic `TPKL`; u32 0; u32 size = file − 12; name | SimJP | partial | equinox-, HENDRIX-ZT2 | #15 |
+| `.tml` | 195 | Material library: textures and named materials | Magic `TML1`; u32 0; u32 number of textures | SimJP, TRenderInterface | verified | Andres James, HENDRIX-ZT2, JPOG-Modernize | #15 |
+| `.tkl` | 12 | Keyframe library: the keys of skeletal animations, shared by several models | Magic `TPKL`; u32 0; u32 size = file − 12 | SimJP, TRenderInterface | verified | equinox-, HENDRIX-ZT2 | #15 |
 | `.fsm` | 129 | Behaviour state machines (text, `machine Name …`) | Text | Units, SimJP | partial | Jurassic Mainframe | #16 |
 | `.inx` | 94 | Unit instance definitions (text, `Building{ … }`) | Text | SimJP | partial | — | #16 |
 | `.nwt` | 28 | Neural-net weights for dinosaur AI (text, `[NeuralNet]`) | INI-style text | SimJP | partial | Jurassic Mainframe | #16 |
 | `.ini` | 188 | Game, GUI and unit settings | INI text ([PPropertyParser](../../src/ppropertyparser/)) | SimJP, TRenderD3D | ours | — | #25 |
 | `.mis` | 21 | Mission scripts: `mission`, `.info`, `.systemactive`, `state … action/transition` | Text, `/* */` and `;` comments | SimJP | partial | Jurassic Mods | #38 |
-| `.sav` | 19 | Island/save header (`[Header]`, `Name=`…) | INI-style text | SimJP | partial | — | #17 |
+| `.sav` | 19 | Island/save header (`[Header]`, `Name=`…) | INI-style text | SimJP | ours (`src/game/ASaveData`) | — | #17 |
 | `.s00` | 19 | Island/save main data (~1 MB) | Binary | SimJP | partial | equinox- (reader) | #17 |
 | `.s01`, `.s02` | 19 each | Island/save extra layers (small, run-length-like) | Binary | SimJP | unknown | — | #17 |
 | `.ppm` | 55 | Images from Blue Tongue's Photoshop plugin | `P7` + comment + `w h` + `255`, then raw pixels; *not* standard PAM | SimJPTerrain, TRenderD3D, SimJP | external | HENDRIX-ZT2 (convert-ppm) | #38 |
@@ -54,13 +54,63 @@ A pattern documents the layout; the C++ parser stays the reference and reads fie
 | `.wav`, `.ogg` | 898 / 30 | Sound effects, music | RIFF WAVE, Ogg Vorbis (FMOD 3) | SimJP | standard | — | — |
 | `.bik` | 3 | Videos | Bink 1 (RAD) | SimJP | standard | — | — |
 
-## Notes from external sources (unverified)
+## Verified formats
 
-**`.tml`** (Andres James, 2003): after the header come per-texture records. Each has an ID
-(stored in reverse order), a data size, a format code, width and height, then the pixel data.
-Format codes: 0 = RGBA 8888, 2 = RGBA 5551, 6 = embedded DDS file (DXT3/DXT5), 7 = RGBA 4444.
-`*16.tml` files only use 2 and 7. A trailing table maps fixed 32-character names to lists of
-texture IDs. Our sample `bkg_5star.tml` starts `TML1`, 0, 6: the count matches the layout.
+Read with the original's loading code and checked on every file of the game. Little-endian.
+
+**`.tkl`** (`TKeyframeLibrary.cpp`): 12-byte header, char[16] name (undefined after the terminating
+zero), then u32 counts of the translation, rotation and scale keys, their sizes (12, 16, 4) and the
+size of all keys. The keys follow: translations (3 floats), rotations (quaternions), scales (1 float).
+
+**`.tml`** (`TMaterialLibrary.cpp`): after the header, for each texture a 0x1C-byte record (u32 index,
+u32 data size, u16 flags, u16 and u32 unknown, u16 format, u16 width, u16 height, the rest unknown) and
+its data. Then u32 number of materials, their names (char[32], sorted without case), and for each
+material u32 unknown, u16 flags, u16 number of textures and the u32 texture indices.
+- Texture formats (meanings after Andres James, 2003): 0 = RGBA 8888, 2 = RGBA 5551, 6 = a DDS file
+  (DXT), 7 = RGBA 4444. Format 9 occurs only in `gui_Japanese.tml`; the engine doesn't support it
+  and can't load that file.
+- Material flags: 4, 8 and 0x10 select blend mode 1, 4 or 3; the top 4 bits are the kind (0 skin with up
+  to 4 textures, 4 sprite with 1).
+- `gui_FrontEnd.tml` and `gui_FrontEnd16.tml` have no textures and end after the header.
+
+**`.tmd`: header and skeleton** (read by our `TModel` in `src/toshi/render/`; 358 of the 360 files behave in
+it as in the original, bit for bit; the meshes that follow are not covered yet):
+- 0x00: `TMDL`, u32 0, u32 size of the rest.
+- 0x0C: char[16] keyframe library (`Struct`, `Dc`, ...; the `.tkl` with that name), u32 skeleton size,
+  u32 base address, then six i32: the number of translation, rotation and scale keys the model uses of the
+  library, and the first of each.
+- 0x3C: the skeleton, a memory image whose pointers are relative to the base address: i32 size, i16 bones,
+  manual bones, sequences, most animations at a time and instances (0); at +0x38 the pointers to the bones and to
+  an array of pointers to the sequences.
+- Bone (0xB0 bytes): quaternion, transform and its inverse, name (length byte and 15 characters), i16
+  parent (-1: root), u16 flags (1: manual), translation.
+- Sequence: name, u16 flags (1: overlay), u32 loop mode (0: loops), u32 bones used, float length in
+  seconds, and a pointer for each bone to: u16 flags (1: moves as well as turns, 2: left alone by an overlay),
+  u16 key count, and the keys (float time, u16 translation key, u16 rotation key).
+- `HuntPlat.tmd` and `STurret.tmd` have another, probably older layout with a list of bone numbers in between.
+  Neither the original nor ours reads it.
+
+**Import files of the model exporter** (read by our `TDImp` in `src/toshi/render/`; 400 random files are read like
+by the original). None come with the game, and the extension isn't known. All blocks start with a 5-byte name:
+- `MSE2`: 3 floats centre, float radius, 2 x u32 number of meshes (they are added up). `MSET` has no centre.
+- For each mesh a 5-byte name (`PRMS`? it isn't checked) and a u32 number of LODs (up to 20), and for each LOD
+  a `MATL`, a `SMSH` or `SMPX`, and its sub meshes.
+- `MATL`: u32 0x80000001 and a `char[32]` library material; or 0x80000000, 5 x u32 (image format, width, height,
+  colour format, number of colours) and both arrays; or width, u32 height and 16-bit pixels.
+- `SMSH`/`SMPX`: 5 x u32 (type, number of sub meshes, two unknown, number of bones) and the names of the bones.
+- `IAUX`: u32 number of indices, u32 number of vertices, 4 x u32 bones, the u16 indices, and the vertices
+  (0x30 bytes: 3 floats position, 3 normal, 2 UV, 4 weights). `IAPX` has any number of bones, counted
+  by another u32, and adds the numbers of its four bones to every vertex (4 bytes).
+- `SKEL`: u32 number of bones, then for each `BONE`: u32 type (0 bone, 1 node, 2 root), its name and its
+  parent's, quaternion, 3 floats translation. Names have 15 bytes.
+- `SSET`: u32 number of sequences. `ASE2`: name, u16 flags (1 = plays once), u32 number of bones, float length.
+  `ASE1` has no flags, `ASEQ` no length either.
+- For each bone `SKE2`: name, u32 number of keys, u8 locked, 3 x s16 translation, then `PKEY` or `PQKE` and
+  the keys: u16 time (1/32768 of the length), 4 x s16 rotation (1/16384) and, only in `PKEY`, 3 x s16
+  translation (1/256). `SKE1` instead has a block for each key (`KEY1`, `QKEY`), and so has `SKEY` (`KEYF`:
+  float time, quaternion, 3 floats), without a translation of its own.
+
+## Notes from external sources (unverified)
 
 **`.tmd`** (Andres James; equinox-): a 0x40-byte header is followed by a scene-graph block of
 0xB0-byte nodes (rotation quaternion, transform and inverse transform, short name, parent index,

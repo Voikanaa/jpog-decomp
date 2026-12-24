@@ -9,6 +9,20 @@
 #define TSTDCALL
 #endif
 
+// Some functions of the original return a "const" value. That means nothing, but it is part of their mangled names.
+#if defined(_M_IX86)
+#define JPOG_CONST_RESULT const
+#else
+#define JPOG_CONST_RESULT
+#endif
+
+// Pointers to member functions of a class that is only declared have the size that classes with several bases need.
+#if defined(_MSC_VER)
+#define JPOG_MULTIPLE_INHERITANCE __multiple_inheritance
+#else
+#define JPOG_MULTIPLE_INHERITANCE
+#endif
+
 // Data (not functions) that our x86 jpog.exe or PPropertyParser.dll imports from an engine DLL
 // must be declared dllimport; functions go through import thunks. Only those modules define
 // JPOG_IMPORT_ENGINE_DATA: in our own kernel the same declarations define the data.
@@ -18,10 +32,53 @@
 #define TIMPORT_DATA
 #endif
 
-// Likewise for data jpog.exe imports from PPropertyParser.dll (JPOG_IMPORT_PPROPERTYPARSER_DATA);
+// Likewise for data jpog.exe or another DLL imports from PPropertyParser.dll (JPOG_IMPORT_PPROPERTYPARSER_DATA);
 // in the parser itself (library or DLL) the same declarations define the data.
 #if defined(JPOG_IMPORT_PPROPERTYPARSER_DATA)
 #define PIMPORT_DATA __declspec(dllimport)
 #else
 #define PIMPORT_DATA
+#endif
+
+// The same for the engine DLLs we have reimplemented besides the kernel: they import the kernel's
+// data but define their own, so each one defines JPOG_BUILD_<MODULE> while it is built.
+#if defined(JPOG_BUILD_TINPUTINTERFACE)
+#define TINPUT_DATA
+#else
+#define TINPUT_DATA TIMPORT_DATA
+#endif
+#if defined(JPOG_BUILD_TRENDERINTERFACE)
+#define TRENDER_DATA
+#else
+#define TRENDER_DATA TIMPORT_DATA
+#endif
+#if defined(JPOG_BUILD_TGUIINTERFACE)
+#define TGUI_DATA
+#else
+#define TGUI_DATA TIMPORT_DATA
+#endif
+#if defined(JPOG_BUILD_PGUIRENDERER)
+#define PGUIRENDERER_DATA
+#else
+#define PGUIRENDERER_DATA TIMPORT_DATA
+#endif
+#if defined(JPOG_BUILD_PGUICORE)
+#define PGUICORE_DATA
+#else
+#define PGUICORE_DATA TIMPORT_DATA
+#endif
+#if defined(JPOG_BUILD_SIMJPTERRAIN)
+#define SIMJPTERRAIN_DATA
+#else
+#define SIMJPTERRAIN_DATA TIMPORT_DATA
+#endif
+#if defined(JPOG_BUILD_TTERRAININTERFACE)
+#define TTERRAIN_DATA
+#else
+#define TTERRAIN_DATA TIMPORT_DATA
+#endif
+#if defined(JPOG_BUILD_TRENDERD3DINTERFACE)
+#define TRENDERD3D_DATA
+#else
+#define TRENDERD3D_DATA TIMPORT_DATA
 #endif

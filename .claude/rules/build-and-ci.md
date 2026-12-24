@@ -15,7 +15,7 @@ paths:
 
 - Presets: `x86-debug`, `x64-debug`, `x64-release`, `linux-debug`/`-release`/`-asan`,
   `macos-debug`/`-release` → `build/<preset>/`. `tools/build.py` finds VS via vswhere (`tools/msvc.py`)
-  and runs CMake + Ninja + ctest; `build.bat` wraps it.
+  and runs CMake + Ninja + ctest on all cores; `build.bat` wraps it. Different presets can build at the same time.
 - `ci.yml` builds every preset with `JPOG_WERROR=ON`. Changes to files on its skip list (docs, analysis
   scripts, lint config, other workflows) skip the builds, but its `CI` gate job still reports: when a
   build, test or `coverage.py` starts reading such a file, take it off the list. Pull requests skip
@@ -39,6 +39,9 @@ paths:
 - `third_party/`: vendored, pinned, unmodified (README: versions/licenses/hashes); our warnings and
   sanitizers are dropped there. Nested upstream `.gitignore`s can hide files: check
   `git status --ignored third_party`, `git add -f`.
+- `tools/setup.py` sets up a clone (hooks, `.venv/`) and checks the build tools; the `linux-debug` CI job
+  runs it. Linux packages for CI and contributors: `tools/linux-packages.txt`.
+- `tools/build.py` writes `build/compile_commands.json` for clangd (all configured presets; x86 with `-m32`).
 - Python: project `.venv/` from `uv sync` (`pyproject.toml`/`uv.lock`; this machine needs
   `--system-certs`): clang-format 20.1.8, ruff 0.17.1 (config in `pyproject.toml`). After dep changes:
   `uv lock` and regenerate the pip fallback with

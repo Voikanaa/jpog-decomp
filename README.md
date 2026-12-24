@@ -6,7 +6,7 @@
 
 <p>
 <a href="https://github.com/Voikanaa/jpog-decomp/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Voikanaa/jpog-decomp/ci.yml?branch=main&label=CI&style=flat-square&logo=githubactions&logoColor=white"></a>
-<a href="docs/progress.md"><!-- coverage-badge:begin --><img alt="Reimplemented" src="https://img.shields.io/badge/reimplemented-10.0%25-red?style=flat-square"><!-- coverage-badge:end --></a>
+<a href="docs/progress.md"><!-- coverage-badge:begin --><img alt="Reimplemented" src="https://img.shields.io/badge/reimplemented-44.1%25-orange?style=flat-square"><!-- coverage-badge:end --></a>
 <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square"></a>
 <img alt="Status: early development" src="https://img.shields.io/badge/status-early%20development-orange?style=flat-square">
 <br>
@@ -41,8 +41,9 @@ Linux and macOS that plays the original game data unchanged.**
 - **Original names and ABI.** Nearly 23,000 exported symbols give us the original class and
   method names, signatures and virtual method order. Our code exports the same mangled names, so
   it drops straight into the original game.
-- **Running from day one.** Our own `jpog.exe` already opens the game window on our Toshi kernel
-  and `PPropertyParser.dll`, with the rest of the original engine DLLs still in place.
+- **Running from day one.** Our own `jpog.exe` already plays the intro and shows the main menu, with
+  video, sound, mouse and keyboard, on our Toshi kernel, `PPropertyParser.dll`,
+  `TApplication.dll` and both input DLLs. The rest of the original engine DLLs are still in place.
 - **Built to outlive the original.** Portable code rules from the start (no 32-bit pointer
   assumptions, explicit file parsing, UTF-16 strings, case-insensitive paths), so the same source
   can become a standalone game on SDL3, bgfx, miniaudio and FFmpeg.
@@ -65,7 +66,7 @@ it under the original mangled name, which guarantees the same signature and call
 flowchart TB
     subgraph X86["Hybrid x86 build"]
         direction LR
-        F["✅ Foundations<br/>symbols · build · CI"] --> L1["✅ Launch 1<br/>jpog.exe on our kernel"] --> M2["🚧 M2<br/>kernel replaced"] --> M3["M3<br/>a mission loads"] --> M4["M4<br/>playable on our code"]
+        F["✅ Foundations<br/>symbols · build · CI"] --> L1["✅ Launch 1<br/>jpog.exe on our kernel"] --> M2["✅ M2<br/>kernel replaced"] --> M3["🚧 M3<br/>a mission loads"] --> M4["M4<br/>playable on our code"]
     end
     subgraph PORT["Portable build"]
         direction LR
@@ -89,9 +90,9 @@ flowchart TB
 |:-:|---|---|
 | ✅ | Foundations | Symbols, build system, CI, analysis tooling |
 | ✅ | Launch 1 | Our `jpog.exe` opens the game window on our kernel and `PPropertyParser.dll` |
-| 🚧 | **M2** | Kernel replaced: the game boots to the front end on our `TKernelInterface.dll` |
+| ✅ | M2 | Kernel replaced: the game boots to the main menu on our `TKernelInterface.dll` |
 | ✅ | P | Portable foundation: kernel, tests and the portable `jpog` (SDL3 + bgfx, developer menu, FFmpeg loaded at run time) on Windows, Linux and macOS |
-| ⏳ | M3 | A mission loads through our renderer and resource code |
+| 🚧 | **M3** | A mission loads through our renderer and resource code |
 | ⏳ | M4 | The full game is playable on our code |
 | ⏳ | M5 | The portable build reaches the main menu on Windows, Linux and macOS |
 | ⏳ | M6 | The portable build plays a full mission with original saves |
@@ -106,46 +107,31 @@ flowchart TB
 Two builds come from the same source. The 32-bit Windows build runs `jpog.exe` on the original
 engine DLLs and verifies our code against them. The portable build (Windows x64, Linux, macOS)
 produces the standalone `jpog`: today an SDL3 window rendered with bgfx, with the developer menu
-(F1) showing the renderer, audio device and kernel state.
+(F1) showing the renderer, audio device and kernel state. It asks once where your game is installed
+and only reads that folder.
 
-| Requirement | |
-|---|---|
-| Compiler | **Windows:** Visual Studio 2022+ or Build Tools with the C++ x86/x64 tools (found via `vswhere`). **Linux:** GCC or Clang with C++20, CMake 3.28+, Ninja. **macOS:** Xcode command line tools, CMake 3.28+, Ninja |
-| Tools | Python 3.10+, Git, [uv](https://docs.astral.sh/uv/) (recommended) |
-| Game | Your own PC copy of *Jurassic Park: Operation Genesis*, in `original_game/` (copy the installed game folder there) |
-| Analysis (optional) | Ghidra 12.2 and JDK 21+ |
-
-```bat
+```
 git clone https://github.com/Voikanaa/jpog-decomp.git
 cd jpog-decomp
-git config core.hooksPath .githooks   :: pre-commit checks
-uv sync                               :: .venv with the pinned clang-format and ruff
-:: without uv: python -m venv .venv && .venv\Scripts\pip install -r requirements-dev.txt
-
-tools\build.bat x86-debug             :: 32-bit jpog.exe, our drop-in DLLs, all tests
-tools\build.bat x64-debug             :: portable jpog, x64 libraries, portable tests
-build\x64-debug\src\shell\jpog.exe    :: --renderer d3d12|d3d11|vulkan|opengl, --smoke, --help
+python tools/setup.py      # once: checks your tools and says what is missing
+python tools/build.py      # builds and runs the tests
 ```
 
-On Linux and macOS: `python3 tools/build.py linux-debug` (or `linux-release`, `linux-asan`,
-`macos-debug`, `macos-release`). Linux needs the X11, Wayland, OpenGL and audio development
-headers for the vendored SDL3 and bgfx; the list is `LINUX_DEV_PACKAGES` in
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+(`python3` on Linux and macOS.)
 
-- The first x86 build copies `original_game/` to `game_run/`. Every build installs `jpog.exe`,
-  `TKernelInterface.dll` and `PPropertyParser.dll` there, and the game runs from that folder. Delete
-  it to start with a fresh copy; `original_game/` itself is never changed.
-  `"-DJPOG_REPLACE_KERNEL=OFF"` or `"-DJPOG_REPLACE_PPROPERTYPARSER=OFF"` restores an original DLL.
-- Differential tests load the original DLLs from `original_game/` and are skipped without the game,
-  as in CI. `-DJPOG_ORIGINAL_DIR=<folder>` uses a game installed somewhere else.
-- The portable `jpog` renders with Direct3D 12 on Windows, Vulkan on Linux and Metal on macOS by
-  default. Windows x64 builds download the pinned DirectX Shader Compiler into `.cache/` for the
-  Direct3D 12 shaders; `"-DJPOG_DXC=OFF"` builds offline with DXBC shaders instead.
-- Most of a clean portable build is bgfx's shader compiler. `python tools/build_shaderc.py` builds it
-  once; pass `-DJPOG_SHADERC=.cache/shaderc/shaderc` (`shaderc.exe` on Windows) to reuse it.
-- Videos need FFmpeg 9: `python tools/fetch_ffmpeg.py --install build/x64-debug/src/shell` (Windows
-  x64, Linux) or Homebrew's `ffmpeg` on macOS. Without it, `jpog` runs and skips the videos.
-- CI builds with `"-DJPOG_WERROR=ON"`; pass it locally to match.
+| You need | |
+|---|---|
+| Tools | Git, Python 3.10+ and a C++ compiler: Visual Studio 2022+ or its Build Tools on Windows, GCC or Clang on Linux, Xcode on macOS. Linux and macOS also need CMake 3.28+ and Ninja |
+| Game (optional) | Your own PC copy of *Jurassic Park: Operation Genesis*: copy the installed game folder to `original_game/`. The PC version was never patched, so every copy is version 1.0. Without it everything still builds, but the tests that compare with the original are skipped |
+
+### Getting the game files on Linux and macOS
+
+The original installer only runs on Windows, but the portable `jpog` only reads the game's `Data/`
+folder. Install your copy on a Windows PC, copy the installed folder to your computer, and choose it
+when `jpog` asks. Importing straight from the disc is planned
+([#68](https://github.com/Voikanaa/jpog-decomp/issues/68)).
+
+More in [CONTRIBUTING.md](CONTRIBUTING.md): other builds, options and how to contribute.
 
 ## Repository layout
 
@@ -154,9 +140,23 @@ src/
   common/            ABI macros, layout checks
   platform/          OS layer under the kernel: threads, files, libraries, C runtime (Win32, POSIX)
   toshi/kernel/      TKernelInterface.dll (math, containers, strings, file, memory, thread, time)
-  toshi/…            declarations of the other engine DLLs (application, render, renderd3d, gui)
+  toshi/input/       TInputInterface.dll
+  toshi/inputdx/     TInputDXInterface.dll (DirectInput, x86 build only)
+  toshi/application/ TApplication.dll
+  toshi/render/      TRenderInterface.dll (resources, scenes, models, animation)
+  toshi/lineshader/  Shaders/D3D/TLineShaderD3D.dll
+  toshi/sysshader/   Shaders/D3D/TSysShaderD3D.dll
+  toshi/spriteshader/ Shaders/D3D/TSpriteShaderD3D.dll
+  toshi/skinshader/  Shaders/D3D/TSkinShaderD3D.dll
+  toshi/terrainshader/ Shaders/D3D/TTerrainShaderD3D.dll (terrain, sky, water, grass)
+  toshi/renderd3d/   TRenderD3DInterface.dll (Direct3D 8, x86 build only)
+  toshi/gui/         TGuiInterface.dll (fonts, styles, widgets, windows, screens, GUI files)
+  toshi/terrain/     TTerrainInterface.dll (all but construction and drawing)
   ppropertyparser/   PPropertyParser.dll
-  game/              jpog.exe: WinMain, application task tree, options, crash handler
+  pguirenderer/      PGUIRenderer.dll (draws the GUI with the sprite shader)
+  pguicore/          PGUICore.dll (the widgets: buttons, lists, tables, menus, layouts)
+  simjpterrain/      SimJPTerrain.dll (islands and the terrain; the terrain itself in the x86 build only)
+  game/              jpog.exe: startup, intro, main menu, video, sound, options, collision
   shell/             portable jpog: SDL3 window, bgfx, Dear ImGui developer menu, miniaudio
 tests/               doctest suite: unit and differential tests, original-DLL loader
 symbols/             exports, imports, classes and vtables of every original module
@@ -171,6 +171,7 @@ third_party/         pinned, vendored dependencies
 
 | Script | Purpose |
 |---|---|
+| `tools/setup.py` | Set up a clone and check that the tools a build needs are there |
 | `tools/build.py` | Configure, build and test a CMake preset on any OS (`-DOPTION=VALUE` arguments allowed; `tools\build.bat` wraps it) |
 | `tools/build_shaderc.py` | Build bgfx's shader compiler once, to reuse it across portable builds (`JPOG_SHADERC`) |
 | `tools/ghidra_export.py` | Headless Ghidra decompilation of the original modules into `analysis/` (gitignored) |
@@ -212,7 +213,7 @@ against the original binaries and data before we rely on them, and credited in f
 |---|---|
 | **Decompilation** | [OpenJPOG](https://github.com/AdventureT/OpenJPOG) by AdventureT and InfiniteC0re · [OpenBarnyard](https://github.com/InfiniteC0re/OpenBarnyard) by InfiniteC0re · [OpenToshi](https://github.com/AdventureT/OpenToshi) by AdventureT |
 | **File formats** | [The first JPOG format spec](https://www.trescom.org/hosted/andres_james/jpog/jpog_formats.html) by Andres James (2003) · [ojpog.io](https://github.com/OpenJPOG/org.equinoxscripts.ojpog.io) by equinox- · [jpog-blender](https://github.com/HENDRIX-ZT2/jpog-blender) and [convert-ppm](https://github.com/HENDRIX-ZT2/convert-ppm) by HENDRIX-ZT2 |
-| **Modernisation** | [JPOG-Modernize](https://github.com/Newbie1337x/JPOG-Modernize) by Newbie1337x |
+| **Modernisation** | JPOG-Modernize by Newbie1337x (no longer public) |
 | **Community** | [Jurassic Mainframe](https://jurassicmainframe.forumotion.com/f17-jp-operation-genesis) · [Jurassic Mods](https://jurassicmods.darkbb.com) · [ModDB](https://www.moddb.com/games/jurassic-park-operation-genesis) · [Nexus Mods](https://www.nexusmods.com/jurassicparkopgen) · [JPOG Wiki](https://jpog.fandom.com) |
 | **Original game** | Blue Tongue Entertainment, published by Universal Interactive (2003) |
 | **Tools** | [Ghidra](https://github.com/NationalSecurityAgency/ghidra) · [doctest](https://github.com/doctest/doctest) · libraries of the portable build in [third_party/](third_party/README.md) |

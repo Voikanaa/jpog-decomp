@@ -51,7 +51,7 @@ template <typename M> M Theirs(const char* name)
 
 template <typename T> T* TheirData(const char* name)
 {
-	T* data = static_cast<T*>(OriginalModule::TerrainInterface().Find(name));
+	T* data = static_cast<T*>(OriginalModule::TTerrainInterface().Find(name));
 	REQUIRE_MESSAGE(data != nullptr, "export not found: " << doctest::String(name));
 	return data;
 }
@@ -844,7 +844,7 @@ TEST_SUITE("TTerrainInterface scene differential" * doctest::skip(TerrainInterfa
 	{
 		const auto destroy = Theirs<Method<void>>("?Destroy@TTerrainInterface@Toshi@@UAEXXZ");
 		const auto build = Method<void*, void*>{
-		    static_cast<uint8_t*>(OriginalModule::TerrainInterface().Find(
+		    static_cast<uint8_t*>(OriginalModule::TTerrainInterface().Find(
 		        "?CullTerrain@TTerrainInterface@Toshi@@UAEXPAVTPlane@2@IPAPAVTTerrainSection@2@I0H@Z")) -
 		    0xb410 + 0x79b0};
 		const auto originalMalloc = g_originalMalloc();

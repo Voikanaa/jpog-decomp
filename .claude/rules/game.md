@@ -1,7 +1,8 @@
 ---
 paths:
   - "src/game/**"
-  - "src/toshi/{application,render,renderd3d,gui,terrain}/**"
+  - "src/toshi/{render,renderd3d,gui,terrain}/**"
+  - "src/pgui{core,renderer}/**"
   - "tests/game/**"
   - "cmake/OriginalModules.cmake"
   - "tools/make_import_lib.py"
@@ -9,18 +10,88 @@ paths:
 # jpog.exe on the original engine (x86)
 
 - `src/game/` (**jpog.exe**): WinMain, `AApplication` with the original task tree,
-  `ARootTask`/`ARenderer` skeletons, `AOptions`/`AOptionLogic` (`Options.ini`, display mode),
-  `AConstants` (`Constant.ini`), `ALocale`, `CrashHandler`.
-- Declarations only: `src/toshi/application/`, `render/`, `renderd3d/`, `gui/`. They must match
-  original signatures and vtable order.
-- `src/toshi/terrain/` (lib `toshi_terrain`, #66): height field, sections, decals, quad tree and
-  interface; construction and rendering are missing, so jpog.exe still uses the original DLL.
+  `ARootTask`/`ARenderer` skeletons, `AMaterialLibraryFiles` (which `.tml` to load),
+  `AGUISystem` (screen and scenes; no pop-up menus yet, #53), `AOptions`/`AOptionLogic`
+  (`Options.ini`, display mode), `CrashHandler`.
+- **`jpog_game`** (`game_sources` in `src/game/CMakeLists.txt`): the portable part of SimJP.exe's code (#51), a static library
+  that the tests link and `tools/coverage.py` counts; jpog.exe compiles the same files. Every function in it must do all
+  that the original does; skeletons stay in jpog.exe only. So far collision: `APrim*` (shapes and their tests against each
+  other and rays), `AGeom` (a shape with a place and a name), `AGeomResults`. Leaf classes (#116): models, animation
+  data, timers, accessors, `AParser`, tables about dinosaurs and visitors. Then `ASaveData` (saved games and
+  missions), `AParam(s)` (arguments of the units' scripts), `ASteer*` (movement), `AUnitProxy`, `APerception` and the
+  drives (`ADrive*`: what a dinosaur or a visitor wants most, #116), `ANeuralNet` (what units learn with), `ATreeDistribution` (where trees grow), `AOptions`,
+  `AUnitFactory` (the types of units, from `Data/Units`), `AGeomTemplate` (their collision shapes),
+  `AUnitComponent` (a part of a unit), `ACommonBuildingData`, `AVisData`, `AKinematicsObstruction*`, `AConstants` (`Constant.ini`), `ALocale`, animations by name (`AAnimationState`), `ALocator` (places on a model), `AModelRepos`,
+  `AVisitorAllTypes`, `AToshiAnimationSystem` (animates, moves and attaches the models), `AAnimatableObject` (a unit's model with its
+  animations; test it with `tests/game/AnimationFixture.h`), `ASteerKinematics*` (moves a unit; `Ground.h` is the terrain's height),
+  `AParkTime` (the park's calendar; test saving with `tests/game/SaveFixture.h`). Expected values are worked
+  out by hand from the disassembly, as SimJP.exe can't run in tests; `Data/Missions/Islands/*.sav` are text saves written
+  by the original: their `[Class]` block has the version of every class, and
+  their objects show what the original calculated (`ADriveTests.cpp` compares 451 dinosaurs). Helpers that the original doesn't have go in
+  namespace `jpog` or an anonymous one, or the coverage check fails.
+- What `jpog_game` needs of unfinished code is declared in `GameKernel.h` (the kernel), `ParkState.h` (the park and the root
+  task), `UnitLink.h` (`AUnit`, the animation system) and `ActiveUnitInfo.h` (`AActiveUnit`), and defined by jpog.exe (`AApplication.cpp`) and by the tests (`tests/game/Test*.cpp`).
+- Large classes land in parts: the header declares the whole class, and `Unfinished.cpp` (jpog.exe and the tests only, so it never
+  counts) has a loud stub for each function that finished code calls but that is not written yet. Delete the stub with the real function.
+- **States:** `ARootStateController` runs a stack of `ARootState`s, the last one being current:
+  `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState`. Each names the
+  picture behind the GUI in its `AGUIGameHUD`; `AGUISystem::OnScreenPaint` draws it, then the movie.
+- **Video and sound:** `ABINKMoviePlayer` (binkw32), `ASoundManager` (GUI sounds only) and
+  `AMusicManager` (fmod), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's
+  flags, so sounds and music are **silent while the window is not in front**; movies are not.
+- Without input the main menu shows about 2 min 45 s after the start (the intro is 2.5 min).
+- **Input:** `AInputHandler` (mouse and keyboard; no controllers or `controls.ini` yet, #82) →
+  `AGUISystem::NotifyInputEvent` → the current state's `ProcessInput`, then the screen. The devices
+  work only while the window is in front. To test, throw events into
+  `TInputInterface::GetInputEventEmitter()` in a temporary build: the mouse sends relative
+  movements, and the pointer doubles those over 6. The keyboard sends its virtual stick on every
+  update, also at rest.
+- Of the main menu's buttons only Quit does something, without asking first.
+- `src/toshi/render/` (`toshi_render`): all of TRenderInterface.dll (#88): resources, material and keyframe
+  libraries, `TRenderContext`, `TRenderInterface`, the scene graph (`TScene`, `TSceneObject.h`), models and
+  animation (`TModel`, `TSkeleton`, `TGFXFileObject`), and the import of the studio's model files (`TDImp`,
+  `TDBase`; unused by the game).
+- `src/toshi/lineshader/`: TLineShaderD3D.dll (#93), portable. The shader DLLs are in `Shaders/D3D/`
+  (`FOLDER` in `jpog_drop_in_dll`); `Setup/Shaders/` has other builds with asserts, not the reference.
+- `src/toshi/sysshader/`: TSysShaderD3D.dll (#93), x86 only. Write GPU programs as text: the portable
+  `src/toshi/render/ShaderAssembler` turns them into the tokens of Direct3D 8 (vs/ps 1.x), and the tests compare
+  those with the original's. `tests/renderd3d/ShaderFixtures.h` compares a shader DLL's use with the original's,
+  and counts the calls too: two empty logs are equal.
+- `src/toshi/spriteshader/`: TSpriteShaderD3D.dll (#93), x86 only. Its base, `src/toshi/render/TSpriteShader`, is
+  portable: it collects triangles and lines into meshes. `src/toshi/renderd3d/ShaderHelpers.h` is what the shader
+  DLLs share. The shader ignores alpha, depth and clip states, and `RenderString`, as the original does.
+- `src/toshi/skinshader/`: TSkinShaderD3D.dll (#93), x86 only, draws the models. A vertex shader moves the vertices
+  with their bones ("high-end"), or the processor does. The menu has no models: only the tests exercise it so far.
+- `src/toshi/terrainshader/`: TTerrainShaderD3D.dll (#93), x86 only: terrain, sky, water and grass. `TTerrainShaderHAL`
+  is split over `Terrain{Setup,Sky,Water,Texture}.cpp`; "high-end" uses pixel shaders and volume textures. The menu
+  shows none of it: only the tests exercise it so far.
+- `src/toshi/renderd3d/`: all of TRenderD3DInterface.dll (#94), x86 only. `Direct3D8.h` declares Direct3D 8
+  ourselves (the SDK has no d3d8.h) and `d3d8.dll` is loaded at run time. Tests compare the calls logged by
+  `tests/renderd3d/FakeDevice.h`; call our virtuals non-virtually there, the fake renderer has its own vtable.
+  `TRenderD3DInterfaceTests.cpp` runs whole renderers instead, the original's too. Pictures (DDS, TGA) are read
+  by the portable `src/toshi/render/ImageFile`, which replaces D3DX: its mipmaps equal D3DX's byte for byte,
+  except those of compressed files without any, which stay uncompressed. `LoadAndAssembleShader` (unused) is
+  the only function that does nothing.
+- `src/toshi/gui/`: TGuiInterface.dll (#108), portable: `TGUIInterface` reads and writes the `.gui` files (blocks,
+  styles, dialogs). `gui_comparison` (`tests/gui/GuiComparison.cpp`) runs all of the game's dialogs with the original DLLs
+  and with ours and compares the logs; extend it (`WidgetScenarios.cpp`) when a GUI class changes. Copies of dialogs lose their state slaves, as
+  in the original. In a static library nothing may only be found by its class name: the linker drops such files.
+- `src/pguirenderer/`: PGUIRenderer.dll (#106), portable: draws the GUI with the sprite shader.
+- `src/pguicore/`: PGUICore.dll (#111), portable: the widgets, layout managers and menus of the game's dialogs. The
+  `PGUI_*` macros in `PGUIClass.h` and `PGUIClassDefinition.h` declare and define what every widget class has.
+- `src/simjpterrain/`: SimJPTerrain.dll (#113). The island generator is portable. The terrain itself (`ASimJPTerrain*`,
+  `ASimJPHeightField.cpp`, `ASimJPPrevTerrain*`) is only in the x86 build, on the original TTerrainInterface.dll.
+  Bugs that change what the player sees are kept, with a comment. `terrain/TerrainComparison` runs everything with the original DLL and ours.
+- `src/toshi/terrain/` (lib `toshi_terrain`, #66): height field, sections, decals, quad tree and interface, portable.
+  Construction and drawing are missing, so jpog.exe still uses the original DLL. Turn floats into integers with
+  `Truncation.h`: a plain cast differs on ARM for values out of range.
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`
   (`tools/make_import_lib.py`, `cmake/OriginalModules.cmake`, `jpog_original_module(Name)`).
   Configuring copies `original_game/` to `game_run/` if that is missing; each build installs
   `jpog.exe` there, and it must run there. Crashes write `game_run/jpog_crash.log`.
-- Launch 1 (window + D3D8 device) is reached, also on **our DLLs**.
-- The engine cannot delete its renderer (teardown frees the display texture before `DestroyDisplay`
-  uses it, #20): `AApplication` keeps it alive until process exit; fix this in our own
-  `TRenderD3DInterface`.
+- L2 (the main menu) is reached, on **our** kernel, PPropertyParser, TApplication, TInputInterface,
+  TInputDXInterface, TRenderInterface, TRenderD3DInterface, shader, TGuiInterface, PGUIRenderer, PGUICore and
+  SimJPTerrain DLLs.
+- The original can't delete its renderer (#20), so the game crashes on exit with
+  `JPOG_REPLACE_TRENDERD3DINTERFACE=OFF`; ours can.
 - No hook DLL yet (deferred, #2).

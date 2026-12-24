@@ -5,6 +5,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # No C++20 modules: skip the dependency scan (its .modmap files also confuse clang-tidy).
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # for clangd, see tools/build.py
 
 # The x86 build is the Windows verification build: it runs on and tests against the original
 # 32-bit DLLs. Every other build is a portable one (Windows x64, Linux, macOS).
@@ -24,8 +25,7 @@ option(JPOG_BUILD_TESTS "Build the unit and differential tests" ON)
 # x86: install our TKernelInterface.dll into the game copy instead of the original (issue #24);
 # OFF restores the original there.
 option(JPOG_REPLACE_KERNEL "Run the game copy on our TKernelInterface.dll" ON)
-# Likewise for our PPropertyParser.dll (issue #25).
-option(JPOG_REPLACE_PPROPERTYPARSER "Run the game copy on our PPropertyParser.dll" ON)
+# The other drop-in DLLs have the same option (cmake/DropInDll.cmake).
 
 # Build folders from before December 2026 remember the old default names (JPOG/ and game/).
 if(JPOG_ORIGINAL_DIR STREQUAL "${CMAKE_SOURCE_DIR}/JPOG")
@@ -70,10 +70,29 @@ if(JPOG_WERROR)
   endif()
 endif()
 
+if(JPOG_X86)
+  include(cmake/DropInDll.cmake)
+endif()
 add_subdirectory(src/platform)
 add_subdirectory(src/toshi/kernel)
 add_subdirectory(src/toshi/terrain)
 add_subdirectory(src/ppropertyparser)
+add_subdirectory(src/toshi/input)
+add_subdirectory(src/toshi/application)
+add_subdirectory(src/toshi/render)
+add_subdirectory(src/toshi/lineshader)
+add_subdirectory(src/toshi/gui)
+add_subdirectory(src/pguirenderer)
+add_subdirectory(src/pguicore)
+add_subdirectory(src/simjpterrain)
+if(JPOG_X86)
+  add_subdirectory(src/toshi/inputdx)
+  add_subdirectory(src/toshi/renderd3d)
+  add_subdirectory(src/toshi/sysshader)
+  add_subdirectory(src/toshi/skinshader)
+  add_subdirectory(src/toshi/terrainshader)
+  add_subdirectory(src/toshi/spriteshader)
+endif()
 
 if(JPOG_X86)
   include(cmake/OriginalModules.cmake)
@@ -82,10 +101,16 @@ if(JPOG_X86)
   jpog_original_module(TRenderInterface)
   jpog_original_module(TRenderD3DInterface)
   jpog_original_module(TGuiInterface)
+  jpog_original_module(TInputInterface)
   jpog_original_module(TTerrainInterface)
   jpog_original_module(PPropertyParser)
-  add_subdirectory(src/game)
+  jpog_original_module(PGUIRenderer)
+  jpog_original_module(PGUICore)
+  jpog_original_module(SimJPTerrain)
+  jpog_original_module(binkw32)
+  jpog_original_module(fmod)
 endif()
+add_subdirectory(src/game)
 
 if(JPOG_BUILD_TESTS)
   enable_testing()

@@ -1,7 +1,7 @@
 #include "toshi/terrain/TTerrainDecalMesh.h"
 
 #include "toshi/kernel/memory/TMemory.h"
-#include "toshi/render/TResource.h"
+#include "toshi/render/TSysMesh.h"
 
 namespace Toshi
 {

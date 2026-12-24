@@ -34,7 +34,7 @@ public:
 	void SetName(const Toshi::TPCString& name);
 	Priority GetPriority() const;
 
-	static Toshi::TClass m_sClass;
+	PIMPORT_DATA static Toshi::TClass m_sClass;
 
 private:
 	// Abstract: both return null.

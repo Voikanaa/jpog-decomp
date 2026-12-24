@@ -3,16 +3,17 @@
 #include "toshi/kernel/math/TMath.h"
 #include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/memory/TMemory.h"
-#include "toshi/render/TResource.h"
+#include "toshi/render/TGrassMesh.h"
+#include "toshi/render/TMaterial.h"
+#include "toshi/render/TTerrainMesh.h"
 #include "toshi/terrain/THeightField.h"
 #include "toshi/terrain/TTerrainBuffers.h"
 #include "toshi/terrain/TTerrainDecal.h"
 #include "toshi/terrain/TTerrainDecalMesh.h"
 #include "toshi/terrain/TTerrainQuadTree.h"
 #include "toshi/terrain/TTerrainSection.h"
+#include "toshi/terrain/Truncation.h"
 
-#include <bit>
-#include <cmath>
 #include <cstdint>
 #include <new>
 
@@ -43,32 +44,6 @@ unsigned short s_aui16VRemap[17 * 17] = {
 int s_iNumThrashedStrata = 0;
 int s_iNumThrashedShadow = 0;
 
-// fistp with truncation into 64 bits, keeping the low half: NaN and values out of range give the
-// integer indefinite, whose low half is 0.
-unsigned int TruncateLow32(float value)
-{
-	const double truncated = std::trunc(static_cast<double>(value));
-	if (!(truncated >= -9223372036854775808.0 && truncated < 9223372036854775808.0))
-		return 0;
-	return static_cast<unsigned int>(static_cast<int64_t>(truncated));
-}
-
-// The original's inlined truncation through the bits of the double: 0 below 1 in magnitude, and
-// for magnitudes of 2^31 and more the mantissa shifted modulo 32 (NaN and infinity included).
-int TruncateThroughDouble(float value)
-{
-	const uint64_t bits = std::bit_cast<uint64_t>(static_cast<double>(value));
-	const uint32_t high = static_cast<uint32_t>(bits >> 32);
-	const uint32_t low = static_cast<uint32_t>(bits);
-	const uint32_t exponent = (high >> 20) & 0x7FF;
-	if (exponent < 0x3FF)
-		return 0;
-	uint32_t result = ((high << 11) | (low >> 21) | 0x80000000u) >> ((0x41Eu - exponent) & 0x1F);
-	if (static_cast<int32_t>(high) < 0)
-		result = 0u - result;
-	return static_cast<int>(result);
-}
-
 // The height at a point of a level of detail cell: (fx, fz) is the point in the cell (0-1) and
 // height(dx, dz) gives the cell's corners. Even cells are split from (0, 0) to (1, 1), odd ones from
 // (1, 0) to (0, 1). Comparisons with NaN take the second triangle, like the original's.
@@ -98,32 +73,6 @@ template <typename Height> float InterpolateLODCell(float fx, float fz, bool odd
 	return h10 - ((h10 - h11) * fz + -gx * (h01 - h11));
 }
 
-// The parts of a TTerrainMeshEx and a TTerrainGrassMesh the interface touches: the entries of its
-// mesh and grass mesh caches.
-struct MeshLinks : TGenericDList::TNode
-{
-	unsigned char m_aUnknown8[4];
-	TResource* m_pMesh;
-	TTerrainMeshEx* m_pNextInSection;
-};
-
-struct GrassMeshLinks : TGenericDList::TNode
-{
-	TGrassMesh* m_pMesh;
-	TTerrainSection* m_pSection;
-	unsigned int m_uiTimeStamp; // cleared with the sections' when the activation stamp wraps
-};
-
-MeshLinks* MeshCache(unsigned char* cache)
-{
-	return reinterpret_cast<MeshLinks*>(cache);
-}
-
-GrassMeshLinks* GrassMeshCache(unsigned char* cache)
-{
-	return reinterpret_cast<GrassMeshLinks*>(cache);
-}
-
 template <typename T> T* UnlinkHead(TDList<T>& list)
 {
 	T* head = list.Head();
@@ -139,6 +88,11 @@ template <typename T> void FreeAll(TDList<T>& list)
 		tfree(item);
 }
 
+// What the memory of a TTerrainSectionSetElem is while the interface keeps it.
+class FreeSectionSetElem : public TGenericDList::TNode
+{
+};
+
 // The smaller (larger) of two values the way the original picks them: NaN picks `b`.
 float MinOf(float a, float b)
 {
@@ -148,16 +102,6 @@ float MinOf(float a, float b)
 float MaxOf(float a, float b)
 {
 	return a >= b ? a : b;
-}
-
-MeshLinks* LinksOf(TTerrainMeshEx* mesh)
-{
-	return reinterpret_cast<MeshLinks*>(mesh);
-}
-
-TTerrainMeshEx* MeshOf(TGenericDList::TNode* node)
-{
-	return reinterpret_cast<TTerrainMeshEx*>(node);
 }
 
 } // namespace
@@ -340,31 +284,31 @@ float TTerrainInterface::GetShadow(unsigned int, unsigned int) const
 
 float TTerrainInterface::GetShadow(float x, float z) const
 {
-	return GetShadow(TruncateLow32(x), TruncateLow32(z));
+	return GetShadow(jpog::TruncateLow32(x), jpog::TruncateLow32(z));
 }
 
-void TTerrainInterface::ComputeStrataBuffer(TStrataFieldBuffer& buffer, unsigned int x0, unsigned int z0, unsigned int,
-                                            unsigned int)
+void TTerrainInterface::ComputeStrataBuffer(TStrataFieldBuffer& buffer, unsigned int sectionX, unsigned int sectionZ,
+                                            unsigned int, unsigned int)
 {
 	int i = 0;
-	for (unsigned int z = z0 * 16; z < z0 * 16 + TStrataFieldBuffer::SIZE; z++)
+	for (unsigned int z = sectionZ * 16; z < sectionZ * 16 + TStrataFieldBuffer::SIZE; z++)
 	{
-		for (unsigned int x = x0 * 16; x < x0 * 16 + TStrataFieldBuffer::SIZE; x++)
+		for (unsigned int x = sectionX * 16; x < sectionX * 16 + TStrataFieldBuffer::SIZE; x++)
 			buffer.m_aui8Strata[i++] = 0;
 	}
 }
 
-void TTerrainInterface::ComputeShadowBuffer(TShadowFieldBuffer& buffer, unsigned int x0, unsigned int z0, unsigned int,
-                                            unsigned int)
+void TTerrainInterface::ComputeShadowBuffer(TShadowFieldBuffer& buffer, unsigned int sectionX, unsigned int sectionZ,
+                                            unsigned int, unsigned int)
 {
 	// Fully lit; 16x16 of each plane, packed.
 	int i = 0;
-	for (unsigned int z = z0 * 16; z < z0 * 16 + 16; z++)
+	for (unsigned int z = sectionZ * 16; z < sectionZ * 16 + 16; z++)
 	{
-		for (unsigned int x = x0 * 16; x < x0 * 16 + 16; x++)
+		for (unsigned int x = sectionX * 16; x < sectionX * 16 + 16; x++)
 		{
-			buffer.m_aui8Shadow[i] = 0xff;
-			buffer.m_aui8Shadow2[i] = 0xff;
+			buffer.m_aui8Sunlight[i] = 0xff;
+			buffer.m_aui8Strengths[i] = 0xff;
 			i++;
 		}
 	}
@@ -403,8 +347,8 @@ float TTerrainInterface::GetLODHeight(float x, float z) const
 {
 	// The element under the point and the section's level of detail. The original converts the
 	// cell's corner through double as unsigned; for points on the field that is exact in float.
-	const unsigned int elementX = TruncateLow32(x);
-	const unsigned int elementZ = TruncateLow32(z);
+	const unsigned int elementX = jpog::TruncateLow32(x);
+	const unsigned int elementZ = jpog::TruncateLow32(z);
 	const THeightField* field = m_pHeightField;
 	const unsigned int lod =
 	    m_pSections[(elementZ >> 4) * field->GetFieldSectionsX() + (elementX >> 4)].m_uiLODState & 3;
@@ -426,8 +370,8 @@ void TTerrainInterface::GetLODHeight(TVector3& position) const
 
 float TTerrainInterface::GetLODHeightFromCache(float x, float z)
 {
-	const int elementX = TruncateThroughDouble(x);
-	const int elementZ = TruncateThroughDouble(z);
+	const int elementX = jpog::TruncateThroughDouble(x);
+	const int elementZ = jpog::TruncateThroughDouble(z);
 	const int lod =
 	    m_pSections[(elementZ >> 4) * static_cast<int>(m_pHeightField->GetFieldSectionsX()) + (elementX >> 4)]
 	        .m_uiLODState &
@@ -522,7 +466,7 @@ void TTerrainInterface::SafeGetHeightPositionSet(TVector3& position) const
 
 unsigned int TTerrainInterface::StataFromTexture(float value) const
 {
-	return TruncateLow32(value);
+	return jpog::TruncateLow32(value);
 }
 
 unsigned int TTerrainInterface::GetSectionFlags(unsigned int x, unsigned int z) const
@@ -611,15 +555,14 @@ void TTerrainInterface::DeactivateTerrainSectionMesh(TTerrainSection* section)
 	// The meshes go to the end of the free list, in the section's order.
 	while (TTerrainMeshEx* mesh = section->m_pMeshList)
 	{
-		MeshLinks* links = LinksOf(mesh);
-		section->m_pMeshList = links->m_pNextInSection;
-		TDList<TGenericDList::TNode>::Remove(links);
-		m_oFreeMeshes.InsertTail(links);
+		section->m_pMeshList = mesh->m_pNextInSection;
+		TDList<TTerrainMeshEx>::Remove(mesh);
+		m_oFreeMeshes.InsertTail(mesh);
 	}
 	section->InvalidateDecals();
 	if (section->m_pGrassMesh != nullptr)
 	{
-		reinterpret_cast<GrassMeshLinks*>(section->m_pGrassMesh)->m_pSection = nullptr;
+		section->m_pGrassMesh->m_pSection = nullptr;
 		section->m_pGrassMesh = nullptr;
 	}
 	section->Remove();
@@ -666,11 +609,8 @@ void TTerrainInterface::ResetSections()
 
 TTerrainMeshEx* TTerrainInterface::GetFreeMesh()
 {
-	if (TGenericDList::TNode* mesh = m_oFreeMeshes.Head())
-	{
-		TDList<TGenericDList::TNode>::Remove(mesh);
-		return MeshOf(mesh);
-	}
+	if (TTerrainMeshEx* mesh = UnlinkHead(m_oFreeMeshes))
+		return mesh;
 	TTerrainSection* victim;
 	if (!m_aActiveSections[0].IsEmpty())
 		victim = m_aActiveSections[0].Tail();
@@ -679,11 +619,7 @@ TTerrainMeshEx* TTerrainInterface::GetFreeMesh()
 	else
 		return nullptr;
 	DeactivateTerrainSectionMesh(victim);
-	TGenericDList::TNode* mesh = m_oFreeMeshes.Head();
-	if (mesh == nullptr)
-		return nullptr;
-	TDList<TGenericDList::TNode>::Remove(mesh);
-	return MeshOf(mesh);
+	return UnlinkHead(m_oFreeMeshes);
 }
 
 unsigned int TTerrainInterface::IncreaseVertexCacheTStamp()
@@ -719,7 +655,7 @@ void TTerrainInterface::Destroy()
 	ResetSections();
 	for (unsigned int i = 0; i < s_ui32DefaultMeshBufferCacheSize; i++)
 	{
-		MeshLinks& entry = MeshCache(m_pMeshCache)[i];
+		TTerrainMeshEx& entry = m_pMeshCache[i];
 		if (entry.m_pMesh != nullptr)
 		{
 			entry.m_pMesh->DestroyResource();
@@ -728,7 +664,7 @@ void TTerrainInterface::Destroy()
 	}
 	for (unsigned int i = 0; i < s_ui32DefaultGrassMeshCacheSize; i++)
 	{
-		GrassMeshLinks& entry = GrassMeshCache(m_pGrassMeshCache)[i];
+		TTerrainGrassMesh& entry = m_pGrassMeshCache[i];
 		if (entry.m_pMesh != nullptr)
 		{
 			entry.m_pMesh->DestroyResource();
@@ -774,15 +710,14 @@ void TTerrainInterface::Destroy()
 	m_pSections = nullptr;
 	m_pHeightField = nullptr;
 	m_pQuadTree = nullptr;
-	// A member of the terrain shader at 0x60 (not named in the original).
-	*reinterpret_cast<unsigned int*>(reinterpret_cast<unsigned char*>(m_pTerrainShader) + 0x60) = 0;
+	m_pTerrainShader->SetTerrain(nullptr);
 	TTerrainDecalMesh::Destroy();
 }
 
 void TTerrainInterface::DiscardSectionList(TQList<TTerrainSectionSetElem>& list)
 {
 	while (TTerrainSectionSetElem* elem = list.UnlinkHead())
-		m_oFreeSectionSetElems.InsertTail(reinterpret_cast<TGenericDList::TNode*>(elem));
+		m_oFreeSectionSetElems.InsertTail(new (elem) FreeSectionSetElem);
 }
 
 void TTerrainInterface::GetSectionSetSphere(TVector3& centre, float radius, TVector3& eye, TVector2& direction,
@@ -834,18 +769,12 @@ void TTerrainInterface::GetSectionSetSphere(TVector3& centre, float radius, TVec
 		for (int x = x0; x < x1; x++)
 		{
 			TTerrainSection* section = GetSection(static_cast<unsigned int>(x), static_cast<unsigned int>(z));
-			TTerrainSectionSetElem* elem;
-			if (TGenericDList::TNode* node = UnlinkHead(m_oFreeSectionSetElems))
-			{
-				elem = reinterpret_cast<TTerrainSectionSetElem*>(node);
-			}
-			else
-			{
-				void* memory = tmalloc(sizeof(TTerrainSectionSetElem), nullptr, -1);
-				if (memory == nullptr)
-					continue;
-				elem = new (memory) TTerrainSectionSetElem;
-			}
+			void* memory = UnlinkHead(m_oFreeSectionSetElems);
+			if (memory == nullptr)
+				memory = tmalloc(sizeof(TTerrainSectionSetElem), nullptr, -1);
+			if (memory == nullptr)
+				continue;
+			auto* elem = new (memory) TTerrainSectionSetElem;
 			elem->m_pSection = section;
 			elem->m_fWeight = 1.0f;
 			list.LinkTail(elem);
@@ -942,7 +871,7 @@ void TTerrainInterface::UpdateWaterDepth()
 	float depth = -highest;
 	depth = depth >= 1.5f ? depth : 1.5f;
 	depth = 4.5f >= depth ? depth : 4.5f;
-	m_pTerrainShader->Unknown69(0, depth);
+	m_pTerrainShader->Unknown69(0.0f, depth);
 }
 
 void TTerrainInterface::UnlockBuffer(THeightFieldBuffer* buffer)
@@ -1087,7 +1016,7 @@ bool TTerrainInterface::OnLostDevice()
 	}
 	for (unsigned int i = 0; i < s_ui32DefaultGrassMeshCacheSize; i++)
 	{
-		GrassMeshLinks& entry = GrassMeshCache(m_pGrassMeshCache)[i];
+		TTerrainGrassMesh& entry = m_pGrassMeshCache[i];
 		if (entry.m_pMesh != nullptr)
 		{
 			entry.m_pMesh->DestroyResource();
@@ -1101,11 +1030,11 @@ bool TTerrainInterface::OnResetDevice()
 {
 	for (unsigned int i = 0; i < s_ui32DefaultGrassMeshCacheSize; i++)
 	{
-		if (GrassMeshCache(m_pGrassMeshCache)[i].m_pMesh == nullptr)
+		if (m_pGrassMeshCache[i].m_pMesh == nullptr)
 		{
 			TGrassMesh* mesh = m_pGrassShader->CreateMesh(nullptr);
-			mesh->Unknown11(0, TVector3::VEC_ZERO);
-			GrassMeshCache(m_pGrassMeshCache)[i].m_pMesh = mesh;
+			mesh->Create(0, TVector3::VEC_ZERO);
+			m_pGrassMeshCache[i].m_pMesh = mesh;
 		}
 	}
 	return true;
@@ -1143,9 +1072,9 @@ bool TTerrainInterface::BeginSceneCallback(TTerrainInterface* terrain, TRenderIn
 		for (TTerrainSection* section = terrain->m_aActiveSections[0].Head(); section != nullptr;
 		     section = terrain->m_aActiveSections[0].Next(section))
 			section->m_uiTimeStamp = 0;
-		for (TGenericDList::TNode* node = terrain->m_oActiveGrassMeshes.Head(); node != nullptr;
-		     node = terrain->m_oActiveGrassMeshes.Next(node))
-			static_cast<GrassMeshLinks*>(node)->m_uiTimeStamp = 0;
+		for (TTerrainGrassMesh* mesh = terrain->m_oActiveGrassMeshes.Head(); mesh != nullptr;
+		     mesh = terrain->m_oActiveGrassMeshes.Next(mesh))
+			mesh->m_uiTimeStamp = 0;
 	}
 	else
 	{

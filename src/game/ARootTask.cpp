@@ -1,16 +1,27 @@
 #include "game/ARootTask.h"
 
 #include "game/AApplication.h"
+#include "game/ABINKMoviePlayer.h"
 #include "game/AConstants.h"
 #include "game/ADummyTask.h"
 #include "game/AFadeDist.h"
+#include "game/AFrontEndSplashState.h"
+#include "game/AGUISystem.h"
+#include "game/AInputHandler.h"
+#include "game/AMaterialLibraryFiles.h"
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
 #include "game/AParticleSystem.h"
+#include "game/APrim.h"
 #include "game/ARenderer.h"
+#include "game/ARootStateController.h"
+#include "game/ASoundManager.h"
 #include "game/ASystemTasks.h"
+#include "game/AToshiAnimationSystem.h"
 #include "game/AWeatherManager.h"
+#include "pguirenderer/PGUITRDisplayContext.h"
 #include "toshi/kernel/TKernelInterface.h"
+#include "toshi/kernel/file/TFile.h"
 #include "toshi/kernel/strings/TCString.h"
 #include "toshi/render/TMaterialLibraryManager.h"
 #include "toshi/render/TResource.h"
@@ -49,15 +60,10 @@ ARootTask::ARootTask()
 	// imports from SimJP.exe and so needs jpog.exe's exports first.
 }
 
-// The original only drops its renderer reference. Deviation: deleting the renderer cannot work
-// (issue #20: its teardown frees every resource before DestroyDisplay uses the display texture,
-// and DestroyDisplay cannot run twice), so as the last holder we keep it alive and leave the
-// device and window to process exit. Fix this properly in our own TRenderD3DInterface.
 ARootTask::~ARootTask()
 {
+	m_pMoviePlayer.reset();
 	delete m_pOptions;
-	if (m_pRenderInterface && m_pRenderInterface->GetRefCount() == 1)
-		m_pRenderInterface->IncRefCount(nullptr); // deliberately never released
 }
 
 TClass& ARootTask::GetClass() const
@@ -75,8 +81,33 @@ AOptions* ARootTask::GetOptions()
 	return m_pOptions;
 }
 
+AGUISystem* ARootTask::GetGUISystem()
+{
+	return m_pGUISystem;
+}
+
+AMoviePlayer* ARootTask::GetMoviePlayer()
+{
+	return m_pMoviePlayer.get();
+}
+
+// The original also creates an AFrontEndController task, and clears the dialogs' drawings when
+// unloading (#53).
+void ARootTask::LoadFrontEndController()
+{
+	LoadMaterialLibrary(1);
+	LoadMaterialLibrary(25);
+}
+
+void ARootTask::UnloadFrontEndController()
+{
+	UnloadMaterialLibrary(1);
+	UnloadMaterialLibrary(25);
+}
+
 bool ARootTask::OnCreate()
 {
+	APrim::InitialiseAllPrimStatics();
 	AOptionLogic logic;
 	logic.EnumerateModes();
 	m_pOptions->LoadOptions();
@@ -93,12 +124,15 @@ bool ARootTask::OnCreate()
 	CreateMissionController();
 	CreateSoundSystem();
 	CreateCameraManager();
-	// TODO(#21): the material libraries (7, 11 and 8) load here.
+	LoadMaterialLibrary(7);
+	LoadMaterialLibrary(11);
+	LoadMaterialLibrary(8);
 	m_pParticleSystem->Create();
-	// The original then creates the tac map textures and the terrain shader, saves the options,
-	// creates the movie player and applies the options.
+	// The original then creates the tac map textures and the terrain shader.
 	m_pOptions->SaveOptions();
+	m_pMoviePlayer = std::make_unique<ABINKMoviePlayer>();
 	ResetOptions();
+	m_pRootStateController->TransferControl(new AFrontEndSplashState(AFrontEndSplashState::Step::Licences));
 	return TTask::OnCreate();
 }
 
@@ -289,6 +323,80 @@ void TSTDCALL ARootTask::SetSkySettings(int segments, int slices, float height)
 	sm_fSkyHeight = height;
 }
 
+namespace
+{
+
+constexpr int GUI_LIBRARY_COUNT = 7;
+
+// Quirk kept from the original: a path is probed by opening it.
+bool MaterialLibraryExists(const char* path)
+{
+	TFile* file = TFile::Create(TCString(path), 1);
+	if (file == nullptr)
+		return false;
+	TFile::Destroy(file);
+	return true;
+}
+
+} // namespace
+
+void ARootTask::LoadMaterialLibrary(int library)
+{
+	AOptionLogic logic;
+	int screenDepth = 0; // unset in the original if the option is missing
+	GetOptions()->GetOption("ScreenDepth", screenDepth);
+	AOptionLogic::LMH textureQuality;
+	logic.GetOption(AOptionLogic::OPTION_TEXTUREQUALITY, textureQuality);
+	const bool use16 = !TRenderInterface::GetInterface()->Supports32BitTextures() || screenDepth == 16 ||
+	                   textureQuality != AOptionLogic::LMH_HIGH;
+
+	MaterialLibrary& entry = m_aMaterialLibraries[library];
+	if (++entry.iRefCount != 1)
+		return;
+	m_pAnimationSystem->LoadKeyFrameLibrary(library);
+	if (!AMaterialLibraryFiles::IsManaged(library))
+		return;
+
+	int modelQuality = 0;
+	if (!GetOptions()->GetOption("ModelQuality", modelQuality))
+		modelQuality = -1;
+	const TCString path = AMaterialLibraryFiles::Choose(library, modelQuality, use16, MaterialLibraryExists);
+	entry.uiHandle =
+	    TRenderInterface::GetInterface()->GetMaterialLibraryManager()->LoadMaterialLibrary(path.GetString(0));
+	if (library < GUI_LIBRARY_COUNT)
+		m_pGUISystem->GetTextureFactory()->ResolveMaterials();
+}
+
+void ARootTask::UnloadMaterialLibrary(int library)
+{
+	MaterialLibrary& entry = m_aMaterialLibraries[library];
+	if (entry.iRefCount <= 0 || --entry.iRefCount != 0)
+		return;
+	if (m_pAnimationSystem != nullptr)
+		m_pAnimationSystem->UnLoadKeyFrameLibrary(library);
+	if (!AMaterialLibraryFiles::IsManaged(library))
+		return;
+	TRenderInterface::GetInterface()->GetMaterialLibraryManager()->UnloadMaterialLibrary(entry.uiHandle);
+	entry.uiHandle = 0xFFFFFFFFu;
+	if (library < GUI_LIBRARY_COUNT)
+		m_pGUISystem->GetTextureFactory()->ResolveMaterials();
+}
+
+bool ARootTask::IsLoadedMaterialLibrary(int library)
+{
+	return m_aMaterialLibraries[library].iRefCount > 0;
+}
+
+int ARootTask::FindMaterialLibrary(const char* name)
+{
+	return AMaterialLibraryFiles::Find(name);
+}
+
+const char* ARootTask::GetMaterialLibraryName(int library)
+{
+	return AMaterialLibraryFiles::GetName(library);
+}
+
 bool ARootTask::OnUpdate(float)
 {
 	return true;
@@ -317,13 +425,14 @@ void ARootTask::AllocateCameraManager()
 
 void ARootTask::AllocateGUISystem()
 {
-	m_pGUISystem =
-	    g_oTheApp.GetKernel()->GetScheduler()->CreateTask(AGUISystem::m_sClass, g_oTheApp.GetUpdate3RootTask());
+	m_pGUISystem = static_cast<AGUISystem*>(
+	    g_oTheApp.GetKernel()->GetScheduler()->CreateTask(AGUISystem::m_sClass, g_oTheApp.GetUpdate3RootTask()));
 }
 
 void ARootTask::AllocateAnimationSystem()
 {
-	m_pAnimationSystem = g_oTheApp.GetKernel()->GetScheduler()->CreateTask(AToshiAnimationSystem::m_sClass, this);
+	m_pAnimationSystem = static_cast<AAnimationSystem*>(
+	    g_oTheApp.GetKernel()->GetScheduler()->CreateTask(AToshiAnimationSystem::m_sClass, this));
 }
 
 void ARootTask::AllocateInputSystem()
@@ -335,7 +444,8 @@ void ARootTask::AllocateInputSystem()
 
 void ARootTask::AllocateGameStateController()
 {
-	m_pRootStateController = g_oTheApp.GetKernel()->GetScheduler()->CreateTask(ARootStateController::m_sClass, this);
+	m_pRootStateController = static_cast<ARootStateController*>(
+	    g_oTheApp.GetKernel()->GetScheduler()->CreateTask(ARootStateController::m_sClass, this));
 }
 
 void ARootTask::AllocateMissionController()

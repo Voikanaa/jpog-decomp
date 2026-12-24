@@ -9,36 +9,224 @@ an x86 build); do not edit it by hand.
 | Module | Functions | Superseded | Reimplemented | Coverage |
 |---|---:|---:|---:|---:|
 | TKernelInterface | 1627 | 23 | 1604 | 100.0% |
-| TApplication | 16 | 0 | 0 | 0.0% |
-| TInputInterface | 93 | 0 | 0 | 0.0% |
-| TInputDXInterface | 96 | 0 | 0 | 0.0% |
-| TRenderInterface | 1048 | 1 | 0 | 0.0% |
-| TRenderD3DInterface | 310 | 0 | 0 | 0.0% |
+| TApplication | 16 | 0 | 16 | 100.0% |
+| TInputInterface | 93 | 0 | 93 | 100.0% |
+| TInputDXInterface | 96 | 0 | 96 | 100.0% |
+| TRenderInterface | 1048 | 1 | 1047 | 100.0% |
+| TRenderD3DInterface | 310 | 0 | 310 | 100.0% |
 | TTerrainInterface | 203 | 0 | 188 | 92.6% |
 | PPropertyParser | 245 | 0 | 245 | 100.0% |
-| TGuiInterface | 1157 | 1 | 0 | 0.0% |
-| PGUICore | 823 | 0 | 0 | 0.0% |
-| PGUIRenderer | 144 | 0 | 0 | 0.0% |
-| SimJPTerrain | 263 | 1 | 0 | 0.0% |
+| TGuiInterface | 1157 | 1 | 1156 | 100.0% |
+| PGUICore | 823 | 0 | 823 | 100.0% |
+| PGUIRenderer | 144 | 0 | 144 | 100.0% |
+| SimJPTerrain | 263 | 1 | 262 | 100.0% |
 | Units | 194 | 0 | 0 | 0.0% |
-| TLineShaderD3D | 58 | 0 | 0 | 0.0% |
-| TSkinShaderD3D | 81 | 0 | 0 | 0.0% |
-| TSpriteShaderD3D | 74 | 0 | 0 | 0.0% |
-| TSysShaderD3D | 52 | 0 | 0 | 0.0% |
-| TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
-| SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **2037** | **10.0%** |
+| TLineShaderD3D | 58 | 0 | 58 | 100.0% |
+| TSkinShaderD3D | 81 | 0 | 81 | 100.0% |
+| TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
+| TSysShaderD3D | 52 | 0 | 52 | 100.0% |
+| TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
+| SimJP | 13680 | 12 | 2470 | 18.1% |
+| **Total** | **20452** | **38** | **9007** | **44.1%** |
 <!-- coverage:end -->
 
 ## Verification
 Differential tests in `tests/` compare our functions with the original exports on the same
 inputs. Float results must match bit for bit unless a comment justifies a tolerance. As of
-2026-10-22 the suite has 135 test cases with 3,098,200 assertions, all passing. The tests call
+2026-12-23 the suite has 148 test cases with 3,098,359 assertions, all passing. The tests call
 520 of the 1,849 counted functions directly through their original export (TKernelInterface
 475, PPropertyParser 45); the rest are covered by unit tests, indirectly, or not yet. Closing that
 gap is #42.
 
 ## Log
+- 2026-12-24: Newbie1337x's terrain engine (`TTerrainInterface.dll`, 188 of 203 functions, #66) joins the finished
+  modules around it. `SimJPTerrain.dll`, the terrain shader and the tests now use its classes instead of stand-ins. Floats
+  become integers like in the original on every processor (`Truncation.h`), also for NaN and huge values.
+- 2026-12-24: how a unit moves over the ground (`ASteerKinematics2D`, `ASteerKinematicsBuilding`, `AStationarySteer`), the
+  park's calendar (`AParkTime`) and the first part of `AParkManager` (#116). 43.2% of all functions.
+- 2026-12-24: the animations of the units (#116): `AToshiAnimationSystem` animates, moves and attaches the models, now also
+  in `jpog.exe`, and `AAnimatableObject` chooses what they play: starts, loops and ends, walking, running, turning and
+  looking at something. `ARandomAnimations` adds some from time to time. 42.4% of all functions.
+- 2026-12-24: animations and models (#116): the names and states of animations and what happens during them
+  (`AAnimationState`, `AAnimatableObjectType`, `ANamedAnimation`, `AAnimBreakpoint`), places on a model to attach things to
+  (`ALocator`), which units share a model's instance (`AModelRepos`), texts with money, distances, times and tags
+  (`ALocale`), and the visitors' types, names and umbrellas (`AVisitorAllTypes`). 41.2% of all functions.
+- 2026-12-24: the types of units (#116): `AUnitFactory` reads all 162 of the game's (`Data/Units`), with their 153
+  collision shapes; `AGeomTemplateInstance` moves the shapes with the bones. Then the parts of units (`AUnitComponent`),
+  what buildings and attractions of a type share, and the obstructions that units walk around.
+- 2026-12-24: where trees grow (`ATreeDistribution`), automatic saves (`AAutosaveManager`), the base classes of the
+  animation system and of the photo rating (#116). `AOptions` moved to `jpog_game`, so it counts now.
+- 2026-12-24: the neural network that units learn with (#116): `ANeuralNet`, its somas, axons and files. Also the game's ini
+  reader (`HGetPrivateProfileString`; the original wrote past the end of its buffer for files without "\r\n"), the
+  features a mission allows, directives, the values in dialogs and small base classes.
+- 2026-12-24: the drives (#116): what a dinosaur or a visitor wants most, from food and sleep to fleeing and the player's
+  commands. The missions of the game contain the drives of 468 dinosaurs, saved by the original with their values and
+  the decision: ours is the same for the 451 where the save has it (the others were not calculated yet, or had a
+  command, which saving stops). `APerception` is the base class of what they see.
+- 2026-12-24: saved games and steering (#116). `ASaveData` reads and writes the game's saves, as text (missions) and binary
+  (saved games), and reads all 19 missions; `AParam`, `AParams` and the named types hold the arguments of the units' scripts.
+  `ASteer`, its kinematics and interactions decide how units move, and `AUIDMap` finds units by their ids. Finding: wide
+  strings in text saves come back empty, in the original too.
+- 2026-12-24: the first of `SimJP.exe`'s classes that need no unfinished class (#116): models and their instances,
+  animation sets, attached transforms, timers, the text parser, accessors, versions, and the tables about drives, events,
+  traits, actions, experience modifiers and visitors' temptations. Expected values come from the disassembly. Fixed on
+  the way: values the original leaves unset, and names of textures too short for the extension it looks for.
+- 2026-12-24: the first complete, portable game code of `SimJP.exe` (#51), which counts as progress from now on: the
+  collision primitives (sphere, box, capsule, composite and plug-in, tested against each other and against rays) and
+  `AGeom`, which gives them a place and a name. SimJP.exe can't run in tests, so the expected values are worked out by hand
+  from the disassembly. Missing: `APrimWallManagerPlugin`, which needs the park's walls. Quirks that affect the game are
+  kept, with comments: composites report no contacts, and rays ignore their maximum distance.
+- 2026-12-24: `SimJPTerrain.dll` (#113), the game's terrain: the island generator (noise, rivers, hills, mountains), changing
+  the ground (levelling, paths, lakes), and what stands on it (buildings, roads, fences, trees, water), with grass, light
+  and the preview terrain. One program runs all of it with the original DLL and with ours: 17,144 log lines, many of them
+  about whole height fields, are the same bit for bit. Flaws of the original that are fixed (each has a comment): writing
+  outside of the field near its edges, freeing copied height fields twice, reading undefined heights and seeds, and loops
+  that never end. Kept, because players would notice: high mountains count as water for buildings, grass is refreshed from
+  the wrong row, and long regions find roads by the wrong bits.
+- 2026-12-24: `PGUICore.dll` (#111), the game's own widgets, so all GUI DLLs are done: layout managers, panels, labels,
+  buttons, sliders, lists, tables and menus. `jpog.exe` shows the main menu on it. The test that runs the game's 134
+  dialogs now also fills and uses their lists and tables, moves the sliders and opens menus: the original DLLs, one of
+  ours and both of ours give the same log (213,000 lines). Tests without game files cover the widgets on every system.
+  Flaws of the original that are fixed (each has a comment): a slider without a range or track divides by zero; lists and
+  tables use a removed row, never return when asked for no row, and crash when no row fits; copies of rows share their
+  values; menus keep pointers to deleted items; and a disc menu that runs anticlockwise finds the wrong item.
+- 2026-12-24: the rest of `TGuiInterface.dll` (#108), so the DLL is done: elements, components, styles, widgets, layout,
+  windows, screens, input, and the reader and writer of the `.gui` files. `jpog.exe` shows the main menu on it. A new test
+  runs all 134 dialogs of the game with the original DLL and with ours: loaded, saved, copied, laid out, painted, and
+  controlled with buttons, mouse and stick. Both logs (110,000 lines) and both saved files are the same. Flaws of the
+  original that are fixed (each has a comment): crashes on unknown names and classes in a GUI file, on a full memory pile
+  and on widgets without a screen, and files that stay open after an error. Kept as it is: copies of a dialog lose their
+  state slaves (widgets that follow the state of another), because it decides how they look.
+- 2026-12-24: `TGuiInterface.dll` (#108), first group: fonts with European and Japanese line breaking, glyphs, texture
+  animations, functions, property specs, the base class of everything in a GUI file, and the action map. 10,000 random
+  texts per language are broken into the same lines as in the original. The sine function may differ in the last bits:
+  the original scales the sine before it is rounded to a float. Flaws of the original that are fixed (each has a
+  comment): a text without a picture for the space crashes, a glyph of the wrong type crashes, copies of a font lose
+  its height, removing an unknown texture removes the first one, and animations read outside their frames.
+- 2026-12-24: `PGUIRenderer.dll` (#106), which draws the GUI, and with it the first part of `TGuiInterface.dll` (colours,
+  parts of textures, formatted text, the base of the display context). `jpog.exe` shows the main menu on it. 3000 random
+  runs of drawing (lines, tiled and turned textures, pies, text) give the same calls of the sprite shader as the
+  original, bit for bit; so do 600 runs of the textures and of the painting of screens. Too many nested clips, colours or
+  turns, a missing texture and a damaged picture file no longer crash. The tests' random numbers now use the
+  generator's high bits: the low ones repeated after a few numbers.
+- 2026-12-24: the rest of `TTerrainShaderD3D.dll` (#93): terrain, sky and water, so all shader DLLs are done. 160 random
+  runs give the same GPU programs, textures, vertices and device calls as the original, on five kinds of graphics
+  cards from one texture to volume textures with mipmaps, with a lost device and failing GPU programs. The game starts
+  with it, but the main menu shows no terrain. Differences on purpose: the shader releases the sky's buffers and the
+  mask textures, a missing texture file no longer crashes, and the colour of the reflection has a start value. The low-end
+  terrain keeps the original's swapped weights in its second layer, because they decide how it looks.
+- 2026-12-24: files that are only read are now shared: with the original's exclusive access a texture is missing if a
+  virus scanner reads the file at that moment. `TMemFile` closes the file it was loaded from.
+- 2026-12-24: the grass of `TTerrainShaderD3D.dll` (#93), the first part of that DLL. 200 random runs give the same
+  shaders, vertices and device calls as the original, on high-end and low-end terrain, with wind, light scattering
+  and a lost device. The DLL isn't built yet, so the game still uses the original's. A missing texture file and a mesh
+  without a device no longer crash.
+- 2026-12-24: `TSkinShaderD3D.dll` (#93), which draws the dinosaurs, people and other models. 400 random runs give the
+  same shaders, vertices and device calls as the original: with bones moved by the graphics card or by the processor,
+  light scattering, fading models, reflections and a lost device. The game starts with it, but the main menu shows no
+  models, so it hasn't drawn the game's own yet. Graphics memory running out, a mesh without vertices and a material
+  without its faded twin no longer crash.
+- 2026-12-24: `TSpriteShaderD3D.dll` (#93), which draws the GUI, pictures and movies. `jpog.exe` shows the main menu
+  on it. 300 random runs give the same buffers and device calls as the original, also with a lost device and more
+  figures than there is room for. The part without Direct3D is portable. A full order table and a device that is
+  lost twice no longer crash.
+- 2026-12-24: The Direct3D renderer resets a device that Windows reports as "not reset" without "lost" first. The
+  original ignores that and draws nothing from then on. Probably what turned the menu black in one long run, when
+  the monitor was switched on.
+- 2026-12-24: `TSysShaderD3D.dll` (#93), the system shader: simple meshes with one texture, fog or light
+  scattering. Its GPU programs are text now, translated by our own small assembler (`ShaderAssembler`), and equal
+  the original's token for token. 300 random runs give the same device calls and constants, bit for bit. Two
+  crashes are fixed (a mesh without vertices, a full order table), and material libraries set the blend mode.
+- 2026-12-24: `TRenderD3DInterface.dll` (#94) is complete and a drop-in DLL: `jpog.exe` plays the intro and shows
+  the main menu on it in a window. Part 4 is the display, window, graphics cards, colour correction, screen capture
+  and models. The original and ours make the same device calls, also when the display is lost and comes back, and
+  load the game's models alike. Two model files (`HuntPlat`, `STurret`) have an older format that the original
+  can't read; ours refuses them. The renderer can now be deleted, so the workaround for the crash on exit (#20)
+  is gone. Not tested yet: full screen in the game.
+- 2026-12-24: `TRenderD3DInterface.dll` (#94), part 3: textures. The original loads pictures with D3DX, which is
+  linked into the DLL; `ImageFile` replaces it with a small portable reader for the two kinds the game has (DDS and
+  TGA) and a mipmap filter. All 239 pictures of the game and 800 random ones equal the original's, byte for byte
+  including the mipmaps, with two exceptions: the original compresses the mipmaps it makes for the three compressed
+  pictures without any (ours stay exact), and compresses the smallest two of the others again.
+- 2026-12-24: The tests run on all cores, one CTest test per file: 21 instead of 68 seconds for x86.
+- 2026-12-24: `TRenderD3DInterface.dll` (#94), part 2: vertex and index buffers. Meshes that rarely change share
+  a buffer. 300 random runs of each kind give the same device calls and buffer contents as the original. Two flaws
+  are fixed: the lock size with several vertex streams, and writing past the end when a mesh outgrows its buffer.
+- 2026-12-24: `TRenderD3DInterface.dll` (#94), part 1: the order table with its materials and render packets,
+  `TRenderContextD3D`, and the renderer's drawing states. Random use gives the same device calls as the original,
+  bit for bit. Unlike the original, a full order table drops the mesh instead of crashing.
+- 2026-12-24: `TLineShaderD3D.dll` (#93), the first shader DLL. It needs no Direct3D: it hands each line to
+  the renderer, so it is portable. The fake line shader in the tests is replaced by the real one.
+- 2026-12-24: `TRenderInterface.dll` (#88): the drop-in DLL. `jpog.exe` plays the intro and shows the main menu on
+  it, together with the original Direct3D renderer and shaders. The menu draws no models, so the scene and
+  model code has only been compared in tests so far.
+- 2026-12-24: `TRenderInterface.dll` (#88): the import classes `TDImp` and `TDBase`, so all its functions are
+  reimplemented. They read the files of the studio's model exporter, which don't come with the game. The original
+  and ours read 400 random files alike and build the same skeletons from them; the format is in
+  `docs/formats/`. Findings: `TSkeleton::Create` writes past the end of its memory for large alignments, and
+  `ComputeBoneBox` only sees the last vertex of each bone.
+- 2026-12-24: `TRenderInterface.dll` (#88): models and animation: `TSkeleton`, `TSkeletonInstance`,
+  `TAnimation`, `TModel` and the `TGFXFileObject`s that draw them. All 358 models with the usual layout load
+  as in the original, and with random animations, cameras and fades every pose, level of detail and transparency
+  is the same bit for bit. The skeleton part of `.tmd` is described in `docs/formats/`.
+- 2026-12-24: `TRenderInterface.dll` (#88): the scene graph: `TScene`, `TViewport`, `TCameraObject` and the
+  scene nodes. 150 random scenes, with cameras, lights and nested transforms, are rendered by the original
+  and by ours with the same matrices, bit for bit. Finding: `TTerrainObject` draws nothing; it computes the
+  camera's frustum and then doesn't use it.
+- 2026-12-23: `TRenderInterface.dll` (#88): `TRenderContext`, `TSun`, `TAtmosphere` and the keyframe
+  libraries, which match the original bit for bit (all 12 `.tkl` files load the same). Then the rest of
+  `TRenderInterface` itself, and the material libraries: with the same fake shaders, the original and ours
+  load 192 of the 195 `.tml` files alike. The other three can't be loaded; the original wasn't run on
+  them, because by its code it crashes while cleaning up. Finding: `TSun` and `TAtmosphere`
+  follow published models (Preetham 1999, Hoffman and Preetham 2002).
+- 2026-12-23: `TRenderInterface.dll` started (#88) with its resources: `TResource`, `TNullResource`,
+  `ResourceName`, `TResourceNameMap`, materials, meshes, shaders, textures, vertex and index pools,
+  render adapters and the renderer's resource tree (creating, finding, moving and
+  destroying). Random operations on two renderers built by the original constructor, one run by the
+  original functions and one by ours, always give the same tree.
+- 2026-12-23: **`TInputDXInterface.dll` reimplemented (#85):** all 96 functions, as a drop-in DLL.
+  Tested on a scripted fake of DirectInput that records every call and event of the original and of
+  ours. Findings: the original never looks for controllers, although it has the class for them. When
+  it reacquires the mouse, it reads the buttons from the bytes of the movement, so they can seem to
+  be down after moving left; ours does the same.
+- 2026-12-23: **`TApplication.dll` reimplemented (#85):** all 16 functions, as a drop-in DLL. The
+  console window comes from `GetConsoleWindow`; the original renamed the console and searched for
+  the title.
+- 2026-12-23: **`TInputInterface.dll` reimplemented (#85):** all 93 functions, as a drop-in DLL that
+  the original `TInputDXInterface.dll` and the game run on. About 350,000 differential assertions
+  match. Finding: `InputEvent` is 0x1C bytes with room for three magnitudes, though at most two are
+  used.
+- 2026-12-23: **Mouse and keyboard in the main menu (#82).** New `AInputHandler` on the original input
+  DLLs. A click, Space, Enter or Escape skips the intro, the pointer and the arrow keys choose a
+  button, Quit closes the game, and after two minutes without input the intro plays again. Checked in
+  real runs with events thrown into the input system. Finding: the keyboard sends its virtual stick on
+  every update and the original menu counts that as input, so by its code the intro never returns
+  while the game has the keyboard; ours leaves the stick out.
+- 2026-12-23: **The main menu runs (L2, M2).** `jpog.exe`, on our kernel and `PPropertyParser.dll`,
+  shows the licences and the Bink logo, plays the intro with sound and reaches the main menu with its
+  looping movie and music. New: the state stack (`ARootState`, `ARootStateController`, the splash and
+  main menu states), `AGUIMatLibPicture`, `ABINKMoviePlayer`, `ASoundManager` (GUI sounds) and
+  `AMusicManager`. Checked in real runs with pictures and the measured sound level, as there is no
+  runnable original to compare with. Finding: FMOD starts without global focus, so the original's
+  sounds and music are silent while its window is not in front. Input is next (#82).
+- 2026-12-23: Game (#53): `jpog.exe` draws the original GUI. `AGUISystem` creates the screen and its
+  two scenes and loads `main.gui`; `ARenderer` draws the scenes; `AGUITempSoundFactory` has the 30
+  widget sounds (a screen asks for its sounds as soon as it is added). Tried with the game's
+  `FrontEndMainMenu` dialog: its eight buttons and the title show. Next: input, then the states that
+  open the dialogs.
+- 2026-12-23: Game (#53): the core of `AGUISystem`, on the original GUI DLLs: the interface, the
+  texture and font factories (`AGUITextureFactory`), the sprite shader, the display and audio
+  contexts and the short month names. Loading a GUI material library now resolves the GUI's
+  textures. Tried on this base: `main.gui` loads, and 21 of its 92 textures resolve with
+  `gui_main.tml`. Finding: at exit the scheduler deletes this task without `OnDestroy`. Next: the
+  screen and its scenes, input and sounds.
+- 2026-12-23: Game (#21): `ARootTask` loads the material libraries (0x47B780): 26 names, reference
+  counted, with the `.tml` chosen by model quality (`_lo`, `_md`, `_hi`) and texture depth ("16").
+  Startup loads `misc` and `fences` through the original renderer; `particles` only counts its
+  reference, as in the original. Not yet: key frame libraries (no animation system) and resolving
+  the GUI's materials (#53).
+- 2026-12-23: The portable `jpog` opens the game's data: it asks once where the game is installed,
+  points the kernel's `local` file system there and reads the 904 settings of `Data/Constant.ini`.
 - 2026-12-11: Terrain: the culling quad tree and the `TTerrainInterface` members that need the
   terrain shader but not the renderer (21 more; the DLL is at 188 of 203): `Destroy`,
   `CullTerrain`, `UpdateQuadTree`, `UnlockBuffer`, `ActivateTerrainSection(section, eye)`,

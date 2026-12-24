@@ -3,6 +3,7 @@
 #include "shell/Audio.h"
 #include "shell/BgfxCallback.h"
 #include "shell/FFmpeg.h"
+#include "shell/GameData.h"
 #include "shell/ImGuiRenderer.h"
 #include "toshi/kernel/TKernelInterface.h"
 #include "toshi/kernel/TScheduler.h"
@@ -96,16 +97,64 @@ bool GetNativeWindow(SDL_Window* window, bgfx::Init& init, SDL_MetalView& metalV
 	return data.nwh != nullptr;
 }
 
+// The user folder for this program, created if needed (%APPDATA%\jpog on Windows); "" on failure.
+std::string UserFolder()
+{
+	char* path = SDL_GetPrefPath(nullptr, "jpog");
+	const std::string folder = path != nullptr ? path : "";
+	SDL_free(path);
+	return folder;
+}
+
+// Asks for the installed game with the system's folder picker. The answer can come from another
+// thread, so it arrives as an event (type `answer`) with the folder, or null if none was chosen, in
+// data1 (free it with SDL_free).
+void AskForGameFolder(SDL_Window* window, Uint32 answer)
+{
+	const auto callback = [](void* userData, const char* const* folders, int)
+	{
+		if (folders == nullptr)
+			std::fprintf(stderr, "jpog: no folder picker: %s\n", SDL_GetError());
+		SDL_Event event{};
+		event.type = static_cast<Uint32>(reinterpret_cast<std::uintptr_t>(userData));
+		event.user.data1 = folders != nullptr && *folders != nullptr ? SDL_strdup(*folders) : nullptr;
+		if (!SDL_PushEvent(&event))
+			SDL_free(event.user.data1);
+	};
+	const SDL_PropertiesID properties = SDL_CreateProperties();
+	SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
+	SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING,
+	                      "Where is Jurassic Park: Operation Genesis installed?");
+	SDL_ShowFileDialogWithProperties(SDL_FILEDIALOG_OPENFOLDER, callback,
+	                                 reinterpret_cast<void*>(static_cast<std::uintptr_t>(answer)), properties);
+	SDL_DestroyProperties(properties);
+}
+
 struct DeveloperMenu
 {
 	bool visible = true;
 	bool showDemo = false;
 	std::string audio;
 	std::string ffmpeg;
+	std::string gameFolder;
+	int gameSettings = 0;
+	std::string gameMessage;
+	bool askingForGame = false;
 };
 
-void DrawDeveloperMenu(DeveloperMenu& menu, Toshi::TKernelInterface& kernel, int width, int height)
+void SetGameFolder(DeveloperMenu& menu, const std::string& folder)
 {
+	UseGameFolder(folder);
+	menu.gameFolder = folder;
+	menu.gameSettings = CountGameSettings();
+	menu.gameMessage.clear();
+	std::printf("jpog: game folder %s, %d settings\n", folder.c_str(), menu.gameSettings);
+}
+
+// Returns true when the user wants to choose the game folder.
+bool DrawDeveloperMenu(DeveloperMenu& menu, Toshi::TKernelInterface& kernel, int width, int height)
+{
+	bool chooseGame = false;
 	ImGui::SetNextWindowPos(ImVec2(16.0f, 16.0f), ImGuiCond_FirstUseEver);
 	if (ImGui::Begin("Developer (F1)", &menu.visible, ImGuiWindowFlags_AlwaysAutoResize))
 	{
@@ -119,11 +168,21 @@ void DrawDeveloperMenu(DeveloperMenu& menu, Toshi::TKernelInterface& kernel, int
 		ImGui::Text("Kernel frames: %d", kernel.GetScheduler()->GetFrameCount());
 		ImGui::Text("Audio: %s", menu.audio.c_str());
 		ImGui::Text("FFmpeg: %s", menu.ffmpeg.c_str());
+		if (menu.gameFolder.empty())
+			ImGui::TextUnformatted("Game: not chosen (or start jpog with --data FOLDER)");
+		else
+			ImGui::Text("Game: %s (%d settings)", menu.gameFolder.c_str(), menu.gameSettings);
+		if (!menu.gameMessage.empty())
+			ImGui::TextUnformatted(menu.gameMessage.c_str());
+		ImGui::BeginDisabled(menu.askingForGame);
+		chooseGame = ImGui::Button(menu.gameFolder.empty() ? "Choose the game folder" : "Change the game folder");
+		ImGui::EndDisabled();
 		ImGui::Checkbox("Dear ImGui demo", &menu.showDemo);
 	}
 	ImGui::End();
 	if (menu.showDemo)
 		ImGui::ShowDemoWindow(&menu.showDemo);
+	return chooseGame;
 }
 
 } // namespace
@@ -137,6 +196,12 @@ int Run(const Options& options)
 		return 2;
 	}
 	const bool headless = rendererType == bgfx::RendererType::Noop;
+	if (!options.data.empty() && !HasGameData(options.data))
+	{
+		std::fprintf(stderr, "jpog: no Data/Constant.ini in '%s'; --data takes the installed game's folder\n",
+		             options.data.c_str());
+		return 2;
+	}
 
 	if (options.smoke)
 		SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
@@ -192,7 +257,7 @@ int Run(const Options& options)
 
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
-	ImGui::GetIO().IniFilename = nullptr; // nothing written next to the game until user paths exist
+	ImGui::GetIO().IniFilename = nullptr; // the menu layout is not saved
 	ImGui::StyleColorsDark();
 	ImGui_ImplSDL3_InitForOther(window);
 	ImGuiRenderer imguiRenderer;
@@ -213,6 +278,15 @@ int Run(const Options& options)
 	menu.ffmpeg = ffmpeg.Describe();
 	std::printf("jpog: renderer %s, %d x %d, audio: %s, FFmpeg: %s\n", bgfx::getRendererName(bgfx::getRendererType()),
 	            width, height, menu.audio.c_str(), menu.ffmpeg.c_str());
+
+	// Smoke runs neither read nor write the user folder, so they always behave the same.
+	const std::string userFolder = options.smoke ? std::string() : UserFolder();
+	const std::string gameFolder =
+	    !options.data.empty() || userFolder.empty() ? options.data : LoadGameFolder(userFolder);
+	const Uint32 gameFolderAnswer = SDL_RegisterEvents(1);
+	if (!gameFolder.empty())
+		SetGameFolder(menu, gameFolder);
+	bool chooseGame = gameFolder.empty() && !options.smoke && options.frames == 0;
 
 	int frame = 0;
 	bool running = true;
@@ -236,14 +310,34 @@ int Run(const Options& options)
 			}
 			else if (event.type == SDL_EVENT_KEY_DOWN && event.key.key == SDLK_F1 && !event.key.repeat)
 				menu.visible = !menu.visible;
+			else if (event.type == gameFolderAnswer)
+			{
+				menu.askingForGame = false;
+				const std::string folder =
+				    event.user.data1 != nullptr ? static_cast<const char*>(event.user.data1) : "";
+				SDL_free(event.user.data1);
+				if (HasGameData(folder))
+				{
+					SetGameFolder(menu, folder);
+					if (userFolder.empty() || !SaveGameFolder(userFolder, folder))
+						std::fprintf(stderr, "jpog: could not remember the game folder\n");
+				}
+				else if (!folder.empty())
+					menu.gameMessage = "No Data/Constant.ini in " + folder;
+			}
+		}
+
+		if (chooseGame)
+		{
+			menu.askingForGame = true;
+			AskForGameFolder(window, gameFolderAnswer);
 		}
 
 		kernel->Update();
 
 		ImGui_ImplSDL3_NewFrame();
 		ImGui::NewFrame();
-		if (menu.visible)
-			DrawDeveloperMenu(menu, *kernel, width, height);
+		chooseGame = menu.visible && DrawDeveloperMenu(menu, *kernel, width, height);
 		ImGui::Render();
 
 		bgfx::setViewRect(kSceneView, 0, 0, static_cast<std::uint16_t>(width), static_cast<std::uint16_t>(height));

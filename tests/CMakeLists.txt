@@ -4,14 +4,64 @@ add_executable(jpog_tests
   support/FloatCompare.h
   support/OriginalModule.cpp
   support/OriginalModule.h
+  application/TApplicationTests.cpp
+  game/AAccessorTests.cpp
+  game/AAnimatableObjectTests.cpp
+  game/AAnimationDataTests.cpp
+  game/AAnimationStateTests.cpp
+  game/AAutosaveManagerTests.cpp
+  game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
+  game/ADinoDataTests.cpp
+  game/ADriveTests.cpp
+  game/AFeatureTests.cpp
+  game/AGeomTemplateTests.cpp
+  game/AGeomTests.cpp
   game/AGraphicsDetailTests.cpp
+  game/AKinematicsObstructionTests.cpp
+  game/ALocaleTests.cpp
+  game/ALocatorTests.cpp
+  game/AMaterialLibraryFilesTests.cpp
+  game/AModelReposTests.cpp
+  game/ANeuralNetTests.cpp
+  game/AnimationFixture.h
   game/AOptionsTests.cpp
-  ../src/game/AConstants.cpp
-  ../src/game/AFadeDist.cpp
+  game/AParamTests.cpp
+  game/AParkTimeTests.cpp
+  game/AParserTests.cpp
+  game/APrimTests.cpp
+  game/ASaveDataTests.cpp
+  game/ASteerKinematics2DTests.cpp
+  game/ASteerTests.cpp
+  game/AToshiAnimationSystemTests.cpp
+  game/ATreeDistributionTests.cpp
+  game/AUnitComponentTests.cpp
+  game/AUnitFactoryTests.cpp
+  game/AUnitTimerTests.cpp
+  game/AVisitorAllTypesTests.cpp
+  game/AVisitorDataTests.cpp
+  game/SaveFixture.h
+  game/TestActiveUnit.cpp
+  game/TestActiveUnit.h
+  game/TestGameKernel.cpp
+  game/TestGameKernel.h
+  game/TestParkState.cpp
+  game/TestParkState.h
+  game/TestUnit.cpp
+  game/TestUnit.h
+  game/UnitFiles.h
+  ../src/game/AMaterialLibraryFiles.cpp
   ../src/game/AParticleSystem.cpp
-  ../src/game/AOptions.cpp
-  ../src/game/AUnitFactoryUnitType.cpp
+  ../src/game/Unfinished.cpp
+  gui/GuiStandIns.h
+  gui/PGUICoreTests.cpp
+  gui/Player.h
+  gui/TGUIClassesTests.cpp
+  gui/TGUIFontTests.cpp
+  gui/TGUIInterfaceTests.cpp
+  gui/TestGui.h
+  gui/TGUIPropertyTests.cpp
+  input/TInputDeviceTests.cpp
   kernel/TDebugTests.cpp
   kernel/TEventTests.cpp
   kernel/TLocaleTests.cpp
@@ -40,6 +90,26 @@ add_executable(jpog_tests
   ppropertyparser/PPropertyReaderTests.cpp
   ppropertyparser/PPropertyValueTests.cpp
   ppropertyparser/PPropertyWriterTests.cpp
+  render/FakeRenderer.h
+  render/GameFiles.h
+  render/ImageFileTests.cpp
+  render/OriginalRender.h
+  render/SceneFixtures.h
+  render/ModelFixtures.h
+  render/SkeletonFixtures.h
+  render/ShaderAssemblerTests.cpp
+  render/TDImpTests.cpp
+  render/TKeyframeLibraryTests.cpp
+  render/TLineShaderTests.cpp
+  render/TMaterialLibraryTests.cpp
+  render/TModelTests.cpp
+  render/TRenderContextTests.cpp
+  render/TRenderInterfaceTests.cpp
+  render/TRenderResourceTests.cpp
+  render/TResourceTests.cpp
+  render/TSceneTests.cpp
+  render/TSunTests.cpp
+  terrain/IslandGenerationTests.cpp
   terrain/THeightFieldTests.cpp
   terrain/TTerrainDecalTests.cpp
   terrain/TTerrainInterfaceSceneTests.cpp
@@ -47,8 +117,16 @@ add_executable(jpog_tests
   terrain/TTerrainQuadTreeTests.cpp
   terrain/TTerrainSectionTests.cpp
 )
+if(JPOG_X86)
+  target_sources(jpog_tests PRIVATE support/ImportOverride.h gui/PGUIRendererTests.cpp input/TInputDXInterfaceTests.cpp renderd3d/BlockResourceTests.cpp renderd3d/D3DRenderer.h
+    renderd3d/FakeDevice.h renderd3d/TModelD3DTests.cpp renderd3d/TGrassShaderTests.cpp renderd3d/TOrderTableTests.cpp renderd3d/TRenderContextD3DTests.cpp
+    renderd3d/TRenderD3DInterfaceTests.cpp renderd3d/TSkinShaderTests.cpp renderd3d/TSpriteShaderTests.cpp renderd3d/TSysShaderTests.cpp renderd3d/TTerrainShaderTests.cpp renderd3d/TTextureResourceHALTests.cpp)
+  target_link_libraries(jpog_tests PRIVATE pguirenderer toshi_inputdx toshi_renderd3d toshi_skinshader toshi_spriteshader toshi_sysshader toshi_terrainshader)
+else()
+  target_sources(jpog_tests PRIVATE shell/GameDataTests.cpp ../src/shell/GameData.cpp)
+endif()
 target_include_directories(jpog_tests PRIVATE .)
-target_link_libraries(jpog_tests PRIVATE toshi_kernel toshi_terrain ppropertyparser doctest)
+target_link_libraries(jpog_tests PRIVATE jpog_game toshi_kernel toshi_application toshi_input toshi_render toshi_lineshader pguicore simjpterrain toshi_terrain toshi_gui ppropertyparser doctest)
 target_compile_definitions(jpog_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
 if(NOT JPOG_X86 AND NOT MSVC)
   # Helpers that only the x86 differential tests use are unused in portable builds.
@@ -59,6 +137,57 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   target_compile_options(jpog_tests PRIVATE "-Wno-#warnings")
 endif()
 
-add_test(NAME jpog_tests COMMAND jpog_tests)
-# Leaks the original has on purpose (linux-asan); ignored by other builds.
-set_tests_properties(jpog_tests PROPERTIES ENVIRONMENT "LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/lsan.supp")
+# One CTest test for each file, so that they run in parallel. Each build has its own folder for temporary files.
+set(test_temp ${CMAKE_CURRENT_BINARY_DIR}/temp)
+file(MAKE_DIRECTORY ${test_temp})
+get_target_property(test_sources jpog_tests SOURCES)
+list(FILTER test_sources INCLUDE REGEX "Tests\\.cpp$")
+foreach(source ${test_sources})
+  string(REPLACE "/" "?" pattern ${source}) # "?" is any character: Windows has backslashes there
+  add_test(NAME ${source} COMMAND jpog_tests "--source-file=*?${pattern}")
+  # Leaks the original has on purpose (linux-asan); ignored by other builds.
+  set_tests_properties(${source} PROPERTIES ENVIRONMENT
+    "TMP=${test_temp};TEMP=${test_temp};TMPDIR=${test_temp};LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/lsan.supp")
+  # The original kernel opens files for itself alone, so tests that read the same ones take turns.
+  if(source MATCHES "TLocaleTests|TModelTests|TModelD3DTests|TKeyframeLibraryTests|TMaterialLibraryTests|TTerrainShaderTests")
+    set_tests_properties(${source} PROPERTIES RESOURCE_LOCK game_data)
+  endif()
+endforeach()
+
+# Every dialog of the game, with the original TGuiInterface.dll and PGUICore.dll and with ours.
+if(JPOG_X86)
+  add_executable(gui_comparison gui/GuiComparison.cpp gui/GuiStandIns.h gui/Player.h gui/WidgetScenarios.cpp
+                                gui/WidgetScenarios.h ../src/game/Memory.cpp)
+  target_link_libraries(gui_comparison PRIVATE jpog_common original::TKernelInterface original::TGuiInterface
+                                               original::TInputInterface original::PPropertyParser
+                                               original::PGUICore)
+  target_include_directories(gui_comparison PRIVATE .)
+  target_compile_definitions(gui_comparison PRIVATE JPOG_IMPORT_ENGINE_DATA JPOG_IMPORT_PPROPERTYPARSER_DATA)
+  if(EXISTS "${JPOG_ORIGINAL_DIR}/TGuiInterface.dll")
+    add_test(NAME gui/GuiComparison COMMAND ${CMAKE_COMMAND}
+      "-DPROGRAM=$<TARGET_FILE:gui_comparison>" "-DGAME=${JPOG_ORIGINAL_DIR}"
+      "-DOUR_DLLS=$<TARGET_FILE_DIR:toshi_kernel_dll>;$<TARGET_FILE_DIR:toshi_input_dll>;$<TARGET_FILE_DIR:ppropertyparser_dll>"
+      "-DOUR_GUI=$<TARGET_FILE_DIR:toshi_gui_dll>" "-DOUR_WIDGETS=$<TARGET_FILE_DIR:pguicore_dll>"
+      "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/gui_comparison"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/gui/GuiComparison.cmake")
+    set_tests_properties(gui/GuiComparison PROPERTIES RESOURCE_LOCK game_data)
+  endif()
+endif()
+
+# New islands and the terrain, with the original SimJPTerrain.dll and with ours.
+if(JPOG_X86)
+  add_executable(terrain_comparison terrain/FakeTerrainRenderer.h terrain/IslandScenarios.cpp
+                                    terrain/IslandScenarios.h terrain/Numbers.h terrain/TerrainComparison.cpp
+                                    terrain/TerrainLog.h terrain/TerrainScenarios.cpp terrain/TerrainScenarios.h
+                                    ../src/game/Memory.cpp)
+  target_link_libraries(terrain_comparison PRIVATE jpog_common original::TKernelInterface original::TRenderInterface
+                                                   original::TTerrainInterface original::SimJPTerrain doctest)
+  target_include_directories(terrain_comparison PRIVATE .)
+  target_compile_definitions(terrain_comparison PRIVATE JPOG_IMPORT_ENGINE_DATA)
+  if(EXISTS "${JPOG_ORIGINAL_DIR}/SimJPTerrain.dll")
+    add_test(NAME terrain/TerrainComparison COMMAND ${CMAKE_COMMAND}
+      "-DPROGRAM=$<TARGET_FILE:terrain_comparison>" "-DGAME=${JPOG_ORIGINAL_DIR}"
+      "-DOUR_TERRAIN=$<TARGET_FILE_DIR:simjpterrain_dll>" "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/terrain_comparison"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/terrain/TerrainComparison.cmake")
+  endif()
+endif()

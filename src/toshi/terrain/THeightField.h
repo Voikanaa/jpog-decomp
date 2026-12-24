@@ -1,5 +1,6 @@
 #pragma once
 
+#include "common/abi.h"
 #include "common/layout.h"
 #include "toshi/kernel/TObject.h"
 #include "toshi/kernel/containers/TNodeList.h"
@@ -102,8 +103,8 @@ public:
 	THeightFieldBuffer* LockBuffer(unsigned int sectionX, unsigned int sectionZ);
 	void UnlockBuffer(THeightFieldBuffer* buffer);
 
-	static TClass m_sClass;
-	static const float s_fSectionHRangeOn128;
+	TTERRAIN_DATA static TClass m_sClass;
+	TTERRAIN_DATA static const float s_fSectionHRangeOn128;
 
 private:
 	static TObject* TSTDCALL CreateObject();

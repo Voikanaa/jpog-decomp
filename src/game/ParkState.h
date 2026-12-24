@@ -1,0 +1,42 @@
+#pragma once
+
+#include "game/AVisitorTypeInfo.h"
+#include "toshi/kernel/strings/TCStringPool.h"
+
+namespace Toshi
+{
+class TLString;
+class TRandom;
+} // namespace Toshi
+
+class ASaveData;
+
+// What the portable game code needs from the running game. The original asks its globals; here each program
+// that uses the code (jpog.exe, the tests) defines these functions.
+namespace jpog
+{
+
+struct ParkSummary
+{
+	Toshi::TPCString missionName; // null without a mission
+	int money = 0;
+	int year = 0;
+	int month = 0;
+	float rating = 0.0f;
+};
+
+ParkSummary GetParkSummary();
+// What the next visitor comes to see, depending on what the park is known for (AParkInfo).
+AVisitorTypeInfo::VisitorExperienceType GetRandomVisitorExperienceType();
+
+// What ARootTask::Serialise and Deserialise do: everything in the game.
+void SerialiseRootTask(ASaveData& data);
+void DeserialiseRootTask(ASaveData& data);
+
+// The name of the key for a command, such as "GameSpeedUp" (AGUICommands and AInputMap).
+Toshi::TLString GetCommandKeyName(const Toshi::TPCString& command);
+
+// The random numbers of the root task.
+Toshi::TRandom& GetGameRandom();
+
+} // namespace jpog

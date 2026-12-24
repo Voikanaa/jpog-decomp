@@ -45,6 +45,7 @@ add_library(toshi_kernel STATIC
   containers/TNodeList.h
   containers/TNodeTree.h
   containers/TQList.h
+  containers/TStack.h
   file/TFile.cpp
   file/TFile.h
   file/TFileLexer.cpp

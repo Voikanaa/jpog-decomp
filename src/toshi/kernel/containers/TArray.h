@@ -8,6 +8,26 @@ namespace Toshi
 template <class T> class TArray
 {
 public:
+	// A position in the array, or none.
+	class Iterator
+	{
+	public:
+		Iterator(int index, TArray* array) : m_iIndex(index), m_pArray(array) {}
+
+		bool IsOver() const { return m_iIndex == -1; }
+		void Next()
+		{
+			if (++m_iIndex >= m_pArray->m_iNumElements)
+				m_iIndex = -1;
+		}
+		T& operator*() const { return m_pArray->m_pData[m_iIndex]; }
+		T* operator->() const { return &m_pArray->m_pData[m_iIndex]; }
+
+	private:
+		int m_iIndex;
+		TArray* m_pArray;
+	};
+
 	TArray(int growSize, int size) : m_iGrowSize(growSize), m_iNumElements(0), m_iSize(size), m_pData(nullptr)
 	{
 		if (size > 0)
@@ -49,11 +69,51 @@ public:
 		return m_pData[m_iNumElements++];
 	}
 
+	// Keeps the storage.
+	void Clear() { m_iNumElements = 0; }
+
 	// Drops the last element (nothing when empty).
 	void Pop()
 	{
 		if (m_iNumElements > 0)
 			--m_iNumElements;
+	}
+
+	// Fills the gap with the last element, so the order changes.
+	void RemoveUnordered(int index)
+	{
+		if (m_iNumElements > 1)
+			m_pData[index] = m_pData[m_iNumElements - 1];
+		Pop();
+	}
+
+	// The elements from `index` on move up.
+	void Insert(int index, const T& value)
+	{
+		const T copy = value;
+		Push(copy);
+		for (int i = m_iNumElements - 1; i > index; --i)
+			m_pData[i] = m_pData[i - 1];
+		m_pData[index] = copy;
+	}
+
+	// The elements after `index` move down.
+	void RemoveAt(int index)
+	{
+		--m_iNumElements;
+		for (int i = index; i < m_iNumElements; ++i)
+			m_pData[i] = m_pData[i + 1];
+	}
+
+	// The index of the first equal element, or -1.
+	int Find(const T& value) const
+	{
+		for (int i = 0; i < m_iNumElements; ++i)
+		{
+			if (m_pData[i] == value)
+				return i;
+		}
+		return -1;
 	}
 
 	// Shrinking keeps the element count, as in the original; size 0 empties the array.

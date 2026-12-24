@@ -4,11 +4,29 @@ paths:
 ---
 # Tests
 
-- doctest suite `jpog_tests` (ctest; `kernel/ ppropertyparser/ game/ support/`; `lsan.supp`: leaks
-  the original has).
+- doctest suite `jpog_tests` (ctest; `kernel/ input/ application/ render/ gui/ ppropertyparser/ game/ support/`;
+  `lsan.supp`: leaks the original has). Each `*Tests.cpp` is its own ctest test and runs in parallel with the
+  others, so names of temporary folders must differ between files, and files that read the same game data
+  need the `game_data` lock in `tests/CMakeLists.txt` (the original kernel opens files for itself alone, ours shares them for reading). One file: `jpog_tests -sf="*TMeshTests.cpp"`.
 - `support/OriginalModule` loads the original DLLs from `original_game/` (CMake option
   `JPOG_ORIGINAL_DIR`) for differential tests (x86 only, skipped without the game).
-- `support/Differential.h`: `Same`, `Original<Fn>`/`OriginalPP<Fn>`, `KernelMissing`.
-  `support/FloatCompare.h`: ULP compare + `InputGenerator`.
+- `support/Differential.h`: `Same`, `Original<Fn>`/`OriginalPP<Fn>`, `KernelMissing`,
+  `OriginalObject<Fake>` (an object of the original whose virtual calls go to a test class).
+- Code on a Windows API (DirectInput): run both versions on the same scripted fake and compare the
+  recorded calls and events (`input/TInputDXInterfaceTests.cpp`).
+- A class that is only partly reimplemented: let the original constructor build two objects and run
+  its functions on one, ours on the other (`render/TResourceTests.cpp`; the layout must match).
+- `render/FakeRenderer.h`: our renderer with fake shaders and textures that log their calls; the fakes work
+  in the original renderer too. `render/GameFiles.h`: opens files of a folder in our and the original kernel.
+  `render/SceneFixtures.h`: logs what a scene draws; `Side` calls the original's function or ours.
+- A whole DLL: a small program linked to its import library runs the original or ours, whichever `PATH` finds first,
+  and logs what happens (`gui/GuiComparison.cpp`, test `gui/GuiComparison`). Its kernel saves relative paths into the
+  game folder: use `abs:` paths. `gui/GuiStandIns.h`: what the game and the renderer give the GUI;
+  `gui/TestGui.h`: an interface with a screen, for tests with GUI files of their own; `gui/Player.h`: the input.
+  `terrain/TerrainComparison.cpp` does the same for SimJPTerrain.dll; a line number as its last argument logs that line's
+  numbers. It uses the original kernel: results that depend on the kernel's own flaws show up there.
+- Before pushing, run the tests as CI does, without the game: copy `jpog_tests.exe` with the `original_game` in its
+  path changed to a name of the same length. Differential suites must skip, the rest must pass.
+- `support/FloatCompare.h`: ULP compare + `InputGenerator`.
 - Call `__thiscall` originals via `Method<R, Args...>`; by-value class returns pass the hidden
   result pointer first.

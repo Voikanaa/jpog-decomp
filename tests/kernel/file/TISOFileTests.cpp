@@ -224,7 +224,7 @@ TEST_SUITE("TISOFile differential" * doctest::skip(KernelMissing()))
 		namespace fs = std::filesystem;
 		const fs::path directory = fs::temp_directory_path() / "jpog_iso_file_diff";
 		fs::create_directories(directory);
-		// One image per side: the native file system opens files exclusively.
+		// One image per side: the original opens files exclusively.
 		WriteImage(directory / "original.iso");
 		WriteImage(directory / "ours.iso");
 

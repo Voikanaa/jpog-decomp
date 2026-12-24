@@ -15,5 +15,6 @@ add_library(toshi_terrain STATIC
   TTerrainQuadTree.h
   TTerrainSection.cpp
   TTerrainSection.h
+  Truncation.h
 )
-target_link_libraries(toshi_terrain PUBLIC toshi_kernel)
+target_link_libraries(toshi_terrain PUBLIC toshi_render)

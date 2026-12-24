@@ -296,9 +296,9 @@ TEST_SUITE("TTerrainDecalSection differential" * doctest::skip(TerrainInterfaceM
 		    "?AddClippedPolyToBuffer@TTerrainDecalSection@Toshi@@AAEXAAF0C@Z");
 		const auto ours = Ours<Method<void, short*, short*, signed char>>(ourAddClipped);
 		TVector2* theirGeom = static_cast<TVector2*>(
-		    OriginalModule::TerrainInterface().Find("?s_avGeomBuffer@TTerrainDecalSection@Toshi@@0PAVTVector2@2@A"));
+		    OriginalModule::TTerrainInterface().Find("?s_avGeomBuffer@TTerrainDecalSection@Toshi@@0PAVTVector2@2@A"));
 		TVector2* theirUV = static_cast<TVector2*>(
-		    OriginalModule::TerrainInterface().Find("?s_avUVBuffer@TTerrainDecalSection@Toshi@@0PAVTVector2@2@A"));
+		    OriginalModule::TTerrainInterface().Find("?s_avUVBuffer@TTerrainDecalSection@Toshi@@0PAVTVector2@2@A"));
 		REQUIRE(theirGeom != nullptr);
 		REQUIRE(theirUV != nullptr);
 		TVector2* ourGeom = OurSymbol<TVector2>(ourGeomBuffer);
@@ -581,7 +581,7 @@ TEST_SUITE("TTerrainDecal differential" * doctest::skip(TerrainInterfaceMissing(
 		    Theirs<Method<void, TVector2*>>("?RemoveTrisWithMatchingPos2@TTerrainDecal@Toshi@@QAEXAAVTVector2@2@@Z");
 		const auto clear = Theirs<Method<void>>("?ClearPolyList@TTerrainDecal@Toshi@@QAEXXZ");
 		const auto clearFree = OriginalTerrain<void(__stdcall*)()>("?ClearPolyFreeList@TTerrainDecal@Toshi@@SGXXZ");
-		const uint8_t* theirFreeList = static_cast<const uint8_t*>(OriginalModule::TerrainInterface().Find(
+		const uint8_t* theirFreeList = static_cast<const uint8_t*>(OriginalModule::TTerrainInterface().Find(
 		    "?m_oPolyFreeList@TTerrainDecal@Toshi@@0V?$TQList@VAPoly@TTerrainDecal@Toshi@@@2@A"));
 		REQUIRE(theirFreeList != nullptr);
 		const uint8_t* ourFreeList = OurSymbol<uint8_t>(ourPolyFreeList);

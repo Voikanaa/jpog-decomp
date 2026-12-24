@@ -54,6 +54,7 @@ public:
 	void SetBounds(signed char low, signed char high);
 	// The section's box: 16x16 wide, with the vertical centre and extent from ComputeBounds.
 	void GetBox(TAABox& box) const;
+	float GetHighestPoint() const { return m_fCentreY - m_fExtentY; } // our name; up is negative
 	// The heights of the section's 17x17 elements, plus a margin of 2 above.
 	void ComputeBounds(TTerrainInterface* terrain);
 	// `mask` and `enabled` select planes by bit; the result is `mask` without the planes the box is
@@ -110,7 +111,7 @@ public:
 	// Not reimplemented yet: it needs the renderer.
 	void RenderDecals();
 
-	static unsigned int sm_ui32Counter;
+	TTERRAIN_DATA static unsigned int sm_ui32Counter;
 
 private:
 	friend class TTerrainInterface;

@@ -103,8 +103,6 @@ protected:
 	Result SaveOptions(int port, int slot, const Toshi::TCString& dir, const Toshi::TCString& name);
 
 private:
-	void ThrowChange(const Toshi::TPCString& name);
-
 	static AOptions* ms_pSingleton;
 	static const int sm_iPort;
 	static const int sm_iSlot;

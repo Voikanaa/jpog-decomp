@@ -9,6 +9,7 @@ supersedes (tools/coverage.py, SUPERSEDED), which nothing imports.
 """
 import csv
 import os
+import re
 import sys
 
 from coverage import our_name, superseded
@@ -28,7 +29,9 @@ def main():
     for row in exports:
         if not row["name"] or superseded(module, row["name"]):
             continue
-        kind = "" if "(" in row["demangled"] else " DATA"
+        # C functions (`_name@4`) have no demangled signature.
+        function = "(" in row["demangled"] or re.fullmatch(r"_\w+@\d+", row["name"])
+        kind = "" if function else " DATA"
         # Exported under the original name, defined under ours where the manglings differ.
         ours = our_name(row["name"])
         alias = f"={ours}" if ours != row["name"] else ""

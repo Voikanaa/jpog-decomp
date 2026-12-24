@@ -109,7 +109,7 @@ namespace
 
 template <typename T> T* OriginalData(const char* mangledName)
 {
-	T* data = static_cast<T*>(OriginalModule::TerrainInterface().Find(mangledName));
+	T* data = static_cast<T*>(OriginalModule::TTerrainInterface().Find(mangledName));
 	REQUIRE(data != nullptr);
 	return data;
 }

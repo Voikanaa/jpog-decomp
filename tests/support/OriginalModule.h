@@ -68,8 +68,20 @@ public:
 	}
 
 	static OriginalModule& Kernel();
+	static OriginalModule& PGUIRenderer();
 	static OriginalModule& PPropertyParser();
-	static OriginalModule& TerrainInterface();
+	static OriginalModule& TApplication();
+	static OriginalModule& TGuiInterface();
+	static OriginalModule& TInputDXInterface();
+	static OriginalModule& TInputInterface();
+	static OriginalModule& TRenderInterface();
+	static OriginalModule& TLineShaderD3D();
+	static OriginalModule& TSysShaderD3D();
+	static OriginalModule& TSkinShaderD3D();
+	static OriginalModule& TSpriteShaderD3D();
+	static OriginalModule& TTerrainInterface();
+	static OriginalModule& TTerrainShaderD3D();
+	static OriginalModule& TRenderD3DInterface();
 
 private:
 	void* m_handle = nullptr;

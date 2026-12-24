@@ -12,8 +12,9 @@ and load when a matching file is read or edited.
   at a time, verified in the x86 Windows build; the same source builds the portable `jpog`.
 - Order: TKernelInterface → file formats → other engine modules → SimJP game code → platform swap;
   the portable foundation (phase P: multi-OS CI, `src/platform/`, shell) runs in parallel.
-- **Current state:** kernel and PPropertyParser 100% (drop-in DLLs, 9.1%); M2 needs the game to
-  boot to the front end on our kernel (L2, #21). Phase P done: kernel, tests and the portable shell
+- **Current state:** kernel, PPropertyParser, TApplication, TInputInterface, TInputDXInterface,
+  TRenderInterface, TRenderD3DInterface, TLineShaderD3D, TSysShaderD3D, TSpriteShaderD3D, TSkinShaderD3D, TTerrainShaderD3D, TGuiInterface, PGUIRenderer, PGUICore and SimJPTerrain 100% (drop-in DLLs); the game code of SimJP.exe started (`jpog_game`); 44.1% of all. M2 reached:
+  `jpog.exe` boots to the main menu with video, audio, mouse and keyboard on our kernel (L2, #21). Phase P done: kernel, tests and the portable shell
   `jpog` pass on Windows, Linux (GCC, Clang, ASan/UBSan) and macOS in CI.
 - Portable stack: SDL3, bgfx, miniaudio, FFmpeg (loaded at run time), Dear ImGui, Tracy,
   stb_image_write, doctest. Vendored in `third_party/` (pinned, unmodified).
@@ -26,8 +27,9 @@ and load when a matching file is read or edited.
    env-var/PATH changes or writes to user/system dirs. Exceptions: session temp files and files
    tools write on their own (Ghidra settings in `%APPDATA%`, npm caches, temp).
 2. **Ask before adding any external tool or dependency**, and before each download. Approved tools
-   are listed under Tools and in the rules.
-3. **Keep the Claude files current** in the same step as any structure/tool/finding/workflow change.
+   are listed under Tools and in the rules; Python packages may be added freely to `.venv/` with `uv`.
+3. **Keep the Claude files and `AGENTS.md` current** in the same step as any structure/tool/finding/workflow change.
+   `AGENTS.md` is the summary for other coding tools: it points here instead of repeating details.
    Global rules go here, domain-specific ones in the matching `.claude/rules/*.md`; state each rule
    once. **Every Claude file stays at 200 lines or fewer**: condense, split by domain or move detail
    to `docs/` instead of growing it.
@@ -63,10 +65,10 @@ Apache-2.0, LGPL linked dynamically).
   (`T*Interface.dll`, `TApplication.dll`), game DLLs (`Units`, `SimJPTerrain`, `PGUI*`,
   `PPropertyParser`), third-party (`binkw32`, `fmod`, `libmmd`), `Data/`, `Shaders/D3D/`, ISO.
   `game_run/` = the copy the x86 build makes once and runs in; safe to delete. Both gitignored.
-- `src/`: `common/` (ABI, layout checks), `platform/` (OS layer), `toshi/` (`kernel/` complete,
-  `terrain/` all but construction and rendering, the other engine DLLs declarations only),
-  `ppropertyparser/` (complete), `game/` (**jpog.exe**, x86, on the original engine DLLs), `shell/`
-  (portable **jpog**: SDL3 + bgfx, not x86).
+- `src/`: `common/` (ABI, layout checks), `platform/` (OS layer), `toshi/` (`kernel/`, `input/`, `inputdx/`, `application/` complete,
+  `render/`, `lineshader/`, `sysshader/`, `spriteshader/`, `skinshader/`, `terrainshader/`, `gui/` complete, `terrain/` all but construction and rendering), `ppropertyparser/`, `pguirenderer/`, `pguicore/` and `simjpterrain/`
+  (complete), `game/` (`jpog_game`: portable game code; **jpog.exe**, x86, on the engine DLLs), `shell/` (portable
+  **jpog**: SDL3 + bgfx, not x86).
 - `tests/` doctest suite: unit and differential tests. `symbols/` exports/imports, `classes.csv`,
   `vtables.csv` of every original module (generated). `docs/` roadmap, progress, binary map, formats.
 - `tools/` scripts, `cmake/`, `third_party/`. Gitignored: `analysis/decomp/` (Ghidra output), `build/`.
@@ -81,7 +83,8 @@ Apache-2.0, LGPL linked dynamically).
   targeted queries. **Float code: always `tools/x87_expr.py`**, never Ghidra's sums.
 - Installed system-wide: VS Build Tools 2026 (MSVC 14.51, SDK 10.0.26100, CMake/Ninja), git,
   Python 3.15, JDK 25, gh 2.108.0 (user logs in once with `gh auth login`), Ghidra 12.2 (outside the
-  repo), uv 0.14, ImHex, REA 7.2.0. Project `.venv/` from `uv sync` has clang-format and ruff.
+  repo), uv 0.14, ImHex, REA 7.2.0, clangd 23.1.0 (LSP tool:
+  definitions, references; needs one `tools/build.py` run). Project `.venv/` from `uv sync` has clang-format and ruff.
 
 ## Domain rules (`.claude/rules/`)
 Each file's `paths` frontmatter sets when it loads. If you work on a domain without opening a

@@ -36,24 +36,24 @@ CARDS = {theme: os.path.join(ROOT, "docs", f"progress-{theme}.svg") for theme in
 # library yet report 0%.
 MODULES = [
     ("TKernelInterface", "src/toshi/kernel/toshi_kernel.lib"),
-    ("TApplication", None),
-    ("TInputInterface", None),
-    ("TInputDXInterface", None),
-    ("TRenderInterface", None),
-    ("TRenderD3DInterface", None),
+    ("TApplication", "src/toshi/application/toshi_application.lib"),
+    ("TInputInterface", "src/toshi/input/toshi_input.lib"),
+    ("TInputDXInterface", "src/toshi/inputdx/toshi_inputdx.lib"),
+    ("TRenderInterface", "src/toshi/render/toshi_render.lib"),
+    ("TRenderD3DInterface", "src/toshi/renderd3d/toshi_renderd3d.lib"),
     ("TTerrainInterface", "src/toshi/terrain/toshi_terrain.lib"),
     ("PPropertyParser", "src/ppropertyparser/ppropertyparser.lib"),
-    ("TGuiInterface", None),
-    ("PGUICore", None),
-    ("PGUIRenderer", None),
-    ("SimJPTerrain", None),
+    ("TGuiInterface", "src/toshi/gui/toshi_gui.lib"),
+    ("PGUICore", "src/pguicore/pguicore.lib"),
+    ("PGUIRenderer", "src/pguirenderer/pguirenderer.lib"),
+    ("SimJPTerrain", "src/simjpterrain/simjpterrain.lib"),
     ("Units", None),
-    ("TLineShaderD3D", None),
-    ("TSkinShaderD3D", None),
-    ("TSpriteShaderD3D", None),
-    ("TSysShaderD3D", None),
-    ("TTerrainShaderD3D", None),
-    ("SimJP", None),
+    ("TLineShaderD3D", "src/toshi/lineshader/toshi_lineshader.lib"),
+    ("TSkinShaderD3D", "src/toshi/skinshader/toshi_skinshader.lib"),
+    ("TSpriteShaderD3D", "src/toshi/spriteshader/toshi_spriteshader.lib"),
+    ("TSysShaderD3D", "src/toshi/sysshader/toshi_sysshader.lib"),
+    ("TTerrainShaderD3D", "src/toshi/terrainshader/toshi_terrainshader.lib"),
+    ("SimJP", "src/game/jpog_game.lib"),  # only the complete classes
 ]
 
 DEFINED_SYMBOL = re.compile(r"\bSECT[0-9A-F]+\s.*External\s+\|\s+(\S+)")
@@ -86,15 +86,39 @@ def superseded(module, name):
     return any(p in name for p in patterns)
 
 
-# Helpers the compiler emits on its own (scalar/vector deleting destructors, vector constructor and
-# destructor iterators for arrays of objects); never our code.
-COMPILER_GENERATED = ("??_G", "??_E", "??_H", "??_I", "??_R")  # + C++ RTTI descriptors
+# Helpers the compiler emits on its own (scalar/vector deleting destructors and the like); never our code.
+COMPILER_GENERATED = ("??_G", "??_E", "??_H", "??_I", "??_R")  # + array constructors, C++ RTTI descriptors
 # Classes the original defines entirely inline (no exported members), so ours are header-only too.
 HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", "?$TEmitter@", "?$TListener@",
                        "?$TNodeList@", "?$TMap@", "?$TNodeTree@", "?$TComparator@", "Comparator@TPCString@",
+                       "?$TStack@", "?$THashMap@", "?$THash@", "?$TEqual@", "?$TSortedArray@",
+                       "Comparator@TGUIPropertySpec@", "??0TGUIActionEvent@Toshi@@",
+                       "TTransformData@Toshi@@", "TLineShader@Toshi@@",
+                       "TVertexFactoryResource@Toshi@@", "TIndexFactoryResource@Toshi@@",
+                       "TD3DAdapter@Toshi@@",
+                       "TSkinMaterial@Toshi@@", "TSkinMesh@Toshi@@", "TSkinShader@Toshi@@",
+                       "TSysMaterial@Toshi@@", "TSysMesh@Toshi@@", "TSysShader@Toshi@@",
+                       "TSpriteMaterial@Toshi@@", "TSpriteMesh@Toshi@@", "TSpriteShader@Toshi@@",
+                       "TGrassMaterial@Toshi@@", "TGrassMesh@Toshi@@", "TGrassShader@Toshi@@",
+                       "TTerrainMaterial@Toshi@@", "TTerrainMesh@Toshi@@", "TTerrainShader@Toshi@@",
+                       "TWaterMaterial@Toshi@@", "TWaterMesh@Toshi@@", "TWaterShader@Toshi@@",
+                       "??0ADirectiveNode@@", "??1FeatureChangeEvent@AFeatureInfo@@", "??1AOptionChangeEvent@@",
+                       "??0TGUIRectangle@Toshi@@", "??0Node@TextureSet@PGUITRTextureFactory@@",
+                       "?$TMap_TPair@", "?$TNodeWrapper@", "?$TConstNodeWrapper@", "?$TGUIPairNode@",
+                       "TGUIStyleParameterInfo@Toshi@@",
+                       "TGUIStateVarInfo@Toshi@@", "TGUIStateRule@Toshi@@", "TGUIInputManager@Toshi@@",
+                       "ContextCommandInfo@TGUIInputContext@", "TopLevelInfo@TGUIInterface@",
+                       "StateSlaveInfo@TGUIWidget@", "Neighbour@TGUIWindow@", "Cache@TGUIFrameComponent@",
+                       "Data@TGUIComponentCache@", "?GetCount@TSumOfMinterms@", "?IsSame@TSumOfMinterms@",
                        # data-only terrain classes without exports: their implicit constructors
                        "??0TTerrainFieldBuffer@", "??0TStrataFieldBuffer@", "??0TShadowFieldBuffer@",
-                       "??0TTerrainSectionSetElem@")
+                       "??0TTerrainSectionSetElem@",
+                       "?GetHighestPoint@TTerrainSection@",
+                       "APrimIntersectResult@@Q", "APrimIntersectResult@@U", "??_7APrimIntersectResult@@",
+                       "??1AAnimation@@",
+                       "RayIntersectList@APrim@@Q", "?AddChild@APrimComposite@@", "ATransform@@Q",
+                       "Child@APrimComposite@@Q", "0AAttachmentObjectTypeData@@Q",
+                       "1AAttachmentObjectTypeData@@Q")
 
 
 def original_exports(module):
@@ -105,12 +129,15 @@ def original_exports(module):
 
 
 # Library and compiler symbols that can appear in a module's library.
-NOT_MODULE_SYMBOLS = ("@std@@", "??_C@", "__empty_global_delete", "??2@Y", "??3@Y", "??_U@Y", "??_V@Y")
+NOT_MODULE_SYMBOLS = ("@std@@", "@std@@YA", "std@@YA_NUstrong_ordering@", "?fabs@@YAMM@Z", "?sqrt@@YAMM@Z",
+                      "?copysign@@YAMMM@Z", "??$isfinite@N@@", "?fpclassify@@YAHN@Z", "??_C@",
+                      "__empty_global_delete", "??2@Y", "??3@Y", "??_U@Y", "??_V@Y")
 
 
 def original_name(symbol):
     """The original (VC6) mangling of one of our symbols. VC6 encodes a const pointer static data
-    member (`static const T* const x`) as `2PB...B`, modern MSVC as `2QB...B`."""
+    member (`static const T* const x`) as `2PB...B`, modern MSVC as `2QB...B`. Both encode a const
+    array as `2QB...B`, so look for the unchanged symbol too."""
     return symbol.replace("@@2QB", "@@2PB")
 
 
@@ -171,7 +198,7 @@ def measure(build_dir):
             # another module exports, e.g. inline kernel code, are not this module's).
             unmatched += [f"{module}: {s}" for s in sorted(ours)
                           if s.startswith("?") and (module != "TKernelInterface" or "@Toshi@@" in s)
-                          and "?A0x" not in s and original_name(s) not in exports
+                          and "?A0x" not in s and exports.isdisjoint((s, original_name(s)))
                           and original_name(s) not in other_exports(module)
                           and not any(x in s for x in NOT_MODULE_SYMBOLS)
                           and not s.startswith(COMPILER_GENERATED)

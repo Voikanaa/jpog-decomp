@@ -2,6 +2,13 @@
 
 #include "common/abi.h"
 
+namespace Toshi
+{
+class TGFXFileInstanceObject;
+} // namespace Toshi
+
+class AAnimatableObject;
+
 // The distances at which each kind of object fades out (SimJP.exe), per draw distance level.
 class AFadeDist
 {
@@ -28,6 +35,12 @@ public:
 	static void TSTDCALL LoadFadeData(int level);
 	static float TSTDCALL GetFadeNear(Type type);
 	static float TSTDCALL GetFadeFar(Type type);
+
+	// Makes the model fade out at the distances of this kind.
+	static void TSTDCALL SetFadeData(Toshi::TGFXFileInstanceObject* instance, Type type);
+	static void TSTDCALL SetFadeData(AAnimatableObject* object, Type type);
+
+	AFadeDist& operator=(const AFadeDist& other);
 
 private:
 	static void TSTDCALL SetFade(Type type, float nearDistance, float farDistance);

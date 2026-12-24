@@ -16,6 +16,7 @@ public:
 		friend class TGenericPriList;
 
 	public:
+		TNode(const TNode& other) = default;
 		TNode& operator=(const TNode& other);
 
 	protected:

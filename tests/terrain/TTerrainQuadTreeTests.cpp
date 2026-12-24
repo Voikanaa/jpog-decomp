@@ -57,7 +57,7 @@ struct TreeTerrain
 		if (theirs)
 		{
 			const auto build = Method<void*, void*>{
-			    static_cast<uint8_t*>(OriginalModule::TerrainInterface().Find(
+			    static_cast<uint8_t*>(OriginalModule::TTerrainInterface().Find(
 			        "?CullTerrain@TTerrainInterface@Toshi@@UAEXPAVTPlane@2@IPAPAVTTerrainSection@2@I0H@Z")) -
 			    CULL_RVA + BUILD_RVA};
 			GamePrecisionScope precision;
@@ -85,7 +85,7 @@ struct TreeTerrain
 		while (!spare.IsEmpty())
 		{
 			THeightFieldBuffer* buffer = spare.Begin();
-			Toshi::TNodeList<THeightFieldBuffer>::Remove(*buffer);
+			spare.Remove(buffer);
 			originalFree(buffer);
 		}
 	}

@@ -5,10 +5,12 @@
 #include <cmath>
 #include <cstdint>
 
-// <math.h> on glibc and macOS defines MAXFLOAT (XSI), which is also the name of an original export.
-#ifdef MAXFLOAT
+// <math.h> on glibc and macOS defines MAXFLOAT (XSI), and windows.h the others. They are also names of original
+// exports.
 #undef MAXFLOAT
-#endif
+#undef MAXINT
+#undef MAXUINT
+#undef MININT
 
 namespace Toshi
 {
@@ -24,22 +26,22 @@ public:
 	TMath& operator=(const TMath& other);
 
 	// Exported data, as in the original (not constexpr, so other modules can import them).
-	static const float PI;
-	static const float HALF_PI;
-	static const float TWO_PI;
+	TIMPORT_DATA static const float PI;
+	TIMPORT_DATA static const float HALF_PI;
+	TIMPORT_DATA static const float TWO_PI;
 	static const float ONEOVER_PI;
 	static const float ONEOVERTWO_PI;
 	static const float E;
 	static const float SQRT_TWO;
 	static const float ONEOVER_SQRT_TWO;
 	static const float MINFLOAT;
-	static const float MAXFLOAT;
-	static const float FLOATEPSILON;
+	TIMPORT_DATA static const float MAXFLOAT;
+	TIMPORT_DATA static const float FLOATEPSILON;
 	static const int MININT;
 	static const int MAXINT;
 	static const unsigned int MAXUINT;
 	static const char MAXCCHAR;
-	static const unsigned short MAXWCHAR;
+	TIMPORT_DATA static const unsigned short MAXWCHAR;
 
 	// Rounding and conversion. Out of int range (and for NaN) the *ToInt functions give what the
 	// original's fist-based code gives.

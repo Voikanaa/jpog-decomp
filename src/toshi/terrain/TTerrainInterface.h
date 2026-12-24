@@ -27,6 +27,7 @@ class TRenderInterface;
 class TShadowFieldBuffer;
 class TStrataFieldBuffer;
 class TTerrainDecal;
+class TTerrainGrassMesh;
 class TTerrainMeshEx;
 class TTerrainSection;
 class TTerrainSectionSetElem;
@@ -51,6 +52,7 @@ public:
 		TERRAINLOD_HIGH,
 	};
 
+	TTerrainInterface();
 	~TTerrainInterface() override;
 
 	TClass& GetClass() const override;
@@ -67,17 +69,21 @@ public:
 	virtual TTerrainSection* ActivateTempSection(TVector3* eye);
 	virtual float GetShadow(unsigned int x, unsigned int z) const;
 	virtual float GetShadow(float x, float z) const;
-	virtual void ComputeStrataBuffer(TStrataFieldBuffer& buffer, unsigned int x0, unsigned int z0, unsigned int x1,
-	                                 unsigned int z1);
-	virtual void ComputeShadowBuffer(TShadowFieldBuffer& buffer, unsigned int x0, unsigned int z0, unsigned int x1,
-	                                 unsigned int z1);
+	virtual void ComputeStrataBuffer(TStrataFieldBuffer& buffer, unsigned int sectionX, unsigned int sectionZ,
+	                                 unsigned int lod, unsigned int oldLOD);
+	virtual void ComputeShadowBuffer(TShadowFieldBuffer& buffer, unsigned int sectionX, unsigned int sectionZ,
+	                                 unsigned int lod, unsigned int oldLOD);
 	virtual void ComputeAuxBuffer(unsigned int x, unsigned int z);
+	// A bit for each quarter of the section without grass.
 	virtual unsigned int ComputeGrassMask(TTerrainSection* section);
 	// The sections inside the planes selected by `planeMask`, as a list through
 	// TTerrainSection::NextSection; each gets the planes it crosses in its system flags. Sections
 	// crossing a plane selected by `extraMask` are also checked against `extraPlanes`.
 	virtual void CullTerrain(TPlane* planes, unsigned int planeCount, TTerrainSection** sections,
 	                         unsigned int planeMask, TPlane* extraPlanes, int extraMask);
+
+	void Create(TClass& heightField, unsigned int sectionsX, unsigned int sectionsZ, TRenderInterface* renderer,
+	            const char* name);
 
 	static TTerrainInterface* TSTDCALL GetTerrainInterface();
 	static TERRAINLOD TSTDCALL GetLODDetail();
@@ -181,33 +187,33 @@ public:
 	int GetNumThrashedShadow();
 	int GetNumThrashedStrata();
 
-	static TClass m_sClass;
+	TTERRAIN_DATA static TClass m_sClass;
 
 	// Level of detail distances (squared before use) and limits, see TTerrainSection::ComputeLOD.
-	static TERRAINLOD sm_eLOD;
-	static float sm_fLowLODDist;
-	static float sm_fLev2LODDist;
-	static float sm_fLev1LODDist;
-	static float sm_fLowMountLODDist;
-	static float sm_fLev2MountLODDist;
-	static float sm_fLev1MountLODDist;
+	TTERRAIN_DATA static TERRAINLOD sm_eLOD;
+	TTERRAIN_DATA static float sm_fLowLODDist;
+	TTERRAIN_DATA static float sm_fLev2LODDist;
+	TTERRAIN_DATA static float sm_fLev1LODDist;
+	TTERRAIN_DATA static float sm_fLowMountLODDist;
+	TTERRAIN_DATA static float sm_fLev2MountLODDist;
+	TTERRAIN_DATA static float sm_fLev1MountLODDist;
 	// Sections whose height extent reaches this use the mountain distances.
-	static float sm_fMountainBounds;
-	static float sm_fWaterHeight;
+	TTERRAIN_DATA static float sm_fMountainBounds;
+	TTERRAIN_DATA static float sm_fWaterHeight;
 	// Flatter sections than this always get the lowest detail.
-	static float sm_fLowLODHeightChange;
+	TTERRAIN_DATA static float sm_fLowLODHeightChange;
 
-	static unsigned int s_ui32DefaultMeshBufferCacheSize;
-	static unsigned int s_ui32DefaultStrataBufferCacheSize;
-	static unsigned int s_ui32DefaultShadowBufferCacheSize;
-	static unsigned int s_ui32DefaultGrassMeshCacheSize;
+	TTERRAIN_DATA static unsigned int s_ui32DefaultMeshBufferCacheSize;
+	TTERRAIN_DATA static unsigned int s_ui32DefaultStrataBufferCacheSize;
+	TTERRAIN_DATA static unsigned int s_ui32DefaultShadowBufferCacheSize;
+	TTERRAIN_DATA static unsigned int s_ui32DefaultGrassMeshCacheSize;
 
 protected:
 	// For each element of a section's 17x17 grid, its index in the order the vertices are sent.
 	unsigned short* GetVRemapTable();
 
 	// The texture coordinates of a section's 17x17 elements, row by row (set by the constructor).
-	static TVector2 s_avSectionUV[17 * 17];
+	TTERRAIN_DATA static TVector2 s_avSectionUV[17 * 17];
 
 private:
 	friend class TTerrainSection;
@@ -224,9 +230,9 @@ private:
 	                 unsigned char b, unsigned char c, unsigned char d, unsigned char e, unsigned char f,
 	                 unsigned char g);
 
-	static TTerrainInterface* ms_pTerrainInterface;
-	static unsigned int s_ui32TStamp;
-	static TTerrainVertexCache s_oTTerrainVertexCache[2023];
+	TTERRAIN_DATA static TTerrainInterface* ms_pTerrainInterface;
+	TTERRAIN_DATA static unsigned int s_ui32TStamp;
+	TTERRAIN_DATA static TTerrainVertexCache s_oTTerrainVertexCache[2023];
 
 	// The m_uiUnknown/m_aUnknown members are set by the constructor; their use is not known yet.
 	unsigned int m_uiActivationStamp; // a section is active when its time stamp equals this
@@ -253,13 +259,13 @@ private:
 	unsigned int m_uiHeightCacheWidth;
 	int m_iHeightCacheStamp; // decremented each time the cache is refilled
 	TListener<TTerrainInterface, TRenderInterface, TRenderInterface::BeginSceneEvent> m_oBeginSceneListener;
-	TDList<TGenericDList::TNode> m_oFreeMeshes;          // TTerrainMeshEx
-	TDList<TGenericDList::TNode> m_oFreeSectionSetElems; // TTerrainSectionSetElem, linked the same way
+	TDList<TTerrainMeshEx> m_oFreeMeshes;
+	TDList<TGenericDList::TNode> m_oFreeSectionSetElems; // their memory, for the next TTerrainSectionSetElem
 	// The active sections; GetFreeMesh takes from the end of the first or the start of the second.
 	TDList<TTerrainSection> m_aActiveSections[3];
-	TDList<TGenericDList::TNode> m_oActiveGrassMeshes; // probably: entries of the grass mesh cache
-	unsigned char* m_pMeshCache;                       // s_ui32DefaultMeshBufferCacheSize entries of 0x14 bytes
-	unsigned char* m_pGrassMeshCache;                  // s_ui32DefaultGrassMeshCacheSize entries of 0x14 bytes
+	TDList<TTerrainGrassMesh> m_oActiveGrassMeshes; // probably
+	TTerrainMeshEx* m_pMeshCache;                   // s_ui32DefaultMeshBufferCacheSize of them
+	TTerrainGrassMesh* m_pGrassMeshCache;           // s_ui32DefaultGrassMeshCacheSize of them
 	unsigned char m_aUnknownC8[0x10];
 	TTerrainShader* m_pTerrainShader;
 	TMaterial* m_apMaterials[7];

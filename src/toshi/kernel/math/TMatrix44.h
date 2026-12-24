@@ -120,7 +120,7 @@ public:
 	static void TSTDCALL TransformPlaneOrthogonal(TPlane& result, const TMatrix44& matrix, const TPlane& plane);
 	static void TSTDCALL MatToQuat(TQuaternion& result, const TMatrix44& matrix);
 
-	static const TMatrix44 IDENTITY;
+	TIMPORT_DATA static const TMatrix44 IDENTITY;
 	static const float MAX_ORTHODEVIATION;
 	static const float QUATSCALAR;
 

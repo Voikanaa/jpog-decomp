@@ -1,0 +1,69 @@
+#pragma once
+
+#include "common/abi.h"
+#include "toshi/kernel/TEvent.h"
+#include "toshi/kernel/TScheduler.h"
+#include "toshi/kernel/strings/TCString.h"
+
+#include <vector>
+
+class AOptionLoadEvent;
+class AOptions;
+struct FSOUND_SAMPLE;
+
+// Plays the game's sounds with FMOD (SimJP.exe), a task under ARootTask; AMusicManager is its
+// child. So far only the GUI's sounds: the original also plays the park's, in 3D. The samples are
+// kept in a simpler way than the original's ASample classes, and the layout is not the original's.
+class ASoundManager : public Toshi::TTask
+{
+public:
+	ASoundManager();
+
+	Toshi::TClass& GetClass() const override;
+	static ASoundManager* GetInstance() { return s_pInstance; }
+
+	// Loads the GUI's sounds.
+	void LoadInitialSections();
+	// `sound` is a place in `Sound.ini`, from 0. Returns its channel, or -1 if it did not play.
+	int PlaySound(int sound);
+
+	// Calls nest. While paused only the GUI's sounds play, and new music starts silent.
+	static void TSTDCALL Pause();
+	static void TSTDCALL UnPause();
+	static bool IsPaused() { return s_iPauseCount > 0; }
+
+	static Toshi::TClass m_sClass;
+
+protected:
+	bool OnCreate() override;
+	bool OnUpdate(float deltaTime) override;
+	void OnDestroy() override;
+
+private:
+	struct Sound
+	{
+		Toshi::TCString oFilename;
+		Toshi::TCString oDirectory;
+		int iVolume = 0; // 0 to 255
+		int iFlags = 0;
+		FSOUND_SAMPLE* pSample = nullptr;
+	};
+
+	static bool TSTDCALL OnOptionLoad(ASoundManager* manager, AOptions* options, AOptionLoadEvent* event);
+	void DeserialiseOptions(AOptions& options);
+	bool LoadConfig(const char* file);
+
+	static Toshi::TObject* TSTDCALL CreateObject();
+	static Toshi::TObject* TSTDCALL CreateObjectInPlace(void* memory);
+	static void TSTDCALL InitialiseStatic();
+	static void TSTDCALL DeinitialiseStatic();
+
+	static ASoundManager* s_pInstance;
+	static int s_iPauseCount;
+
+	Toshi::TListener<ASoundManager, AOptions, AOptionLoadEvent> m_oOptionLoadListener;
+	std::vector<Sound> m_aSounds;
+	float m_fSFXVolume = 1.0f;
+	bool m_bUseHardware = true;
+	bool m_bInitialised = false; // whether FMOD runs
+};

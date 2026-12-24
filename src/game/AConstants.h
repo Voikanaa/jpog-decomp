@@ -42,7 +42,8 @@ public:
 class AConstants
 {
 public:
-	AConstants() = default;
+	AConstants();
+	~AConstants();
 
 	// Leaves every value unchanged (and IsInitialised false) when the file cannot be read.
 	static void TSTDCALL Initialise();

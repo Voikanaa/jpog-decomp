@@ -9,7 +9,7 @@ In scope: our code, build scripts and CI (for example a crafted `Data/` file tha
 exploits the reimplementation, or a workflow that leaks a token).
 
 Out of scope: the original game, its executables and DLLs, and its copy protection. This project
-does not work on or discuss the copy protection in any way (see `CONTRIBUTING.md`).
+never works around the copy protection (see `CONTRIBUTING.md`).
 
 ## Supported versions
 Only the latest `main` is supported; there are no releases yet.

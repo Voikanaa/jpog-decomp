@@ -3,9 +3,8 @@
 Refs #
 
 ## Checklist
-- [ ] Builds and tests pass (`python tools/build.py <preset>`: `x86-debug` and `x64-debug` on Windows, `linux-debug`/`macos-debug` for portable changes)
-- [ ] Differential tests for every reimplemented function
-- [ ] `python tools/format.py` and `python tools/coverage.py` run
-- [ ] README, docs, CREDITS.md and CLAUDE.md updated where relevant
+- [ ] `python tools/build.py` passes (CI covers the other systems)
+- [ ] Tests for the change; reimplemented functions are compared with the original
+- [ ] `python tools/coverage.py` run, if functions were added
 
 <!-- Merged with squash and merge only. -->
