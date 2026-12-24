@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/AVisitorTypeInfo.h"
 #include "toshi/kernel/strings/TCStringPool.h"
 
 namespace Toshi
@@ -25,6 +26,8 @@ struct ParkSummary
 };
 
 ParkSummary GetParkSummary();
+// What the next visitor comes to see, depending on what the park is known for (AParkInfo).
+AVisitorTypeInfo::VisitorExperienceType GetRandomVisitorExperienceType();
 
 // What ARootTask::Serialise and Deserialise do: everything in the game.
 void SerialiseRootTask(ASaveData& data);

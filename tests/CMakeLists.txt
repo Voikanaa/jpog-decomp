@@ -33,6 +33,7 @@ add_executable(jpog_tests
   game/AUnitComponentTests.cpp
   game/AUnitFactoryTests.cpp
   game/AUnitTimerTests.cpp
+  game/AVisitorAllTypesTests.cpp
   game/AVisitorDataTests.cpp
   game/TestActiveUnit.cpp
   game/TestActiveUnit.h

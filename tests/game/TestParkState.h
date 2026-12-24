@@ -10,6 +10,7 @@ namespace jpog::test
 
 // The park that ASaveData writes about, and what it saves or loads as the root task.
 inline ParkSummary g_oPark;
+inline AVisitorTypeInfo::VisitorExperienceType g_eNextVisitor = AVisitorTypeInfo::EXPERIENCE_NEUTRAL;
 inline std::function<void(ASaveData&)> g_fnRootTask;
 
 inline Toshi::TRandom g_oRandom;

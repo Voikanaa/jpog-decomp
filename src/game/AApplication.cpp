@@ -114,6 +114,11 @@ jpog::AnimatedSkeleton jpog::GetAnimatedSkeleton(AAnimatableObject&)
 	return AnimatedSkeleton();
 }
 
+AVisitorTypeInfo::VisitorExperienceType jpog::GetRandomVisitorExperienceType()
+{
+	return AVisitorTypeInfo::EXPERIENCE_NEUTRAL;
+}
+
 Toshi::TLString jpog::GetCommandKeyName(const TPCString&)
 {
 	return TLString();

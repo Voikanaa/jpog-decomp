@@ -10,6 +10,11 @@ jpog::ParkSummary jpog::GetParkSummary()
 	return test::g_oPark;
 }
 
+AVisitorTypeInfo::VisitorExperienceType jpog::GetRandomVisitorExperienceType()
+{
+	return test::g_eNextVisitor;
+}
+
 void jpog::SerialiseRootTask(ASaveData& data)
 {
 	test::g_fnRootTask(data);

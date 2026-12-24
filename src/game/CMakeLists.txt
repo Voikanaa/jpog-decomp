@@ -23,6 +23,7 @@ set(game_sources
   AAnimBreakpoint.h
   AAttachedTransform.cpp
   AAttachedTransform.h
+  AAttachmentObjectTypeData.h
   AAutosaveManager.cpp
   AAutosaveManager.h
   ABehavoirSimLOD.cpp
@@ -146,6 +147,9 @@ set(game_sources
   AVersion.h
   AVisData.cpp
   AVisData.h
+  AVisitorAllTypes.cpp
+  AVisitorAllTypes.h
+  AVisitorNameInfo.h
   AVisitorTemptation.cpp
   AVisitorTemptation.h
   AVisitorTypeInfo.cpp
