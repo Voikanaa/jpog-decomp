@@ -196,7 +196,7 @@ AInstanceNode* AModelRepos::InstantiateModel(AModel* model, Toshi::TResource* pa
 	if (model == nullptr)
 		return nullptr;
 	++model->m_iUserCount;
-	auto* node = new AInstanceNode();
+	auto* node = new AInstanceNode{};
 	node->m_pParent = parent != nullptr
 	                      ? parent
 	                      : TRenderInterface::GetRenderer()->GetSystemResource(TRenderInterface::SYSRESOURCE_SCENE);

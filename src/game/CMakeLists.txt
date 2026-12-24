@@ -72,6 +72,8 @@ set(game_sources
   AInteriorNetworkNames.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
+  ALocale.cpp
+  ALocale.h
   ALocator.cpp
   ALocator.h
   AModel.cpp
@@ -190,8 +192,6 @@ add_executable(jpog WIN32
   AGUITextureFactory.h
   AInputHandler.cpp
   AInputHandler.h
-  ALocale.cpp
-  ALocale.h
   AMaterialLibraryFiles.cpp
   AMaterialLibraryFiles.h
   AMoviePlayer.h

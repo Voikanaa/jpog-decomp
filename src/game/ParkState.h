@@ -4,6 +4,7 @@
 
 namespace Toshi
 {
+class TLString;
 class TRandom;
 } // namespace Toshi
 
@@ -28,6 +29,9 @@ ParkSummary GetParkSummary();
 // What ARootTask::Serialise and Deserialise do: everything in the game.
 void SerialiseRootTask(ASaveData& data);
 void DeserialiseRootTask(ASaveData& data);
+
+// The name of the key for a command, such as "GameSpeedUp" (AGUICommands and AInputMap).
+Toshi::TLString GetCommandKeyName(const Toshi::TPCString& command);
 
 // The random numbers of the root task.
 Toshi::TRandom& GetGameRandom();

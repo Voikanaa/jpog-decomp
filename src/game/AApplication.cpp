@@ -114,6 +114,11 @@ jpog::AnimatedSkeleton jpog::GetAnimatedSkeleton(AAnimatableObject&)
 	return AnimatedSkeleton();
 }
 
+Toshi::TLString jpog::GetCommandKeyName(const TPCString&)
+{
+	return TLString();
+}
+
 Toshi::TGFXFileInstanceObject* jpog::GetModelInstance(AAnimatableObject&)
 {
 	return nullptr;
