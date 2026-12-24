@@ -247,10 +247,10 @@ TEST_SUITE("AFossilHunt")
 		CHECK(park.fossilHunt->FindHuntingGroundSetForGround(&park.Ground("first")) == nullptr);
 		CHECK(set.GetStatus() == AFossilHuntGroundSet::STATUS_LOCKED);
 		CHECK_FALSE(park.fossilHunt->AreAllUnlockedSitesExhausted());
-		jpog::test::g_iParkRating = 3;
+		park.park.info.ForceSetEsat(0.3f);
 		set.OnUpdate(0.0f);
 		CHECK(set.GetStatus() == AFossilHuntGroundSet::STATUS_LOCKED);
-		jpog::test::g_iParkRating = 4;
+		park.park.info.ForceSetEsat(0.4f);
 		g_aEvents.clear();
 		set.OnUpdate(0.0f);
 		CHECK(g_aEvents == std::vector<int>{0x68});

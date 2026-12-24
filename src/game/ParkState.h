@@ -57,6 +57,20 @@ void LoadMaterialLibrary(int library);
 
 bool IsNewPark(); // rather than a saved one (AGameController::sm_bInitializePark)
 
+// The boxes of the head office's messages (AGameController::QueueGameEventPopup), and the movies between the game
+// (QueueMovie). Our names.
+enum GameEvent
+{
+	GAME_EVENT_MONEY_WARNING = 2
+};
+enum GameMovie
+{
+	GAME_MOVIE_BIRTHDAY = 2 // of the park
+};
+void QueueGameEvent(GameEvent event);
+void QueueMovie(GameMovie movie, float delay);
+void ShowHintMessage(const Toshi::TLString& text); // AGUIGameHUD::SetHintMessage of the ADefaultState
+
 void StopSound(int channel); // of the root task's ASoundManager
 
 // The root task's AMusicManager. The numbers of the music are in ADinoList.cpp.

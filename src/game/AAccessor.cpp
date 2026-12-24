@@ -72,11 +72,11 @@ bool AAccessor::CallAccessSet(TObject* object, const PPropertyValue& value)
 	return true;
 }
 
-bool AAccessor::CallAccessCanModify(TObject* object, bool& canIncrease, bool& canDecrease)
+bool AAccessor::CallAccessCanModify(TObject* object, bool& canDecrease, bool& canIncrease)
 {
 	if (m_pCanModify == nullptr)
 		return false;
-	(object->*m_pCanModify)(canIncrease, canDecrease);
+	(object->*m_pCanModify)(canDecrease, canIncrease);
 	return true;
 }
 
@@ -130,11 +130,11 @@ bool AIndexedAccessor::CallAccessSet(TObject* object, const PPropertyValue& valu
 	return true;
 }
 
-bool AIndexedAccessor::CallAccessCanModify(TObject* object, bool& canIncrease, bool& canDecrease)
+bool AIndexedAccessor::CallAccessCanModify(TObject* object, bool& canDecrease, bool& canIncrease)
 {
 	if (m_pCanModify == nullptr)
 		return false;
-	(object->*m_pCanModify)(m_aIndices, m_iCount, canIncrease, canDecrease);
+	(object->*m_pCanModify)(m_aIndices, m_iCount, canDecrease, canIncrease);
 	return true;
 }
 
@@ -240,13 +240,13 @@ bool AAccessorCollection::AccessSet(const TPCString& name, const PPropertyValue&
 	return FindAccessor(name, accessor, object) && accessor->CallAccessSet(object, value);
 }
 
-bool AAccessorCollection::AccessCanModify(const TPCString& name, bool& canIncrease, bool& canDecrease)
+bool AAccessorCollection::AccessCanModify(const TPCString& name, bool& canDecrease, bool& canIncrease)
 {
-	canIncrease = true;
 	canDecrease = true;
+	canIncrease = true;
 	ABaseAccessor* accessor = nullptr;
 	TObject* object = nullptr;
-	return FindAccessor(name, accessor, object) && accessor->CallAccessCanModify(object, canIncrease, canDecrease);
+	return FindAccessor(name, accessor, object) && accessor->CallAccessCanModify(object, canDecrease, canIncrease);
 }
 
 bool AAccessorCollection::AccessModify(const TPCString& name, const PPropertyValue& value)

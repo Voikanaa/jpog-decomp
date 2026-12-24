@@ -121,6 +121,8 @@ set(game_sources
   AGeomTemplateInstance.h
   AGUIMenuItem.cpp
   AGUIMenuItem.h
+  AHeadOfficePerformanceData.cpp
+  AHeadOfficePerformanceData.h
   AInteriorNetworkNames.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
@@ -144,6 +146,7 @@ set(game_sources
   AParam.h
   AParamNamedType.cpp
   AParamNamedType.h
+  AParkInfo.cpp
   AParkInfo.h
   AParkManager.cpp
   AParkManager.h
@@ -214,6 +217,8 @@ set(game_sources
   AUnitBehaviourMgr.h
   AUnitComponent.cpp
   AUnitComponent.h
+  AUnitDinosaur.cpp
+  AUnitDinosaur.h
   AUnitFactory.cpp
   AUnitFactory.h
   AUnitFactoryUnitType.cpp

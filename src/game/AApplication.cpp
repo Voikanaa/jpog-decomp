@@ -4,6 +4,10 @@
 #include "game/AGUISystem.h"
 #include "game/ALocale.h"
 #include "game/AMusicManager.h"
+#include "game/AParkInfo.h"
+#include "game/AParkManager.h"
+#include "game/AParkTime.h"
+#include "game/APlayerInfo.h"
 #include "game/ARootTask.h"
 #include "game/ASteerTraits.h"
 #include "game/ActiveUnitInfo.h"
@@ -35,11 +39,18 @@ TKernelInterface* jpog::GetGameKernel()
 	return g_oTheApp.GetKernel();
 }
 
-// No park and nothing to save yet.
+// Nothing to save yet, and no missions.
 
 jpog::ParkSummary jpog::GetParkSummary()
 {
-	return ParkSummary();
+	ParkSummary summary;
+	if (!AParkManager::DoesParkManagerExist())
+		return summary;
+	summary.money = AParkManager::GetPlayerInfo()->GetPlayerMoney();
+	summary.year = static_cast<int>(AParkManager::GetParkTime()->GetCalanderYear());
+	summary.month = static_cast<int>(AParkManager::GetParkTime()->GetCalanderMonth());
+	summary.rating = AParkManager::GetParkInfo()->GetCurrentESAT();
+	return summary;
 }
 
 void jpog::SerialiseRootTask(ASaveData&)
@@ -102,7 +113,7 @@ void jpog::ShowFloatingText(const Toshi::TLString&, const Toshi::TGUIColour&, co
 
 AVisitorTypeInfo::VisitorExperienceType jpog::GetRandomVisitorExperienceType()
 {
-	return AVisitorTypeInfo::EXPERIENCE_NEUTRAL;
+	return AParkManager::GetParkInfo()->GetRandomVisitorExperienceType();
 }
 
 Toshi::TLString jpog::GetCommandKeyName(const TPCString&)
@@ -167,6 +178,18 @@ bool jpog::IsMissionRunning()
 bool jpog::IsCheatMode()
 {
 	return false;
+}
+
+void jpog::QueueGameEvent(GameEvent)
+{
+}
+
+void jpog::QueueMovie(GameMovie, float)
+{
+}
+
+void jpog::ShowHintMessage(const Toshi::TLString&)
+{
 }
 
 bool jpog::IsMoneyIgnored()

@@ -45,6 +45,9 @@ public:
 	bool SetPaused(int channel, bool isPaused);
 	bool StopSound(int channel);
 	int GetSound(int channel) const;
+	enum VOICE : int;
+	enum VOICETYPE : int;
+	int PlayVoice(VOICE voice, VOICETYPE type);
 	static bool TSTDCALL IsLoopingSample(int sound);
 	static int TSTDCALL FindSampleByEnumName(const Toshi::TPCString& name); // -1 if there is none
 	static int TSTDCALL FindSampleByEnumName(const char* name);

@@ -215,7 +215,7 @@ TEST_SUITE("AParkStatistics")
 			addWeek();
 		}
 		CHECK(statistics.IsNewQuarter());
-		CHECK(jpog::test::g_iFinancialQuarters == 1);
+		CHECK(jpog::test::g_aEvents.back() == 0x1C); // the head office's report about the closed park
 		CHECK(statistics.GetCurrentWeeksCount() == 0);
 		CHECK(statistics.GetCurrentMonthsCount() == 0);
 		CHECK(statistics.GetCurrentQuartersCount() == 1);

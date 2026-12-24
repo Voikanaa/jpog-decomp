@@ -4,7 +4,6 @@
 #include "game/AActiveUnit.h"
 #include "game/AAnimBreakpoint.h"
 #include "game/ABuildingSteer.h"
-#include "game/ACommonBuildingComponent.h"
 #include "game/ACreatureSteer.h"
 #include "game/ADefaultState.h"
 #include "game/ADinoBehaviourLOD.h"
@@ -219,6 +218,42 @@ void AParkEventSystem::AddUnitEvent(int, Toshi::TManagedPtr<AUnitProxy>, const P
 	NotWritten("AParkEventSystem::AddUnitEvent");
 }
 
+// ?GetClass@AParkManager@@UBEAAVTClass@Toshi@@XZ
+Toshi::TClass& AParkManager::GetClass() const
+{
+	NotWritten("AParkManager::GetClass");
+}
+
+// ?OnCreate@AParkManager@@UAE_NXZ
+bool AParkManager::OnCreate()
+{
+	NotWritten("AParkManager::OnCreate");
+}
+
+// ?OnUpdate@AParkManager@@UAE_NM@Z
+bool AParkManager::OnUpdate(float)
+{
+	NotWritten("AParkManager::OnUpdate");
+}
+
+// ?OnActivate@AParkManager@@UAEXXZ
+void AParkManager::OnActivate()
+{
+	NotWritten("AParkManager::OnActivate");
+}
+
+// ?OnDeactivate@AParkManager@@UAEXXZ
+void AParkManager::OnDeactivate()
+{
+	NotWritten("AParkManager::OnDeactivate");
+}
+
+// ?OnDestroy@AParkManager@@MAEXXZ
+void AParkManager::OnDestroy()
+{
+	NotWritten("AParkManager::OnDestroy");
+}
+
 // ?TriggerDinoRampagePopup@AParkManager@@QAEXXZ
 void AParkManager::TriggerDinoRampagePopup()
 {
@@ -313,12 +348,6 @@ bool ATreeManager::GetType1PointInRegion(int, int, int, int, Toshi::TVector3&)
 void ATreeManager::ReduceDensity(unsigned int, unsigned int, unsigned int)
 {
 	NotWritten("ATreeManager::ReduceDensity");
-}
-
-// ?GetCommonBuildingComponent@AUnitBuilding@@QAEPAVACommonBuildingComponent@@XZ
-ACommonBuildingComponent* AUnitBuilding::GetCommonBuildingComponent()
-{
-	NotWritten("AUnitBuilding::GetCommonBuildingComponent");
 }
 
 // ?GetPathStartOrientation@AUnitBuilding@@QAE_NW4NetworkTypes@AInteriorNetworkNames@@HAAVTVector3@Toshi@@1@Z

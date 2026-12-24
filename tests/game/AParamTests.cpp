@@ -184,14 +184,14 @@ TEST_CASE("AParamNamedTypeArray: variables by name")
 	auto& object = reinterpret_cast<AAutoLoadingData&>(memory);
 	AParam variable(2.0f);
 	AParam value;
-	bool canIncrease = false;
 	bool canDecrease = false;
-	speed->AccessCanModify(object, variable, canIncrease, canDecrease);
-	CHECK((canIncrease && canDecrease));
+	bool canIncrease = false;
+	speed->AccessCanModify(object, variable, canDecrease, canIncrease);
+	CHECK((canDecrease && canIncrease));
 	speed->AccessModify(object, variable, AParam(1));
 	speed->AccessGet(object, variable, value);
 	CHECK(value.GetFloat() == 3.0f);
 	speed->AccessSet(object, variable, AParam("text"));
-	speed->AccessCanModify(object, variable, canIncrease, canDecrease);
-	CHECK(!canIncrease);
+	speed->AccessCanModify(object, variable, canDecrease, canIncrease);
+	CHECK(!canDecrease);
 }

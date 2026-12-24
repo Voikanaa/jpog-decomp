@@ -2,6 +2,7 @@
 
 // The parts of the park that are not reimplemented yet, for the tests: they remember what the game code asks of them.
 
+#include "game/AActualStaffControllerList.h"
 #include "game/ACorporateInfo.h"
 #include "game/AFossilHuntManager.h"
 #include "game/AMissionController.h"
@@ -12,6 +13,7 @@
 #include "game/AParkTime.h"
 #include "game/APlayerInfo.h"
 #include "game/AResearchManager.h"
+#include "game/ARoadNetwork.h"
 
 #include <string>
 #include <vector>
@@ -20,10 +22,26 @@ namespace jpog::test
 {
 
 inline std::vector<int> g_aEvents; // the numbers of the park's messages
-inline int g_iFinancialQuarters = 0;
-inline int g_iParkRating = 0; // half stars
 inline bool g_bMissionSiteB = false;
 inline std::string g_sUnlockedGround; // by the mission
+
+inline std::vector<int> g_aEventDialogs; // the messages of the head office
+inline int g_iParkToggles = 0;
+inline float g_fRoadDensity = 0.0f;
+inline const char* g_szThoughtWeights = ""; // the digits are the weights of the visitors' thoughts
+inline AUnitFactoryUnitType* g_pBinType = nullptr;
+
+template <class List> class TestControllers : public List
+{
+public:
+	void Set(int controllers, int staff)
+	{
+		this->m_iNumControllers = controllers;
+		this->m_iTotalNumStaff = staff;
+	}
+};
+inline TestControllers<ARangerControllerList> g_oRangers;
+inline TestControllers<ACleanerControllerList> g_oCleaners;
 
 // Sets the park's managers, and removes them again.
 struct ParkManagerAccess
@@ -31,8 +49,14 @@ struct ParkManagerAccess
 	ParkManagerAccess()
 	{
 		g_aEvents.clear();
-		g_iFinancialQuarters = 0;
-		g_iParkRating = 0;
+		g_aEventDialogs.clear();
+		g_iParkToggles = 0;
+		g_fRoadDensity = 0.0f;
+		g_szThoughtWeights = "";
+		g_oRangers.Set(0, 0);
+		g_oCleaners.Set(0, 0);
+		AParkManager::s_pThisObject = &manager;
+		AParkManager::m_pRoadNetwork = &roads;
 		g_bMissionSiteB = false;
 		g_sUnlockedGround.clear();
 		AParkManager::m_pParkTime = &time;
@@ -46,6 +70,8 @@ struct ParkManagerAccess
 	}
 	~ParkManagerAccess()
 	{
+		AParkManager::s_pThisObject = nullptr;
+		AParkManager::m_pRoadNetwork = nullptr;
 		AParkManager::m_pParkTime = nullptr;
 		AParkManager::m_pParkStats = nullptr;
 		AParkManager::m_pParkEventSystem = nullptr;
@@ -63,6 +89,10 @@ struct ParkManagerAccess
 	static void SetDNAManager(ADNAManager* manager) { AParkManager::m_pDNAManager = manager; }
 	static void SetFossilHuntManager(AFossilHuntManager* manager) { AParkManager::m_pFossilHuntManager = manager; }
 
+	void SetParkState(AParkManager::ParkState state) { manager.m_eParkState = state; }
+
+	AParkManager manager;
+	ARoadNetwork roads;
 	AParkTime time;
 	AParkStatistics statistics;
 	AParkEventSystem events;

@@ -33,6 +33,7 @@ add_executable(jpog_tests
   game/AnimationFixture.h
   game/AOptionsTests.cpp
   game/AParamTests.cpp
+  game/AParkInfoTests.cpp
   game/AParkTimeTests.cpp
   game/AParserTests.cpp
   game/APlayerInfoTests.cpp

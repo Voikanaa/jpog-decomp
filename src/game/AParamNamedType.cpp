@@ -52,10 +52,10 @@ void AParamNamedType::AccessSet(AAutoLoadingData&, AParam& variable, const APara
 	variable = value;
 }
 
-void AParamNamedType::AccessCanModify(const AAutoLoadingData&, const AParam& variable, bool& canIncrease,
-                                      bool& canDecrease)
+void AParamNamedType::AccessCanModify(const AAutoLoadingData&, const AParam& variable, bool& canDecrease,
+                                      bool& canIncrease)
 {
-	canIncrease = canDecrease = variable.GetType() == PARAM_INT || variable.GetType() == PARAM_FLOAT;
+	canDecrease = canIncrease = variable.GetType() == PARAM_INT || variable.GetType() == PARAM_FLOAT;
 }
 
 void AParamNamedType::AccessModify(AAutoLoadingData&, AParam& variable, const AParam& difference)

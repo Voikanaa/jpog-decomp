@@ -44,8 +44,8 @@ public:
 	// `variable` is the one in `data`.
 	virtual void AccessGet(const AAutoLoadingData& data, const AParam& variable, AParam& value);
 	virtual void AccessSet(AAutoLoadingData& data, AParam& variable, const AParam& value);
-	virtual void AccessCanModify(const AAutoLoadingData& data, const AParam& variable, bool& canIncrease,
-	                             bool& canDecrease); // numbers can
+	virtual void AccessCanModify(const AAutoLoadingData& data, const AParam& variable, bool& canDecrease,
+	                             bool& canIncrease); // numbers can
 	virtual void AccessModify(AAutoLoadingData& data, AParam& variable, const AParam& difference);
 
 	AParamType GetType() const;

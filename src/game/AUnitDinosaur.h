@@ -8,6 +8,8 @@ class AUnitDinosaur : public AActiveUnit
 public:
 	enum EMUSTERPRIORITY : int;
 
+	static int TSTDCALL GetNumSickDinosaurs(); // alive
+
 	virtual bool GetStuckFlag() const;
 	bool IsCarnivore() const;
 	unsigned int GetKillCause() const;

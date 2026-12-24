@@ -109,6 +109,21 @@ bool jpog::IsCheatMode()
 	return test::g_bCheatMode;
 }
 
+void jpog::QueueGameEvent(GameEvent event)
+{
+	test::g_aShown.push_back("event " + std::to_string(event));
+}
+
+void jpog::QueueMovie(GameMovie movie, float)
+{
+	test::g_aShown.push_back("movie " + std::to_string(movie));
+}
+
+void jpog::ShowHintMessage(const Toshi::TLString&)
+{
+	test::g_aShown.push_back("hint");
+}
+
 bool jpog::IsMoneyIgnored()
 {
 	return test::g_bMoneyIgnored;
