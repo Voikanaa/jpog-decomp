@@ -20,6 +20,7 @@ public:
 	void OnLODChange() override { ++m_iLODChanges; }
 	AFlock* GetFlock() const override { return m_pFlock; }
 	void SetFlock(AFlock* flock) override { m_pFlock = flock; }
+	bool IsSerialiseable() override { return true; }
 	unsigned char GetCurrentDrive() const override { return m_uiDrive; }
 
 	using AVisibleUnit::AddAnimBreakPoint;
