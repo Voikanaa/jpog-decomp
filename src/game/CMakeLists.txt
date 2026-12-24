@@ -44,6 +44,7 @@ set(game_sources
   ADebugProfile.h
   ADialogFieldManager.cpp
   ADialogFieldManager.h
+  ADinoBehaviourLOD.h
   ADinoConstants.cpp
   ADinoConstants.h
   ADinoEventTypes.cpp
@@ -66,6 +67,10 @@ set(game_sources
   AFeatureInfo.h
   AFossilHuntRegion.cpp
   AFossilHuntRegion.h
+  AFSM.cpp
+  AFSM.h
+  AFSMParser.cpp
+  AFSMParser.h
   AGeom.cpp
   AGeom.h
   AGeomResults.cpp
@@ -145,6 +150,9 @@ set(game_sources
   ATransform.h
   ATreeDistribution.cpp
   ATreeDistribution.h
+  AUnitBehaviour.h
+  AUnitBehaviourMgr.cpp
+  AUnitBehaviourMgr.h
   AUnitComponent.cpp
   AUnitComponent.h
   AUnitFactory.cpp
