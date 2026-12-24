@@ -150,7 +150,7 @@ src/
   toshi/skinshader/  Shaders/D3D/TSkinShaderD3D.dll
   toshi/terrainshader/ Shaders/D3D/TTerrainShaderD3D.dll (terrain, sky, water, grass)
   toshi/renderd3d/   TRenderD3DInterface.dll (Direct3D 8, x86 build only)
-  toshi/gui/         TGuiInterface.dll (begun)
+  toshi/gui/         TGuiInterface.dll (fonts, styles, widgets, windows, screens, GUI files)
   toshi/terrain/     declarations of TTerrainInterface.dll
   ppropertyparser/   PPropertyParser.dll
   pguirenderer/      PGUIRenderer.dll (draws the GUI with the sprite shader)

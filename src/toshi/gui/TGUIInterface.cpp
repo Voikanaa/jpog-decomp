@@ -3,6 +3,7 @@
 #include "ppropertyparser/PPropertyReader.h"
 #include "ppropertyparser/PPropertyWriter.h"
 #include "toshi/gui/TGUIBlocks.h"
+#include "toshi/gui/TGUIComponents.h"
 #include "toshi/gui/TGUIContexts.h"
 #include "toshi/gui/TGUIElement.h"
 #include "toshi/gui/TGUIScreen.h"
@@ -153,6 +154,8 @@ void TGUIInterface::InitialiseStatic()
 	TGUIElement::InitialiseStatic();
 	for (TClass* parent : {&TGUIDeserialisable::m_sClass, &TGUIComponent::m_sClass})
 		parent->RecurseTree(nullptr, nullptr, InitialiseClass, nullptr);
+	// Already done above. Only this makes linkers keep TGUIComponents.cpp from a static library.
+	InitialiseClass(&TGUIIconComponent::m_sClass, nullptr);
 	ms_bStaticInitialised = true;
 }
 

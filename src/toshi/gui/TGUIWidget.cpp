@@ -199,6 +199,7 @@ TGUIWidget::TGUIWidget(const TGUIWidget& other)
 	}
 	if (other.m_pLayoutManager != nullptr)
 		SetLayoutManager(other.m_pLayoutManager->Clone());
+	// As in the original, a child of the copied widget loses them again in NotifyParentChange.
 	for (StateSlaveInfo* slave = other.m_oStateSlaves.Head(); slave != nullptr;
 	     slave = other.m_oStateSlaves.Next(slave))
 		AddStateSlave(slave->m_pWidget, slave->m_uiMask);
