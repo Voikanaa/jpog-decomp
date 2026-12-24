@@ -7,13 +7,12 @@
 #include <doctest/doctest.h>
 #include <fstream>
 #include <functional>
-#include <iterator>
 #include <string>
 
 namespace jpog::test
 {
 
-// Writes a text save with what `put` puts into it, and gives its text.
+// Writes a text save with what `put` puts into it, and gives its text without the time of saving.
 inline std::string SaveText(const TemporaryFolder& folder, const std::function<void(ASaveData&)>& put)
 {
 	const Toshi::TCString directory(("abs:" + folder.Get().generic_string()).c_str());
@@ -24,7 +23,13 @@ inline std::string SaveText(const TemporaryFolder& folder, const std::function<v
 		REQUIRE(data.Serialise());
 	}
 	std::ifstream file(folder.Get() / "test.sav", std::ios::binary);
-	return std::string(std::istreambuf_iterator<char>(file), {});
+	std::string text;
+	for (std::string line; std::getline(file, line);)
+	{
+		if (line.rfind("LocalTime", 0) != 0)
+			text += line + '\n';
+	}
+	return text;
 }
 
 // Reads what SaveText wrote last.

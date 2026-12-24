@@ -47,6 +47,14 @@ ARootState& ARootStateController::GetCurrentGameState()
 	return *m_pBaseState->GetCurrent();
 }
 
+ARootState* ARootStateController::FindExistingState(const TClass& stateClass)
+{
+	ARootState* state = m_pBaseState->GetCurrent();
+	while (state && !state->IsExactly(stateClass))
+		state = state->GetParent();
+	return state;
+}
+
 bool ARootStateController::ProcessInput(const TInputInterface::InputEvent* event)
 {
 	return GetCurrentGameState().ProcessInput(event);

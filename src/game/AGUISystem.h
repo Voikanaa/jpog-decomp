@@ -9,10 +9,13 @@
 
 #include <memory>
 
+class AGameDialog;
 class AGUIMatLibPicture;
 class AGUITempSoundFactory;
 class AGUITextureFactory;
+class AUnitFactoryUnitType;
 class PGUIDialog;
+class PGUIMenuTreeItemStyle;
 class PGUITRDisplayContext;
 class PGUITRFontFactory;
 class PGUITRTextureFactory;
@@ -49,6 +52,11 @@ public:
 	// Scene 0 draws the screen, and scene 1 the rest of it if painting stopped halfway.
 	static constexpr int SCENE_COUNT = 2;
 	Toshi::TScene* GetScene(int index) const;
+
+	// The dialogs of units, which are kept; null if there is none.
+	AGameDialog* GetCachedGameDialog(const Toshi::TClass* dialogClass);
+	AGameDialog* GetCachedUnitDialog(AUnitFactoryUnitType* type);
+	PGUIMenuTreeItemStyle* GetDiscMenuStyle();
 
 	// A dialog of `main.gui`: its Windows version (`<name>_WIN`) if there is one.
 	PGUIDialog* GetSkuDialog(const char* name);

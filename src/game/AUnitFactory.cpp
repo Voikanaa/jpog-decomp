@@ -4,9 +4,9 @@
 #include "game/AGeomTemplate.h"
 #include "game/APrimShapes.h"
 #include "game/ASteerTraits.h"
+#include "game/AUnit.h"
 #include "game/AUnitTraits.h"
 #include "game/GameKernel.h"
-#include "game/UnitLink.h"
 #include "ppropertyparser/PProperties.h"
 #include "ppropertyparser/PPropertyReader.h"
 #include "ppropertyparser/PPropertyValue.h"
@@ -199,13 +199,13 @@ AUnit* AUnitFactory::CreateUnit(AUnitFactoryUnitType& type)
 {
 	if (type.m_pClass == nullptr) // a crash in the original
 		return nullptr;
-	AUnit* unit = jpog::CreateUnit(*type.m_pClass);
+	auto* unit = static_cast<AUnit*>(type.m_pClass->CreateObject());
 	if (unit != nullptr)
 	{
-		jpog::SetUnitType(*unit, &type);
+		unit->SetTypeInfo(&type);
 		type.IncrUnitCount();
-		if (jpog::DoesHaveUnitCountIdentifier(*unit))
-			jpog::SetUnitCountIdentifier(*unit, type.GetNumUnits());
+		if (unit->DoesHaveUnitCountIdentifier())
+			unit->SetUnitCountIdentifier(type.GetNumUnits());
 	}
 	return unit;
 }
@@ -214,9 +214,9 @@ void AUnitFactory::DestroyUnit(AUnit* unit)
 {
 	if (unit == nullptr)
 		return;
-	AUnitFactoryUnitType* type = jpog::GetUnitType(*unit);
+	AUnitFactoryUnitType* type = unit->GetTypeInfo();
 	type->DecrUnitCount();
-	if (jpog::DoesHaveUnitCountIdentifier(*unit) && !jpog::IsUnitDying(*unit))
+	if (unit->DoesHaveUnitCountIdentifier() && !unit->IsDying())
 		type->ReassignUnitCountIdentifiers();
 }
 

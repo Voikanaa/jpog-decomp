@@ -100,9 +100,10 @@ TEST_CASE("AUnitComponent: shares data with the others of its type")
 	REQUIRE(type != nullptr);
 	const auto map = std::make_unique<AUIDMap>();
 	{
-		AUnit unit(*map, 1);
-		AUnit other(*map, 2);
-		unit.m_pType = other.m_pType = type;
+		TestUnit unit(*map, 1);
+		TestUnit other(*map, 2);
+		unit.SetTypeInfo(type);
+		other.SetTypeInfo(type);
 
 		TestComponent first;
 		TestComponent second(false);
@@ -147,7 +148,7 @@ TEST_CASE("AUnitComponent: does nothing by default")
 {
 	const TestGameKernel kernel;
 	const auto map = std::make_unique<AUIDMap>();
-	AUnit unit(*map, 1);
+	TestUnit unit(*map, 1);
 	AUnitComponent component;
 	component.Initialise(unit, nullptr);
 	CHECK(component.GetOwner() == &unit);
@@ -194,8 +195,8 @@ TEST_CASE("AVisData: reads what an attraction costs")
 
 	Toshi::TLocale* locale = Toshi::TSystem::GetLocale();
 	CHECK(data.GetAttractionName(0) == locale->Get(0x1C2B));
-	AUnit unit;
-	unit.m_pType = type;
+	TestUnit unit;
+	unit.SetTypeInfo(type);
 	data.InitialiseNames(unit);
 	CHECK(data.GetAttractionName(0) == locale->Get("Unit_kiosk_uname_0"));
 	CHECK(data.GetAttractionName(3) == locale->Get("Unit_kiosk_uname_3"));
@@ -228,10 +229,10 @@ TEST_CASE("AUnitTypeList: has each class once")
 	const TestGameKernel kernel;
 	AUnitTypeList list;
 	list.AddUnitType(ACommonBuildingData::m_sClass);
-	AUnit unit;
+	TestUnit unit;
 	list.AddUnitType(unit);
-	const auto found = list.Find(AUIDMap::m_sClass);
-	CHECK(found->m_pObject == &AUIDMap::m_sClass);
+	const auto found = list.Find(TestUnit::m_sClass);
+	CHECK(found->m_pObject == &TestUnit::m_sClass);
 	CHECK(found->Prev() == list.Find(ACommonBuildingData::m_sClass));
 	list.AddUnitType(unit);
 	CHECK(found->Next() == found->List()->End());
@@ -255,16 +256,16 @@ TEST_CASE("ASecurityManager: the first camera that sees it reports a breakout")
 	manager.AddCamera(&seeing);
 	manager.AddCamera(&last);
 	const auto map = std::make_unique<AUIDMap>();
-	const AUnit unit(*map, 7);
-	manager.AlertBreakout(Toshi::TVector2(1.0f, 2.0f), unit.m_pProxy);
+	const TestUnit unit(*map, 7);
+	manager.AlertBreakout(Toshi::TVector2(1.0f, 2.0f), jpog::GetUnitProxy(unit));
 	CHECK(blind.m_iAlerts == 1);
 	CHECK(seeing.m_iAlerts == 1);
 	CHECK(last.m_iAlerts == 0);
-	CHECK(seeing.m_pUnit == unit.m_pProxy.Get());
+	CHECK(seeing.m_pUnit == jpog::GetUnitProxy(unit).Get());
 
 	manager.RemoveCamera(&seeing);
 	manager.RemoveCamera(&seeing); // no longer there
-	manager.AlertBreakout(Toshi::TVector2(1.0f, 2.0f), unit.m_pProxy);
+	manager.AlertBreakout(Toshi::TVector2(1.0f, 2.0f), jpog::GetUnitProxy(unit));
 	CHECK(seeing.m_iAlerts == 1);
 	CHECK(last.m_iAlerts == 1);
 	CHECK(manager.GetSecurityCameraCount() == 0);

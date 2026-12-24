@@ -2,6 +2,7 @@
 
 #include "game/APerception.h"
 #include "game/ASaveData.h"
+#include "game/AUnit.h"
 #include "game/ActiveUnitInfo.h"
 #include "game/GameKernel.h"
 #include "toshi/kernel/TKernelInterface.h"
@@ -258,7 +259,7 @@ float AFleeDrive::Avail(const AActiveUnit& unit)
 		return 0.0f;
 	AUnit* aggressor = nullptr;
 	const float danger = perception->GetDanger(APerception::AVAILABILITY_AGGRESSOR, info.GetUnit(), &aggressor);
-	if (aggressor == nullptr || !info.IsDinosaur() || !jpog::IsVehicle(*aggressor))
+	if (aggressor == nullptr || !info.IsDinosaur() || !aggressor->IsVehicle())
 		return danger;
 	// Strong carnivores that have rivals, and others that aren't stressed, don't flee from vehicles.
 	if (info.IsCarnivore())

@@ -67,6 +67,5 @@ public:
 // Each program defines these.
 const ActiveUnitInfo& GetActiveUnitInfo(const AActiveUnit& unit);
 const ActiveUnitInfo* FindDinosaur(unsigned int id); // null if there is none with this id
-bool IsVehicle(const AUnit& unit);
 
 } // namespace jpog

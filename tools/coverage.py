@@ -116,6 +116,7 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "?GetHighestPoint@TTerrainSection@",
                        "APrimIntersectResult@@Q", "APrimIntersectResult@@U", "??_7APrimIntersectResult@@",
                        "??1AAnimation@@",
+                       "??0AUnitHashRef@@", "??0AUnitProxyNode@@", "??1AUnitProxyNode@@",
                        "RayIntersectList@APrim@@Q", "?AddChild@APrimComposite@@", "ATransform@@Q",
                        "Child@APrimComposite@@Q", "0AAttachmentObjectTypeData@@Q",
                        "1AAttachmentObjectTypeData@@Q")
@@ -134,15 +135,23 @@ NOT_MODULE_SYMBOLS = ("@std@@", "@std@@YA", "std@@YA_NUstrong_ordering@", "?fabs
                       "__empty_global_delete", "??2@Y", "??3@Y", "??_U@Y", "??_V@Y")
 
 
+# Only in the two VicinityHashCompare functions the original repeats a bool instead of referring back to it.
+REPEATED_BOOL = "AAI_NI_NP6G"
+
+
 def original_name(symbol):
     """The original (VC6) mangling of one of our symbols. VC6 encodes a const pointer static data
     member (`static const T* const x`) as `2PB...B`, modern MSVC as `2QB...B`. Both encode a const
     array as `2QB...B`, so look for the unchanged symbol too."""
+    if symbol.startswith("?VicinityHashCompare@"):
+        return symbol.replace("AAI_NI2P6G", REPEATED_BOOL)
     return symbol.replace("@@2QB", "@@2PB")
 
 
 def our_name(name):
     """Our compiler's mangling of an original (VC6) export name; the inverse of original_name."""
+    if name.startswith("?VicinityHashCompare@"):
+        return name.replace(REPEATED_BOOL, "AAI_NI2P6G")
     if "@@2PB" in name and name.endswith("B"):
         return name.replace("@@2PB", "@@2QB")
     return name
@@ -192,7 +201,7 @@ def measure(build_dir):
             if not os.path.exists(lib_path):
                 sys.exit(f"{lib_path} not found; build the x86-debug preset first")
             ours = defined_symbols(lib_path)
-            implemented = len(counted & ours)
+            implemented = len(counted & (ours | {original_name(s) for s in ours}))
             exports = original_exports(module)
             # C++ symbols of this module (Toshi:: for the kernel, all for the others; symbols
             # another module exports, e.g. inline kernel code, are not this module's).

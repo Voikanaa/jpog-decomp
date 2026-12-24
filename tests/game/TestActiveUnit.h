@@ -50,7 +50,7 @@ public:
 	bool HasTerritory() const override { return m_bTerritory; }
 	bool IsUpdateNeededByTerritory() const override { return m_bUpdateNeededByTerritory; }
 
-	AUnit m_oUnit;
+	TestUnit m_oUnit;
 	Toshi::TVector3 m_vPosition = Toshi::TVector3(0.0f, 0.0f, 0.0f);
 	Toshi::TVector3 m_vTerritoryCentre = Toshi::TVector3(0.0f, 0.0f, 0.0f);
 	APerception* m_pPerception = nullptr;
@@ -90,6 +90,5 @@ namespace jpog::test
 {
 
 inline const AActiveUnit* g_pRival; // what jpog::FindDinosaur finds, by its id
-inline const AUnit* g_pVehicle;     // the only one for jpog::IsVehicle
 
 } // namespace jpog::test

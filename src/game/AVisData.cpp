@@ -1,7 +1,7 @@
 #include "game/AVisData.h"
 
+#include "game/AUnit.h"
 #include "game/AUnitFactoryUnitType.h"
-#include "game/UnitLink.h"
 #include "toshi/kernel/TSystem.h"
 #include "toshi/render/DefineClass.h"
 
@@ -56,7 +56,7 @@ void AVisData::Initialise(const PProperties* properties)
 void AVisData::InitialiseNames(AUnit& unit)
 {
 	Toshi::TLocale* locale = Toshi::TSystem::GetLocale();
-	const char* type = jpog::GetUnitType(unit)->GetTypeName().GetCString().GetString(0);
+	const char* type = unit.GetTypeInfo()->GetTypeName().GetCString().GetString(0);
 	int index = 0;
 	for (Toshi::TLString& name : m_aNames)
 	{

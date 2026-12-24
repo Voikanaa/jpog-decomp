@@ -1,6 +1,6 @@
 #include "game/AUnitTypeList.h"
 
-#include "game/UnitLink.h"
+#include "game/AUnit.h"
 #include "toshi/render/DefineClass.h"
 
 using Toshi::TClass;
@@ -20,7 +20,7 @@ void AUnitTypeList::AddUnitType(const TClass& unitClass)
 
 void AUnitTypeList::AddUnitType(const AUnit& unit)
 {
-	AddUnitType(jpog::GetUnitClass(unit));
+	AddUnitType(unit.GetClass());
 }
 
 AUnitTypeList::List::Iterator AUnitTypeList::Find(const TClass& unitClass)

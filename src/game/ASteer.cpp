@@ -3,7 +3,7 @@
 #include "game/ASaveData.h"
 #include "game/ASteerKinematics.h"
 #include "game/ASteerTraits.h"
-#include "game/UnitLink.h"
+#include "game/AUnit.h"
 #include "toshi/kernel/math/TVector2.h"
 #include "toshi/render/DefineClass.h"
 
@@ -36,7 +36,7 @@ bool ASteer::Create(const TVector3& position, AUnit& unit, int lod)
 {
 	ValidateLOD(lod);
 	SetOwner(unit);
-	return Imp_Create(jpog::GetUnitSteerTraits(unit), position, lod);
+	return Imp_Create(*unit.GetUnitSteerTraits(), position, lod);
 }
 
 bool ASteer::Create(ASteer& other, int lod)
@@ -194,7 +194,7 @@ float ASteer::GetAngularVelocity()
 
 const ASteerTraits& ASteer::GetTraits()
 {
-	return jpog::GetUnitSteerTraits(GetParentUnit());
+	return *GetParentUnit().GetUnitSteerTraits();
 }
 
 float ASteer::GetSpeedRatio()

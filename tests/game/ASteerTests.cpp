@@ -138,9 +138,9 @@ TEST_CASE("AUIDMap: units by their ids")
 	CHECK(early->GetUnit() == nullptr);
 	CHECK(!map.Exists(7));
 	{
-		AUnit unit(map, 7);
-		AUnit sameList(map, 7 + 2048);
-		CHECK(unit.m_pProxy.Get() == early.Get());
+		TestUnit unit(map, 7);
+		TestUnit sameList(map, 7 + 2048);
+		CHECK(jpog::GetUnitProxy(unit).Get() == early.Get());
 		CHECK(early->GetUnit() == &unit);
 		CHECK(map.Exists(7));
 		CHECK(map.RetrieveTempPtr(7 + 2048) == &sameList);
@@ -157,7 +157,7 @@ TEST_CASE("AUIDMap: units by their ids")
 TEST_CASE("ASteerKinematicsSimple2D: goes straight to a point")
 {
 	AUIDMap map;
-	AUnit unit(map, 1);
+	TestUnit unit(map, 1);
 	unit.m_oSteerTraits.m_fMaxSpeed = 8.0f;
 	unit.m_oSteerTraits.m_fMaxTurnRate = 3.0f;
 	ASteerKinematicsSimple2D kinematics;
@@ -201,7 +201,7 @@ TEST_CASE("ASteerKinematicsSimple2D: goes straight to a point")
 TEST_CASE("ASteer: units, speeds and levels of detail")
 {
 	AUIDMap map;
-	AUnit unit(map, 3);
+	TestUnit unit(map, 3);
 	unit.m_oSteerTraits.m_fMaxSpeed = 10.0f;
 	TestSteer steer;
 	const TVector3 position(1.0f, 2.0f, 3.0f);
@@ -229,7 +229,7 @@ TEST_CASE("ASteer: units, speeds and levels of detail")
 	CHECK(next.m_iLOD == 0);
 	CHECK(&next.GetParentUnit() == &unit);
 	CHECK(next.GetSpeedModifier() == 0.5f);
-	CHECK(unit.m_pProxy->GetRefCount() == 3);
+	CHECK(jpog::GetUnitProxy(unit)->GetRefCount() == 3);
 
 	ASteer::ToggleDebugFlag(4);
 	CHECK(ASteer::sm_fDebugFlags == 4);
@@ -274,7 +274,7 @@ TEST_CASE("ASteer: saved and loaded")
 	const jpog::test::TemporaryFolder folder("jpog_save_steer");
 	const TCString path(("abs:" + folder.Get().generic_string()).c_str());
 	AUIDMap map;
-	AUnit unit(map, 3);
+	TestUnit unit(map, 3);
 	TestSteer steer;
 	steer.Create(TVector3(1.0f, 2.0f, 3.0f), unit, 0);
 	steer.SetSpeedModifier(0.75f);

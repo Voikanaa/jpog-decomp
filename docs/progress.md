@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 2470 | 18.1% |
-| **Total** | **20452** | **38** | **9007** | **44.1%** |
+| SimJP | 13680 | 12 | 2839 | 20.8% |
+| **Total** | **20452** | **38** | **9376** | **45.9%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,10 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: the units themselves (#116): `AUnit` (state, orders, traits, saving), `AUnitManager` (creates, finds, updates
+  and saves all units), `AUnitHash` (which units are near a place), `AUnitOrders`, `AGUIMenuItem` (their menu), and the
+  state machines that control them (`AFSM`, and `AFSMParser` for the scripts in `Data/`). The hash is checked against the
+  original's own slow search of all units. Missing: `AUnitManager::GetBuildingAtPosition`, which needs `AUnitBuilding`.
 - 2026-12-24: Newbie1337x's terrain engine (`TTerrainInterface.dll`, 188 of 203 functions, #66) joins the finished
   modules around it. `SimJPTerrain.dll`, the terrain shader and the tests now use its classes instead of stand-ins. Floats
   become integers like in the original on every processor (`Truncation.h`), also for NaN and huge values.
