@@ -12,7 +12,7 @@
 class PGUITRFontFactory;
 
 // Draws the GUI with the sprite shader (PGUIRenderer.dll).
-class PGUITRDisplayContext final : public Toshi::TGUIDisplayContext
+class PGUITRDisplayContext : public Toshi::TGUIDisplayContext
 {
 public:
 	// Which way a row of rectangles goes. Nothing uses it.

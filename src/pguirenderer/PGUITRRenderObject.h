@@ -58,7 +58,7 @@ JPOG_ASSERT_SIZE(PGUITRViewportHandler, 0x58);
 
 // Paints a screen when its viewport renders. Several objects can share one screen: the one with
 // the lowest order starts painting, the next ones go on where it stopped. The engine creates it.
-class PGUITRRenderObject final : public Toshi::TResource
+class PGUITRRenderObject : public Toshi::TResource
 {
 public:
 	PGUITRRenderObject();
