@@ -39,6 +39,11 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: the first complete, portable game code of `SimJP.exe` (#51), which counts as progress from now on: the
+  collision primitives (sphere, box, capsule, composite and plug-in, tested against each other and against rays) and
+  `AGeom`, which gives them a place and a name. SimJP.exe can't run in tests, so the expected values are worked out by hand
+  from the disassembly. Missing: `APrimWallManagerPlugin`, which needs the park's walls. Quirks that affect the game are
+  kept, with comments: composites report no contacts, and rays ignore their maximum distance.
 - 2026-12-24: `SimJPTerrain.dll` (#113), the game's terrain: the island generator (noise, rivers, hills, mountains), changing
   the ground (levelling, paths, lakes), and what stands on it (buildings, roads, fences, trees, water), with grass, light
   and the preview terrain. One program runs all of it with the original DLL and with ours: 17,144 log lines, many of them

@@ -13,6 +13,11 @@ paths:
   `ARootTask`/`ARenderer` skeletons, `AMaterialLibraryFiles` (which `.tml` to load),
   `AGUISystem` (screen and scenes; no pop-up menus yet, #53), `AOptions`/`AOptionLogic`
   (`Options.ini`, display mode), `AConstants` (`Constant.ini`), `ALocale`, `CrashHandler`.
+- **`jpog_game`** (`game_sources` in `src/game/CMakeLists.txt`): the portable part of SimJP.exe's code (#51), a static library
+  that the tests link and `tools/coverage.py` counts; jpog.exe compiles the same files. Every function in it must do all
+  that the original does; skeletons stay in jpog.exe only. So far collision: `APrim*` (shapes and their tests against each
+  other and rays), `AGeom` (a shape with a place and a name), `AGeomResults`. Expected values are worked out by hand from
+  the disassembly, as SimJP.exe can't run in tests.
 - **States:** `ARootStateController` runs a stack of `ARootState`s, the last one being current:
   `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState`. Each names the
   picture behind the GUI in its `AGUIGameHUD`; `AGUISystem::OnScreenPaint` draws it, then the movie.

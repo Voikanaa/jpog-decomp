@@ -1,5 +1,5 @@
-# The classes of SimJP.exe that are complete. They are portable, tested, and counted as progress; those
-# only in jpog.exe below still lack functions.
+# The part of SimJP.exe's code that is portable, tested and counted as progress. Every function in it does all that
+# the original does; the classes that are only in jpog.exe below still have skeletons.
 set(game_sources
   AGeom.cpp
   AGeom.h

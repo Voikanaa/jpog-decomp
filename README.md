@@ -156,7 +156,7 @@ src/
   pguirenderer/      PGUIRenderer.dll (draws the GUI with the sprite shader)
   pguicore/          PGUICore.dll (the widgets: buttons, lists, tables, menus, layouts)
   simjpterrain/      SimJPTerrain.dll (islands and the terrain; the terrain itself in the x86 build only)
-  game/              jpog.exe: startup, intro, main menu, video, sound, options
+  game/              jpog.exe: startup, intro, main menu, video, sound, options, collision
   shell/             portable jpog: SDL3 window, bgfx, Dear ImGui developer menu, miniaudio
 tests/               doctest suite: unit and differential tests, original-DLL loader
 symbols/             exports, imports, classes and vtables of every original module
