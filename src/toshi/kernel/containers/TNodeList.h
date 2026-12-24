@@ -41,6 +41,7 @@ public:
 	TNodeList& operator=(const TNodeList&) = delete;
 
 	T* Begin() const { return m_oRoot.m_pNext; }
+	T* Last() const { return m_oRoot.m_pPrev; } // End() if there is none
 	JPOG_NO_SANITIZE_VPTR T* End() const { return static_cast<T*>(const_cast<TNode*>(&m_oRoot)); }
 	int Count() const { return m_iCount; }
 
@@ -65,6 +66,20 @@ public:
 		node->m_pPrev = m_oRoot.m_pPrev;
 		last->m_pNext = object;
 		m_oRoot.m_pPrev = object;
+		++m_iCount;
+	}
+
+	// `next` can be End().
+	void InsertBefore(T* object, T* next)
+	{
+		TNode* node = object;
+		TNode* nextNode = next == End() ? &m_oRoot : next;
+		TNode* prev = nextNode->m_pPrev;
+		node->m_pList = this;
+		node->m_pNext = next;
+		node->m_pPrev = nextNode->m_pPrev;
+		prev->m_pNext = object;
+		nextNode->m_pPrev = object;
 		++m_iCount;
 	}
 
@@ -93,6 +108,15 @@ public:
 private:
 	TNode m_oRoot;
 	int m_iCount = 0;
+};
+
+// Puts an object in a list without being its node or owner.
+template <class T> class TNodeWrapper : public TNodeList<TNodeWrapper<T>>::TNode
+{
+public:
+	explicit TNodeWrapper(T* object) : m_pObject(object) {}
+
+	T* m_pObject; // our name
 };
 
 } // namespace Toshi

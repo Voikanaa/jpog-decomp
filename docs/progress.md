@@ -16,7 +16,7 @@ an x86 build); do not edit it by hand.
 | TRenderD3DInterface | 310 | 0 | 310 | 100.0% |
 | TTerrainInterface | 203 | 0 | 0 | 0.0% |
 | PPropertyParser | 245 | 0 | 245 | 100.0% |
-| TGuiInterface | 1157 | 1 | 358 | 31.0% |
+| TGuiInterface | 1157 | 1 | 1156 | 100.0% |
 | PGUICore | 823 | 0 | 0 | 0.0% |
 | PGUIRenderer | 144 | 0 | 144 | 100.0% |
 | SimJPTerrain | 263 | 1 | 0 | 0.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **4466** | **21.9%** |
+| **Total** | **20452** | **38** | **5264** | **25.8%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,13 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: the rest of `TGuiInterface.dll` (#108), so the DLL is done: elements, components, styles, widgets, layout,
+  windows, screens, input, and the reader and writer of the `.gui` files. `jpog.exe` shows the main menu on it. A new test
+  runs all 134 dialogs of the game with the original DLL and with ours: loaded, saved, copied, laid out, painted, and
+  controlled with buttons, mouse and stick. Both logs (110,000 lines) and both saved files are the same. Flaws of the
+  original that are fixed (each has a comment): crashes on unknown names and classes in a GUI file, on a full memory pile
+  and on widgets without a screen, and files that stay open after an error. Kept as it is: copies of a dialog lose their
+  state slaves (widgets that follow the state of another), because it decides how they look.
 - 2026-12-24: `TGuiInterface.dll` (#108), first group: fonts with European and Japanese line breaking, glyphs, texture
   animations, functions, property specs, the base class of everything in a GUI file, and the action map. 10,000 random
   texts per language are broken into the same lines as in the original. The sine function may differ in the last bits:

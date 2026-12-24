@@ -228,7 +228,7 @@ bool TGUIFont::Serialise(PProperties* properties)
 	properties->PutProperty(str_spacing, PPropertyValue(m_iSpacing));
 	const TGUITextureFactory& textures = *GetInterface()->GetTextureFactory();
 	for (int i = 0; i < m_oTextures.GetNumElements(); ++i)
-		properties->PutProperty(str_texture, pool.Get(i), PPropertyValue(textures.GetTextureName(m_oTextures[i])));
+		properties->PutProperty(str_texture, pool.Get(i + 1), PPropertyValue(textures.GetTextureName(m_oTextures[i])));
 	for (TGUITextureSection* section = m_oGlyphs.Begin(); section != m_oGlyphs.End(); section = section->Next())
 	{
 		auto* glyph = static_cast<TGUIFontGlyph*>(section);

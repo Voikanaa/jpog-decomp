@@ -22,6 +22,7 @@ public:
 	};
 
 	TGUITextureFactory();
+	TGUITextureFactory(const TGUITextureFactory& other);
 	~TGUITextureFactory() override;
 	TClass& GetClass() const override;
 	virtual short GetTextureID(const TPCString& name) = 0;
@@ -50,6 +51,7 @@ class TGUIFontFactory : public TObject
 {
 public:
 	TGUIFontFactory();
+	TGUIFontFactory(const TGUIFontFactory& other);
 	~TGUIFontFactory() override;
 	TClass& GetClass() const override;
 	virtual int GetFontID(const TPCString& name) = 0;

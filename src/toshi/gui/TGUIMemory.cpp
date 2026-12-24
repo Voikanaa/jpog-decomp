@@ -13,7 +13,11 @@ TGUIMemory& TGUIMemory::operator=(const TGUIMemory&) = default;
 void* TSTDCALL TGUINew(unsigned int size)
 {
 	if (TGUIMemory::ms_bAllocUsePile)
-		return TGUIMemory::ms_oMemoryPile.RawAlloc(static_cast<int>(size), alignof(void*));
+	{
+		// The original returns null when the pile is full, and crashes then.
+		if (void* memory = TGUIMemory::ms_oMemoryPile.RawAlloc(static_cast<int>(size), alignof(void*)))
+			return memory;
+	}
 	return tmalloc(size, nullptr, -1);
 }
 

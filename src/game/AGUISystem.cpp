@@ -13,6 +13,7 @@
 #include "pguirenderer/PGUITRDisplayContext.h"
 #include "pguirenderer/PGUITRFontFactory.h"
 #include "pguirenderer/PGUITRRenderObject.h"
+#include "toshi/gui/TGUIMemory.h"
 #include "toshi/kernel/TKernelInterface.h"
 #include "toshi/kernel/TSystem.h"
 #include "toshi/kernel/strings/TCString.h"
@@ -180,7 +181,7 @@ void AGUISystem::CreateScreen()
 {
 	const TManagedPtr<TRenderInterface> renderer = g_oTheApp.GetRootTask()->GetRenderInterface();
 	const TRenderInterface::DisplayParams* params = renderer->GetCurrentDisplayParams();
-	m_pScreen = new (TGUINew(sizeof(TGUIScreen))) TGUIScreen();
+	m_pScreen = new TGUIScreen();
 	m_pScreen->SetSize(std::min(static_cast<int>(params->uiWidth), kMaxScreenWidth),
 	                   std::min(static_cast<int>(params->uiHeight), kMaxScreenHeight));
 	m_pScreen->SetDisplayContext(m_pDisplayContext);

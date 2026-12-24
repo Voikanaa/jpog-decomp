@@ -101,7 +101,12 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "TGrassMaterial@Toshi@@", "TGrassMesh@Toshi@@", "TGrassShader@Toshi@@",
                        "TTerrainMaterial@Toshi@@", "TTerrainMesh@Toshi@@", "TTerrainShader@Toshi@@",
                        "TWaterMaterial@Toshi@@", "TWaterMesh@Toshi@@", "TWaterShader@Toshi@@",
-                       "??0TGUIRectangle@Toshi@@", "??0Node@TextureSet@PGUITRTextureFactory@@")
+                       "??0TGUIRectangle@Toshi@@", "??0Node@TextureSet@PGUITRTextureFactory@@",
+                       "?$TMap_TPair@", "?$TNodeWrapper@", "?$TGUIPairNode@", "TGUIStyleParameterInfo@Toshi@@",
+                       "TGUIStateVarInfo@Toshi@@", "TGUIStateRule@Toshi@@", "TGUIInputManager@Toshi@@",
+                       "ContextCommandInfo@TGUIInputContext@", "TopLevelInfo@TGUIInterface@",
+                       "StateSlaveInfo@TGUIWidget@", "Neighbour@TGUIWindow@", "Cache@TGUIFrameComponent@",
+                       "Data@TGUIComponentCache@", "?GetCount@TSumOfMinterms@", "?IsSame@TSumOfMinterms@")
 
 
 def original_exports(module):

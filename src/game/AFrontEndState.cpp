@@ -65,6 +65,6 @@ void AFrontEndDialogState::OnActivate()
 
 void AFrontEndDialogState::OnDeactivate()
 {
-	m_pDialog->SetState(TGUIWidget::STATE_VISIBLE, 0);
+	m_pDialog->SetState(TGUIWidget::STATE_VISIBLE, 0u);
 	ARootState::OnDeactivate();
 }

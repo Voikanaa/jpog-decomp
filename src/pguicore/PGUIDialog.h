@@ -2,7 +2,7 @@
 
 #include "common/abi.h"
 #include "common/layout.h"
-#include "toshi/gui/TGUIWidget.h"
+#include "toshi/gui/TGUIWindow.h"
 
 // A dialog of the `.gui` files (PGUICore.dll). Declaration only; the GUI interface creates them.
 class PGUIDialog : public Toshi::TGUIWindow
