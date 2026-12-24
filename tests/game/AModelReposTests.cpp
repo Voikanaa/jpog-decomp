@@ -25,12 +25,15 @@ struct Fixture
 		folder.Write("jeep.tmd", model);
 		folder.Write("test.tkl", jpog::test::MakeLibrary());
 		REQUIRE(renderer.CreateSystemResources());
-		REQUIRE(renderer.GetKeyframeLibraryManager().LoadLibrary("local:test.tkl") != nullptr);
+		library = renderer.GetKeyframeLibraryManager().LoadLibrary("local:test.tkl");
+		REQUIRE(library != nullptr);
 	}
+	~Fixture() { renderer.GetKeyframeLibraryManager().UnloadLibrary(library); }
 
 	jpog::test::TemporaryFolder folder;
 	jpog::test::LocalFiles files{folder.Get()};
 	jpog::test::ModelRenderer renderer;
+	Toshi::TKeyframeLibrary* library = nullptr;
 };
 
 // How many visible, free and main instances there are.

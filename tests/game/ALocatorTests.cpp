@@ -8,6 +8,7 @@
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/kernel/strings/TCString.h"
 #include "toshi/render/TGFXFileObject.h"
+#include "toshi/render/TKeyframeLibrary.h"
 #include "toshi/render/TScene.h"
 
 #include <doctest/doctest.h>
@@ -44,7 +45,8 @@ TEST_CASE("ALocator: bones of a model")
 	const jpog::test::LocalFiles files(folder.Get());
 	jpog::test::ModelRenderer renderer;
 	REQUIRE(renderer.CreateSystemResources());
-	REQUIRE(renderer.GetKeyframeLibraryManager().LoadLibrary("local:test.tkl") != nullptr);
+	Toshi::TKeyframeLibrary* library = renderer.GetKeyframeLibraryManager().LoadLibrary("local:test.tkl");
+	REQUIRE(library != nullptr);
 	auto* scene = static_cast<Toshi::TScene*>(renderer.CreateResource(&Toshi::TScene::m_sClass, "scene", nullptr));
 	scene->Create();
 	auto* file =
@@ -161,4 +163,11 @@ TEST_CASE("ALocator: bones of a model")
 		CHECK(locators.GetFlags(1));
 		CHECK_FALSE(locators.GetFlags(5));
 	}
+
+	instance.m_pInstance->DestroyResource();
+	renderer.FlushDyingResources();
+	file->DestroyResource();
+	scene->DestroyResource();
+	renderer.FlushDyingResources();
+	renderer.GetKeyframeLibraryManager().UnloadLibrary(library);
 }

@@ -136,6 +136,7 @@ bool AModelRepos::UnloadModel(unsigned int id)
 	if (model == nullptr)
 		return false;
 	DestroyAllInstances(*model);
+	FlushDyingResources(); // before the file; the original lets the instances use its freed skeleton
 	model->m_pFile->DestroyResource();
 	m_oModels.Remove(model);
 	delete model;
