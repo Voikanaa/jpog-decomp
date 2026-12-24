@@ -1,10 +1,13 @@
 #include "game/AGeomTemplateInstance.h"
 
+#include "game/AAnimatableObject.h"
 #include "game/AGeomTemplate.h"
-#include "game/UnitLink.h"
+#include "game/AModel.h"
 #include "toshi/kernel/math/TQuaternion.h"
 #include "toshi/kernel/strings/TCString.h"
 #include "toshi/render/DefineClass.h"
+#include "toshi/render/TGFXFileObject.h"
+#include "toshi/render/TModel.h"
 #include "toshi/render/TSkeleton.h"
 #include "toshi/render/TSkeletonInstance.h"
 
@@ -157,7 +160,8 @@ void AGeomTemplateInstance::UpdateBoneGeom()
 {
 	if (m_pObject == nullptr || m_aBoneGeoms.GetNumElements() == 0)
 		return;
-	const jpog::AnimatedSkeleton animated = jpog::GetAnimatedSkeleton(*m_pObject);
+	Toshi::TSkeletonInstance& skeleton =
+	    *m_pObject->GetModelInstance()->GetSequence()->GetModelInstance()->GetSkeletonInstance();
 	// Models have another axis up than the shapes: half a turn around the diagonal between both.
 	const float half = static_cast<float>(std::sqrt(2.0)) / 2.0f;
 	TMatrix44 toModel;
@@ -169,11 +173,11 @@ void AGeomTemplateInstance::UpdateBoneGeom()
 		BoneGeomInstance& instance = m_aBoneGeoms[i];
 		jpog::BoneGeom& boneGeom = m_pTemplate->m_aBoneGeoms[instance.m_iIndex];
 		if (boneGeom.bone < 0)
-			boneGeom.bone = animated.skeleton->GetBoneID(boneGeom.boneName.GetCString().GetString(0), 0);
+			boneGeom.bone = skeleton.GetSkeleton()->GetBoneID(boneGeom.boneName.GetCString().GetString(0), 0);
 		if (boneGeom.bone < 0) // not checked in the original
 			continue;
 		ATransform transform(toShapes);
-		transform.Multiply(animated.instance->GetBoneTransformCurrent(boneGeom.bone));
+		transform.Multiply(skeleton.GetBoneTransformCurrent(boneGeom.bone));
 		transform.Multiply(toModel);
 		instance.SetTransform(transform);
 	}

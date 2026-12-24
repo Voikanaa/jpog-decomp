@@ -109,9 +109,14 @@ void jpog::ForEachUnit(const std::function<void(AUnit&)>&)
 {
 }
 
-jpog::AnimatedSkeleton jpog::GetAnimatedSkeleton(AAnimatableObject&)
+AAnimationSystem* jpog::GetAnimationSystem()
 {
-	return AnimatedSkeleton();
+	return g_oTheApp.GetRootTask()->GetAnimationSystem();
+}
+
+Toshi::TResource* jpog::GetSceneNode()
+{
+	return nullptr;
 }
 
 AVisitorTypeInfo::VisitorExperienceType jpog::GetRandomVisitorExperienceType()
@@ -122,11 +127,6 @@ AVisitorTypeInfo::VisitorExperienceType jpog::GetRandomVisitorExperienceType()
 Toshi::TLString jpog::GetCommandKeyName(const TPCString&)
 {
 	return TLString();
-}
-
-Toshi::TGFXFileInstanceObject* jpog::GetModelInstance(AAnimatableObject&)
-{
-	return nullptr;
 }
 
 void jpog::CallUnit(AVisibleUnit&, const AAnimFnPtrWrapper&, const AAnimBreakpoint&)

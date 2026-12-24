@@ -87,3 +87,13 @@ void jpog::ForEachUnit(const std::function<void(AUnit&)>& function)
 			function(*unit);
 	}
 }
+
+AAnimationSystem* jpog::GetAnimationSystem()
+{
+	return test::g_pAnimationSystem;
+}
+
+Toshi::TResource* jpog::GetSceneNode()
+{
+	return nullptr;
+}

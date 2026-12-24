@@ -9,10 +9,14 @@ set(game_sources
   AActionValues.h
   AAdvisorSystem.cpp
   AAdvisorSystem.h
+  AAnimatableObject.cpp
+  AAnimatableObject.h
   AAnimatableObjectCreateData.cpp
   AAnimatableObjectCreateData.h
   AAnimatableObjectType.cpp
   AAnimatableObjectType.h
+  AAnimationRef.cpp
+  AAnimationRef.h
   AAnimationRepos.cpp
   AAnimationRepos.h
   AAnimationState.cpp
@@ -108,6 +112,8 @@ set(game_sources
   APrimShapes.cpp
   APrimShapes.h
   AQualities.h
+  ARandomAnimations.cpp
+  ARandomAnimations.h
   AResearchEffect.cpp
   AResearchEffect.h
   ASaveData.cpp
@@ -124,6 +130,8 @@ set(game_sources
   ASteerTraits.h
   ATargetController.cpp
   ATargetController.h
+  AToshiAnimationSystem.cpp
+  AToshiAnimationSystem.h
   ATransform.h
   ATreeDistribution.cpp
   ATreeDistribution.h

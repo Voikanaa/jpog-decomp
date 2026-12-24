@@ -1,7 +1,8 @@
 #include "game/AFadeDist.h"
 
+#include "game/AAnimatableObject.h"
 #include "game/AConstants.h"
-#include "game/UnitLink.h"
+#include "game/AModel.h"
 #include "toshi/render/TGFXFileObject.h"
 
 using C = AConstantTypes;
@@ -65,7 +66,7 @@ void TSTDCALL AFadeDist::SetFadeData(Toshi::TGFXFileInstanceObject* instance, Ty
 
 void TSTDCALL AFadeDist::SetFadeData(AAnimatableObject* object, Type type)
 {
-	SetFadeData(jpog::GetModelInstance(*object), type);
+	SetFadeData(object->GetModelInstance()->GetSequence(), type);
 }
 
 AFadeDist& AFadeDist::operator=(const AFadeDist& other) = default;

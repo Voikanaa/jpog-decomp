@@ -17,6 +17,7 @@
 #include "game/ARootStateController.h"
 #include "game/ASoundManager.h"
 #include "game/ASystemTasks.h"
+#include "game/AToshiAnimationSystem.h"
 #include "game/AWeatherManager.h"
 #include "pguirenderer/PGUITRDisplayContext.h"
 #include "toshi/kernel/TKernelInterface.h"
@@ -352,8 +353,7 @@ void ARootTask::LoadMaterialLibrary(int library)
 	MaterialLibrary& entry = m_aMaterialLibraries[library];
 	if (++entry.iRefCount != 1)
 		return;
-	// TODO(#21): the original first calls AAnimationSystem::LoadKeyFrameLibrary(library)
-	// (vtable +0xD4) on the animation system, still a placeholder.
+	m_pAnimationSystem->LoadKeyFrameLibrary(library);
 	if (!AMaterialLibraryFiles::IsManaged(library))
 		return;
 
@@ -372,8 +372,8 @@ void ARootTask::UnloadMaterialLibrary(int library)
 	MaterialLibrary& entry = m_aMaterialLibraries[library];
 	if (entry.iRefCount <= 0 || --entry.iRefCount != 0)
 		return;
-	// TODO(#21): the original calls AAnimationSystem::UnLoadKeyFrameLibrary(library) (vtable +0xD8)
-	// here when there is an animation system.
+	if (m_pAnimationSystem != nullptr)
+		m_pAnimationSystem->UnLoadKeyFrameLibrary(library);
 	if (!AMaterialLibraryFiles::IsManaged(library))
 		return;
 	TRenderInterface::GetInterface()->GetMaterialLibraryManager()->UnloadMaterialLibrary(entry.uiHandle);
@@ -431,7 +431,8 @@ void ARootTask::AllocateGUISystem()
 
 void ARootTask::AllocateAnimationSystem()
 {
-	m_pAnimationSystem = g_oTheApp.GetKernel()->GetScheduler()->CreateTask(AToshiAnimationSystem::m_sClass, this);
+	m_pAnimationSystem = static_cast<AAnimationSystem*>(
+	    g_oTheApp.GetKernel()->GetScheduler()->CreateTask(AToshiAnimationSystem::m_sClass, this));
 }
 
 void ARootTask::AllocateInputSystem()

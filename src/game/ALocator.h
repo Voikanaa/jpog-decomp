@@ -21,7 +21,8 @@ public:
 	enum : unsigned int // our names
 	{
 		FLAG_LOCKED = 1,
-		FLAG_POSITIVE_X = 2 // on this side of the model
+		FLAG_POSITIVE_X = 2, // on this side of the model
+		FLAG_POINT = 4       // a place to stand or sit
 	};
 
 	ALocator();
@@ -66,6 +67,11 @@ private:
 class ALocatorSet : public Toshi::TNodeList<ALocatorSet>::TNode
 {
 public:
+	enum : unsigned int // our name
+	{
+		FLAG_HAS_POINTS = 1
+	};
+
 	ALocatorSet();
 	virtual ~ALocatorSet();
 

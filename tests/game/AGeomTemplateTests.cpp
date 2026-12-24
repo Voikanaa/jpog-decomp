@@ -1,13 +1,12 @@
 // Collision shapes of a unit type, and of units whose bones move.
 
+#include "game/AAnimatableObject.h"
 #include "game/AGeomResults.h"
 #include "game/AGeomTemplate.h"
 #include "game/AGeomTemplateInstance.h"
 #include "game/APrimShapes.h"
-#include "game/UnitLink.h"
-#include "render/SkeletonFixtures.h"
+#include "game/AnimationFixture.h"
 #include "toshi/kernel/strings/TCString.h"
-#include "toshi/render/TSkeletonInstance.h"
 
 #include <doctest/doctest.h>
 #include <memory>
@@ -15,19 +14,6 @@
 #include <vector>
 
 using Toshi::TVector3;
-
-// Stands in for the class of units with a model, which isn't reimplemented yet.
-class AAnimatableObject
-{
-public:
-	Toshi::TSkeleton* m_pSkeleton = nullptr;
-	Toshi::TSkeletonInstance* m_pInstance = nullptr;
-};
-
-jpog::AnimatedSkeleton jpog::GetAnimatedSkeleton(AAnimatableObject& object)
-{
-	return {object.m_pSkeleton, object.m_pInstance};
-}
 
 namespace
 {
@@ -49,6 +35,11 @@ struct ShapeList : AGeom::ConstVisitor
 	}
 	std::vector<const AGeom*> geoms;
 	std::vector<float> x;
+};
+
+struct Fixture : jpog::test::AnimationFixture
+{
+	Fixture() : AnimationFixture("jpog_geom_template_tests") {}
 };
 
 } // namespace
@@ -83,15 +74,13 @@ TEST_CASE("AGeomTemplate: shapes without a model")
 	CHECK_FALSE(instance->FindIntersect(&far, none));
 }
 
-TEST_CASE("AGeomTemplate: shapes follow their bones")
+TEST_CASE_FIXTURE(Fixture, "AGeomTemplate: shapes follow their bones")
 {
 	Toshi::TCStringPool pool(4, 4);
 	APrim::InitialiseAllPrimStatics();
-	AAnimatableObject object;
-	object.m_pSkeleton = jpog::test::LoadSkeleton(jpog::test::MakeSkeleton());
-	REQUIRE(object.m_pSkeleton != nullptr);
-	object.m_pInstance = object.m_pSkeleton->CreateInstance(true);
-	REQUIRE(object.m_pInstance != nullptr);
+	const std::unique_ptr<AAnimatableObject> object(
+	    AAnimatableObject::LoadAnimatableObject("hat", AFadeDist::TYPE_COUNT, false));
+	REQUIRE(object->GetModelInstance() != nullptr);
 	{
 		const APrimSphere sphere(0.25f);
 		AGeomTemplate geomTemplate;
@@ -100,7 +89,7 @@ TEST_CASE("AGeomTemplate: shapes follow their bones")
 		auto* lost = new AGeom(&sphere, At(0.0f, 7.0f, 0.0f));
 		geomTemplate.AddBoneGeom(neck, pool.Get("neck"));
 		geomTemplate.AddBoneGeom(lost, pool.Get("Tail")); // no such bone
-		const std::unique_ptr<AGeomTemplateInstance> instance(geomTemplate.CreateInstance(&object));
+		const std::unique_ptr<AGeomTemplateInstance> instance(geomTemplate.CreateInstance(object.get()));
 
 		ShapeList before;
 		instance->Traverse(before, At(0.0f, 0.0f, 0.0f));
@@ -131,8 +120,6 @@ TEST_CASE("AGeomTemplate: shapes follow their bones")
 		copy.Traverse(copied, At(0.0f, 0.0f, 0.0f));
 		CHECK(copied.x == after.x);
 	}
-	object.m_pInstance->Delete();
-	object.m_pSkeleton->Delete();
 }
 
 TEST_CASE("AGeomTemplateInstance::BoneGeomInstance: copies")
