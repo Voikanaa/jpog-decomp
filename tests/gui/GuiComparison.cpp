@@ -4,6 +4,7 @@
 //
 //   gui_comparison <game folder> <name of the log file in the current folder>
 
+#include "gui/Player.h"
 #include "gui/WidgetScenarios.h"
 #include "pguicore/PGUIMenuDialog.h"
 #include "toshi/gui/TGUIInterface.h"

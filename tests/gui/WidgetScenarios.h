@@ -5,33 +5,11 @@
 #include "gui/GuiStandIns.h"
 #include "toshi/gui/TGUIScreen.h"
 #include "toshi/gui/TGUIStyle.h"
-#include "toshi/input/TInputDevice.h"
 
 #include <vector>
 
 namespace jpog::test
 {
-
-class Device : public Toshi::TInputDevice
-{
-public:
-	bool Acquire() override { return true; }
-	bool Unacquire() override { return true; }
-	void Release() override {}
-	void Update(float) override {}
-	int ProcessEvents(InputEmitter&, float) override { return 0; }
-	int GetButtonCount() override { return 0; }
-	int GetAxisCount() override { return 0; }
-	bool GetDoodadProperties(int, DoodadProperties&) const override { return false; }
-	bool StartRepeat(int doodad, float delay, float interval) override
-	{
-		Log("repeat %x %a %a\n", doodad, delay, interval);
-		return true;
-	}
-	bool IsDown(int) const override { return false; }
-	int GetAxisInt(int, int) const override { return 0; }
-	float GetAxisFloat(int, int) const override { return 0.0f; }
-};
 
 using Widgets = std::vector<Toshi::TGUIWidget*>;
 

@@ -16,9 +16,12 @@ add_executable(jpog_tests
   ../src/game/AOptions.cpp
   ../src/game/AUnitFactoryUnitType.cpp
   gui/GuiStandIns.h
+  gui/PGUICoreTests.cpp
+  gui/Player.h
   gui/TGUIClassesTests.cpp
   gui/TGUIFontTests.cpp
   gui/TGUIInterfaceTests.cpp
+  gui/TestGui.h
   gui/TGUIPropertyTests.cpp
   input/TInputDeviceTests.cpp
   kernel/TDebugTests.cpp
@@ -76,7 +79,7 @@ else()
   target_sources(jpog_tests PRIVATE shell/GameDataTests.cpp ../src/shell/GameData.cpp)
 endif()
 target_include_directories(jpog_tests PRIVATE .)
-target_link_libraries(jpog_tests PRIVATE toshi_kernel toshi_application toshi_input toshi_render toshi_lineshader toshi_gui ppropertyparser doctest)
+target_link_libraries(jpog_tests PRIVATE toshi_kernel toshi_application toshi_input toshi_render toshi_lineshader pguicore toshi_gui ppropertyparser doctest)
 target_compile_definitions(jpog_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
 if(NOT JPOG_X86 AND NOT MSVC)
   # Helpers that only the x86 differential tests use are unused in portable builds.
@@ -106,7 +109,7 @@ endforeach()
 
 # Every dialog of the game, with the original TGuiInterface.dll and PGUICore.dll and with ours.
 if(JPOG_X86)
-  add_executable(gui_comparison gui/GuiComparison.cpp gui/GuiStandIns.h gui/WidgetScenarios.cpp
+  add_executable(gui_comparison gui/GuiComparison.cpp gui/GuiStandIns.h gui/Player.h gui/WidgetScenarios.cpp
                                 gui/WidgetScenarios.h ../src/game/Memory.cpp)
   target_link_libraries(gui_comparison PRIVATE jpog_common original::TKernelInterface original::TGuiInterface
                                                original::TInputInterface original::PPropertyParser

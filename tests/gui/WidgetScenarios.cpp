@@ -1,5 +1,6 @@
 #include "gui/WidgetScenarios.h"
 
+#include "gui/Player.h"
 #include "pguicore/PGUIListBox.h"
 #include "pguicore/PGUIListItem.h"
 #include "pguicore/PGUIMenuBar.h"
@@ -22,66 +23,6 @@ namespace jpog::test
 {
 namespace
 {
-
-constexpr int UP = 0x20072;
-constexpr int RIGHT = 0x20075;
-constexpr int DOWN = 0x20077;
-constexpr int LEFT = 0x20074;
-constexpr int SELECT = 0x2003D;
-constexpr int BACK = 0x20012;
-constexpr int POINTER_BUTTON = 0x30001;
-constexpr int POINTER_BUTTON_2 = 0x30002;
-constexpr int WHEEL_UP = 0x30009;
-constexpr int WHEEL_DOWN = 0x3000A;
-constexpr int STICKS[] = {0x10019, 0x1001B, 0x20001, 0x10010};
-
-// The player's input, and what the screen shows after it.
-class Player
-{
-public:
-	Player(TGUIScreen& screen, DisplayContext& context) : m_oScreen(screen), m_oContext(context) {}
-
-	void Press(int doodad)
-	{
-		for (const auto type : {TInputInterface::EVENT_BUTTON_DOWN, TInputInterface::EVENT_BUTTON_REPEAT,
-		                        TInputInterface::EVENT_BUTTON_UP})
-		{
-			TInputInterface::InputEvent event(&m_oDevice, doodad, type);
-			Log("button %x %d: %d\n", doodad, static_cast<int>(type), m_oScreen.NotifyInputEvent(&event));
-		}
-	}
-	void Click(int x, int y, int doodad = POINTER_BUTTON)
-	{
-		Log("click at %d %d\n", x, y);
-		MovePointer(x, y);
-		Press(doodad);
-	}
-	void MovePointer(int x, int y)
-	{
-		constexpr int POINTER = 0x3000B;
-		TInputInterface::InputEvent event(&m_oDevice, POINTER, TInputInterface::EVENT_AXIS_ABSOLUTE, x, y);
-		m_oScreen.NotifyInputEvent(&event);
-	}
-	void MoveStick(int doodad, float x, float y)
-	{
-		TInputInterface::InputEvent event(&m_oDevice, doodad, TInputInterface::EVENT_AXIS_ABSOLUTE, x, y);
-		Log("stick %x %a %a: %d\n", doodad, x, y, m_oScreen.NotifyInputEvent(&event));
-	}
-	void Paint()
-	{
-		m_fTime += 0.71f;
-		m_oContext.SetCurrentTime(m_fTime);
-		m_oScreen.RestartPaint();
-		for (int i = 0; i < 100 && m_oScreen.IsPaintContinued(); ++i)
-			m_oScreen.ContinuePaint();
-	}
-
-private:
-	TGUIScreen& m_oScreen;
-	DisplayContext& m_oContext;
-	Device m_oDevice;
-	float m_fTime = 0.0f;
-};
 
 TPCString MakeName(const char* name)
 {
