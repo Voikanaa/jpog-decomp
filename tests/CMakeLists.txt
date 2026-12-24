@@ -6,6 +6,7 @@ add_executable(jpog_tests
   support/OriginalModule.h
   application/TApplicationTests.cpp
   game/AAccessorTests.cpp
+  game/AActiveUnitTests.cpp
   game/AAnimatableObjectTests.cpp
   game/AAnimationDataTests.cpp
   game/AAnimationStateTests.cpp
@@ -40,6 +41,7 @@ add_executable(jpog_tests
   game/AUnitBehaviourTests.cpp
   game/AUnitComponentTests.cpp
   game/AUnitFactoryTests.cpp
+  game/AUnitIconsTests.cpp
   game/AUnitManagerTests.cpp
   game/AUnitNNPerceptionTests.cpp
   game/AUnitTimerTests.cpp

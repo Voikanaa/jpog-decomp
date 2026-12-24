@@ -78,6 +78,11 @@ bool TSTDCALL ASoundManager::IsLoopingSample(int sound)
 	return sound == jpog::test::LOOPING_SOUND;
 }
 
+int TSTDCALL ASoundManager::FindSampleByEnumName(const char* name)
+{
+	return FindSampleByEnumName(Toshi::TSystem::GetCStringPool()->Get(name));
+}
+
 int TSTDCALL ASoundManager::FindSampleByEnumName(const TPCString& name)
 {
 	if (name.GetCString() == "SFX_ONCE")

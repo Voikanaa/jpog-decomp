@@ -1,6 +1,7 @@
 #include "game/AApplication.h"
 
 #include "game/ADummyTask.h"
+#include "game/AGUISystem.h"
 #include "game/ALocale.h"
 #include "game/ARootTask.h"
 #include "game/ASteerTraits.h"
@@ -107,6 +108,25 @@ Toshi::TLString jpog::GetCommandKeyName(const TPCString&)
 float jpog::GetWaterHeight()
 {
 	return 0.0f;
+}
+
+Toshi::TGUIScreen* jpog::GetGUIScreen()
+{
+	return g_oTheApp.GetRootTask()->GetGUISystem()->GetScreen();
+}
+
+Toshi::TGUITextureSection* jpog::FindTextureSection(const TPCString& name)
+{
+	return g_oTheApp.GetRootTask()->GetGUISystem()->GetGUIInterface()->FindTextureSection(name);
+}
+
+bool jpog::AreUnitIconsShown()
+{
+	return false;
+}
+
+void jpog::ConvertToScreenCoords(Toshi::TVector3&)
+{
 }
 
 bool jpog::IsMissionAction(int)

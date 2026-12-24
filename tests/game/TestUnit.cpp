@@ -1,7 +1,9 @@
 #include "game/TestUnit.h"
 
 #include "game/AStationarySteer.h"
+#include "game/TestParkState.h"
 #include "game/UnitLink.h"
+#include "toshi/gui/TGUIInterface.h"
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/render/DefineClass.h"
 
@@ -52,6 +54,26 @@ Toshi::TResource* jpog::GetFlockSceneNode()
 float jpog::GetWaterHeight()
 {
 	return 0.0f;
+}
+
+Toshi::TGUIScreen* jpog::GetGUIScreen()
+{
+	return test::g_pGuiScreen;
+}
+
+Toshi::TGUITextureSection* jpog::FindTextureSection(const Toshi::TPCString& name)
+{
+	return test::g_pGuiInterface->FindTextureSection(name);
+}
+
+bool jpog::AreUnitIconsShown()
+{
+	return test::g_bUnitIconsShown;
+}
+
+void jpog::ConvertToScreenCoords(Toshi::TVector3& position)
+{
+	position = position * 10.0f;
 }
 
 bool jpog::IsMissionAction(int)

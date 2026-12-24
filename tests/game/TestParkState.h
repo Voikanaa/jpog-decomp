@@ -6,6 +6,12 @@
 
 #include <functional>
 
+namespace Toshi
+{
+class TGUIInterface;
+class TGUIScreen;
+} // namespace Toshi
+
 namespace jpog::test
 {
 
@@ -21,6 +27,11 @@ inline std::function<float(float x, float z)> g_fnGroundHeight;
 inline float g_fVisibility = 1.0f; // from any place to another; they are obstructed below 1
 
 inline AFeatureInfo g_oFeatures;
+
+// The screen of the game, whose icons are ten times as far from the corner as in the park.
+inline Toshi::TGUIInterface* g_pGuiInterface = nullptr;
+inline Toshi::TGUIScreen* g_pGuiScreen = nullptr;
+inline bool g_bUnitIconsShown = true;
 
 // Loading a saved game.
 inline bool g_bIsLoading = false;

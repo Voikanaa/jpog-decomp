@@ -183,6 +183,8 @@ set(game_sources
   AUnitFactoryUnitType.h
   AUnitHash.cpp
   AUnitHash.h
+  AUnitIcons.cpp
+  AUnitIcons.h
   AUnitManager.cpp
   AUnitManager.h
   AUnitNNManager.cpp

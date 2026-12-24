@@ -42,12 +42,6 @@ Toshi::TManagedPtr<Toshi::TGUIInterface> AGUISystem::GetGUIInterface() const
 	NotWritten("AGUISystem::GetGUIInterface");
 }
 
-// ?FindSampleByEnumName@ASoundManager@@SGHPBD@Z
-int ASoundManager::FindSampleByEnumName(const char*)
-{
-	NotWritten("ASoundManager::FindSampleByEnumName");
-}
-
 // ?PlaySound@ASoundManager@@QAEHH@Z
 int ASoundManager::PlaySound(int)
 {

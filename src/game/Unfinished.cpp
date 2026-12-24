@@ -34,7 +34,6 @@
 #include "game/AUnitDinosaur.h"
 #include "game/AUnitFactoryUnitType.h"
 #include "game/AUnitHelicopter.h"
-#include "game/AUnitIcons.h"
 #include "game/AUnitInfoState.h"
 #include "game/AUnitOrders.h"
 #include "game/AUnitOrdersState.h"
@@ -475,66 +474,6 @@ void AUnitDinosaur::ClearComatose()
 void AUnitDinosaur::MusterUnit(const Toshi::TVector3&, const AUnit&, AUnitDinosaur::EMUSTERPRIORITY)
 {
 	NotWritten("AUnitDinosaur::MusterUnit");
-}
-
-// ??0AUnitIcons@@QAE@XZ
-AUnitIcons::AUnitIcons()
-{
-	NotWritten("AUnitIcons::AUnitIcons");
-}
-
-// ??1AUnitIcons@@UAE@XZ
-AUnitIcons::~AUnitIcons()
-{
-	NotWritten("AUnitIcons::~AUnitIcons");
-}
-
-// ?GetClass@AUnitIcons@@UBEAAVTClass@Toshi@@XZ
-Toshi::TClass& AUnitIcons::GetClass() const
-{
-	NotWritten("AUnitIcons::GetClass");
-}
-
-// ?AddIcon@AUnitIcons@@QAE_NI_N@Z
-bool AUnitIcons::AddIcon(unsigned int, bool)
-{
-	NotWritten("AUnitIcons::AddIcon");
-}
-
-// ?Create@AUnitIcons@@QAE_NXZ
-bool AUnitIcons::Create()
-{
-	NotWritten("AUnitIcons::Create");
-}
-
-// ?Deserialise@AUnitIcons@@UAE_NAAVASaveData@@@Z
-bool AUnitIcons::Deserialise(ASaveData&)
-{
-	NotWritten("AUnitIcons::Deserialise");
-}
-
-// ?Serialise@AUnitIcons@@UAE_NAAVASaveData@@@Z
-bool AUnitIcons::Serialise(ASaveData&)
-{
-	NotWritten("AUnitIcons::Serialise");
-}
-
-// ?SetIconShowInfoMode@AUnitIcons@@QAE_NAAUAUnitIconNode@@_N@Z
-bool AUnitIcons::SetIconShowInfoMode(AUnitIconNode&, bool)
-{
-	NotWritten("AUnitIcons::SetIconShowInfoMode");
-}
-
-// ?UpdateIcon@AUnitIcons@@QAE_NPAVAUnit@@_N@Z
-bool AUnitIcons::UpdateIcon(AUnit*, bool)
-{
-	NotWritten("AUnitIcons::UpdateIcon");
-}
-
-// ?RemoveIcon@AUnitIcons@@QAEXI@Z
-void AUnitIcons::RemoveIcon(unsigned int)
-{
-	NotWritten("AUnitIcons::RemoveIcon");
 }
 
 // ??0AUnitInfoState@@QAE@V?$TManagedPtr@VAUnitProxy@@@Toshi@@@Z
