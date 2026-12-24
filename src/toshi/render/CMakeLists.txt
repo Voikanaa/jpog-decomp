@@ -4,6 +4,8 @@ set(toshi_render_sources
   ImageFile.cpp
   ImageFile.h
   SceneChildren.h
+  ShaderAssembler.cpp
+  ShaderAssembler.h
   TAtmosphere.cpp
   TAtmosphere.h
   TCameraObject.cpp
@@ -55,6 +57,7 @@ set(toshi_render_sources
   TSkinMesh.h
   TSun.cpp
   TSun.h
+  TSysMesh.h
   TTextureResource.cpp
   TTextureResource.h
   TVertexPoolResource.cpp

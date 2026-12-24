@@ -33,6 +33,9 @@ paths:
   `TDBase`; unused by the game).
 - `src/toshi/lineshader/`: TLineShaderD3D.dll (#93), portable. The shader DLLs are in `Shaders/D3D/`
   (`FOLDER` in `jpog_drop_in_dll`); `Setup/Shaders/` has other builds with asserts, not the reference.
+- `src/toshi/sysshader/`: TSysShaderD3D.dll (#93), x86 only. Write GPU programs as text: the portable
+  `src/toshi/render/ShaderAssembler` turns them into the tokens of Direct3D 8 (vs/ps 1.x), and the tests compare
+  those with the original's. In tests, count the calls too: a comparison of two empty logs passes.
 - `src/toshi/renderd3d/`: all of TRenderD3DInterface.dll (#94), x86 only. `Direct3D8.h` declares Direct3D 8
   ourselves (the SDK has no d3d8.h) and `d3d8.dll` is loaded at run time. Tests compare the calls logged by
   `tests/renderd3d/FakeDevice.h`; call our virtuals non-virtually there, the fake renderer has its own vtable.

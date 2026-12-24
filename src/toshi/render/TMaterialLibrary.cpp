@@ -308,6 +308,8 @@ bool TMaterialLibrary::LoadSystemMaterial(int index, TFile* file, TMLDISKMATERIA
 	if (material == nullptr)
 		return false;
 	m_ppMaterials[index] = material;
+	material->Create(BlendMode(header.uiFlags));
+	// The original forgets this, and Create() ignores the mode. No library of the game has such materials.
 	material->SetBlendMode(BlendMode(header.uiFlags));
 	material->SetNumTextures(header.uiNumTextures);
 	if (!ReadTextures(file, header.uiNumTextures, m_ppTextures, m_uiNumTextures, material->m_apTextures))

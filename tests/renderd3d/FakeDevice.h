@@ -273,12 +273,39 @@ public:
 	}
 };
 
+template <class Interface> unsigned int GetNumber(Interface* buffer)
+{
+	return buffer == nullptr ? 0 : static_cast<FakeBuffer<Interface>*>(buffer)->GetNumber();
+}
+
+// The tokens of a shader without its comments; the fixed functions have none.
+inline std::string ShaderText(const DWORD* tokens)
+{
+	if (tokens == nullptr)
+		return "none";
+	constexpr DWORD END = 0xFFFF;
+	constexpr DWORD COMMENT = 0xFFFE;
+	std::string text;
+	for (; *tokens != END; ++tokens)
+	{
+		if ((*tokens & 0xFFFF) == COMMENT && !text.empty()) // the version of a vertex shader looks similar
+			tokens += *tokens >> 16;
+		else
+			text += Text(*tokens) + " ";
+	}
+	return text;
+}
+
 class FakeDevice : public IDirect3DDevice8
 {
 public:
 	// Extra bytes at the end of each row of a texture.
 	std::size_t m_uiTexturePadding = 0;
 	DWORD m_uiCaps2 = 0;
+	DWORD m_uiVertexShaderVersion = 0xFFFE0101;
+	DWORD m_uiPixelShaderVersion = 0xFFFF0101;
+	HRESULT m_eCreateVertexShader = S_OK;
+	HRESULT m_eCreatePixelShader = S_OK;
 
 	HRESULT STDMETHODCALLTYPE CreateTexture(UINT width, UINT height, UINT levels, DWORD usage, D3DFORMAT format,
 	                                        D3DPOOL pool, IDirect3DTexture8** texture) override
@@ -297,6 +324,8 @@ public:
 		*caps = {};
 		caps->DeviceType = D3DDEVTYPE_HAL;
 		caps->Caps2 = m_uiCaps2;
+		caps->VertexShaderVersion = m_uiVertexShaderVersion;
+		caps->PixelShaderVersion = m_uiPixelShaderVersion;
 		caps->TextureCaps = D3DPTEXTURECAPS_MIPMAP;
 		caps->MaxTextureWidth = caps->MaxTextureHeight = 4096;
 		return S_OK;
@@ -331,7 +360,10 @@ public:
 	}
 	HRESULT STDMETHODCALLTYPE SetTexture(DWORD stage, IDirect3DTexture8* texture) override
 	{
-		return Log("SetTexture", stage, texture);
+		D3DSURFACE_DESC8 desc = {};
+		if (texture != nullptr)
+			texture->GetLevelDesc(0, &desc);
+		return Log("SetTexture", stage, desc.Width, desc.Height);
 	}
 	HRESULT STDMETHODCALLTYPE DrawPrimitive(D3DPRIMITIVETYPE type, UINT startVertex, UINT primitiveCount) override
 	{
@@ -354,10 +386,15 @@ public:
 		return Log("DrawIndexedPrimitiveUP", int{type}, minIndex, vertexCount, primitiveCount, int{indexFormat},
 		           BytesText(vertices, std::size_t{vertexCount} * stride), stride);
 	}
-	HRESULT STDMETHODCALLTYPE CreateVertexShader(const DWORD*, const DWORD*, DWORD* handle, DWORD usage) override
+	HRESULT STDMETHODCALLTYPE CreateVertexShader(const DWORD* declaration, const DWORD* function, DWORD* handle,
+	                                             DWORD usage) override
 	{
+		std::string elements;
+		for (; *declaration != 0xFFFFFFFF; ++declaration)
+			elements += Text(*declaration) + " ";
 		*handle = ++m_uiLastHandle;
-		return Log("CreateVertexShader", usage);
+		Log("CreateVertexShader", usage, elements, ShaderText(function));
+		return m_eCreateVertexShader;
 	}
 	HRESULT STDMETHODCALLTYPE SetVertexShader(DWORD handle) override { return Log("SetVertexShader", handle); }
 	HRESULT STDMETHODCALLTYPE DeleteVertexShader(DWORD handle) override { return Log("DeleteVertexShader", handle); }
@@ -367,16 +404,17 @@ public:
 	}
 	HRESULT STDMETHODCALLTYPE SetStreamSource(UINT stream, IDirect3DVertexBuffer8* buffer, UINT stride) override
 	{
-		return Log("SetStreamSource", stream, buffer, stride);
+		return Log("SetStreamSource", stream, GetNumber(buffer), stride);
 	}
 	HRESULT STDMETHODCALLTYPE SetIndices(IDirect3DIndexBuffer8* buffer, UINT baseVertex) override
 	{
-		return Log("SetIndices", buffer, baseVertex);
+		return Log("SetIndices", GetNumber(buffer), baseVertex);
 	}
-	HRESULT STDMETHODCALLTYPE CreatePixelShader(const DWORD*, DWORD* handle) override
+	HRESULT STDMETHODCALLTYPE CreatePixelShader(const DWORD* function, DWORD* handle) override
 	{
 		*handle = ++m_uiLastHandle;
-		return Log("CreatePixelShader");
+		Log("CreatePixelShader", ShaderText(function));
+		return m_eCreatePixelShader;
 	}
 	HRESULT STDMETHODCALLTYPE SetPixelShader(DWORD handle) override { return Log("SetPixelShader", handle); }
 	HRESULT STDMETHODCALLTYPE DeletePixelShader(DWORD handle) override { return Log("DeletePixelShader", handle); }

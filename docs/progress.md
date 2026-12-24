@@ -24,10 +24,10 @@ an x86 build); do not edit it by hand.
 | TLineShaderD3D | 58 | 0 | 58 | 100.0% |
 | TSkinShaderD3D | 81 | 0 | 0 | 0.0% |
 | TSpriteShaderD3D | 74 | 0 | 0 | 0.0% |
-| TSysShaderD3D | 52 | 0 | 0 | 0.0% |
+| TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **3469** | **17.0%** |
+| **Total** | **20452** | **38** | **3521** | **17.2%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,13 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: The Direct3D renderer resets a device that Windows reports as "not reset" without "lost" first. The
+  original ignores that and draws nothing from then on. Probably what turned the menu black in one long run, when
+  the monitor was switched on.
+- 2026-12-24: `TSysShaderD3D.dll` (#93), the system shader: simple meshes with one texture, fog or light
+  scattering. Its GPU programs are text now, translated by our own small assembler (`ShaderAssembler`), and equal
+  the original's token for token. 300 random runs give the same device calls and constants, bit for bit. Two
+  crashes are fixed (a mesh without vertices, a full order table), and material libraries set the blend mode.
 - 2026-12-24: `TRenderD3DInterface.dll` (#94) is complete and a drop-in DLL: `jpog.exe` plays the intro and shows
   the main menu on it in a window. Part 4 is the display, window, graphics cards, colour correction, screen capture
   and models. The original and ours make the same device calls, also when the display is lost and comes back, and

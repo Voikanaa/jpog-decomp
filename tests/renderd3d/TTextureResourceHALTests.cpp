@@ -25,15 +25,11 @@ public:
 	{
 		m_oRenderer.GetFakeDevice().m_uiTexturePadding = padding;
 		m_oRenderer.CreateSystemResources();
-		const TClass* factory = &TTextureFactoryHAL::m_sClass;
+		const TClass* factory = FindClass(D3DSide(original), "TTextureFactoryHAL", TTextureFactoryHAL::m_sClass);
 		if (original)
 		{
 			REQUIRE(OriginalModule::TRenderD3DInterface().IsLoaded());
 			SetOriginalInterface(&m_oRenderer);
-			using Find = const TClass*(__stdcall*)(const char*, const TClass*);
-			factory = OriginalModule::Kernel().Get<Find>("?Find@TClass@Toshi@@SGPBV12@PBDPBV12@@Z")(
-			    "TTextureFactoryHAL", nullptr);
-			REQUIRE(factory != nullptr);
 		}
 		m_pFactory = static_cast<TTextureFactory*>(m_oRenderer.CreateResource(factory, "factory", nullptr));
 	}
@@ -48,11 +44,6 @@ public:
 	TTextureFactory* operator->() const { return m_pFactory; }
 
 private:
-	static void SetOriginalInterface(TRenderInterface* renderer)
-	{
-		*OriginalRender<TRenderInterface**>("?s_Interface@TRenderInterface@Toshi@@0PAV12@A") = renderer;
-	}
-
 	bool m_bOriginal;
 	D3DRenderer m_oRenderer;
 	TTextureFactory* m_pFactory;

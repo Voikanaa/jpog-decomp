@@ -142,6 +142,7 @@ constexpr DWORD D3D8TSS_MINFILTER = 17;
 constexpr DWORD D3D8TSS_MIPFILTER = 18;
 
 constexpr DWORD D3D8TS_WORLD = 256;
+constexpr DWORD D3D8RS_ZBIAS = 47; // 0 to 16, higher ones are drawn in front
 
 struct IDirect3D8 : IUnknown
 {

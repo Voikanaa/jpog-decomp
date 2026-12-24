@@ -413,7 +413,12 @@ bool TRenderD3DInterface::EndScene()
 			if (state == DEVICE_LOST)
 				LostDevice();
 			else if (state == DEVICE_NOT_RESET)
+			{
+				// Windows may skip "lost". The original then never resets the device and stays black.
+				if (!m_bDeviceLost)
+					LostDevice();
 				ResetDevice();
+			}
 		}
 		m_bInScene = false;
 	}

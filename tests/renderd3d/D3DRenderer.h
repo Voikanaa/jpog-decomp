@@ -47,4 +47,22 @@ private:
 	bool m_bOriginal;
 };
 
+// The renderer that the original's functions without one use.
+inline void SetOriginalInterface(Toshi::TRenderInterface* renderer)
+{
+	*OriginalRender<Toshi::TRenderInterface**>("?s_Interface@TRenderInterface@Toshi@@0PAV12@A") = renderer;
+}
+
+// A class of the original kernel by its name, or ours.
+inline const Toshi::TClass* FindClass(const D3DSide& side, const char* name, const Toshi::TClass& ours)
+{
+	if (!side.IsOriginal())
+		return &ours;
+	using Find = const Toshi::TClass*(__stdcall*)(const char*, const Toshi::TClass*);
+	const Toshi::TClass* found =
+	    OriginalModule::Kernel().Get<Find>("?Find@TClass@Toshi@@SGPBV12@PBDPBV12@@Z")(name, nullptr);
+	REQUIRE(found != nullptr);
+	return found;
+}
+
 } // namespace jpog::test

@@ -51,7 +51,7 @@ MODULES = [
     ("TLineShaderD3D", "src/toshi/lineshader/toshi_lineshader.lib"),
     ("TSkinShaderD3D", None),
     ("TSpriteShaderD3D", None),
-    ("TSysShaderD3D", None),
+    ("TSysShaderD3D", "src/toshi/sysshader/toshi_sysshader.lib"),
     ("TTerrainShaderD3D", None),
     ("SimJP", None),
 ]
@@ -93,7 +93,8 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "?$TNodeList@", "?$TMap@", "?$TNodeTree@", "?$TComparator@", "Comparator@TPCString@",
                        "?$TStack@", "TTransformData@Toshi@@", "TLineShader@Toshi@@",
                        "TVertexFactoryResource@Toshi@@", "TIndexFactoryResource@Toshi@@",
-                       "TD3DAdapter@Toshi@@", "TSkinMesh@Toshi@@")
+                       "TD3DAdapter@Toshi@@", "TSkinMesh@Toshi@@",
+                       "TSysMaterial@Toshi@@", "TSysMesh@Toshi@@", "TSysShader@Toshi@@")
 
 
 def original_exports(module):
@@ -109,7 +110,8 @@ NOT_MODULE_SYMBOLS = ("@std@@", "??_C@", "__empty_global_delete", "??2@Y", "??3@
 
 def original_name(symbol):
     """The original (VC6) mangling of one of our symbols. VC6 encodes a const pointer static data
-    member (`static const T* const x`) as `2PB...B`, modern MSVC as `2QB...B`."""
+    member (`static const T* const x`) as `2PB...B`, modern MSVC as `2QB...B`. Both encode a const
+    array as `2QB...B`, so look for the unchanged symbol too."""
     return symbol.replace("@@2QB", "@@2PB")
 
 
@@ -170,7 +172,7 @@ def measure(build_dir):
             # another module exports, e.g. inline kernel code, are not this module's).
             unmatched += [f"{module}: {s}" for s in sorted(ours)
                           if s.startswith("?") and (module != "TKernelInterface" or "@Toshi@@" in s)
-                          and "?A0x" not in s and original_name(s) not in exports
+                          and "?A0x" not in s and exports.isdisjoint((s, original_name(s)))
                           and original_name(s) not in other_exports(module)
                           and not any(x in s for x in NOT_MODULE_SYMBOLS)
                           and not s.startswith(COMPILER_GENERATED)
