@@ -23,6 +23,8 @@ set(game_sources
   ABehavoirSimLOD.h
   ACollider2D.cpp
   ACollider2D.h
+  ACommonBuildingData.cpp
+  ACommonBuildingData.h
   ActiveUnitInfo.h
   ADebugProfile.cpp
   ADebugProfile.h
@@ -52,7 +54,13 @@ set(game_sources
   AGeom.h
   AGeomResults.cpp
   AGeomResults.h
+  AGeomTemplate.cpp
+  AGeomTemplate.h
+  AGeomTemplateInstance.cpp
+  AGeomTemplateInstance.h
   AInteriorNetworkNames.h
+  AKinematicsObstruction.cpp
+  AKinematicsObstruction.h
   AModel.cpp
   AModel.h
   AMoveAnimationSet.cpp
@@ -84,6 +92,8 @@ set(game_sources
   AResearchEffect.h
   ASaveData.cpp
   ASaveData.h
+  ASecurityManager.cpp
+  ASecurityManager.h
   ASteer.cpp
   ASteer.h
   ASteerInteraction.cpp
@@ -97,6 +107,12 @@ set(game_sources
   ATransform.h
   ATreeDistribution.cpp
   ATreeDistribution.h
+  AUnitComponent.cpp
+  AUnitComponent.h
+  AUnitFactory.cpp
+  AUnitFactory.h
+  AUnitFactoryUnitType.cpp
+  AUnitFactoryUnitType.h
   AUnitProxy.cpp
   AUnitProxy.h
   AUnitStaticData.cpp
@@ -105,10 +121,16 @@ set(game_sources
   AUnitTimer.h
   AUnitTraits.cpp
   AUnitTraits.h
+  AUnitTypeList.cpp
+  AUnitTypeList.h
   AVersion.cpp
   AVersion.h
+  AVisData.cpp
+  AVisData.h
   AVisitorTemptation.cpp
   AVisitorTemptation.h
+  AVisitorTypeInfo.cpp
+  AVisitorTypeInfo.h
   GameKernel.h
   ParkState.h
   PrivateProfile.cpp
@@ -179,8 +201,6 @@ add_executable(jpog WIN32
   ASoundManager.h
   ASystemTasks.cpp
   ASystemTasks.h
-  AUnitFactoryUnitType.cpp
-  AUnitFactoryUnitType.h
   AWeatherManager.cpp
   AWeatherManager.h
   BinkApi.h

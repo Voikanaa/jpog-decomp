@@ -35,6 +35,19 @@ public:
 		T* m_pPrev;
 	};
 
+	// A node, or none.
+	class Iterator
+	{
+	public:
+		Iterator(T* node = nullptr) : m_pNode(node) {}
+
+		operator T*() const { return m_pNode; }
+		T* operator->() const { return m_pNode; }
+
+	private:
+		T* m_pNode;
+	};
+
 	TNodeList() = default;
 	~TNodeList() { DeleteAll(); }
 	TNodeList(const TNodeList&) = delete;
@@ -117,6 +130,14 @@ public:
 	explicit TNodeWrapper(T* object) : m_pObject(object) {}
 
 	T* m_pObject; // our name
+};
+
+template <class T> class TConstNodeWrapper : public TNodeList<TConstNodeWrapper<T>>::TNode
+{
+public:
+	explicit TConstNodeWrapper(const T* object) : m_pObject(object) {}
+
+	const T* m_pObject; // our name
 };
 
 } // namespace Toshi

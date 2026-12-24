@@ -1,6 +1,7 @@
 #pragma once
 
 #include "simjpterrain/APerlinNoise.h"
+#include "simjpterrain/ATerrainFootprintObstructionData.h"
 #include "simjpterrain/TerrainEngine.h"
 
 namespace Toshi
@@ -10,12 +11,6 @@ class TKernelInterface;
 } // namespace Toshi
 
 class ASimJPHeightFieldGeneration;
-
-// Which quarters of the cells under a building are blocked: [x][z], two for each cell along each side.
-struct ATerrainFootprintObstructionData
-{
-	unsigned char m_aucObstructed[16][16];
-};
 
 // The game's terrain (SimJPTerrain.dll): what the ground looks like, and what stands on it. Things are placed in "UI
 // cells" of 8 x 8 heights, four in each section, with 5 bits each in the section's flags. Positions are those of

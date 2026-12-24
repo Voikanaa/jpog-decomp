@@ -9,6 +9,7 @@ set(simjpterrain_sources
   ASimJPRiverGeneration.h
   ASimJPTendrilsGeneration.cpp
   ASimJPTendrilsGeneration.h
+  ATerrainFootprintObstructionData.h
   HeightFieldFiles.cpp
   HeightFieldFilters.cpp
   HeightGrid.h
