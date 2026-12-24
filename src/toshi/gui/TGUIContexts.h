@@ -34,7 +34,7 @@ public:
 	virtual short GetFirstTextureID() const = 0;
 	virtual short GetNextTextureID(short id) const = 0;
 
-	TIMPORT_DATA static TClass m_sClass;
+	TGUI_DATA static TClass m_sClass;
 
 private:
 	static TObject* TSTDCALL CreateObject();
@@ -56,7 +56,7 @@ public:
 	virtual int FindFontID(const TPCString& name) = 0;
 	virtual const TPCString& GetFontName(int id) const = 0;
 
-	TIMPORT_DATA static TClass m_sClass;
+	TGUI_DATA static TClass m_sClass;
 
 private:
 	static TObject* TSTDCALL CreateObject();
@@ -78,7 +78,7 @@ public:
 	virtual short FindSoundID(const PPropertyName& name) = 0;
 	virtual PPropertyName GetSoundName(short id) const = 0;
 
-	TIMPORT_DATA static TClass m_sClass;
+	TGUI_DATA static TClass m_sClass;
 
 private:
 	static TObject* TSTDCALL CreateObject();
@@ -98,7 +98,7 @@ public:
 	TClass& GetClass() const override;
 	virtual void PlaySound(short sound) = 0;
 
-	TIMPORT_DATA static TClass m_sClass;
+	TGUI_DATA static TClass m_sClass;
 
 private:
 	static TObject* TSTDCALL CreateObject();

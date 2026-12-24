@@ -2,11 +2,10 @@
 
 #include "common/abi.h"
 #include "common/layout.h"
+#include "toshi/gui/TGUIDeserialisable.h"
 #include "toshi/input/TInputInterface.h"
-#include "toshi/kernel/TObject.h"
 
 class PProperties;
-class PPropertyValue;
 
 // GUI widgets (TGuiInterface.dll). Declarations only; the virtual order matches the original
 // vtables (symbols/vtables.csv). The overrides of TGUIWindow and the widgets based on it are not
@@ -18,18 +17,9 @@ class TGUIDisplayContext;
 class TGUIInterface;
 class TGUIScreen;
 class TLString;
-class TPCString;
 class TWString;
-template <class T> class TArray;
-template <class T, class C> class TSortedArray;
 
-class TGUIPropertySpec
-{
-public:
-	struct Comparator;
-};
-
-class TGUIWidget : public TObject
+class TGUIWidget : public TGUIDeserialisable
 {
 public:
 	// Bits for SetState.
@@ -44,18 +34,14 @@ public:
 	};
 
 	TClass& GetClass() const override;
-	virtual bool Deserialise(const PProperties* properties);
-	virtual bool Serialise(PProperties* properties);
-	virtual int GetPropertyCount() const;
-	virtual const TGUIPropertySpec* FindPropertyInfo(const TPCString& name) const;
-	virtual const TGUIPropertySpec* GetPropertyInfo(int index) const;
-	virtual bool ValidatePropertyInfo(const TGUIPropertySpec* spec) const;
-	virtual void SetInterface(TGUIInterface* interface_);
-	virtual TGUIInterface* GetInterface() const;
+	bool Deserialise(const PProperties* properties) override;
+	bool Serialise(PProperties* properties) override;
+	void SetInterface(TGUIInterface* interface_) override;
+	TGUIInterface* GetInterface() const override;
 
 protected:
-	virtual const TArray<TGUIPropertySpec*>* GetPropertyInfoSet() const;
-	virtual const TSortedArray<TGUIPropertySpec*, TGUIPropertySpec::Comparator>* GetPropertyInfoOrderedSet() const;
+	const TArray<TGUIPropertySpec*>* GetPropertyInfoSet() const override;
+	const TSortedArray<TGUIPropertySpec*, TGUIPropertySpec::Comparator>* GetPropertyInfoOrderedSet() const override;
 
 public:
 	virtual TGUIWidget* Clone() const = 0;

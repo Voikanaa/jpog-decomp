@@ -1,6 +1,6 @@
 #pragma once
 
-// The definitions every Toshi class with run-time type information repeats (private to toshi_render).
+// The definitions every Toshi class with run-time type information repeats (private to the engine's libraries).
 
 #include "toshi/kernel/TObject.h"
 
@@ -12,7 +12,9 @@
 	TClass& Class::GetClass() const \
 	{ \
 		return m_sClass; \
-	} \
+	}
+
+#define JPOG_DEFINE_NO_STATICS(Class) \
 	void Class::InitialiseStatic() \
 	{ \
 	} \
@@ -21,6 +23,11 @@
 	}
 
 #define JPOG_DEFINE_CLASS(Class, Parent) \
+	JPOG_DEFINE_NO_STATICS(Class) \
+	JPOG_DEFINE_CLASS_WITH_STATICS(Class, Parent)
+
+// For classes that define InitialiseStatic and DeinitialiseStatic themselves.
+#define JPOG_DEFINE_CLASS_WITH_STATICS(Class, Parent) \
 	JPOG_DEFINE_CLASS_COMMON(Class, Parent) \
 	TObject* Class::CreateObject() \
 	{ \
@@ -33,6 +40,7 @@
 
 // For classes with pure virtual functions, which can't be created by name.
 #define JPOG_DEFINE_ABSTRACT_CLASS(Class, Parent) \
+	JPOG_DEFINE_NO_STATICS(Class) \
 	JPOG_DEFINE_CLASS_COMMON(Class, Parent) \
 	TObject* Class::CreateObject() \
 	{ \

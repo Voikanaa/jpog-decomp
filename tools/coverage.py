@@ -91,7 +91,8 @@ COMPILER_GENERATED = ("??_G", "??_E", "??_H", "??_R")  # + array constructors, C
 # Classes the original defines entirely inline (no exported members), so ours are header-only too.
 HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", "?$TEmitter@", "?$TListener@",
                        "?$TNodeList@", "?$TMap@", "?$TNodeTree@", "?$TComparator@", "Comparator@TPCString@",
-                       "?$TStack@", "TTransformData@Toshi@@", "TLineShader@Toshi@@",
+                       "?$TStack@", "?$THashMap@", "?$THash@", "?$TEqual@", "?$TSortedArray@",
+                       "Comparator@TGUIPropertySpec@", "TTransformData@Toshi@@", "TLineShader@Toshi@@",
                        "TVertexFactoryResource@Toshi@@", "TIndexFactoryResource@Toshi@@",
                        "TD3DAdapter@Toshi@@",
                        "TSkinMaterial@Toshi@@", "TSkinMesh@Toshi@@", "TSkinShader@Toshi@@",

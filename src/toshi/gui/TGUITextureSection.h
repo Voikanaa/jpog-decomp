@@ -58,7 +58,7 @@ public:
 	void SetMirrorX(bool mirror);
 	void SetMirrorY(bool mirror);
 
-	TIMPORT_DATA static TClass m_sClass;
+	TGUI_DATA static TClass m_sClass;
 
 protected:
 	TGUITextureSection& operator=(const TGUITextureSection& other);
@@ -96,7 +96,7 @@ public:
 
 	TGUIFontGlyph* Clone() const override;
 
-	bool Deserialise(TGUIFont* font, const PPropertyValueArray& values); // not written yet, as Serialise
+	bool Deserialise(TGUIFont* font, const PPropertyValueArray& values);
 	bool Serialise(TGUIFont* font, PPropertyValueArray& values);
 
 	unsigned short GetCharacter() const;

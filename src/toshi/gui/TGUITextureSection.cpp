@@ -1,6 +1,12 @@
 #include "toshi/gui/TGUITextureSection.h"
 
+#include "ppropertyparser/PPropertyValue.h"
+#include "toshi/gui/TGUIContexts.h"
+#include "toshi/gui/TGUIFont.h"
+#include "toshi/gui/TGUIInterface.h"
 #include "toshi/render/DefineClass.h"
+
+#include <initializer_list>
 
 namespace Toshi
 {
@@ -224,6 +230,53 @@ TGUIFontGlyph::~TGUIFontGlyph()
 TGUIFontGlyph* TGUIFontGlyph::Clone() const
 {
 	return new TGUIFontGlyph(*this);
+}
+
+// The values are the name, the texture, the size, the position and, optionally, the baseline and the kerning.
+bool TGUIFontGlyph::Deserialise(TGUIFont* font, const PPropertyValueArray& values)
+{
+	const TArray<PPropertyValue>& elements = values.GetValues();
+	const int count = elements.GetNumElements();
+	// The original reads what is behind the array if there are fewer than six values.
+	const auto getInteger = [&](int index, int otherwise)
+	{
+		return index < count && elements[index].IsType(PPropertyValue::TYPE_INT) ? elements[index].GetInteger()
+		                                                                         : otherwise;
+	};
+
+	if (count > 1 && elements[1].IsType(PPropertyValue::TYPE_TPCSTRING))
+	{
+		const TPCString& name = elements[1].GetTPCString();
+		SetTexture(font->GetInterface()->FindTexture(name));
+		if (GetTexture() == -1)
+		{
+			font->GetInterface()->Error(TCString("TGUIFont: Couldn't find texture named '") + name.GetCString() + "'");
+			return false;
+		}
+	}
+	if (count > 0 && elements[0].IsType(PPropertyValue::TYPE_TPCSTRING))
+		SetName(elements[0].GetTPCString());
+	SetWidth(static_cast<unsigned short>(getInteger(2, GetWidth())));
+	SetHeight(static_cast<unsigned short>(getInteger(3, GetHeight())));
+	SetX(static_cast<unsigned short>(getInteger(4, GetX())));
+	SetY(static_cast<unsigned short>(getInteger(5, GetY())));
+	m_iBaseline = static_cast<short>(getInteger(6, m_iBaseline));
+	m_iKerningLeft = static_cast<short>(getInteger(7, m_iKerningLeft));
+	m_iKerningRight = static_cast<short>(getInteger(8, m_iKerningRight));
+	return true;
+}
+
+bool TGUIFontGlyph::Serialise(TGUIFont* font, PPropertyValueArray& values)
+{
+	TArray<PPropertyValue>& elements = values.GetValues();
+	elements.Clear();
+	elements.Push(PPropertyValue(GetName()));
+	elements.Push(PPropertyValue(font->GetInterface()->GetTextureFactory()->GetTextureName(GetTexture())));
+	for (const int value : {static_cast<int>(GetWidth()), static_cast<int>(GetHeight()), static_cast<int>(GetX()),
+	                        static_cast<int>(GetY()), static_cast<int>(m_iBaseline), static_cast<int>(m_iKerningLeft),
+	                        static_cast<int>(m_iKerningRight)})
+		elements.Push(PPropertyValue(value));
+	return true;
 }
 
 unsigned short TGUIFontGlyph::GetCharacter() const

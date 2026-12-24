@@ -16,7 +16,7 @@ an x86 build); do not edit it by hand.
 | TRenderD3DInterface | 310 | 0 | 310 | 100.0% |
 | TTerrainInterface | 203 | 0 | 0 | 0.0% |
 | PPropertyParser | 245 | 0 | 245 | 100.0% |
-| TGuiInterface | 1157 | 1 | 119 | 10.3% |
+| TGuiInterface | 1157 | 1 | 358 | 31.0% |
 | PGUICore | 823 | 0 | 0 | 0.0% |
 | PGUIRenderer | 144 | 0 | 144 | 100.0% |
 | SimJPTerrain | 263 | 1 | 0 | 0.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **4227** | **20.7%** |
+| **Total** | **20452** | **38** | **4466** | **21.9%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,12 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: `TGuiInterface.dll` (#108), first group: fonts with European and Japanese line breaking, glyphs, texture
+  animations, functions, property specs, the base class of everything in a GUI file, and the action map. 10,000 random
+  texts per language are broken into the same lines as in the original. The sine function may differ in the last bits:
+  the original scales the sine before it is rounded to a float. Flaws of the original that are fixed (each has a
+  comment): a text without a picture for the space crashes, a glyph of the wrong type crashes, copies of a font lose
+  its height, removing an unknown texture removes the first one, and animations read outside their frames.
 - 2026-12-24: `PGUIRenderer.dll` (#106), which draws the GUI, and with it the first part of `TGuiInterface.dll` (colours,
   parts of textures, formatted text, the base of the display context). `jpog.exe` shows the main menu on it. 3000 random
   runs of drawing (lines, tiled and turned textures, pies, text) give the same calls of the sprite shader as the

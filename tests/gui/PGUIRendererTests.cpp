@@ -60,27 +60,6 @@ template <typename Fn> Fn OriginalRenderer(const char* mangledName)
 namespace Toshi
 {
 
-TGUIFontGlyph* TGUIFont::GetGlyph(unsigned short character) const
-{
-	return OriginalGui<Method<TGUIFontGlyph*, unsigned short>>("?GetGlyph@TGUIFont@Toshi@@QBEPAVTGUIFontGlyph@2@G@Z")(
-	    this, character);
-}
-
-bool TGUIFont::IsCharacterDefined(unsigned short character) const
-{
-	return OriginalGui<Method<bool, unsigned short>>("?IsCharacterDefined@TGUIFont@Toshi@@QBE_NG@Z")(this, character);
-}
-
-int TGUIFont::GetFontHeight() const
-{
-	return OriginalGui<Method<int>>("?GetFontHeight@TGUIFont@Toshi@@QBEHXZ")(this);
-}
-
-int TGUIFont::GetSpacing() const
-{
-	return OriginalGui<Method<int>>("?GetSpacing@TGUIFont@Toshi@@QBEHXZ")(this);
-}
-
 int TGUIWidget::GetWidth() const
 {
 	return OriginalGui<Method<int>>("?GetWidth@TGUIWidget@Toshi@@QBEHXZ")(this);
@@ -364,56 +343,32 @@ private:
 	PGUITRDisplayContext* m_pContext;
 };
 
-// As much of a font as the original needs to find its glyphs.
-class TestFont
+// Our font works in the original as well, as its layout is the same.
+void FillFont(TGUIFont& font, InputGenerator& random, const std::vector<short>& textures, int id)
 {
-public:
-	TestFont(InputGenerator& random, const std::vector<short>& textures, int id)
-	{
-		const int count = random.NextInt(1, 40);
-		m_aNodes.reserve(static_cast<std::size_t>(count) + 1);
-		for (int i = 0; i < count; ++i)
-			Add(random, textures, static_cast<unsigned short>(u'A' + random.NextInt(0, 60)));
-		if (random.NextInt(0, 1) == 0)
-			Add(random, textures, 0x2400);
-		Write(m_aFont.data(), 0x18, id);
-		Write(m_aFont.data(), 0x40, NUM_LISTS);
-		Write(m_aFont.data(), 0x44, m_aLists.data());
-		Write(m_aFont.data(), 0x48, random.NextInt(5, 60));
-		Write(m_aFont.data(), 0x4C, random.NextInt(-2, 5));
-	}
-	const TGUIFont* Get() const { return reinterpret_cast<const TGUIFont*>(m_aFont.data()); }
-
-private:
-	static constexpr int NUM_LISTS = 17;
-	struct Node
-	{
-		unsigned short uiCharacter;
-		TGUIFontGlyph* pGlyph;
-		Node* pNext;
-	};
-
-	void Add(InputGenerator& random, const std::vector<short>& textures, unsigned short character)
+	const auto add = [&](unsigned short character)
 	{
 		const short texture =
 		    textures[static_cast<std::size_t>(random.NextInt(0, static_cast<int>(textures.size()) - 1))];
 		int values[4];
 		for (int& value : values)
 			value = random.NextInt(0, 200);
-		m_aGlyphs.push_back(std::make_unique<TGUIFontGlyph>(
-		    texture, TPCString(), values[0], values[1], values[2], values[3], character,
-		    static_cast<short>(random.NextInt(-10, 10)), static_cast<short>(random.NextInt(-3, 3)),
-		    static_cast<short>(random.NextInt(-3, 3))));
-		Node*& first = m_aLists[character % NUM_LISTS];
-		m_aNodes.push_back({character, m_aGlyphs.back().get(), first});
-		first = &m_aNodes.back();
-	}
-
-	alignas(4) std::array<unsigned char, 0x50> m_aFont = {};
-	std::array<Node*, NUM_LISTS> m_aLists = {};
-	std::vector<Node> m_aNodes;
-	std::vector<std::unique_ptr<TGUIFontGlyph>> m_aGlyphs;
-};
+		auto glyph = std::make_unique<TGUIFontGlyph>(texture, TPCString(), values[0], values[1], values[2], values[3],
+		                                             character, static_cast<short>(random.NextInt(-10, 10)),
+		                                             static_cast<short>(random.NextInt(-3, 3)),
+		                                             static_cast<short>(random.NextInt(-3, 3)));
+		if (!font.IsCharacterDefined(character))
+			font.AddGlyph(glyph.release());
+	};
+	const int count = random.NextInt(1, 40);
+	for (int i = 0; i < count; ++i)
+		add(static_cast<unsigned short>(u'A' + random.NextInt(0, 60)));
+	if (random.NextInt(0, 1) == 0)
+		add(0x2400);
+	font.SetFontID(id);
+	font.SetFontHeight(random.NextInt(5, 60));
+	font.SetSpacing(random.NextInt(-2, 5));
+}
 
 TWString RandomText(InputGenerator& random)
 {
@@ -451,7 +406,8 @@ std::vector<std::string> Draw(bool original, unsigned int seed)
 	std::vector<short> textures;
 	for (int i = 0; i < 3; ++i)
 		textures.push_back(gui.AddTexture(1 << random.NextInt(3, 10), 1 << random.NextInt(3, 10)));
-	const TestFont font(random, textures, gui.GetFonts()->GetFontID(TPCString()));
+	TGUIFont font;
+	FillFont(font, random, textures, gui.GetFonts()->GetFontID(TPCString()));
 	TLocale locale;
 	side.Call(&PGUITRDisplayContext::SetScaleX, "?SetScaleX@PGUITRDisplayContext@@QAEXM@Z", &gui.GetContext(),
 	          random.NextFloat(0.5f, 2.0f));
@@ -549,16 +505,16 @@ std::vector<std::string> Draw(bool original, unsigned int seed)
 			break;
 		}
 		case 13:
-			context.DrawLabel(&rectangle, font.Get(), colour, RandomText(random), false);
+			context.DrawLabel(&rectangle, &font, colour, RandomText(random), false);
 			break;
 		case 14:
-			context.DrawLabel(&rectangle, font.Get(), colour,
+			context.DrawLabel(&rectangle, &font, colour,
 			                  random.NextInt(0, 3) == 0 ? TLString() : locale.GetTemporary(RandomText(random)));
 			break;
 		case 15:
 		{
 			const TGUIRectangle offset = RandomRectangle(random, 10);
-			context.DrawLabel(&rectangle, font.Get(), colour, locale.GetTemporary(RandomText(random)), &offset);
+			context.DrawLabel(&rectangle, &font, colour, locale.GetTemporary(RandomText(random)), &offset);
 			break;
 		}
 		case 16:
@@ -569,8 +525,8 @@ std::vector<std::string> Draw(bool original, unsigned int seed)
 			{
 				text.GetSegments().InsertTail(new TGUIFormattedText::Segment(
 				    static_cast<unsigned short>(random.NextInt(0, 500)),
-				    static_cast<unsigned short>(random.NextInt(0, 50)), colour, font.Get(),
-				    pool.Get(RandomText(random)), static_cast<TGUIAlignment>(random.NextInt(0, 2))));
+				    static_cast<unsigned short>(random.NextInt(0, 50)), colour, &font, pool.Get(RandomText(random)),
+				    static_cast<TGUIAlignment>(random.NextInt(0, 2))));
 			}
 			context.DrawFormattedText(text, rectangle.iX, rectangle.iY, rectangle.iWidth, rectangle.iHeight);
 			break;

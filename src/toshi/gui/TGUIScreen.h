@@ -2,6 +2,7 @@
 
 #include "common/abi.h"
 #include "common/layout.h"
+#include "toshi/gui/TGUIMemory.h"
 #include "toshi/gui/TGUIWidget.h"
 #include "toshi/kernel/TEvent.h"
 
@@ -12,16 +13,6 @@ namespace Toshi
 class TGUIAudioContext;
 class TGUIInputContext;
 class TGUITextureSection;
-
-// The GUI's own allocator, for everything a TGUIInterface owns.
-void* TSTDCALL TGUINew(unsigned int size);
-
-class TGUIMemory
-{
-public:
-	// While set, TGUINew allocates from a pile that is never freed (for the definition files).
-	TIMPORT_DATA static bool ms_bAllocUsePile;
-};
 
 // Thrown before and after a screen is painted.
 class TGUIScreenPaintEvent

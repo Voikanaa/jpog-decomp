@@ -54,7 +54,7 @@ paths:
   except those of compressed files without any, which stay uncompressed. `LoadAndAssembleShader` (unused) is
   the only function that does nothing.
 - `src/pguirenderer/`: PGUIRenderer.dll (#106), portable: draws the GUI with the sprite shader. It links our part of
-  `src/toshi/gui/` (TGuiInterface.dll, begun); the drop-in DLL takes the rest from the original TGuiInterface.dll.
+  `src/toshi/gui/` (TGuiInterface.dll, begun, #108); the drop-in DLL takes the rest from the original TGuiInterface.dll.
   In `tests/gui/PGUIRendererTests.cpp` the parts of TGuiInterface we don't have yet are forwarded to the original.
 - Declarations only: `src/toshi/terrain/`, `src/pguicore/` and most of `src/toshi/gui/`. They must match the
   original signatures and vtable order.

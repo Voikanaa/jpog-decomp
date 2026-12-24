@@ -77,7 +77,7 @@ public:
 	void SetTimeOffset(float offset);
 	float GetCurrentTime() const; // with the offset
 
-	TIMPORT_DATA static TClass m_sClass;
+	TGUI_DATA static TClass m_sClass;
 
 protected:
 	static constexpr int MAX_CLIPS = 32;

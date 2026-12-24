@@ -67,6 +67,35 @@ public:
 		Pop();
 	}
 
+	// The elements from `index` on move up.
+	void Insert(int index, const T& value)
+	{
+		const T copy = value;
+		Push(copy);
+		for (int i = m_iNumElements - 1; i > index; --i)
+			m_pData[i] = m_pData[i - 1];
+		m_pData[index] = copy;
+	}
+
+	// The elements after `index` move down.
+	void RemoveAt(int index)
+	{
+		--m_iNumElements;
+		for (int i = index; i < m_iNumElements; ++i)
+			m_pData[i] = m_pData[i + 1];
+	}
+
+	// The index of the first equal element, or -1.
+	int Find(const T& value) const
+	{
+		for (int i = 0; i < m_iNumElements; ++i)
+		{
+			if (m_pData[i] == value)
+				return i;
+		}
+		return -1;
+	}
+
 	// Shrinking keeps the element count, as in the original; size 0 empties the array.
 	void Resize(int size)
 	{
