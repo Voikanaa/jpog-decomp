@@ -5,12 +5,21 @@ add_executable(jpog_tests
   support/OriginalModule.cpp
   support/OriginalModule.h
   application/TApplicationTests.cpp
+  game/AAccessorTests.cpp
+  game/AAnimationDataTests.cpp
+  game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
+  game/ADinoDataTests.cpp
   game/AGeomTests.cpp
   game/AGraphicsDetailTests.cpp
   game/AMaterialLibraryFilesTests.cpp
   game/AOptionsTests.cpp
+  game/AParserTests.cpp
   game/APrimTests.cpp
+  game/AUnitTimerTests.cpp
+  game/AVisitorDataTests.cpp
+  game/TestGameKernel.cpp
+  game/TestGameKernel.h
   ../src/game/AConstants.cpp
   ../src/game/AFadeDist.cpp
   ../src/game/AMaterialLibraryFiles.cpp

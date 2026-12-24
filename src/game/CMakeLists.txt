@@ -1,20 +1,64 @@
 # The part of SimJP.exe's code that is portable, tested and counted as progress. Every function in it does all that
 # the original does; the classes that are only in jpog.exe below still have skeletons.
 set(game_sources
+  AAccessor.cpp
+  AAccessor.h
+  AActionPoint.cpp
+  AActionPoint.h
+  AActionValues.cpp
+  AActionValues.h
+  AAnimatableObjectCreateData.cpp
+  AAnimatableObjectCreateData.h
+  AAnimationRepos.cpp
+  AAnimationRepos.h
+  AAttachedTransform.cpp
+  AAttachedTransform.h
+  ACollider2D.cpp
+  ACollider2D.h
+  ADebugProfile.cpp
+  ADebugProfile.h
+  ADinoConstants.cpp
+  ADinoConstants.h
+  ADinoEventTypes.cpp
+  ADinoEventTypes.h
+  ADrivesEnumeration.cpp
+  ADrivesEnumeration.h
+  AExperienceModifiers.cpp
+  AExperienceModifiers.h
+  AFossilHuntRegion.cpp
+  AFossilHuntRegion.h
   AGeom.cpp
   AGeom.h
   AGeomResults.cpp
   AGeomResults.h
+  AModel.cpp
+  AModel.h
+  AMoveAnimationSet.cpp
+  AMoveAnimationSet.h
+  AParser.cpp
+  AParser.h
   APrim.cpp
   APrim.h
   APrimIntersection.cpp
   APrimIntersectResult.h
   APrimShapes.cpp
   APrimShapes.h
+  AQualities.h
+  ASteerTraits.cpp
+  ASteerTraits.h
   ATransform.h
+  AUnitTimer.cpp
+  AUnitTimer.h
+  AUnitTraits.cpp
+  AUnitTraits.h
+  AVersion.cpp
+  AVersion.h
+  AVisitorTemptation.cpp
+  AVisitorTemptation.h
+  GameKernel.h
 )
 add_library(jpog_game STATIC ${game_sources})
-target_link_libraries(jpog_game PUBLIC toshi_kernel)
+target_link_libraries(jpog_game PUBLIC ppropertyparser toshi_kernel toshi_render)
 
 if(NOT JPOG_X86)
   return()

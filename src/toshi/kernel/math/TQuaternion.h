@@ -75,7 +75,7 @@ public:
 	static void TSTDCALL RotateVector(TVector4& result, const TQuaternion& quat, const TVector4& vec);
 
 	TIMPORT_DATA static const TQuaternion IDENTITY;
-	static const TVector3 VEC3_ZERO_ROTATION;
+	TIMPORT_DATA static const TVector3 VEC3_ZERO_ROTATION;
 	// Slerp falls back to a linear blend when the angle is this small (1 - cos below DELTA).
 	static const float DELTA;
 
