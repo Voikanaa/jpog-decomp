@@ -72,6 +72,43 @@ const ASteerTraits& jpog::GetUnitSteerTraits(AUnit&)
 	return none;
 }
 
+AUnitFactoryUnitType* jpog::GetUnitType(const AUnit&)
+{
+	return nullptr;
+}
+
+void jpog::SetUnitType(AUnit&, AUnitFactoryUnitType*)
+{
+}
+
+bool jpog::IsUnitDying(const AUnit&)
+{
+	return false;
+}
+
+bool jpog::DoesHaveUnitCountIdentifier(AUnit&)
+{
+	return false;
+}
+
+void jpog::SetUnitCountIdentifier(AUnit&, unsigned int)
+{
+}
+
+AUnit* jpog::CreateUnit(const TClass&)
+{
+	return nullptr;
+}
+
+void jpog::ForEachUnit(const std::function<void(AUnit&)>&)
+{
+}
+
+jpog::AnimatedSkeleton jpog::GetAnimatedSkeleton(AAnimatableObject&)
+{
+	return AnimatedSkeleton();
+}
+
 const jpog::ActiveUnitInfo& jpog::GetActiveUnitInfo(const AActiveUnit&)
 {
 	std::abort();

@@ -52,6 +52,10 @@ set(game_sources
   AGeom.h
   AGeomResults.cpp
   AGeomResults.h
+  AGeomTemplate.cpp
+  AGeomTemplate.h
+  AGeomTemplateInstance.cpp
+  AGeomTemplateInstance.h
   AInteriorNetworkNames.h
   AModel.cpp
   AModel.h
@@ -97,6 +101,10 @@ set(game_sources
   ATransform.h
   ATreeDistribution.cpp
   ATreeDistribution.h
+  AUnitFactory.cpp
+  AUnitFactory.h
+  AUnitFactoryUnitType.cpp
+  AUnitFactoryUnitType.h
   AUnitProxy.cpp
   AUnitProxy.h
   AUnitStaticData.cpp
@@ -179,8 +187,6 @@ add_executable(jpog WIN32
   ASoundManager.h
   ASystemTasks.cpp
   ASystemTasks.h
-  AUnitFactoryUnitType.cpp
-  AUnitFactoryUnitType.h
   AWeatherManager.cpp
   AWeatherManager.h
   BinkApi.h

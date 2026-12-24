@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 1581 | 11.6% |
-| **Total** | **20452** | **38** | **7930** | **38.8%** |
+| SimJP | 13680 | 12 | 1704 | 12.5% |
+| **Total** | **20452** | **38** | **8053** | **39.4%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,8 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: the types of units (#116): `AUnitFactory` reads all 162 of the game's (`Data/Units`), with their 153
+  collision shapes; `AGeomTemplateInstance` moves the shapes with the bones.
 - 2026-12-24: where trees grow (`ATreeDistribution`), automatic saves (`AAutosaveManager`), the base classes of the
   animation system and of the photo rating (#116). `AOptions` moved to `jpog_game`, so it counts now.
 - 2026-12-24: the neural network that units learn with (#116): `ANeuralNet`, its somas, axons and files. Also the game's ini
