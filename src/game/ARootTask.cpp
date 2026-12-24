@@ -58,16 +58,10 @@ ARootTask::ARootTask()
 	// imports from SimJP.exe and so needs jpog.exe's exports first.
 }
 
-// The original only drops its renderer reference. Deviation: deleting the renderer cannot work
-// (issue #20: its teardown frees every resource before DestroyDisplay uses the display texture,
-// and DestroyDisplay cannot run twice), so as the last holder we keep it alive and leave the
-// device and window to process exit. Fix this properly in our own TRenderD3DInterface.
 ARootTask::~ARootTask()
 {
 	m_pMoviePlayer.reset();
 	delete m_pOptions;
-	if (m_pRenderInterface && m_pRenderInterface->GetRefCount() == 1)
-		m_pRenderInterface->IncRefCount(nullptr); // deliberately never released
 }
 
 TClass& ARootTask::GetClass() const

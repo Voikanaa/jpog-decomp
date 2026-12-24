@@ -109,7 +109,7 @@ public:
 	virtual bool BeginScene() = 0;            // the base counts the frame
 	virtual bool EndScene() = 0;
 	virtual TRenderAdapter::Mode::Device* GetCurrentDevice() const = 0;
-	virtual const DisplayParams* GetCurrentDisplayParams() = 0;
+	virtual const DisplayParams* GetCurrentDisplayParams() const = 0;
 	virtual bool Create(TKernelInterface* kernel);
 	virtual bool Destroy();
 	virtual void RenderIndexPrimitive(PRIMITIVETYPE type, unsigned int numVertices, unsigned int numPrimitives,
@@ -218,6 +218,7 @@ private:
 
 	TRENDER_DATA static TRenderInterface* s_Interface;
 
+protected: // for the Direct3D renderer
 	bool m_bInScene;
 	bool m_bCreated;
 	bool m_bDisplayCreated;

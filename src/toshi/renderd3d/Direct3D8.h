@@ -4,6 +4,8 @@
 // declared here, in the order of its public documentation; the types it shares with Direct3D 9 come from the
 // SDK. Render states, texture stage states and transforms are plain numbers, because their enums differ.
 
+#include "common/layout.h"
+
 #include <windows.h>
 #include <d3d9types.h>
 #include <unknwn.h>
@@ -14,6 +16,123 @@ struct IDirect3DIndexBuffer8;
 struct IDirect3DSurface8;
 struct IDirect3DTexture8;
 struct IDirect3DVertexBuffer8;
+
+// Structures that differ from those of Direct3D 9.
+
+struct D3DCAPS8
+{
+	D3DDEVTYPE DeviceType;
+	DWORD AdapterOrdinal;
+	DWORD Caps;
+	DWORD Caps2;
+	DWORD Caps3;
+	DWORD PresentationIntervals;
+	DWORD CursorCaps;
+	DWORD DevCaps;
+	DWORD PrimitiveMiscCaps;
+	DWORD RasterCaps;
+	DWORD ZCmpCaps;
+	DWORD SrcBlendCaps;
+	DWORD DestBlendCaps;
+	DWORD AlphaCmpCaps;
+	DWORD ShadeCaps;
+	DWORD TextureCaps;
+	DWORD TextureFilterCaps;
+	DWORD CubeTextureFilterCaps;
+	DWORD VolumeTextureFilterCaps;
+	DWORD TextureAddressCaps;
+	DWORD VolumeTextureAddressCaps;
+	DWORD LineCaps;
+	DWORD MaxTextureWidth;
+	DWORD MaxTextureHeight;
+	DWORD MaxVolumeExtent;
+	DWORD MaxTextureRepeat;
+	DWORD MaxTextureAspectRatio;
+	DWORD MaxAnisotropy;
+	float MaxVertexW;
+	float GuardBandLeft;
+	float GuardBandTop;
+	float GuardBandRight;
+	float GuardBandBottom;
+	float ExtentsAdjust;
+	DWORD StencilCaps;
+	DWORD FVFCaps;
+	DWORD TextureOpCaps;
+	DWORD MaxTextureBlendStages;
+	DWORD MaxSimultaneousTextures;
+	DWORD VertexProcessingCaps;
+	DWORD MaxActiveLights;
+	DWORD MaxUserClipPlanes;
+	DWORD MaxVertexBlendMatrices;
+	DWORD MaxVertexBlendMatrixIndex;
+	float MaxPointSize;
+	DWORD MaxPrimitiveCount;
+	DWORD MaxVertexIndex;
+	DWORD MaxStreams;
+	DWORD MaxStreamStride;
+	DWORD VertexShaderVersion;
+	DWORD MaxVertexShaderConst;
+	DWORD PixelShaderVersion;
+	float MaxPixelShaderValue;
+};
+
+JPOG_ASSERT_SIZE(D3DCAPS8, 0xD4);
+
+struct D3DADAPTER_IDENTIFIER8
+{
+	char Driver[512];
+	char Description[512];
+	WORD DriverVersion[4]; // build, sub-version, version, product
+	DWORD VendorId;
+	DWORD DeviceId;
+	DWORD SubSysId;
+	DWORD Revision;
+	GUID DeviceIdentifier;
+	DWORD WHQLLevel;
+};
+
+JPOG_ASSERT_SIZE(D3DADAPTER_IDENTIFIER8, 0x42C);
+
+struct D3DSURFACE_DESC8
+{
+	D3DFORMAT Format;
+	D3DRESOURCETYPE Type;
+	DWORD Usage;
+	D3DPOOL Pool;
+	DWORD Size;
+	DWORD MultiSampleType;
+	DWORD Width;
+	DWORD Height;
+};
+
+struct D3DPRESENT_PARAMETERS8
+{
+	DWORD BackBufferWidth;
+	DWORD BackBufferHeight;
+	D3DFORMAT BackBufferFormat;
+	DWORD BackBufferCount;
+	DWORD MultiSampleType;
+	D3DSWAPEFFECT SwapEffect;
+	HWND hDeviceWindow;
+	BOOL Windowed;
+	BOOL EnableAutoDepthStencil;
+	D3DFORMAT AutoDepthStencilFormat;
+	DWORD Flags;
+	DWORD FullScreen_RefreshRateInHz;
+	DWORD FullScreen_PresentationInterval;
+};
+
+JPOG_ASSERT_SIZE(D3DPRESENT_PARAMETERS8, 0x34);
+
+constexpr DWORD D3D8CAPS2_FULLSCREENGAMMA = 0x00020000;
+constexpr DWORD D3D8CAPS2_CANRENDERWINDOWED = 0x00080000;
+constexpr DWORD D3D8DEVCAPS_HWTRANSFORMANDLIGHT = 0x00010000;
+constexpr DWORD D3D8DEVCAPS_PUREDEVICE = 0x00100000;
+constexpr DWORD D3D8DEVCAPS_NPATCHES = 0x01000000;
+constexpr DWORD D3D8ENUM_NO_WHQL_LEVEL = 2; // looking the driver's certificate up takes seconds
+constexpr DWORD D3D8CREATE_SOFTWARE_VERTEXPROCESSING = 0x20;
+constexpr DWORD D3D8CREATE_HARDWARE_VERTEXPROCESSING = 0x40;
+constexpr DWORD D3D8CREATE_MIXED_VERTEXPROCESSING = 0x80;
 
 // Texture stage states that Direct3D 9 moved to its samplers.
 constexpr DWORD D3D8TSS_ADDRESSU = 13;
@@ -28,7 +147,8 @@ struct IDirect3D8 : IUnknown
 {
 	virtual HRESULT STDMETHODCALLTYPE RegisterSoftwareDevice(void*) = 0;
 	virtual UINT STDMETHODCALLTYPE GetAdapterCount() = 0;
-	virtual HRESULT STDMETHODCALLTYPE GetAdapterIdentifier(UINT adapter, DWORD flags, void* identifier) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetAdapterIdentifier(UINT adapter, DWORD flags,
+	                                                       D3DADAPTER_IDENTIFIER8* identifier) = 0;
 	virtual UINT STDMETHODCALLTYPE GetAdapterModeCount(UINT adapter) = 0;
 	virtual HRESULT STDMETHODCALLTYPE EnumAdapterModes(UINT adapter, UINT index, D3DDISPLAYMODE* mode) = 0;
 	virtual HRESULT STDMETHODCALLTYPE GetAdapterDisplayMode(UINT adapter, D3DDISPLAYMODE* mode) = 0;
@@ -39,10 +159,10 @@ struct IDirect3D8 : IUnknown
 	virtual HRESULT STDMETHODCALLTYPE CheckDeviceMultiSampleType(UINT, D3DDEVTYPE, D3DFORMAT, BOOL, DWORD) = 0;
 	virtual HRESULT STDMETHODCALLTYPE CheckDepthStencilMatch(UINT adapter, D3DDEVTYPE type, D3DFORMAT display,
 	                                                         D3DFORMAT target, D3DFORMAT depthStencil) = 0;
-	virtual HRESULT STDMETHODCALLTYPE GetDeviceCaps(UINT adapter, D3DDEVTYPE type, void* caps) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetDeviceCaps(UINT adapter, D3DDEVTYPE type, D3DCAPS8* caps) = 0;
 	virtual HMONITOR STDMETHODCALLTYPE GetAdapterMonitor(UINT adapter) = 0;
 	virtual HRESULT STDMETHODCALLTYPE CreateDevice(UINT adapter, D3DDEVTYPE type, HWND window, DWORD flags,
-	                                               void* presentParameters, IDirect3DDevice8** device) = 0;
+	                                               D3DPRESENT_PARAMETERS8* parameters, IDirect3DDevice8** device) = 0;
 };
 
 struct IDirect3DResource8 : IUnknown
@@ -64,7 +184,7 @@ struct IDirect3DSurface8 : IUnknown
 	virtual HRESULT STDMETHODCALLTYPE GetPrivateData(REFGUID, void*, DWORD*) = 0;
 	virtual HRESULT STDMETHODCALLTYPE FreePrivateData(REFGUID) = 0;
 	virtual HRESULT STDMETHODCALLTYPE GetContainer(REFIID, void**) = 0;
-	virtual HRESULT STDMETHODCALLTYPE GetDesc(void* desc) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetDesc(D3DSURFACE_DESC8* desc) = 0;
 	virtual HRESULT STDMETHODCALLTYPE LockRect(D3DLOCKED_RECT* locked, const RECT* rect, DWORD flags) = 0;
 	virtual HRESULT STDMETHODCALLTYPE UnlockRect() = 0;
 };
@@ -74,7 +194,7 @@ struct IDirect3DTexture8 : IDirect3DResource8
 	virtual DWORD STDMETHODCALLTYPE SetLOD(DWORD) = 0;
 	virtual DWORD STDMETHODCALLTYPE GetLOD() = 0;
 	virtual DWORD STDMETHODCALLTYPE GetLevelCount() = 0;
-	virtual HRESULT STDMETHODCALLTYPE GetLevelDesc(UINT level, void* desc) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetLevelDesc(UINT level, D3DSURFACE_DESC8* desc) = 0;
 	virtual HRESULT STDMETHODCALLTYPE GetSurfaceLevel(UINT level, IDirect3DSurface8** surface) = 0;
 	virtual HRESULT STDMETHODCALLTYPE LockRect(UINT level, D3DLOCKED_RECT* locked, const RECT* rect, DWORD flags) = 0;
 	virtual HRESULT STDMETHODCALLTYPE UnlockRect(UINT level) = 0;
@@ -101,14 +221,14 @@ struct IDirect3DDevice8 : IUnknown
 	virtual UINT STDMETHODCALLTYPE GetAvailableTextureMem() = 0;
 	virtual HRESULT STDMETHODCALLTYPE ResourceManagerDiscardBytes(DWORD) = 0;
 	virtual HRESULT STDMETHODCALLTYPE GetDirect3D(IDirect3D8**) = 0;
-	virtual HRESULT STDMETHODCALLTYPE GetDeviceCaps(void* caps) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetDeviceCaps(D3DCAPS8* caps) = 0;
 	virtual HRESULT STDMETHODCALLTYPE GetDisplayMode(D3DDISPLAYMODE*) = 0;
 	virtual HRESULT STDMETHODCALLTYPE GetCreationParameters(void*) = 0;
 	virtual HRESULT STDMETHODCALLTYPE SetCursorProperties(UINT, UINT, IDirect3DSurface8*) = 0;
 	virtual void STDMETHODCALLTYPE SetCursorPosition(UINT x, UINT y, DWORD flags) = 0;
 	virtual BOOL STDMETHODCALLTYPE ShowCursor(BOOL show) = 0;
 	virtual HRESULT STDMETHODCALLTYPE CreateAdditionalSwapChain(void*, void**) = 0;
-	virtual HRESULT STDMETHODCALLTYPE Reset(void* presentParameters) = 0;
+	virtual HRESULT STDMETHODCALLTYPE Reset(D3DPRESENT_PARAMETERS8* parameters) = 0;
 	virtual HRESULT STDMETHODCALLTYPE Present(const RECT* source, const RECT* target, HWND window,
 	                                          const RGNDATA* dirtyRegion) = 0;
 	virtual HRESULT STDMETHODCALLTYPE GetBackBuffer(UINT index, UINT type, IDirect3DSurface8** surface) = 0;

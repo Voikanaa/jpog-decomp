@@ -33,12 +33,13 @@ paths:
   `TDBase`; unused by the game).
 - `src/toshi/lineshader/`: TLineShaderD3D.dll (#93), portable. The shader DLLs are in `Shaders/D3D/`
   (`FOLDER` in `jpog_drop_in_dll`); `Setup/Shaders/` has other builds with asserts, not the reference.
-- `src/toshi/renderd3d/`: TRenderD3DInterface.dll (#94), x86 only, in parts (order table, context, buffers
-  and textures so far); `jpog.exe` still runs on the original. `Direct3D8.h` declares the device ourselves (the
-  SDK has no d3d8.h). Tests compare the calls logged by `tests/renderd3d/FakeDevice.h`; call our virtuals
-  non-virtually there, the fake renderer has its own vtable. Pictures (DDS, TGA) are read by the portable
-  `src/toshi/render/ImageFile`, which replaces D3DX: its mipmaps equal D3DX's byte for byte, except those of
-  compressed files without any, which stay uncompressed.
+- `src/toshi/renderd3d/`: all of TRenderD3DInterface.dll (#94), x86 only. `Direct3D8.h` declares Direct3D 8
+  ourselves (the SDK has no d3d8.h) and `d3d8.dll` is loaded at run time. Tests compare the calls logged by
+  `tests/renderd3d/FakeDevice.h`; call our virtuals non-virtually there, the fake renderer has its own vtable.
+  `TRenderD3DInterfaceTests.cpp` runs whole renderers instead, the original's too. Pictures (DDS, TGA) are read
+  by the portable `src/toshi/render/ImageFile`, which replaces D3DX: its mipmaps equal D3DX's byte for byte,
+  except those of compressed files without any, which stay uncompressed. `LoadAndAssembleShader` (unused) is
+  the only function that does nothing.
 - Declarations only: `src/toshi/gui/`, `terrain/`,
   `src/pguicore/` and `src/pguirenderer/`. They must match the original signatures and vtable order.
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`
@@ -46,8 +47,7 @@ paths:
   Configuring copies `original_game/` to `game_run/` if that is missing; each build installs
   `jpog.exe` there, and it must run there. Crashes write `game_run/jpog_crash.log`.
 - L2 (the main menu) is reached, on **our** kernel, PPropertyParser, TApplication, TInputInterface,
-  TInputDXInterface and TRenderInterface DLLs.
-- The engine cannot delete its renderer (teardown frees the display texture before `DestroyDisplay`
-  uses it, #20): `AApplication` keeps it alive until process exit; fix this in our own
-  `TRenderD3DInterface`.
+  TInputDXInterface, TRenderInterface and TRenderD3DInterface DLLs.
+- The original can't delete its renderer (#20), so the game crashes on exit with
+  `JPOG_REPLACE_TRENDERD3DINTERFACE=OFF`; ours can.
 - No hook DLL yet (deferred, #2).

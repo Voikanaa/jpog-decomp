@@ -281,7 +281,7 @@ public:
 	bool BeginScene() override { return TRenderInterface::BeginScene(); }
 	bool EndScene() override { return TRenderInterface::EndScene(); }
 	Toshi::TRenderAdapter::Mode::Device* GetCurrentDevice() const override { return nullptr; }
-	const DisplayParams* GetCurrentDisplayParams() override { return nullptr; }
+	const DisplayParams* GetCurrentDisplayParams() const override { return nullptr; }
 	Toshi::TRenderContext* CreateRenderContext() override { return new FakeRenderContext(*this); }
 	Toshi::TRenderCapture* CreateCapture() override { return nullptr; }
 	void DestroyCapture(Toshi::TRenderCapture*) override {}

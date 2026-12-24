@@ -92,7 +92,8 @@ COMPILER_GENERATED = ("??_G", "??_E", "??_H", "??_R")  # + array constructors, C
 HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", "?$TEmitter@", "?$TListener@",
                        "?$TNodeList@", "?$TMap@", "?$TNodeTree@", "?$TComparator@", "Comparator@TPCString@",
                        "?$TStack@", "TTransformData@Toshi@@", "TLineShader@Toshi@@",
-                       "TVertexFactoryResource@Toshi@@", "TIndexFactoryResource@Toshi@@")
+                       "TVertexFactoryResource@Toshi@@", "TIndexFactoryResource@Toshi@@",
+                       "TD3DAdapter@Toshi@@", "TSkinMesh@Toshi@@")
 
 
 def original_exports(module):

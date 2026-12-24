@@ -5,8 +5,8 @@
 namespace Toshi
 {
 
-// Text on the screen for debugging (TRenderInterface.dll). No renderer of the game has one, so the
-// order of the first three virtuals is a guess.
+// Text on the screen for debugging (TRenderInterface.dll). The Direct3D renderer has one, but the game never uses
+// it. Clear and Render are our names.
 class TDebugText
 {
 public:
@@ -22,9 +22,9 @@ public:
 	TDebugText(const TDebugText& other);
 	TDebugText& operator=(const TDebugText& other);
 
-	virtual void Unknown0() = 0;
+	virtual void Clear() = 0;
 	virtual void Destroy() = 0; // frees the object
-	virtual void Unknown2() = 0;
+	virtual void Render() = 0;  // draws and clears the strings
 	// Makes room for a string of this length, including the terminating zero.
 	virtual String* CreateString(unsigned short length) = 0;
 
@@ -36,8 +36,9 @@ protected:
 	TDebugText();
 	virtual ~TDebugText();
 
-private:
-	int m_aUnknown4[3];
+	class TRenderInterface* m_pRenderer;
+	unsigned int m_uiBufferSize;
+	char* m_pBufferEnd; // where the next string goes
 };
 
 JPOG_ASSERT_SIZE(TDebugText, 0x10);

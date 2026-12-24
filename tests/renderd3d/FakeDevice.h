@@ -90,19 +90,6 @@ private:
 	ULONG m_uiReferences = 1;
 };
 
-// What Direct3D 8 tells about a surface.
-struct SurfaceDesc
-{
-	D3DFORMAT eFormat;
-	D3DRESOURCETYPE eType;
-	DWORD uiUsage;
-	D3DPOOL ePool;
-	UINT uiSize;
-	DWORD eMultiSample;
-	UINT uiWidth;
-	UINT uiHeight;
-};
-
 // One mipmap, with its rows further apart than necessary if `padding` isn't 0.
 class FakeSurface : public FakeResource<IDirect3DSurface8>
 {
@@ -114,7 +101,7 @@ public:
 	{
 	}
 
-	PixelFormat GetFormat() const { return static_cast<PixelFormat>(m_oDesc.eFormat); }
+	PixelFormat GetFormat() const { return static_cast<PixelFormat>(m_oDesc.Format); }
 	// Without the padding.
 	std::vector<BYTE> GetPixels() const
 	{
@@ -125,9 +112,9 @@ public:
 	}
 
 	HRESULT STDMETHODCALLTYPE GetContainer(REFIID, void**) override { return Unexpected("GetContainer"); }
-	HRESULT STDMETHODCALLTYPE GetDesc(void* desc) override
+	HRESULT STDMETHODCALLTYPE GetDesc(D3DSURFACE_DESC8* desc) override
 	{
-		*static_cast<SurfaceDesc*>(desc) = m_oDesc;
+		*desc = m_oDesc;
 		return S_OK;
 	}
 	HRESULT STDMETHODCALLTYPE LockRect(D3DLOCKED_RECT* locked, const RECT* rect, DWORD) override
@@ -141,7 +128,7 @@ public:
 	HRESULT STDMETHODCALLTYPE UnlockRect() override { return S_OK; }
 
 private:
-	SurfaceDesc m_oDesc;
+	D3DSURFACE_DESC8 m_oDesc;
 	std::size_t m_uiRowSize;
 	std::size_t m_uiPitch;
 	std::vector<BYTE> m_aData;
@@ -178,7 +165,10 @@ public:
 	DWORD STDMETHODCALLTYPE SetLOD(DWORD) override { return 0; }
 	DWORD STDMETHODCALLTYPE GetLOD() override { return 0; }
 	DWORD STDMETHODCALLTYPE GetLevelCount() override { return static_cast<DWORD>(m_apLevels.size()); }
-	HRESULT STDMETHODCALLTYPE GetLevelDesc(UINT level, void* desc) override { return m_apLevels[level]->GetDesc(desc); }
+	HRESULT STDMETHODCALLTYPE GetLevelDesc(UINT level, D3DSURFACE_DESC8* desc) override
+	{
+		return m_apLevels[level]->GetDesc(desc);
+	}
 	HRESULT STDMETHODCALLTYPE GetSurfaceLevel(UINT level, IDirect3DSurface8** surface) override
 	{
 		*surface = m_apLevels[level];
@@ -241,7 +231,7 @@ public:
 	ULONG STDMETHODCALLTYPE Release() override { return 1; }
 	HRESULT STDMETHODCALLTYPE RegisterSoftwareDevice(void*) override { return Unexpected("RegisterSoftwareDevice"); }
 	UINT STDMETHODCALLTYPE GetAdapterCount() override { return 0; }
-	HRESULT STDMETHODCALLTYPE GetAdapterIdentifier(UINT, DWORD, void*) override
+	HRESULT STDMETHODCALLTYPE GetAdapterIdentifier(UINT, DWORD, D3DADAPTER_IDENTIFIER8*) override
 	{
 		return Unexpected("GetAdapterIdentifier");
 	}
@@ -271,9 +261,13 @@ public:
 	{
 		return Unexpected("CheckDepthStencilMatch");
 	}
-	HRESULT STDMETHODCALLTYPE GetDeviceCaps(UINT, D3DDEVTYPE, void*) override { return Unexpected("GetDeviceCaps"); }
+	HRESULT STDMETHODCALLTYPE GetDeviceCaps(UINT, D3DDEVTYPE, D3DCAPS8*) override
+	{
+		return Unexpected("GetDeviceCaps");
+	}
 	HMONITOR STDMETHODCALLTYPE GetAdapterMonitor(UINT) override { return nullptr; }
-	HRESULT STDMETHODCALLTYPE CreateDevice(UINT, D3DDEVTYPE, HWND, DWORD, void*, IDirect3DDevice8**) override
+	HRESULT STDMETHODCALLTYPE CreateDevice(UINT, D3DDEVTYPE, HWND, DWORD, D3DPRESENT_PARAMETERS8*,
+	                                       IDirect3DDevice8**) override
 	{
 		return Unexpected("CreateDevice");
 	}
@@ -284,6 +278,7 @@ class FakeDevice : public IDirect3DDevice8
 public:
 	// Extra bytes at the end of each row of a texture.
 	std::size_t m_uiTexturePadding = 0;
+	DWORD m_uiCaps2 = 0;
 
 	HRESULT STDMETHODCALLTYPE CreateTexture(UINT width, UINT height, UINT levels, DWORD usage, D3DFORMAT format,
 	                                        D3DPOOL pool, IDirect3DTexture8** texture) override
@@ -297,15 +292,13 @@ public:
 		*direct3D = &s_oDirect3D;
 		return S_OK;
 	}
-	HRESULT STDMETHODCALLTYPE GetDeviceCaps(void* caps) override
+	HRESULT STDMETHODCALLTYPE GetDeviceCaps(D3DCAPS8* caps) override
 	{
-		// What D3DCAPS8 has in common with D3DCAPS9.
-		constexpr std::size_t SIZE = 0xD4;
-		D3DCAPS9 all = {};
-		all.DeviceType = D3DDEVTYPE_HAL;
-		all.TextureCaps = D3DPTEXTURECAPS_MIPMAP;
-		all.MaxTextureWidth = all.MaxTextureHeight = 4096;
-		std::memcpy(caps, &all, SIZE);
+		*caps = {};
+		caps->DeviceType = D3DDEVTYPE_HAL;
+		caps->Caps2 = m_uiCaps2;
+		caps->TextureCaps = D3DPTEXTURECAPS_MIPMAP;
+		caps->MaxTextureWidth = caps->MaxTextureHeight = 4096;
 		return S_OK;
 	}
 	HRESULT STDMETHODCALLTYPE GetDisplayMode(D3DDISPLAYMODE* mode) override
@@ -408,7 +401,7 @@ public:
 	{
 		return Unexpected("CreateAdditionalSwapChain");
 	}
-	HRESULT STDMETHODCALLTYPE Reset(void*) override { return Unexpected("Reset"); }
+	HRESULT STDMETHODCALLTYPE Reset(D3DPRESENT_PARAMETERS8*) override { return Unexpected("Reset"); }
 	HRESULT STDMETHODCALLTYPE Present(const RECT*, const RECT*, HWND, const RGNDATA*) override
 	{
 		return Unexpected("Present");

@@ -23,7 +23,7 @@ class FakeDevice : public Device
 public:
 	FakeDevice(TRenderAdapter::Mode* mode, bool software) : m_pMode(mode), m_bSoftware(software) {}
 	TRenderAdapter::Mode* GetMode() const override { return m_pMode; }
-	int Unknown2() const override { return 0; }
+	int GetIndex() const override { return 0; }
 	const char* GetTypeString() const override { return m_bSoftware ? "REF" : "HAL"; }
 	bool IsSoftware() const override { return m_bSoftware; }
 	bool CanRenderWindowed() const override { return m_pMode->Is32Bit(); }
@@ -46,7 +46,7 @@ public:
 	      m_aDevices{{this, true}, {this, false}}
 	{
 	}
-	void* Unknown1() const override { return nullptr; }
+	TRenderAdapter* GetAdapter() const override { return nullptr; }
 	int GetIndex() const override { return m_iIndex; }
 	unsigned int GetWidth() const override { return m_uiWidth; }
 	unsigned int GetHeight() const override { return m_uiHeight; }

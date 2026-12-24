@@ -11,7 +11,7 @@ class TCString;
 // A display adapter, its modes and each mode's devices (TRenderInterface.dll; TD3DAdapter in
 // TRenderD3DInterface.dll implements them). The virtual order matches the original vtables (symbols/vtables.csv). The
 // abstract slots have no exported names: ours come from how the engine uses them (TRenderInterface::FindDevice) and
-// from what DumpStats and SimJP.exe print; UnknownN slots are unused.
+// from what DumpStats and SimJP.exe print.
 class TRenderAdapter : public TNodeList<TRenderAdapter>::TNode
 {
 public:
@@ -48,7 +48,7 @@ public:
 			Device& operator=(const Device& other);
 
 			virtual Mode* GetMode() const = 0;
-			virtual int Unknown2() const = 0;
+			virtual int GetIndex() const = 0;
 			virtual const char* GetTypeString() const = 0;
 			virtual bool IsSoftware() const = 0;
 			virtual bool CanRenderWindowed() const = 0;
@@ -61,7 +61,7 @@ public:
 		virtual ~Mode();
 		Mode& operator=(const Mode& other);
 
-		virtual void* Unknown1() const = 0;
+		virtual TRenderAdapter* GetAdapter() const = 0;
 		virtual int GetIndex() const = 0;
 		virtual unsigned int GetWidth() const = 0;
 		virtual unsigned int GetHeight() const = 0;
