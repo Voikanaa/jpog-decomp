@@ -104,6 +104,24 @@ Toshi::TLString jpog::GetCommandKeyName(const TPCString&)
 	return TLString();
 }
 
+float jpog::GetWaterHeight()
+{
+	return 0.0f;
+}
+
+bool jpog::IsMissionAction(int)
+{
+	return false;
+}
+
+void jpog::CreateFootstepSplash(const Toshi::TVector3&, const Toshi::TVector3&)
+{
+}
+
+void jpog::CreateSparks(const Toshi::TVector3&)
+{
+}
+
 bool jpog::AlertCameraOfBreakout(ASecurityCameraComponent&, const Toshi::TVector2&,
                                  const Toshi::TManagedPtr<AUnitProxy>&)
 {

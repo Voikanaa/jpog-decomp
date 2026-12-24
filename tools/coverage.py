@@ -121,7 +121,9 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "Child@APrimComposite@@Q", "0AAttachmentObjectTypeData@@Q",
                        "1AAttachmentObjectTypeData@@Q",
                        "AUnitNNNode@AUnitNNManager@@", "?GetInstance@ASoundManager@",
-                       "AFlockUnit@@Q", "0AFlockUnit@@", "1AFlockUnit@@")
+                       "AFlockUnit@@Q", "0AFlockUnit@@", "1AFlockUnit@@",
+                       "?HasFlags@AActiveUnit@@", "?SetFlags@AActiveUnit@@", "?GetBehaviour@AUnitBehaviour@@",
+                       "?RequestStateUpdate@AUnitSelection@@")
 
 
 def original_exports(module):

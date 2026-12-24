@@ -56,16 +56,8 @@ constexpr unsigned int FLAG_CACHED_MODEL = 0x100000;
 constexpr unsigned int FLAG_PERCEPTION = 0x400000; // for the neural net, which doesn't use it
 
 // Traits of all units. The class adds ten after them.
-enum
-{
-	NUM_UNIT_TRAITS = 9,
-	TRAIT_ANIMATION_SPEED = 0xB,
-	TRAIT_WALK_SPEED,
-	TRAIT_RUN_SPEED,
-	TRAIT_MIN_TURN,
-	TRAIT_TURN_SPEED = 0x12,
-	NUM_TRAITS
-};
+constexpr int NUM_UNIT_TRAITS = TRAIT_DECAY_TIME + 1;
+constexpr int NUM_TRAITS = TRAIT_TURN_SPEED + 1;
 
 Toshi::TGFXFileInstanceObject* GetModel(const AAnimatableObject& object)
 {

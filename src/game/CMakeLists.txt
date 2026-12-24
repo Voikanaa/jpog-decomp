@@ -7,6 +7,17 @@ set(game_sources
   AActionPoint.h
   AActionValues.cpp
   AActionValues.h
+  AActiveUnit.cpp
+  AActiveUnit.h
+  AActiveUnitAnimation.cpp
+  AActiveUnitAttack.cpp
+  AActiveUnitBehaviours.cpp
+  AActiveUnitFence.cpp
+  AActiveUnitFight.cpp
+  AActiveUnitFlock.cpp
+  AActiveUnitMovement.cpp
+  AActiveUnitState.cpp
+  AActiveUnitTargets.cpp
   AAdvisorSystem.cpp
   AAdvisorSystem.h
   AAnimatableObject.cpp
@@ -182,6 +193,8 @@ set(game_sources
   AUnitOrders.h
   AUnitProxy.cpp
   AUnitProxy.h
+  AUnitSelection.cpp
+  AUnitSelection.h
   AUnitStaticData.cpp
   AUnitStaticData.h
   AUnitTimer.cpp
@@ -212,7 +225,7 @@ set(game_sources
   UnitLink.h
 )
 add_library(jpog_game STATIC ${game_sources})
-target_link_libraries(jpog_game PUBLIC pguicore ppropertyparser toshi_kernel toshi_render)
+target_link_libraries(jpog_game PUBLIC pguicore ppropertyparser simjpterrain toshi_kernel toshi_render toshi_terrain)
 
 if(NOT JPOG_X86)
   return()
@@ -281,7 +294,7 @@ add_executable(jpog WIN32
 # Like SimJP.exe, jpog.exe links the engine modules it uses directly (our kernel DLL replaces the
 # original TKernelInterface.dll at run time) and imports their data explicitly.
 target_link_libraries(jpog PRIVATE jpog_common original::TKernelInterface original::TApplication original::TRenderInterface
-                                   original::TRenderD3DInterface original::TGuiInterface original::TInputInterface original::TTerrainInterface original::PGUIRenderer original::PGUICore
+                                   original::TRenderD3DInterface original::TGuiInterface original::TInputInterface original::TTerrainInterface original::SimJPTerrain original::PGUIRenderer original::PGUICore
                                    original::PPropertyParser original::binkw32 original::fmod
                                    dbghelp dsound)
 target_compile_definitions(jpog PRIVATE JPOG_IMPORT_ENGINE_DATA JPOG_IMPORT_PPROPERTYPARSER_DATA)

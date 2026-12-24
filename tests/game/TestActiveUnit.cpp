@@ -2,7 +2,7 @@
 
 const jpog::ActiveUnitInfo& jpog::GetActiveUnitInfo(const AActiveUnit& unit)
 {
-	return unit;
+	return static_cast<const ActiveUnitWithInfo&>(unit).m_oInfo;
 }
 
 const jpog::ActiveUnitInfo* jpog::FindDinosaur(unsigned int id)

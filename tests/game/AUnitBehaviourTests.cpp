@@ -18,10 +18,10 @@ namespace
 {
 
 // Notes what its state machines do.
-class ScriptedUnit : public AActiveUnit
+class ScriptedUnit : public ActiveUnitWithInfo
 {
 public:
-	using AActiveUnit::AActiveUnit;
+	ScriptedUnit(AUIDMap& map, unsigned int id) : ActiveUnitWithInfo(m_oTest), m_oTest(map, id) {}
 
 	AParam Note(const AParams& arguments)
 	{
@@ -33,6 +33,7 @@ public:
 	// What happened since the last call.
 	std::string Take() { return std::exchange(m_sNotes, {}); }
 
+	TestActiveUnit m_oTest;
 	bool m_bReady = false;
 
 private:
@@ -71,8 +72,8 @@ struct Fixture
 		})",
 		     1);
 		Load("Rest", R"(machine Rest { default state Begin { action Note("r") } })", 2);
-		unit.GetTestUnit().SetUnitManagerPtr(&manager);
-		unit.GetTestUnit().SetTypeInfo(manager.GetUnitType("raptor"));
+		unit.m_oTest.GetTestUnit().SetUnitManagerPtr(&manager);
+		unit.m_oTest.GetTestUnit().SetTypeInfo(manager.GetUnitType("raptor"));
 		behaviour.Create(&unit);
 	}
 
@@ -185,13 +186,13 @@ TEST_CASE("AUnitBehaviour: the look machine only runs for units that are drawn")
 	Fixture test;
 	CHECK_FALSE(test.behaviour.SetLookFSM("Unknown"));
 	CHECK(test.behaviour.SetLookFSM("Look"));
-	test.unit.m_bUpdatedOften = true;
+	test.unit.m_oTest.m_bUpdatedOften = true;
 	CHECK(test.Update().empty()); // it needs another one
 	test.behaviour.SetBehaviour(2);
 	CHECK(test.Update() == "rl");
-	test.unit.m_bUpdatedOften = false;
+	test.unit.m_oTest.m_bUpdatedOften = false;
 	CHECK(test.Update() == "r");
-	test.unit.m_bUpdatedOften = true;
+	test.unit.m_oTest.m_bUpdatedOften = true;
 	test.behaviour.ClearLookFSM();
 	CHECK(test.Update() == "r");
 }

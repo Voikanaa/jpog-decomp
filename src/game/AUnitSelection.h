@@ -8,4 +8,9 @@ class AUnitSelection
 public:
 	AUnit* GetSelectedUnit(); // or null
 	void SetSelectedUnit(const AUnit* unit);
+
+	static void RequestStateUpdate() { m_bStateUpdateNeeded = true; } // our name
+
+private:
+	static bool m_bStateUpdateNeeded;
 };

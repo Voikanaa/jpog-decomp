@@ -29,3 +29,5 @@ paths:
   `procedure_assembly`, jump tables from the file) for anything that matters.
 - Static constants in the DLLs are BSS, initialised at runtime: verify them through the loaded
   module, not the file.
+- The globals `0x8C49A0`-`0x8C54BF`, `0x8C54C0`-`0x8C573F` and from `0x8C5740` on in SimJP.exe are the float, int and vector values
+  of `Constant.ini` (`AConstants`): the number of the constant in `AConstantNames.inl` is (address - start) / size.

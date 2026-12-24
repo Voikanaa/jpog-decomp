@@ -1,6 +1,7 @@
 // What only jpog.exe defines so far, so that the tests link. Remove a function when its class is in jpog_game.
 
 #include "game/AGUISystem.h"
+#include "game/ASoundManager.h"
 #include "toshi/gui/TGUIInterface.h"
 #include "toshi/gui/TGUIScreen.h"
 #include "toshi/kernel/containers/TManagedPtr.h"
@@ -39,4 +40,16 @@ Toshi::TGUIScreen* AGUISystem::GetScreen() const
 Toshi::TManagedPtr<Toshi::TGUIInterface> AGUISystem::GetGUIInterface() const
 {
 	NotWritten("AGUISystem::GetGUIInterface");
+}
+
+// ?FindSampleByEnumName@ASoundManager@@SGHPBD@Z
+int ASoundManager::FindSampleByEnumName(const char*)
+{
+	NotWritten("ASoundManager::FindSampleByEnumName");
+}
+
+// ?PlaySound@ASoundManager@@QAEHH@Z
+int ASoundManager::PlaySound(int)
+{
+	NotWritten("ASoundManager::PlaySound");
 }

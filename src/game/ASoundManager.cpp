@@ -200,6 +200,11 @@ int TSTDCALL ASoundManager::FindSampleByEnumName(const TPCString&)
 	return -1;
 }
 
+int TSTDCALL ASoundManager::FindSampleByEnumName(const char*)
+{
+	return -1;
+}
+
 // The original also pauses the sounds that are playing, except the GUI's; we have no others.
 void TSTDCALL ASoundManager::Pause()
 {

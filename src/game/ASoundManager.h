@@ -42,6 +42,7 @@ public:
 	int GetSound(int channel) const;
 	static bool TSTDCALL IsLoopingSample(int sound);
 	static int TSTDCALL FindSampleByEnumName(const Toshi::TPCString& name); // -1 if there is none
+	static int TSTDCALL FindSampleByEnumName(const char* name);
 
 	// Calls nest. While paused only the GUI's sounds play, and new music starts silent.
 	static void TSTDCALL Pause();
