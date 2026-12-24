@@ -39,6 +39,9 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: The Direct3D renderer resets a device that Windows reports as "not reset" without "lost" first. The
+  original ignores that and draws nothing from then on. Probably what turned the menu black in one long run, when
+  the monitor was switched on.
 - 2026-12-24: `TSysShaderD3D.dll` (#93), the system shader: simple meshes with one texture, fog or light
   scattering. Its GPU programs are text now, translated by our own small assembler (`ShaderAssembler`), and equal
   the original's token for token. 300 random runs give the same device calls and constants, bit for bit. Two

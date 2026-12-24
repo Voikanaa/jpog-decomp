@@ -593,6 +593,32 @@ TEST_CASE("displays are made, lost and changed as in the original" *
 	    });
 }
 
+TEST_CASE("a device that only has to be reset comes back" *
+          doctest::skip(!OriginalModule::TRenderD3DInterface().IsLoaded()))
+{
+	for (const bool original : {true, false})
+	{
+		CAPTURE(original);
+		DisplaySide side(original);
+		DisplayFakeDevice& device = side.GetFakeDevice();
+		side.Create();
+		REQUIRE(side->CreateDisplay(&WINDOWED));
+		device.m_ePresent = DEVICE_LOST;
+		device.m_eCooperativeLevel = DEVICE_NOT_RESET;
+		side->BeginScene();
+		s_aLog.clear();
+		CHECK(side->EndScene());
+		const auto numResets = std::count_if(s_aLog.begin(), s_aLog.end(),
+		                                     [](const std::string& line) { return line.starts_with("Reset "); });
+		CHECK(numResets == (original ? 0 : 1)); // the original stays black forever
+		CHECK_FALSE(side->IsDeviceLost());
+		CHECK_FALSE(side.IsKernelPaused());
+		device.m_ePresent = S_OK;
+		side.DestroyDisplay();
+		side.Forget();
+	}
+}
+
 TEST_CASE("the colour ramp is the original's" * doctest::skip(!OriginalModule::TRenderD3DInterface().IsLoaded()))
 {
 	CompareSides(
