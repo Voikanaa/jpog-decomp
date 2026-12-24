@@ -263,8 +263,8 @@ TTerrainShaderHAL::TTerrainShaderHAL()
     : m_uiTextureVertexShader(NO_SHADER), m_uiNoisePixelShader(NO_SHADER), m_uiTexturePixelShader(NO_SHADER),
       m_uiVertexShader(NO_SHADER), m_uiWaterVertexShader(NO_SHADER), m_uiSkyVertexShader(NO_SHADER),
       m_uiPixelShader(NO_SHADER), m_uiEnvMapPixelShader(NO_SHADER), m_uiWaterPixelShader(NO_SHADER),
-      m_uiSkyPixelShader(NO_SHADER), m_oOrderTable(this, 1000, 5000), m_oAmbientColour(0.490196f, 0.529412f, 0.490196f),
-      m_oSunColour(0.470588f, 0.509804f, 0.509804f), m_uiWaterStepVertexShader(NO_SHADER),
+      m_uiSkyPixelShader(NO_SHADER), m_oOrderTable(this, 1000, 5000), m_oSunColour(0.490196f, 0.529412f, 0.490196f),
+      m_oAmbientColour(0.470588f, 0.509804f, 0.509804f), m_uiWaterStepVertexShader(NO_SHADER),
       m_uiBlurPixelShader(NO_SHADER), m_uiNormalMapPixelShader(NO_SHADER), m_uiStep1PixelShader(NO_SHADER),
       m_uiStep2PixelShader(NO_SHADER), m_fWaterFramesPerSecond(1.0f / m_fWaterFrameTime)
 {
@@ -365,8 +365,8 @@ void TTerrainShaderHAL::Flush()
 		{
 			for (DWORD stage = 0; stage < 3; ++stage)
 				device->SetTexture(stage, m_apVolumeTextures[stage]);
-			const TVector4 colours[] = {{m_oSunColour.x, m_oSunColour.y, m_oSunColour.z, 0.0f},
-			                            {m_oAmbientColour.x, m_oAmbientColour.y, m_oAmbientColour.z, 1.0f}};
+			const TVector4 colours[] = {{m_oAmbientColour.x, m_oAmbientColour.y, m_oAmbientColour.z, 0.0f},
+			                            {m_oSunColour.x, m_oSunColour.y, m_oSunColour.z, 1.0f}};
 			device->SetVertexShaderConstant(CONSTANT_COLOURS, colours, 2);
 			SetTextureRotations(device);
 			const TVector4 ones(1.0f, 1.0f, 1.0f, 1.0f);
@@ -541,10 +541,10 @@ void TTerrainShaderHAL::RenderEnvMap()
 // Settings
 // ---------------------------------------------------------------------------------------------
 
-void TTerrainShaderHAL::SetLightColours(TVector3& ambient, TVector3& sun)
+void TTerrainShaderHAL::SetLightColours(TVector3& sun, TVector3& ambient)
 {
-	m_oAmbientColour = ambient;
 	m_oSunColour = sun;
+	m_oAmbientColour = ambient;
 }
 
 void TTerrainShaderHAL::SetGrassModulateScale(float scale)

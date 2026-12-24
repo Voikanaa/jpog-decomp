@@ -7,6 +7,8 @@
 #include "toshi/kernel/math/TMath.h"
 #include "toshi/kernel/strings/TCString.h"
 #include "toshi/render/DefineClass.h"
+#include "toshi/terrain/TTerrainBuffers.h"
+#include "toshi/terrain/TTerrainSection.h"
 
 #include <algorithm>
 #include <cmath>
@@ -26,7 +28,7 @@ using Toshi::TVector2;
 namespace
 {
 
-constexpr unsigned int SECTION_SIZE = Toshi::TERRAIN_SECTION_SIZE;
+constexpr unsigned int SECTION_SIZE = Toshi::THeightFieldBuffer::SIZE;
 
 void InitializeNoise(APerlinNoise& noise, float lacunarity, float roughness, unsigned int sizeX, unsigned int sizeZ)
 {
@@ -55,7 +57,7 @@ void ChangeHeights(ASimJPTerrain& terrain, unsigned int left, unsigned int top, 
 			for (unsigned int z = std::max(top, startZ); z < std::min(bottom, startZ + SECTION_SIZE); ++z)
 			{
 				for (unsigned int x = std::max(left, startX); x < std::min(right, startX + SECTION_SIZE); ++x)
-					change(x, z, buffer->GetHeight(x - startX, z - startZ));
+					change(x, z, buffer->m_afHeights[(z - startZ) * SECTION_SIZE + (x - startX)]);
 			}
 			terrain.UnlockBuffer(buffer);
 		}
@@ -865,7 +867,7 @@ void ASimJPHeightField::MultipleBuffersSetData(unsigned int x, unsigned int z, f
 
 	const unsigned int cellX = x % SECTION_SIZE;
 	const unsigned int cellZ = z % SECTION_SIZE;
-	m_pCurrentBuffer->GetHeight(cellX, cellZ) = height;
+	m_pCurrentBuffer->m_afHeights[cellZ * SECTION_SIZE + cellX] = height;
 	// The edges are those of InvalidateSections, with the corners.
 	unsigned int edges = 0;
 	if (cellX < 2)
@@ -884,14 +886,14 @@ float ASimJPHeightField::MultipleBuffersGetData(unsigned int x, unsigned int z)
 	const unsigned int cellX = x % SECTION_SIZE;
 	const unsigned int cellZ = z % SECTION_SIZE;
 	if (sectionX == m_iCurrentSectionX && sectionZ == m_iCurrentSectionZ)
-		return m_pCurrentBuffer->GetHeight(cellX, cellZ);
+		return m_pCurrentBuffer->m_afHeights[cellZ * SECTION_SIZE + cellX];
 	if (m_iFirstSectionX >= 0 && m_iFirstSectionZ >= 0)
 	{
 		const int slotX = (sectionX - m_iFirstSectionX + 2) & (LOCKED_SECTIONS - 1);
 		const int slotZ = (sectionZ - m_iFirstSectionZ + 2) & (LOCKED_SECTIONS - 1);
 		const TVector2& section = m_aoSections[slotX][slotZ];
 		if (section.x == static_cast<float>(sectionX) && section.y == static_cast<float>(sectionZ))
-			return m_apBuffers[slotX][slotZ]->GetHeight(cellX, cellZ);
+			return m_apBuffers[slotX][slotZ]->m_afHeights[cellZ * SECTION_SIZE + cellX];
 	}
 	return GetHeight(x, z);
 }

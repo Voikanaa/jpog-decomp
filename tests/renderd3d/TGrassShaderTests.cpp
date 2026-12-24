@@ -13,36 +13,6 @@
 using namespace jpog::test;
 using namespace Toshi;
 
-// Until our own TTerrainInterface exists (#66).
-namespace Toshi
-{
-
-TTerrainShader* TTerrainInterface::GetTerrainShader()
-{
-	return OriginalModule::TTerrainInterface().Get<Method<TTerrainShader*>>(
-	    "?GetTerrainShader@TTerrainInterface@Toshi@@QAEPAVTTerrainShader@2@XZ")(this);
-}
-
-bool TTerrainInterface::OnLostDevice()
-{
-	return OriginalModule::TTerrainInterface().Get<Method<bool>>("?OnLostDevice@TTerrainInterface@Toshi@@QAE_NXZ")(
-	    this);
-}
-
-bool TTerrainInterface::OnResetDevice()
-{
-	return OriginalModule::TTerrainInterface().Get<Method<bool>>("?OnResetDevice@TTerrainInterface@Toshi@@QAE_NXZ")(
-	    this);
-}
-
-float TTerrainInterface::GetLODHeight(float x, float z) const
-{
-	return OriginalModule::TTerrainInterface().Get<Method<float, float, float>>(
-	    "?GetLODHeight@TTerrainInterface@Toshi@@QBEMMM@Z")(this, x, z);
-}
-
-} // namespace Toshi
-
 namespace
 {
 

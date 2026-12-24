@@ -6,7 +6,7 @@
 
 <p>
 <a href="https://github.com/Voikanaa/jpog-decomp/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Voikanaa/jpog-decomp/ci.yml?branch=main&label=CI&style=flat-square&logo=githubactions&logoColor=white"></a>
-<a href="docs/progress.md"><!-- coverage-badge:begin --><img alt="Reimplemented" src="https://img.shields.io/badge/reimplemented-45.0%25-orange?style=flat-square"><!-- coverage-badge:end --></a>
+<a href="docs/progress.md"><!-- coverage-badge:begin --><img alt="Reimplemented" src="https://img.shields.io/badge/reimplemented-45.9%25-orange?style=flat-square"><!-- coverage-badge:end --></a>
 <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square"></a>
 <img alt="Status: early development" src="https://img.shields.io/badge/status-early%20development-orange?style=flat-square">
 <br>
@@ -151,7 +151,7 @@ src/
   toshi/terrainshader/ Shaders/D3D/TTerrainShaderD3D.dll (terrain, sky, water, grass)
   toshi/renderd3d/   TRenderD3DInterface.dll (Direct3D 8, x86 build only)
   toshi/gui/         TGuiInterface.dll (fonts, styles, widgets, windows, screens, GUI files)
-  toshi/terrain/     declarations of TTerrainInterface.dll
+  toshi/terrain/     TTerrainInterface.dll (all but construction and drawing)
   ppropertyparser/   PPropertyParser.dll
   pguirenderer/      PGUIRenderer.dll (draws the GUI with the sprite shader)
   pguicore/          PGUICore.dll (the widgets: buttons, lists, tables, menus, layouts)

@@ -213,6 +213,61 @@ TEST_SUITE("TMath differential" * doctest::skip(KernelMissing()))
 		}
 	}
 
+	TEST_CASE("float to int conversions match out of range")
+	{
+		// The original's fist gives the integer indefinite there, then corrects it by the sign of
+		// the difference: FloorToInt(-inf) is INT_MAX, CeilToInt(+inf) INT_MIN + 1.
+		const float inf = std::numeric_limits<float>::infinity();
+		const float nan = std::numeric_limits<float>::quiet_NaN();
+		const float inputs[] = {inf,           -inf,           nan,      -nan,          3.0e9f,
+		                        -3.0e9f,       2.0e38f,        -2.0e38f, 2147483648.0f, -2147483648.0f,
+		                        2147483520.0f, -2147483520.0f, -2.5e9f,  2147483904.0f, -2147483904.0f};
+		using FloatToFloatFn = float(TSTDCALL*)(float);
+		const struct
+		{
+			const char* name;
+			int(TSTDCALL* ours)(float);
+		} cases[] = {
+		    {"?FloorToInt@TMath@Toshi@@SGHM@Z", &TMath::FloorToInt},
+		    {"?CeilToInt@TMath@Toshi@@SGHM@Z", &TMath::CeilToInt},
+		    {"?TruncToInt@TMath@Toshi@@SGHM@Z", &TMath::TruncToInt},
+		    {"?RoundToInt@TMath@Toshi@@SGHM@Z", &TMath::RoundToInt},
+		};
+		const struct
+		{
+			const char* name;
+			FloatToFloatFn ours;
+		} floatCases[] = {
+		    {"?Floor@TMath@Toshi@@SGMM@Z", &TMath::Floor},
+		    {"?Ceil@TMath@Toshi@@SGMM@Z", &TMath::Ceil},
+		    {"?Trunc@TMath@Toshi@@SGMM@Z", &TMath::Trunc},
+		    {"?Round@TMath@Toshi@@SGMM@Z", &TMath::Round},
+		};
+		for (const float x : inputs)
+		{
+			for (const auto& c : cases)
+			{
+				INFO(c.name, "(", x, ")");
+				int theirs;
+				{
+					GamePrecisionScope precision;
+					theirs = Original<FloatToInt>(c.name)(x);
+				}
+				CHECK(theirs == c.ours(x));
+			}
+			for (const auto& c : floatCases)
+			{
+				INFO(c.name, "(", x, ")");
+				float theirs;
+				{
+					GamePrecisionScope precision;
+					theirs = Original<FloatToFloatFn>(c.name)(x);
+				}
+				CHECK(Same(theirs, c.ours(x)));
+			}
+		}
+	}
+
 	TEST_CASE("float rounding functions match exactly")
 	{
 		GamePrecisionScope precision;

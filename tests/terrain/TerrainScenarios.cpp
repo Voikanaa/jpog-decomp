@@ -11,6 +11,8 @@
 #include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/kernel/strings/TCString.h"
+#include "toshi/terrain/TTerrainBuffers.h"
+#include "toshi/terrain/TTerrainSection.h"
 
 #include <windows.h>
 #include <cstring>
@@ -26,7 +28,7 @@ namespace
 {
 
 constexpr unsigned int SECTIONS = 16;
-constexpr unsigned int SIZE = SECTIONS * TERRAIN_SECTION_SIZE;
+constexpr unsigned int SIZE = SECTIONS * THeightFieldBuffer::SIZE;
 
 // Members of the engine's classes that its functions don't give access to.
 template <class T> T& GetMember(void* object, std::size_t offset)
@@ -71,7 +73,9 @@ public:
 		GetMember<TTerrainMeshEx*>(&m_oItem, 0) = next;
 		GetMember<TTerrainMeshEx*>(&m_oItem, 4) = previous;
 		next = previous = &m_oItem;
+		m_oItem.m_pSection = nullptr;
 		m_oItem.m_pMesh = &m_oMesh;
+		m_oItem.m_pNextInSection = nullptr;
 	}
 	~TestTerrain() override
 	{
@@ -106,7 +110,7 @@ private:
 	static constexpr std::size_t MATERIALS = 0xDC;
 	static constexpr std::size_t NUM_MATERIALS = 7;
 
-	TTerrainMeshEx m_oItem = {};
+	TTerrainMeshEx m_oItem;
 	FakeResource m_oMaterial;
 };
 

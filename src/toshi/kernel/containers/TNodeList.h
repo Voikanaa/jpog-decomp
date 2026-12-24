@@ -57,6 +57,7 @@ public:
 	T* Last() const { return m_oRoot.m_pPrev; } // End() if there is none
 	JPOG_NO_SANITIZE_VPTR T* End() const { return static_cast<T*>(const_cast<TNode*>(&m_oRoot)); }
 	int Count() const { return m_iCount; }
+	bool IsEmpty() const { return Begin() == End(); }
 
 	void InsertHead(T* object)
 	{

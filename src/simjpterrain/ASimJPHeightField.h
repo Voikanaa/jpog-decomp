@@ -1,8 +1,8 @@
 #pragma once
 
 #include "simjpterrain/APerlinNoise.h"
-#include "simjpterrain/TerrainEngine.h"
 #include "toshi/kernel/math/TVector2.h"
+#include "toshi/terrain/THeightField.h"
 
 namespace Toshi
 {
