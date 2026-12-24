@@ -57,6 +57,15 @@ public:
 		--m_iCount;
 		return true;
 	}
+	// Calls the function with each key and value.
+	template <class Function> void ForEach(Function function) const
+	{
+		for (int i = 0; i < m_iNumLists; ++i)
+		{
+			for (const Node* node = m_apLists[i]; node != nullptr; node = node->m_pNext)
+				function(node->m_oKey, node->m_oValue);
+		}
+	}
 	void Clear()
 	{
 		for (int i = 0; i < m_iNumLists; ++i)

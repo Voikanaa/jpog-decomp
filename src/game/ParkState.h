@@ -9,6 +9,8 @@ class TLString;
 class TRandom;
 } // namespace Toshi
 
+class AFeatureInfo;
+class ARootStateController;
 class ASaveData;
 
 // What the portable game code needs from the running game. The original asks its globals; here each program
@@ -38,5 +40,16 @@ Toshi::TLString GetCommandKeyName(const Toshi::TPCString& command);
 
 // The random numbers of the root task.
 Toshi::TRandom& GetGameRandom();
+
+// What the mission allows, by the names of the orders and buildings.
+AFeatureInfo& GetFeatureInfo();
+
+ARootStateController& GetRootStateController();
+
+// Loading a saved game (ARootTask::IsDeserialising and IncrementLoadingProgress).
+bool IsLoadingGame();
+void IncrementLoadingProgress(float amount);
+
+void StopSound(int channel); // of the root task's ASoundManager
 
 } // namespace jpog

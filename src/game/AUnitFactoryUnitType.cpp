@@ -3,8 +3,8 @@
 #include "game/AGeomTemplate.h"
 #include "game/APrim.h"
 #include "game/ASteerTraits.h"
+#include "game/AUnitManager.h"
 #include "game/AUnitStaticData.h"
-#include "game/UnitLink.h"
 #include "ppropertyparser/PProperties.h"
 #include "ppropertyparser/PPropertyName.h"
 #include "ppropertyparser/PPropertyValue.h"
@@ -404,12 +404,12 @@ void AUnitFactoryUnitType::DecrUnitCount()
 void AUnitFactoryUnitType::ReassignUnitCountIdentifiers()
 {
 	unsigned int identifier = 0;
-	jpog::ForEachUnit(
-	    [this, &identifier](AUnit& unit)
-	    {
-		    if (jpog::GetUnitType(unit) == this)
-			    jpog::SetUnitCountIdentifier(unit, ++identifier);
-	    });
+	const auto& units = AUnitManager::GetUnitManager()->GetUnitList();
+	for (AUnit* unit = units.Begin(); unit != units.End(); unit = unit->Next())
+	{
+		if (!unit->IsDying() && unit->GetTypeInfo() == this)
+			unit->SetUnitCountIdentifier(++identifier);
+	}
 }
 
 bool AUnitFactoryUnitType::BeenSelected()

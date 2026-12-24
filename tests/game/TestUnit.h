@@ -1,29 +1,63 @@
 #pragma once
 
 #include "game/ASteerTraits.h"
-#include "game/AUnitProxy.h"
+#include "game/AUnit.h"
 
 class AAnimationSystem;
-class AUnitFactoryUnitType;
 
-// Stands in for the unit class, which isn't reimplemented yet: what jpog::GetUnit... in UnitLink.h return.
-class AUnit
+// The simplest unit. Tests set the members and flags.
+class TestUnit : public AUnit
 {
 public:
-	AUnit(AUIDMap& map, unsigned int id);
-	AUnit(); // what jpog::CreateUnit makes: without a proxy, and jpog::ForEachUnit finds it
-	~AUnit();
-	AUnit(const AUnit&) = delete;
-	AUnit& operator=(const AUnit&) = delete;
+	TestUnit() = default; // without a proxy
+	TestUnit(AUIDMap& map, unsigned int id);
+	~TestUnit() override;
 
-	Toshi::TManagedPtr<AUnitProxy> m_pProxy;
-	unsigned int m_uiId;
+	Toshi::TClass& GetClass() const override;
+
+	void SetFlag(Flags flag) { m_uiFlags |= flag; }
+	using AUnit::SetUID;
+
+	void SetSimLOD(AUnitLOD lod) override { m_eLOD = lod; }
+	AUnitLOD GetSimLOD() const override { return m_eLOD; }
+	const ASteerTraits* GetUnitSteerTraits() override { return &m_oSteerTraits; }
+	unsigned char GetCurrentDrive() const override { return 0; }
+	bool DoesSatisfyDrive(unsigned char) const override { return false; }
+	bool DoesSatisfyAnyDrives(unsigned char) const override { return false; }
+	void SetUnitHashRef(AUnitHashRef* ref) override { m_pHashRef = ref; }
+	void SetHashTimeStamp(unsigned int time) override { m_uiHashTime = time; }
+	JPOG_CONST_RESULT unsigned int GetHashTimeStamp() const override { return m_uiHashTime; }
+	AUnitHashRef* GetUnitHashRef() const override { return m_pHashRef; }
+	AUnitNNPerception* GetNNPerception() const override { return nullptr; }
+	bool IsHashExclude() const override { return false; }
+	AUnitHashException SetHashException(AUnitHashException exception) override { return exception; }
+	bool IsHashException() const override { return false; }
+	bool DoesHaveUnitCountIdentifier() override { return m_bHasIdentifier; }
+	void SetUnitCountIdentifier(unsigned int identifier) override { m_uiIdentifier = identifier; }
+	unsigned int GetUnitCountIdentifier() override { return m_uiIdentifier; }
+	bool IsSerialiseable() override { return true; }
+	void MakePanic(AUnit* cause) override { m_pPanicCause = cause; }
+	int GetNumTraits() const override { return 0x26; }
+
+	static Toshi::TClass m_sClass;
+
 	ASteerTraits m_oSteerTraits;
-	const Toshi::TClass* m_pClass = &AUIDMap::m_sClass; // any
-	AUnitFactoryUnitType* m_pType = nullptr;
-	bool m_bIsDying = false;
+	AUnitLOD m_eLOD = {};
+	AUnitHashRef* m_pHashRef = nullptr;
+	unsigned int m_uiHashTime = 0;
 	bool m_bHasIdentifier = true;
 	unsigned int m_uiIdentifier = 0;
+	AUnit* m_pPanicCause = nullptr;
+
+protected:
+	bool OnCreate() override; // also gives it a steer that stands still
+	void DeleteComponents() override {}
+
+private:
+	static Toshi::TObject* TSTDCALL CreateObject();
+	static Toshi::TObject* TSTDCALL CreateObjectInPlace(void* memory);
+	static void TSTDCALL InitialiseStatic();
+	static void TSTDCALL DeinitialiseStatic();
 };
 
 namespace jpog::test

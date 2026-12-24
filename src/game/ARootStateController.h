@@ -16,6 +16,7 @@ public:
 	// Puts `state` on top of the current one.
 	void TransferControl(ARootState* state);
 	ARootState& GetCurrentGameState();
+	ARootState* FindExistingState(const Toshi::TClass& stateClass); // null if there is none
 	bool ProcessInput(const Toshi::TInputInterface::InputEvent* event);
 
 	static Toshi::TClass m_sClass;

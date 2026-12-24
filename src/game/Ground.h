@@ -13,5 +13,8 @@ namespace jpog
 // As in the height field: positive is up, while a position's y points down.
 float GetGroundHeight(float x, float z);
 void PutOnGround(Toshi::TVector3& position); // sets its y
+// Whether the terrain is between two places (ASimJPTerrain::IsLineObstructed). `visibility`, which can be null, gets
+// how well one can see from one to the other.
+bool IsLineObstructed(const Toshi::TVector3& from, const Toshi::TVector3& to, float* visibility);
 
 } // namespace jpog

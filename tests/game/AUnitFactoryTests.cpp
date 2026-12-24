@@ -6,6 +6,7 @@
 #include "game/APrimShapes.h"
 #include "game/ASteerTraits.h"
 #include "game/AUnitFactory.h"
+#include "game/AUnitManager.h"
 #include "game/AUnitStaticData.h"
 #include "game/TestGameKernel.h"
 #include "game/TestUnit.h"
@@ -62,7 +63,7 @@ ShapeList GetShapes(const AUnitFactoryUnitType& type)
 
 constexpr char RAPTOR[] = R"(Unit {
 	Name = Raptor;
-	TClass = AUnitStaticData; // any class that exists
+	TClass = TestUnit;
 	ScreenName = "The Raptor";
 	UseINX = 1;
 }
@@ -129,7 +130,7 @@ TEST_CASE("AUnitFactory: reads a type of units")
 	CHECK(factory.GetUnitList().Count() == 1);
 	CHECK(std::string(type->GetName()) == "raptor");
 	CHECK(type->GetTypeName() == Pooled("raptor"));
-	CHECK(type->GetTClass() == &AUnitStaticData::m_sClass);
+	CHECK(type->GetTClass() == &TestUnit::m_sClass);
 	CHECK(type->GetNumUnitsAllowed() == 7);
 
 	const ASteerTraits& traits = *type->GetSteerTraits();
@@ -256,26 +257,33 @@ TEST_CASE("AUnitFactory: numbers the units of a type")
 	const jpog::test::TemporaryFolder folder("jpog_unit_numbers");
 	SetGameFolder(folder.Get());
 	WriteUnit(folder, "raptor.ini", RAPTOR);
-	WriteUnit(folder, "tree.ini", "Unit { TClass = AUnitStaticData; }\n");
+	WriteUnit(folder, "tree.ini", "Unit { TClass = TestUnit; }\n");
 	AUnitFactory factory;
 	CHECK(factory.CreateUnit(Pooled("missing")) == nullptr);
-	const std::unique_ptr<AUnit> first(factory.CreateUnit(Pooled("raptor")));
-	const std::unique_ptr<AUnit> tree(factory.CreateUnit(Pooled("tree")));
-	const std::unique_ptr<AUnit> second(factory.CreateUnit(Pooled("raptor")));
-	const std::unique_ptr<AUnit> third(factory.CreateUnit(Pooled("raptor")));
-	REQUIRE(third != nullptr);
-	CHECK(third->m_pType->GetNumUnits() == 3);
+	const auto manager = std::make_unique<AUnitManager>(); // owns the units
+	const auto create = [&](const char* type)
+	{
+		auto* unit = static_cast<TestUnit*>(factory.CreateUnit(Pooled(type)));
+		REQUIRE(unit != nullptr);
+		manager->GetUnitList().InsertTail(unit);
+		return unit;
+	};
+	TestUnit* first = create("raptor");
+	TestUnit* tree = create("tree");
+	TestUnit* second = create("raptor");
+	TestUnit* third = create("raptor");
+	CHECK(third->GetTypeInfo()->GetNumUnits() == 3);
 	CHECK(third->m_uiIdentifier == 3);
 	CHECK(tree->m_uiIdentifier == 1);
 
 	// The game marks the unit first, so the others close up.
 	factory.DestroyUnit(nullptr);
 	first->m_bHasIdentifier = false;
-	factory.DestroyUnit(first.get());
-	CHECK(third->m_pType->GetNumUnits() == 2);
+	factory.DestroyUnit(first);
+	CHECK(third->GetTypeInfo()->GetNumUnits() == 2);
 	CHECK(third->m_uiIdentifier == 3);
-	first->m_bIsDying = true;
-	second->m_pType->ReassignUnitCountIdentifiers();
+	first->SetFlag(AUnit::FLAG_DYING);
+	second->GetTypeInfo()->ReassignUnitCountIdentifiers();
 	CHECK(second->m_uiIdentifier == 1);
 	CHECK(third->m_uiIdentifier == 2);
 	CHECK(tree->m_uiIdentifier == 1);

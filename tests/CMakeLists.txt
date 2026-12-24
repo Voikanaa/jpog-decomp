@@ -38,6 +38,7 @@ add_executable(jpog_tests
   game/ATreeDistributionTests.cpp
   game/AUnitComponentTests.cpp
   game/AUnitFactoryTests.cpp
+  game/AUnitManagerTests.cpp
   game/AUnitTimerTests.cpp
   game/AVisitorAllTypesTests.cpp
   game/AVisitorDataTests.cpp
@@ -50,9 +51,12 @@ add_executable(jpog_tests
   game/TestParkState.h
   game/TestUnit.cpp
   game/TestUnit.h
+  game/UnfinishedGame.cpp
   game/UnitFiles.h
   ../src/game/AMaterialLibraryFiles.cpp
   ../src/game/AParticleSystem.cpp
+  ../src/game/ARootState.cpp
+  ../src/game/ARootStateController.cpp
   ../src/game/Unfinished.cpp
   gui/GuiStandIns.h
   gui/PGUICoreTests.cpp

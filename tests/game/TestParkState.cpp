@@ -7,6 +7,8 @@
 #include "toshi/kernel/strings/TCString.h"
 #include "toshi/kernel/strings/TWString.h"
 
+#include <cstdlib>
+
 jpog::ParkSummary jpog::GetParkSummary()
 {
 	return test::g_oPark;
@@ -48,4 +50,35 @@ float jpog::GetGroundHeight(float x, float z)
 void jpog::PutOnGround(Toshi::TVector3& position)
 {
 	position.y = -GetGroundHeight(position.x, position.z);
+}
+
+bool jpog::IsLineObstructed(const Toshi::TVector3&, const Toshi::TVector3&, float* visibility)
+{
+	if (visibility)
+		*visibility = test::g_fVisibility;
+	return test::g_fVisibility < 1.0f;
+}
+
+AFeatureInfo& jpog::GetFeatureInfo()
+{
+	return test::g_oFeatures;
+}
+
+bool jpog::IsLoadingGame()
+{
+	return test::g_bIsLoading;
+}
+
+void jpog::IncrementLoadingProgress(float amount)
+{
+	test::g_fLoadingProgress += amount;
+}
+
+void jpog::StopSound(int)
+{
+}
+
+ARootStateController& jpog::GetRootStateController()
+{
+	std::abort(); // no test has the game's states
 }

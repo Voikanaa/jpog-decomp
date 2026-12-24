@@ -1,8 +1,8 @@
 #include "game/AUnitComponent.h"
 
+#include "game/AUnit.h"
 #include "game/AUnitFactoryUnitType.h"
 #include "game/AUnitStaticData.h"
-#include "game/UnitLink.h"
 #include "toshi/render/DefineClass.h"
 
 using Toshi::TClass;
@@ -32,7 +32,7 @@ void AUnitComponent::Initialise(AUnit& owner, const PProperties* properties)
 	const TClass* dataClass = GetStaticDataClass();
 	if (dataClass == nullptr)
 		return;
-	AUnitFactoryUnitType* type = jpog::GetUnitType(*GetOwner());
+	AUnitFactoryUnitType* type = GetOwner()->GetTypeInfo();
 	m_iStaticDataIndex = type->FindUnitStaticDataIndex(dataClass);
 	if (m_iStaticDataIndex != -1)
 		return;
@@ -195,12 +195,12 @@ void AUnitComponent::Imp_UpdateControl(float)
 
 AUnitStaticData* AUnitComponent::GetUnitStaticData()
 {
-	return jpog::GetUnitType(*GetOwner())->GetUnitStaticData(m_iStaticDataIndex);
+	return GetOwner()->GetTypeInfo()->GetUnitStaticData(m_iStaticDataIndex);
 }
 
 const AUnitStaticData* AUnitComponent::GetUnitStaticData() const
 {
-	return jpog::GetUnitType(*GetOwner())->GetUnitStaticData(m_iStaticDataIndex);
+	return GetOwner()->GetTypeInfo()->GetUnitStaticData(m_iStaticDataIndex);
 }
 
 void AUnitComponent::SetOwner(AUnit& owner)

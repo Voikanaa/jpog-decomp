@@ -79,6 +79,8 @@ set(game_sources
   AGeomTemplate.h
   AGeomTemplateInstance.cpp
   AGeomTemplateInstance.h
+  AGUIMenuItem.cpp
+  AGUIMenuItem.h
   AInteriorNetworkNames.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
@@ -150,6 +152,8 @@ set(game_sources
   ATransform.h
   ATreeDistribution.cpp
   ATreeDistribution.h
+  AUnit.cpp
+  AUnit.h
   AUnitBehaviour.h
   AUnitBehaviourMgr.cpp
   AUnitBehaviourMgr.h
@@ -159,6 +163,12 @@ set(game_sources
   AUnitFactory.h
   AUnitFactoryUnitType.cpp
   AUnitFactoryUnitType.h
+  AUnitHash.cpp
+  AUnitHash.h
+  AUnitManager.cpp
+  AUnitManager.h
+  AUnitOrders.cpp
+  AUnitOrders.h
   AUnitProxy.cpp
   AUnitProxy.h
   AUnitStaticData.cpp
@@ -175,6 +185,8 @@ set(game_sources
   AVisData.h
   AVisitorAllTypes.cpp
   AVisitorAllTypes.h
+  AVisitorInterface.cpp
+  AVisitorInterface.h
   AVisitorNameInfo.h
   AVisitorTemptation.cpp
   AVisitorTemptation.h
@@ -187,7 +199,7 @@ set(game_sources
   UnitLink.h
 )
 add_library(jpog_game STATIC ${game_sources})
-target_link_libraries(jpog_game PUBLIC ppropertyparser toshi_kernel toshi_render)
+target_link_libraries(jpog_game PUBLIC pguicore ppropertyparser toshi_kernel toshi_render)
 
 if(NOT JPOG_X86)
   return()

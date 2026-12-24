@@ -311,13 +311,13 @@ TEST_CASE("AFleeDrive: who flees from what")
 	Dinosaur dinosaur;
 	AActiveUnit& unit = dinosaur.unit;
 	FakePerception& perception = dinosaur.perception;
-	AUnit vehicle(dinosaur.map, 8);
+	TestUnit vehicle(dinosaur.map, 8);
 	perception.m_afDanger[APerception::AVAILABILITY_AGGRESSOR] = 0.25f; // counts twice
 	CHECK(dinosaur.Value<AFleeDrive>() == 0.5f);
 	perception.m_pAggressor = &vehicle;
 	CHECK(dinosaur.Value<AFleeDrive>() == 0.5f);
 
-	jpog::test::g_pVehicle = &vehicle;
+	vehicle.SetFlag(AUnit::FLAG_VEHICLE);
 	CHECK(dinosaur.Value<AFleeDrive>() == 0.0f);
 	unit.m_afVars[STRESS] = 0.7f;
 	CHECK(dinosaur.Value<AFleeDrive>() == 0.5f);
@@ -331,7 +331,6 @@ TEST_CASE("AFleeDrive: who flees from what")
 	CHECK(dinosaur.Value<AFleeDrive>() == 0.5f);
 	unit.m_pPerception = nullptr;
 	CHECK(dinosaur.Value<AFleeDrive>() == 0.0f);
-	jpog::test::g_pVehicle = nullptr;
 }
 
 TEST_CASE("AFlockDrive: staying with the herd")

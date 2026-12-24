@@ -1,6 +1,6 @@
 #include "game/AUnitProxy.h"
 
-#include "game/UnitLink.h"
+#include "game/AUnit.h"
 #include "toshi/render/DefineClass.h"
 
 using Toshi::TClass;
@@ -55,7 +55,7 @@ JPOG_CONST_RESULT unsigned int AUIDMap::HashMap(unsigned int id)
 
 void AUIDMap::Store(AUnit& unit, TManagedPtr<AUnitProxy>& proxy)
 {
-	Store(&unit, jpog::GetUnitId(unit), proxy);
+	Store(&unit, unit.GetUID(), proxy);
 }
 
 void AUIDMap::Store(AUnit* unit, unsigned int id, TManagedPtr<AUnitProxy>& proxy)

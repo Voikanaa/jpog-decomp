@@ -59,66 +59,15 @@ void jpog::PutOnGround(Toshi::TVector3& position)
 	position.y = 0.0f;
 }
 
+bool jpog::IsLineObstructed(const Toshi::TVector3&, const Toshi::TVector3&, float*)
+{
+	return false;
+}
+
 Toshi::TRandom& jpog::GetGameRandom()
 {
 	static TRandom random; // the root task doesn't have it yet
 	return random;
-}
-
-// No units yet either, so nobody calls these.
-
-const Toshi::TManagedPtr<AUnitProxy>& jpog::GetUnitProxy(const AUnit&)
-{
-	static const Toshi::TManagedPtr<AUnitProxy> none;
-	return none;
-}
-
-unsigned int jpog::GetUnitId(const AUnit&)
-{
-	return 0;
-}
-
-const ASteerTraits& jpog::GetUnitSteerTraits(AUnit&)
-{
-	static const ASteerTraits none;
-	return none;
-}
-
-const TClass& jpog::GetUnitClass(const AUnit&)
-{
-	return Toshi::TObject::m_sClass;
-}
-
-AUnitFactoryUnitType* jpog::GetUnitType(const AUnit&)
-{
-	return nullptr;
-}
-
-void jpog::SetUnitType(AUnit&, AUnitFactoryUnitType*)
-{
-}
-
-bool jpog::IsUnitDying(const AUnit&)
-{
-	return false;
-}
-
-bool jpog::DoesHaveUnitCountIdentifier(AUnit&)
-{
-	return false;
-}
-
-void jpog::SetUnitCountIdentifier(AUnit&, unsigned int)
-{
-}
-
-AUnit* jpog::CreateUnit(const TClass&)
-{
-	return nullptr;
-}
-
-void jpog::ForEachUnit(const std::function<void(AUnit&)>&)
-{
 }
 
 AAnimationSystem* jpog::GetAnimationSystem()
@@ -129,6 +78,10 @@ AAnimationSystem* jpog::GetAnimationSystem()
 Toshi::TResource* jpog::GetSceneNode()
 {
 	return nullptr;
+}
+
+void jpog::StopOwnedParticles(AUnit&)
+{
 }
 
 AVisitorTypeInfo::VisitorExperienceType jpog::GetRandomVisitorExperienceType()
@@ -161,9 +114,29 @@ const jpog::ActiveUnitInfo* jpog::FindDinosaur(unsigned int)
 	return nullptr;
 }
 
-bool jpog::IsVehicle(const AUnit&)
+// No missions, no saved games and no sounds in the park yet.
+
+AFeatureInfo& jpog::GetFeatureInfo()
+{
+	std::abort();
+}
+
+bool jpog::IsLoadingGame()
 {
 	return false;
+}
+
+void jpog::IncrementLoadingProgress(float)
+{
+}
+
+void jpog::StopSound(int)
+{
+}
+
+ARootStateController& jpog::GetRootStateController()
+{
+	return *g_oTheApp.GetRootTask()->GetRootStateController();
 }
 
 // SimJP.exe 0x4846C0. The original sizes the free lists through inline access to their static
