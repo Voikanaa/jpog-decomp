@@ -13,7 +13,7 @@ and load when a matching file is read or edited.
 - Order: TKernelInterface → file formats → other engine modules → SimJP game code → platform swap;
   the portable foundation (phase P: multi-OS CI, `src/platform/`, shell) runs in parallel.
 - **Current state:** kernel, PPropertyParser, TApplication, TInputInterface, TInputDXInterface,
-  TRenderInterface, TRenderD3DInterface, TLineShaderD3D, TSysShaderD3D, TSpriteShaderD3D, TSkinShaderD3D, TTerrainShaderD3D, TGuiInterface, PGUIRenderer, PGUICore and SimJPTerrain 100% (drop-in DLLs; 31.1% of all); M2 reached:
+  TRenderInterface, TRenderD3DInterface, TLineShaderD3D, TSysShaderD3D, TSpriteShaderD3D, TSkinShaderD3D, TTerrainShaderD3D, TGuiInterface, PGUIRenderer, PGUICore and SimJPTerrain 100% (drop-in DLLs); the game code of SimJP.exe started (`jpog_game`); 31.8% of all. M2 reached:
   `jpog.exe` boots to the main menu with video, audio, mouse and keyboard on our kernel (L2, #21). Phase P done: kernel, tests and the portable shell
   `jpog` pass on Windows, Linux (GCC, Clang, ASan/UBSan) and macOS in CI.
 - Portable stack: SDL3, bgfx, miniaudio, FFmpeg (loaded at run time), Dear ImGui, Tracy,
@@ -67,7 +67,7 @@ Apache-2.0, LGPL linked dynamically).
   `game_run/` = the copy the x86 build makes once and runs in; safe to delete. Both gitignored.
 - `src/`: `common/` (ABI, layout checks), `platform/` (OS layer), `toshi/` (`kernel/`, `input/`, `inputdx/`, `application/` complete,
   `render/`, `lineshader/`, `sysshader/`, `spriteshader/`, `skinshader/`, `terrainshader/`, `gui/` complete, `terrain/` declarations only), `ppropertyparser/`, `pguirenderer/`, `pguicore/` and `simjpterrain/`
-  (complete), `game/` (**jpog.exe**, x86, on the original engine DLLs), `shell/` (portable
+  (complete), `game/` (`jpog_game`: portable game code; **jpog.exe**, x86, on the engine DLLs), `shell/` (portable
   **jpog**: SDL3 + bgfx, not x86).
 - `tests/` doctest suite: unit and differential tests. `symbols/` exports/imports, `classes.csv`,
   `vtables.csv` of every original module (generated). `docs/` roadmap, progress, binary map, formats.

@@ -1,6 +1,29 @@
+# The part of SimJP.exe's code that is portable, tested and counted as progress. Every function in it does all that
+# the original does; the classes that are only in jpog.exe below still have skeletons.
+set(game_sources
+  AGeom.cpp
+  AGeom.h
+  AGeomResults.cpp
+  AGeomResults.h
+  APrim.cpp
+  APrim.h
+  APrimIntersection.cpp
+  APrimIntersectResult.h
+  APrimShapes.cpp
+  APrimShapes.h
+  ATransform.h
+)
+add_library(jpog_game STATIC ${game_sources})
+target_link_libraries(jpog_game PUBLIC toshi_kernel)
+
+if(NOT JPOG_X86)
+  return()
+endif()
+
 # jpog.exe: our reimplementation of SimJP.exe. For now (x86) it links against the original engine
 # DLLs for every engine function we have not reimplemented yet.
 add_executable(jpog WIN32
+  ${game_sources}
   AApplication.cpp
   AApplication.h
   ABINKMoviePlayer.cpp

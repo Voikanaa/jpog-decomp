@@ -53,7 +53,7 @@ MODULES = [
     ("TSpriteShaderD3D", "src/toshi/spriteshader/toshi_spriteshader.lib"),
     ("TSysShaderD3D", "src/toshi/sysshader/toshi_sysshader.lib"),
     ("TTerrainShaderD3D", "src/toshi/terrainshader/toshi_terrainshader.lib"),
-    ("SimJP", None),
+    ("SimJP", "src/game/jpog_game.lib"),  # only the complete classes
 ]
 
 DEFINED_SYMBOL = re.compile(r"\bSECT[0-9A-F]+\s.*External\s+\|\s+(\S+)")
@@ -110,7 +110,10 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "Data@TGUIComponentCache@", "?GetCount@TSumOfMinterms@", "?IsSame@TSumOfMinterms@",
                        "?GetHeight@THeightFieldBuffer@", "?GetHighestPoint@TTerrainSection@",
                        "?GetTypes@TStrataFieldBuffer@", "?GetSunlight@TShadowFieldBuffer@",
-                       "?GetStrengths@TShadowFieldBuffer@")
+                       "?GetStrengths@TShadowFieldBuffer@",
+                       "APrimIntersectResult@@Q", "APrimIntersectResult@@U", "??_7APrimIntersectResult@@",
+                       "RayIntersectList@APrim@@Q", "?AddChild@APrimComposite@@", "ATransform@@Q",
+                       "Child@APrimComposite@@Q")
 
 
 def original_exports(module):
@@ -121,7 +124,8 @@ def original_exports(module):
 
 
 # Library and compiler symbols that can appear in a module's library.
-NOT_MODULE_SYMBOLS = ("@std@@", "@std@@YA", "std@@YA_NUstrong_ordering@", "?fabs@@YAMM@Z", "?sqrt@@YAMM@Z", "??_C@",
+NOT_MODULE_SYMBOLS = ("@std@@", "@std@@YA", "std@@YA_NUstrong_ordering@", "?fabs@@YAMM@Z", "?sqrt@@YAMM@Z",
+                      "?copysign@@YAMMM@Z", "??$isfinite@N@@", "?fpclassify@@YAHN@Z", "??_C@",
                       "__empty_global_delete", "??2@Y", "??3@Y", "??_U@Y", "??_V@Y")
 
 

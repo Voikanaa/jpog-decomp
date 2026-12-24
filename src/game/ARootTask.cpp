@@ -12,6 +12,7 @@
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
 #include "game/AParticleSystem.h"
+#include "game/APrim.h"
 #include "game/ARenderer.h"
 #include "game/ARootStateController.h"
 #include "game/ASoundManager.h"
@@ -105,6 +106,7 @@ void ARootTask::UnloadFrontEndController()
 
 bool ARootTask::OnCreate()
 {
+	APrim::InitialiseAllPrimStatics();
 	AOptionLogic logic;
 	logic.EnumerateModes();
 	m_pOptions->LoadOptions();
