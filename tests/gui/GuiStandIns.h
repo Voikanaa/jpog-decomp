@@ -8,6 +8,7 @@
 #include "toshi/gui/TGUIContexts.h"
 #include "toshi/gui/TGUIDisplayContext.h"
 #include "toshi/gui/TGUIFont.h"
+#include "toshi/gui/TGUIInputContext.h"
 #include "toshi/gui/TGUIRectangle.h"
 #include "toshi/gui/TGUITextureSection.h"
 #include "toshi/kernel/TLocale.h"
@@ -115,6 +116,15 @@ public:
 };
 
 // Logs what is painted.
+class InputContext : public Toshi::TGUIInputContext
+{
+public:
+	void UpdateStatusDisplay() override { Log("status\n"); }
+
+protected:
+	void SetContextCommand(ContextCommandInfo&, int, const Toshi::TLString&) override {}
+};
+
 class DisplayContext : public Toshi::TGUIDisplayContext
 {
 public:

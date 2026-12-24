@@ -104,18 +104,21 @@ foreach(source ${test_sources})
   endif()
 endforeach()
 
-# Every dialog of the game, with the original TGuiInterface.dll and with ours.
+# Every dialog of the game, with the original TGuiInterface.dll and PGUICore.dll and with ours.
 if(JPOG_X86)
-  add_executable(gui_comparison gui/GuiComparison.cpp gui/GuiStandIns.h ../src/game/Memory.cpp)
+  add_executable(gui_comparison gui/GuiComparison.cpp gui/GuiStandIns.h gui/WidgetScenarios.cpp
+                                gui/WidgetScenarios.h ../src/game/Memory.cpp)
   target_link_libraries(gui_comparison PRIVATE jpog_common original::TKernelInterface original::TGuiInterface
-                                               original::TInputInterface original::PPropertyParser)
+                                               original::TInputInterface original::PPropertyParser
+                                               original::PGUICore)
   target_include_directories(gui_comparison PRIVATE .)
   target_compile_definitions(gui_comparison PRIVATE JPOG_IMPORT_ENGINE_DATA JPOG_IMPORT_PPROPERTYPARSER_DATA)
   if(EXISTS "${JPOG_ORIGINAL_DIR}/TGuiInterface.dll")
     add_test(NAME gui/GuiComparison COMMAND ${CMAKE_COMMAND}
       "-DPROGRAM=$<TARGET_FILE:gui_comparison>" "-DGAME=${JPOG_ORIGINAL_DIR}"
       "-DOUR_DLLS=$<TARGET_FILE_DIR:toshi_kernel_dll>;$<TARGET_FILE_DIR:toshi_input_dll>;$<TARGET_FILE_DIR:ppropertyparser_dll>"
-      "-DOUR_GUI=$<TARGET_FILE_DIR:toshi_gui_dll>" "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/gui_comparison"
+      "-DOUR_GUI=$<TARGET_FILE_DIR:toshi_gui_dll>" "-DOUR_WIDGETS=$<TARGET_FILE_DIR:pguicore_dll>"
+      "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/gui_comparison"
       -P "${CMAKE_CURRENT_SOURCE_DIR}/gui/GuiComparison.cmake")
     set_tests_properties(gui/GuiComparison PROPERTIES RESOURCE_LOCK game_data)
   endif()

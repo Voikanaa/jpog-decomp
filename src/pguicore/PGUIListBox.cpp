@@ -585,11 +585,14 @@ void PGUIListBox::RemoveItemImpl(PGUIItemData* item)
 	PGUIItemData* neighbour = next != nullptr ? next : previous;
 	if (m_pSelectedItem == item)
 		SelectItemImpl(neighbour);
-	if (m_pFirstItem == item)
+	const bool isFirst = m_pFirstItem == item;
+	if (isFirst)
 		m_pFirstItem = neighbour;
-	else if (!IsScrollableForward() && IsScrollableBackward() && GetPrevious(m_oItems, m_pFirstItem) != nullptr)
-		m_pFirstItem = GetPrevious(m_oItems, m_pFirstItem); // at the end of the list, which stays filled
 	m_oItems.Remove(item);
+	// At the end, one more comes into sight so that the list stays filled. The original does this before it removes the
+	// item, and crashes if that is the one.
+	if (!isFirst && !IsScrollableForward() && IsScrollableBackward() && GetPrevious(m_oItems, m_pFirstItem) != nullptr)
+		m_pFirstItem = GetPrevious(m_oItems, m_pFirstItem);
 	delete item;
 }
 

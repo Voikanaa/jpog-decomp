@@ -447,11 +447,14 @@ void PGUITableBox::RemoveItemImpl(PGUIRowData* row)
 	PGUIRowData* neighbour = next != nullptr ? next : previous;
 	if (m_pSelectedRow == row)
 		SelectItemImpl(neighbour);
-	if (m_pFirstRow == row)
+	const bool isFirst = m_pFirstRow == row;
+	if (isFirst)
 		m_pFirstRow = neighbour;
-	else if (!IsScrollableForward() && IsScrollableBackward() && GetPrevious(m_oRows, m_pFirstRow) != nullptr)
-		m_pFirstRow = GetPrevious(m_oRows, m_pFirstRow); // at the end of the table, which stays filled
 	m_oRows.Remove(row);
+	// At the end, one more comes into sight so that the table stays filled. The original does this before it removes
+	// the row, and crashes if that is the one.
+	if (!isFirst && !IsScrollableForward() && IsScrollableBackward() && GetPrevious(m_oRows, m_pFirstRow) != nullptr)
+		m_pFirstRow = GetPrevious(m_oRows, m_pFirstRow);
 	delete row;
 }
 
