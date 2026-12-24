@@ -14,6 +14,8 @@ TGUITextureFactory::TGUITextureFactory()
 {
 }
 
+TGUITextureFactory::TGUITextureFactory(const TGUITextureFactory& other) = default;
+
 TGUITextureFactory::~TGUITextureFactory()
 {
 }
@@ -21,6 +23,8 @@ TGUITextureFactory::~TGUITextureFactory()
 TGUIFontFactory::TGUIFontFactory()
 {
 }
+
+TGUIFontFactory::TGUIFontFactory(const TGUIFontFactory& other) = default;
 
 TGUIFontFactory::~TGUIFontFactory()
 {

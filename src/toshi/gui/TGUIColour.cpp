@@ -21,6 +21,13 @@ unsigned char Multiply(unsigned char a, unsigned char b)
 
 } // namespace
 
+TGUIColour::TGUIColour(const TGUIColour& other) = default;
+
+TGUIColour::TGUIColour(unsigned char red, unsigned char green, unsigned char blue, unsigned char alpha)
+    : m_uiAlpha(alpha), m_uiRed(red), m_uiGreen(green), m_uiBlue(blue)
+{
+}
+
 TGUIColour::TGUIColour(unsigned int colour, FormatARGB)
     : m_uiAlpha(static_cast<unsigned char>(colour >> 24)), m_uiRed(static_cast<unsigned char>(colour >> 16)),
       m_uiGreen(static_cast<unsigned char>(colour >> 8)), m_uiBlue(static_cast<unsigned char>(colour))

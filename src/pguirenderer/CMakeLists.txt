@@ -14,6 +14,6 @@ target_link_libraries(pguirenderer PUBLIC toshi_gui toshi_input)
 
 if(JPOG_X86)
   jpog_drop_in_dll(PGUIRenderer pguirenderer_dll SOURCES ${pguirenderer_sources}
-    LIBRARIES toshi_render_dll original::TGuiInterface)
+    LIBRARIES toshi_render_dll toshi_gui_dll)
   target_compile_definitions(pguirenderer_dll PRIVATE JPOG_BUILD_PGUIRENDERER)
 endif()

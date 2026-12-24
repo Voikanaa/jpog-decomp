@@ -8,6 +8,26 @@ namespace Toshi
 template <class T> class TArray
 {
 public:
+	// A position in the array, or none.
+	class Iterator
+	{
+	public:
+		Iterator(int index, TArray* array) : m_iIndex(index), m_pArray(array) {}
+
+		bool IsOver() const { return m_iIndex == -1; }
+		void Next()
+		{
+			if (++m_iIndex >= m_pArray->m_iNumElements)
+				m_iIndex = -1;
+		}
+		T& operator*() const { return m_pArray->m_pData[m_iIndex]; }
+		T* operator->() const { return &m_pArray->m_pData[m_iIndex]; }
+
+	private:
+		int m_iIndex;
+		TArray* m_pArray;
+	};
+
 	TArray(int growSize, int size) : m_iGrowSize(growSize), m_iNumElements(0), m_iSize(size), m_pData(nullptr)
 	{
 		if (size > 0)

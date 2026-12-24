@@ -14,7 +14,12 @@ public:
 	{
 		m_oElements.CopyFrom(other.m_oElements);
 	}
-	TSortedArray& operator=(const TSortedArray&) = delete;
+	TSortedArray& operator=(const TSortedArray& other)
+	{
+		if (this != &other)
+			m_oElements.CopyFrom(other.m_oElements);
+		return *this;
+	}
 
 	int GetNumElements() const { return m_oElements.count; }
 	const T& operator[](int index) const { return m_oElements[index]; }

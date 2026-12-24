@@ -41,7 +41,7 @@ public:
 	static const int MAXINT;
 	static const unsigned int MAXUINT;
 	static const char MAXCCHAR;
-	static const unsigned short MAXWCHAR;
+	TIMPORT_DATA static const unsigned short MAXWCHAR;
 
 	// Rounding and conversion. The *ToInt functions expect values within int range.
 	static int TSTDCALL FloorToInt(float value);

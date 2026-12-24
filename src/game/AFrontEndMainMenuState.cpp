@@ -48,7 +48,7 @@ void AFrontEndMainMenuState::OnInsertion()
 	GetHUDState().SetBackgroundMatLib("Data/Matlibs/bkg_fe_menu.tml");
 	// Site B opens after the last mission; there are no missions yet (#21).
 	TGUIWidget* siteB = m_pDialog->FindNamedChild("SiteB");
-	siteB->SetState(TGUIWidget::STATE_ENABLED, 0);
+	siteB->SetState(TGUIWidget::STATE_ENABLED, 0u);
 	auto* quit = static_cast<PGUIButton*>(m_pDialog->FindNamedChild("Quit"));
 	m_pDialog->SetFocusNeighbour(quit, TGUIWidget::NEIGHBOUR_UP, m_pDialog->FindNamedChild("Missions"));
 	m_oQuitListener.Connect(quit->GetActionEmitter(), this, OnQuitAction, 0);
@@ -91,7 +91,7 @@ void AFrontEndMainMenuState::ShowVersion()
 	m_pVersion->FindNamedChild("Message")->SetParameter(kText, TWString(kVersion));
 	m_pVersion->Layout(-1, -1);
 	m_pVersion->Pack();
-	m_pVersion->SetState(TGUIWidget::STATE_ENABLED | TGUIWidget::STATE_VISIBLE, 0);
+	m_pVersion->SetState(TGUIWidget::STATE_ENABLED | TGUIWidget::STATE_VISIBLE, 0u);
 	m_pVersion->SetPosition(screen->GetWidth() - m_pVersion->GetWidth(), screen->GetHeight() - m_pVersion->GetHeight());
 	screen->AddWidget(m_pVersion, false);
 }

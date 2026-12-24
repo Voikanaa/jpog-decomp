@@ -55,6 +55,7 @@ class TLocalisedString
 {
 	friend class TLocale;
 	friend class TLString;
+	friend class TGUIStringBlock;
 
 public:
 	static void* TSTDCALL operator new(std::size_t size);

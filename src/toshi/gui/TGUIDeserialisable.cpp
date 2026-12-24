@@ -3,6 +3,7 @@
 #include "ppropertyparser/PProperties.h"
 #include "ppropertyparser/PPropertyName.h"
 #include "toshi/gui/TGUIInterface.h"
+#include "toshi/gui/TGUIStyle.h"
 #include "toshi/gui/TGUITextureSection.h"
 #include "toshi/kernel/TSystem.h"
 #include "toshi/render/DefineClass.h"
@@ -94,6 +95,12 @@ bool TGUIDeserialisable::Serialise(PProperties* properties)
 			const auto* section = static_cast<const TGUITextureSection*>(value.GetTObject());
 			if (section != nullptr)
 				properties->PutProperty(spec.GetName(), PPropertyValue(section->GetName()));
+		}
+		else if (spec.GetType() == &TGUIStyle::m_sClass)
+		{
+			const auto* style = static_cast<const TGUIStyle*>(value.GetTObject());
+			if (style != nullptr)
+				properties->PutProperty(spec.GetName(), PPropertyValue(style->GetName()));
 		}
 		else if (value.IsDefined() && !value.IsEmpty())
 			properties->PutProperty(spec.GetName(), value);

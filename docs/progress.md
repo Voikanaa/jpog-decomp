@@ -16,7 +16,7 @@ an x86 build); do not edit it by hand.
 | TRenderD3DInterface | 310 | 0 | 310 | 100.0% |
 | TTerrainInterface | 203 | 0 | 0 | 0.0% |
 | PPropertyParser | 245 | 0 | 245 | 100.0% |
-| TGuiInterface | 1157 | 1 | 358 | 31.0% |
+| TGuiInterface | 1157 | 1 | 1156 | 100.0% |
 | PGUICore | 823 | 0 | 0 | 0.0% |
 | PGUIRenderer | 144 | 0 | 144 | 100.0% |
 | SimJPTerrain | 263 | 1 | 0 | 0.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **4466** | **21.9%** |
+| **Total** | **20452** | **38** | **5264** | **25.8%** |
 <!-- coverage:end -->
 
 ## Verification

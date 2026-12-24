@@ -56,39 +56,6 @@ template <typename Fn> Fn OriginalRenderer(const char* mangledName)
 
 } // namespace
 
-// Until our own TGuiInterface has these classes. Only the painting is not the original's.
-namespace Toshi
-{
-
-int TGUIWidget::GetWidth() const
-{
-	return OriginalGui<Method<int>>("?GetWidth@TGUIWidget@Toshi@@QBEHXZ")(this);
-}
-
-int TGUIWidget::GetHeight() const
-{
-	return OriginalGui<Method<int>>("?GetHeight@TGUIWidget@Toshi@@QBEHXZ")(this);
-}
-
-TGUIDisplayContext* TGUIScreen::GetDisplayContext() const
-{
-	return OriginalGui<Method<TGUIDisplayContext*>>(
-	    "?GetDisplayContext@TGUIScreen@Toshi@@QBEPAVTGUIDisplayContext@2@XZ")(this);
-}
-
-void TGUIScreen::RestartPaint()
-{
-	s_aLog.push_back("paint");
-}
-
-void TGUIScreen::ContinuePaint()
-{
-	if (Read<void*>(this, 0x134) != nullptr)
-		s_aLog.push_back("continue painting");
-}
-
-} // namespace Toshi
-
 namespace
 {
 
@@ -769,34 +736,52 @@ public:
 	using PGUITRTextureFactory::QuantiseRGBA16;
 };
 
-// As much of a screen as the render object needs.
-class TestScreen
+// Logs that it is painted, and can stop the painting after it.
+class LogWidget : public TGUIWidget
 {
 public:
-	TestScreen(TGUIDisplayContext* context, short width, short height, bool isPaintPaused)
+	explicit LogWidget(bool stops) : m_bStops(stops) {}
+
+	TGUIWidget* Clone() const override { return nullptr; }
+	void Layout(short, short) override {}
+	bool OnPaint(TGUIDisplayContext*) override
 	{
-		Write(m_aScreen.data(), 0x70, width);
-		Write(m_aScreen.data(), 0x72, height);
-		Write(m_aScreen.data(), 0xC0, context);
-		Write(m_aScreen.data(), 0x134, isPaintPaused ? this : nullptr);
+		s_aLog.push_back(m_bStops ? "paint first" : "paint second");
+		return m_bStops;
 	}
-	TGUIScreen* Get() { return reinterpret_cast<TGUIScreen*>(m_aScreen.data()); }
 
 private:
-	alignas(4) std::array<unsigned char, sizeof(TGUIScreen)> m_aScreen = {};
+	bool m_bStops;
 };
 
-// The original's painting, which the test doesn't need.
-void __fastcall LogPaint(void*, void*, TGUIWidget* widget)
+// Our screen, also for the original's render object.
+class TestScreen : public TGUIScreen
 {
-	s_aLog.push_back(widget == nullptr ? "paint" : "continue painting");
-}
+public:
+	TestScreen(TGUIDisplayContext* context, int width, int height, bool stops) : m_oFirst(stops), m_oSecond(false)
+	{
+		SetDisplayContext(context);
+		SetSize(width, height);
+		for (LogWidget* widget : {&m_oFirst, &m_oSecond})
+		{
+			widget->SetSize(100, 50);
+			AddWidget(widget, false);
+		}
+	}
+	~TestScreen() override { RemoveAllWidgets(); }
+
+	static void __fastcall PaintForOriginal(TestScreen* screen, void*, TGUIWidget* start) { screen->Paint(start); }
+
+private:
+	LogWidget m_oFirst;
+	LogWidget m_oSecond;
+};
 
 std::vector<std::string> Paint(bool original, unsigned int seed)
 {
 	const GamePrecisionScope precision;
 	const ImportOverride paint(GetModuleHandleW(L"PGUIRenderer.dll"), "?Paint@TGUIScreen@Toshi@@IAEXPAVTGUIWidget@2@@Z",
-	                           reinterpret_cast<void*>(&LogPaint));
+	                           reinterpret_cast<void*>(&TestScreen::PaintForOriginal));
 	InputGenerator random(seed);
 	TestGui gui(original);
 	const GuiSide& side = gui.GetSide();
@@ -836,7 +821,7 @@ std::vector<std::string> Paint(bool original, unsigned int seed)
 		else
 		{
 			const int choice = random.NextInt(0, 2);
-			TGUIScreen* screen = choice == 2 ? nullptr : screens[choice].Get();
+			TGUIScreen* screen = choice == 2 ? nullptr : &screens[choice];
 			TGUIScreen* old = side.Call(&PGUITRRenderObject::GetScreen,
 			                            "?GetScreen@PGUITRRenderObject@@QAEPAVTGUIScreen@Toshi@@XZ", object);
 			CHECK(side.Call(&PGUITRRenderObject::SetScreen,
