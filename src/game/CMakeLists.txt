@@ -5,12 +5,28 @@ set(game_sources
   AAccessor.h
   AActionPoint.cpp
   AActionPoint.h
+  AActionValues.cpp
+  AActionValues.h
   AAnimatableObjectCreateData.cpp
   AAnimatableObjectCreateData.h
   AAnimationRepos.cpp
   AAnimationRepos.h
   AAttachedTransform.cpp
   AAttachedTransform.h
+  ACollider2D.cpp
+  ACollider2D.h
+  ADebugProfile.cpp
+  ADebugProfile.h
+  ADinoConstants.cpp
+  ADinoConstants.h
+  ADinoEventTypes.cpp
+  ADinoEventTypes.h
+  ADrivesEnumeration.cpp
+  ADrivesEnumeration.h
+  AExperienceModifiers.cpp
+  AExperienceModifiers.h
+  AFossilHuntRegion.cpp
+  AFossilHuntRegion.h
   AGeom.cpp
   AGeom.h
   AGeomResults.cpp
@@ -27,11 +43,18 @@ set(game_sources
   APrimIntersectResult.h
   APrimShapes.cpp
   APrimShapes.h
+  AQualities.h
+  ASteerTraits.cpp
+  ASteerTraits.h
   ATransform.h
   AUnitTimer.cpp
   AUnitTimer.h
+  AUnitTraits.cpp
+  AUnitTraits.h
   AVersion.cpp
   AVersion.h
+  AVisitorTemptation.cpp
+  AVisitorTemptation.h
   GameKernel.h
 )
 add_library(jpog_game STATIC ${game_sources})

@@ -7,7 +7,9 @@ add_executable(jpog_tests
   application/TApplicationTests.cpp
   game/AAccessorTests.cpp
   game/AAnimationDataTests.cpp
+  game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
+  game/ADinoDataTests.cpp
   game/AGeomTests.cpp
   game/AGraphicsDetailTests.cpp
   game/AMaterialLibraryFilesTests.cpp
@@ -15,6 +17,7 @@ add_executable(jpog_tests
   game/AParserTests.cpp
   game/APrimTests.cpp
   game/AUnitTimerTests.cpp
+  game/AVisitorDataTests.cpp
   game/TestGameKernel.cpp
   game/TestGameKernel.h
   ../src/game/AConstants.cpp
