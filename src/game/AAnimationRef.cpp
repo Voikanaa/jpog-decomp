@@ -65,7 +65,7 @@ void AAnimationRef::Set(AAnimationState* state, unsigned int id, float weight, f
                         float, float blendIn, float blendOut, unsigned int linkedAnimation, float, float)
 {
 	m_pState = state;
-	m_uiFlags = notify ? FLAG_NOTIFY : 0;
+	m_uiFlags = notify ? static_cast<unsigned int>(FLAG_NOTIFY) : 0u;
 	m_uiID = id;
 	m_fWeight = weight;
 	m_fBlendIn = blendIn;
