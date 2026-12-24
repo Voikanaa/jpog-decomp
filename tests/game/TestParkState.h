@@ -15,4 +15,7 @@ inline std::function<void(ASaveData&)> g_fnRootTask;
 
 inline Toshi::TRandom g_oRandom;
 
+// The park's terrain; flat without it.
+inline std::function<float(float x, float z)> g_fnGroundHeight;
+
 } // namespace jpog::test

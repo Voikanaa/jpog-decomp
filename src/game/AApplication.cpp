@@ -6,6 +6,7 @@
 #include "game/ASteerTraits.h"
 #include "game/ActiveUnitInfo.h"
 #include "game/GameKernel.h"
+#include "game/Ground.h"
 #include "game/ParkState.h"
 #include "game/UnitLink.h"
 #include "ppropertyparser/PProperties.h"
@@ -45,6 +46,17 @@ void jpog::SerialiseRootTask(ASaveData&)
 
 void jpog::DeserialiseRootTask(ASaveData&)
 {
+}
+
+// jpog.exe has no park with a terrain yet.
+float jpog::GetGroundHeight(float, float)
+{
+	return 0.0f;
+}
+
+void jpog::PutOnGround(Toshi::TVector3& position)
+{
+	position.y = 0.0f;
 }
 
 Toshi::TRandom& jpog::GetGameRandom()
