@@ -102,7 +102,7 @@ void AGUIMatLibPicture::Render()
 	const TGUIScreen* screen = AGUISystem::GetGUISystem()->GetScreen();
 	const float scaleX = static_cast<float>(screen->GetWidth()) / kPictureWidth;
 	const float scaleY = static_cast<float>(screen->GetHeight()) / kPictureHeight;
-	m_pShader->SetColour(TGUIColour{0xFFFFFFFF});
+	m_pShader->SetColour(TGUIColour{0xFF, 0xFF, 0xFF, 0xFF});
 	for (int i = 0; i < TILE_COUNT; i++)
 	{
 		const Tile& tile = kTiles[i];

@@ -23,11 +23,11 @@ an x86 build); do not edit it by hand.
 | Units | 194 | 0 | 0 | 0.0% |
 | TLineShaderD3D | 58 | 0 | 58 | 100.0% |
 | TSkinShaderD3D | 81 | 0 | 0 | 0.0% |
-| TSpriteShaderD3D | 74 | 0 | 0 | 0.0% |
+| TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **3521** | **17.2%** |
+| **Total** | **20452** | **38** | **3595** | **17.6%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,10 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: `TSpriteShaderD3D.dll` (#93), which draws the GUI, pictures and movies. `jpog.exe` shows the main menu
+  on it. 300 random runs give the same buffers and device calls as the original, also with a lost device and more
+  figures than there is room for. The part without Direct3D is portable. A full order table and a device that is
+  lost twice no longer crash.
 - 2026-12-24: The Direct3D renderer resets a device that Windows reports as "not reset" without "lost" first. The
   original ignores that and draws nothing from then on. Probably what turned the menu black in one long run, when
   the monitor was switched on.

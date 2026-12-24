@@ -66,10 +66,14 @@ public:
 	void InitAlphaMaterial() override { s_aLog.push_back("InitAlphaMaterial"); }
 };
 
-class FakeSpriteMaterial : public FakeBlendMaterial<Toshi::TSpriteMaterial>
+class FakeSpriteMaterial : public Toshi::TSpriteMaterial
 {
 public:
-	FakeSpriteMaterial() { m_pTexture = nullptr; }
+	void SetBlendMode(int mode) override
+	{
+		s_aLog.push_back("SetBlendMode " + std::to_string(mode));
+		TSpriteMaterial::SetBlendMode(mode);
+	}
 };
 
 inline FakeClass<FakeSkinMaterial> s_oSkinMaterialClass("TFakeSkinMaterial", Toshi::TMaterial::m_sClass);
@@ -162,32 +166,23 @@ public:
 	{
 		return CreateFakeMaterial(s_oSpriteMaterialClass, name);
 	}
-	Toshi::TSpriteMesh* CreateMesh13(int, int&) override { return {}; }
-	Toshi::TSpriteMesh* CreateMesh14(const char*) override { return {}; }
+	bool Create() override { return TShader::Create(); }
+	Toshi::TSpriteMesh* CreateMesh(int, int&) override { return {}; }
+	Toshi::TSpriteMesh* CreateMesh(const char*) override { return {}; }
 	void SetAlphaTestEnabled(bool) override {}
 	void SetAlphaBlendEnabled(bool) override {}
 	void SetDepthWriteEnabled(bool) override {}
 	void SetDepthReadEnabled(bool) override {}
 	void SetClipEnabled(bool) override {}
-	void Unknown20() override {}
 	void SetAlphaTest(CompareFunction, float) override {}
 	void SetAlphaBlendMode(BlendMode, BlendMode) override {}
 	void SetAlphaBlendOp(BlendOp) override {}
 	void SetDepthTest(CompareFunction) override {}
-	void SetMaterial(Toshi::TSpriteMaterial*) override {}
-	void SetColour(const Toshi::TGUIColour&) override {}
-	void SetFont(class Toshi::TGUIFont*) override {}
 	void SetClip(Toshi::TVector2, Toshi::TVector2) override {}
-	void Unknown29() override {}
-	void Unknown30() override {}
-	void Unknown31() override {}
-	void Unknown32() override {}
-	void Unknown33() override {}
-	void RenderRectangle(const Toshi::TVector2&, const Toshi::TVector2&, const Toshi::TVector2&, const Toshi::TVector2&,
-	                     float) override
-	{
-	}
-	void RenderTexturedRectangle(float, float, float, float, float, float, float, float, float) override {}
+	void RenderString(const Toshi::TWString&, const Toshi::TVector2&) override {}
+	void RenderString(const Toshi::TWString&, const Toshi::TVector2&, const Toshi::TVector2&, float, float) override {}
+	void BeginMeshGeneration() override {}
+	void EndMeshGeneration() override {}
 };
 
 class FakeTexture : public Toshi::TTextureResource
@@ -254,12 +249,12 @@ class FakeScene : public Toshi::TNullResource
 };
 
 inline FakeClass<FakeSkinShader> s_oSkinShaderClass("TSkinShaderHAL", Toshi::TShader::m_sClass);
-inline FakeClass<FakeSpriteShader> s_oSpriteShaderClass("TSpriteShaderHAL", Toshi::TShader::m_sClass);
 inline FakeClass<FakeTextureFactory> s_oTextureFactoryClass("TTextureFactoryHAL", Toshi::TTextureFactory::m_sClass);
 inline FakeClass<FakeVertexFactory> s_oVertexFactoryClass("TVertexFactoryResource",
                                                           Toshi::TVertexFactoryResourceInterface::m_sClass);
 inline FakeClass<FakeIndexFactory> s_oIndexFactoryClass("TIndexFactoryResource",
                                                         Toshi::TIndexFactoryResourceInterface::m_sClass);
+inline FakeClass<FakeSpriteShader> s_oSpriteShaderClass("TSpriteShaderHAL", Toshi::TShader::m_sClass);
 inline FakeClass<FakeScene> s_oSceneClass("TScene", Toshi::TResource::m_sClass);
 
 class FakeRenderContext : public Toshi::TRenderContext
@@ -290,6 +285,7 @@ public:
 	{
 		// The class registered last is the one found, so these hide the real ones, which need Direct3D.
 		static FakeClass<FakeTextureFactory> s_oTextures("TTextureFactoryHAL", Toshi::TTextureFactory::m_sClass);
+		static FakeClass<FakeSpriteShader> s_oSpriteShader("TSpriteShaderHAL", Toshi::TShader::m_sClass);
 		static FakeClass<FakeSysShader> s_oSysShader("TSysShaderHAL", Toshi::TShader::m_sClass);
 		return TRenderInterface::CreateSystemResources();
 	}

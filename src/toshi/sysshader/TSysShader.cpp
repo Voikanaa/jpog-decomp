@@ -4,25 +4,23 @@
 #include "toshi/kernel/math/TMatrix44.h"
 #include "toshi/kernel/math/TVector4.h"
 #include "toshi/render/DefineClass.h"
-#include "toshi/render/ShaderAssembler.h"
-#include "toshi/renderd3d/Direct3D8.h"
+#include "toshi/renderd3d/ShaderHelpers.h"
 #include "toshi/renderd3d/TIndexBlockResource.h"
 #include "toshi/renderd3d/TRenderContextD3D.h"
 #include "toshi/renderd3d/TRenderD3DInterface.h"
-#include "toshi/renderd3d/TTextureResourceHAL.h"
 #include "toshi/renderd3d/TVertexBlockResource.h"
 
 #include <bit>
 #include <cstdint>
-#include <vector>
 
 namespace Toshi
 {
 
+using namespace jpog;
+
 namespace
 {
 
-constexpr unsigned long NO_SHADER = 0xFFFFFFFF;
 constexpr DWORD VERTEX_FORMAT = D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1;
 
 // The constants of the vertex shaders.
@@ -138,57 +136,18 @@ constexpr const char* SCATTERING_PIXEL_SHADER = R"(
 	lrp r0.xyz, v1.w, v1, r0
 )";
 
-// The engine's headers have the abstract classes, but each shader DLL registers its own.
-TObject* TSTDCALL CreateNothing()
-{
-	return nullptr;
-}
-
-TObject* TSTDCALL CreateNothingInPlace(void*)
-{
-	return nullptr;
-}
-
-void TSTDCALL DoNothing()
-{
-}
-
 struct ShaderBase
 {
-	static inline TClass m_sClass{"TSysShader", &TShader::m_sClass, CreateNothing, CreateNothingInPlace,
-	                              DoNothing,    DoNothing,          0x10000};
+	static inline jpog::AbstractClass m_sClass{"TSysShader", TShader::m_sClass};
 };
 struct MaterialBase
 {
-	static inline TClass m_sClass{
-	    "TSysMaterial", &TMaterial::m_sClass, CreateNothing, CreateNothingInPlace, DoNothing, DoNothing, 0x10000};
+	static inline jpog::AbstractClass m_sClass{"TSysMaterial", TMaterial::m_sClass};
 };
 struct MeshBase
 {
-	static inline TClass m_sClass{"TSysMesh", &TMesh::m_sClass, CreateNothing, CreateNothingInPlace,
-	                              DoNothing,  DoNothing,        0x10000};
+	static inline jpog::AbstractClass m_sClass{"TSysMesh", TMesh::m_sClass};
 };
-
-unsigned int GetShaderVersion(TRenderD3DInterface& renderer, DWORD D3DCAPS8::* version)
-{
-	D3DCAPS8 caps = {};
-	if (IDirect3DDevice8* device = renderer.GetD3DDevice())
-		device->GetDeviceCaps(&caps);
-	else if (IDirect3D8* d3d = renderer.GetD3DInterface())
-		d3d->GetDeviceCaps(0, D3DDEVTYPE_HAL, &caps);
-	return caps.*version & 0xFFFF;
-}
-
-const DWORD* GetTokens(const std::vector<std::uint32_t>& shader)
-{
-	static_assert(sizeof(DWORD) == sizeof(std::uint32_t));
-	return reinterpret_cast<const DWORD*>(shader.data());
-}
-
-const D3DMATRIX* ToD3D(const TMatrix44& matrix)
-{
-	return reinterpret_cast<const D3DMATRIX*>(&matrix);
-}
 
 DWORD GetBits(float value)
 {
@@ -200,48 +159,6 @@ DWORD GetFogColour(const TRenderContext& context)
 	const auto channel = [](float value) { return static_cast<DWORD>(static_cast<std::int64_t>(value * 255.0f)); };
 	const TVector4& colour = context.GetFogColour();
 	return 0xFF000000 | channel(colour.x) << 16 | channel(colour.y) << 8 | channel(colour.z);
-}
-
-// `a` first, then `b`. D3DX adds in another order than TMatrix44, which changes the last bit.
-TMatrix44 MultiplyLikeD3DX(const TMatrix44& a, const TMatrix44& b)
-{
-	TMatrix44 result;
-	for (int row = 0; row < 4; ++row)
-	{
-		for (int column = 0; column < 4; ++column)
-		{
-			const float sum02 = a(row, 0) * b(0, column) + a(row, 2) * b(2, column);
-			const float sum13 = a(row, 1) * b(1, column) + a(row, 3) * b(3, column);
-			result(row, column) = sum02 + sum13;
-		}
-	}
-	return result;
-}
-
-// Shaders want the columns of a matrix.
-void SetMatrix(IDirect3DDevice8* device, DWORD firstRegister, const TMatrix44& matrix)
-{
-	TMatrix44 transposed;
-	transposed.Transpose(matrix);
-	device->SetVertexShaderConstant(firstRegister, &transposed, 4);
-}
-
-void SetConstant(IDirect3DDevice8* device, DWORD index, const TVector4& value)
-{
-	device->SetVertexShaderConstant(index, &value, 1);
-}
-
-// The texture times the vertex colour.
-void SetTextureStages(IDirect3DDevice8* device)
-{
-	device->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
-	device->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-	device->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_CURRENT);
-	device->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
-	device->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-	device->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_CURRENT);
-	device->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
-	device->SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
 }
 
 } // namespace
@@ -265,53 +182,14 @@ TSysMaterialHAL::~TSysMaterialHAL()
 
 void TSysMaterialHAL::PreRender()
 {
-	IDirect3DDevice8* device = GetRenderer()->GetD3DDevice();
-	if (auto* texture = static_cast<TTextureResourceHAL*>(m_apTextures[0]))
-	{
-		texture->Validate();
-		if (IDirect3DTexture8* d3dTexture = texture->GetD3DTexture())
-		{
-			device->SetTexture(0, d3dTexture);
-			GetRenderer()->SetTextureAddressMode(0, texture->GetAddressMode());
-		}
-	}
-	if ((GetFlags() & FLAG_TWO_SIDED) != 0)
-		device->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
-
-	const auto setBlending = [device](D3DBLEND source, D3DBLEND destination, bool writeDepth)
-	{
-		device->SetRenderState(D3DRS_SRCBLEND, source);
-		device->SetRenderState(D3DRS_DESTBLEND, destination);
-		device->SetRenderState(D3DRS_ZWRITEENABLE, writeDepth);
-	};
-	switch (m_iBlendMode)
-	{
-	case BLENDMODE_NONE:
-		setBlending(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA, true);
-		break;
-	case BLENDMODE_ALPHA:
-		setBlending(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA, false);
-		break;
-	case BLENDMODE_SUBTRACT:
-		setBlending(D3DBLEND_ZERO, D3DBLEND_SRCCOLOR, false);
-		break;
-	case BLENDMODE_ADD:
-		setBlending(D3DBLEND_SRCALPHA, D3DBLEND_ONE, false);
-		break;
-	default:
-		break;
-	}
+	if (m_apTextures[0] != nullptr)
+		BindTexture(*GetRenderer(), m_apTextures[0]);
+	SetMaterialStates(GetRenderer()->GetD3DDevice(), GetFlags(), m_iBlendMode);
 }
 
 void TSysMaterialHAL::PostRender()
 {
-	IDirect3DDevice8* device = GetRenderer()->GetD3DDevice();
-	device->SetTexture(0, nullptr);
-	if ((GetFlags() & FLAG_TWO_SIDED) != 0)
-		device->SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
-	GetRenderer()->SetTextureAddressMode(0, 0);
-	device->SetTexture(0, nullptr);
-	device->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+	ResetMaterialStates(*GetRenderer(), GetFlags());
 }
 
 TSysShaderHAL* TSysMaterialHAL::GetShader()
@@ -493,8 +371,8 @@ bool TSysShaderHAL::Validate()
 
 	if (m_bHighEnd)
 	{
-		const HRESULT result = device->CreateVertexShader(SHADERDECL, GetTokens(jpog::AssembleShader(VERTEX_SHADER)),
-		                                                  &m_uiVertexShader, 0);
+		const HRESULT result =
+		    device->CreateVertexShader(SHADERDECL, GetTokens(AssembleShader(VERTEX_SHADER)), &m_uiVertexShader, 0);
 		TRenderD3DInterface::TD3DAssert(result, "Failure to create the vertex shader!");
 	}
 	else
@@ -502,16 +380,16 @@ bool TSysShaderHAL::Validate()
 
 	if (m_bLightScattering)
 	{
-		HRESULT result = device->CreateVertexShader(
-		    SHADERDECL, GetTokens(jpog::AssembleShader(SCATTERING_VERTEX_SHADER)), &m_uiScatteringVertexShader, 0);
+		HRESULT result = device->CreateVertexShader(SHADERDECL, GetTokens(AssembleShader(SCATTERING_VERTEX_SHADER)),
+		                                            &m_uiScatteringVertexShader, 0);
 		TRenderD3DInterface::TD3DAssert(result, "Failure to create the light scattering vertex shader!");
 		if (FAILED(result))
 		{
 			m_uiScatteringVertexShader = NO_SHADER;
 			m_bLightScattering = false;
 		}
-		result = device->CreatePixelShader(GetTokens(jpog::AssembleShader(SCATTERING_PIXEL_SHADER)),
-		                                   &m_uiScatteringPixelShader);
+		result =
+		    device->CreatePixelShader(GetTokens(AssembleShader(SCATTERING_PIXEL_SHADER)), &m_uiScatteringPixelShader);
 		TRenderD3DInterface::TD3DAssert(result, "Failure to create the light scattering pixel shader!");
 		if (FAILED(result))
 		{
@@ -711,12 +589,12 @@ void TSysShaderHAL::EnableHighEnd(bool enable)
 
 bool TSysShaderHAL::IsCapableHighEnd()
 {
-	return GetShaderVersion(*GetRenderer(), &D3DCAPS8::VertexShaderVersion) >= 0x101;
+	return (GetCaps(*GetRenderer()).VertexShaderVersion & 0xFFFF) >= 0x101;
 }
 
 bool TSysShaderHAL::IsCapableLightScattering()
 {
-	return GetShaderVersion(*GetRenderer(), &D3DCAPS8::PixelShaderVersion) >= 0x101;
+	return (GetCaps(*GetRenderer()).PixelShaderVersion & 0xFFFF) >= 0x101;
 }
 
 void TSysShaderHAL::SetVertexShaderScatteringConstants()

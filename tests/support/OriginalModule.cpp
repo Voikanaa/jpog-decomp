@@ -91,6 +91,13 @@ OriginalModule& OriginalModule::TSysShaderD3D()
 	return s_module;
 }
 
+OriginalModule& OriginalModule::TSpriteShaderD3D()
+{
+	TRenderD3DInterface(); // its dependency, which is in another directory
+	static OriginalModule s_module("Shaders/D3D/TSpriteShaderD3D.dll");
+	return s_module;
+}
+
 OriginalModule& OriginalModule::TRenderD3DInterface()
 {
 	TRenderInterface(); // its dependencies, loaded from the same directory first
