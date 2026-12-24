@@ -20,7 +20,8 @@ paths:
   data, timers, accessors, `AParser`, tables about dinosaurs and visitors. Then `ASaveData` (saved games and
   missions), `AParam(s)` (arguments of the units' scripts), `ASteer*` (movement), `AUnitProxy`, `APerception` and the
   drives (`ADrive*`: what a dinosaur or a visitor wants most, #116), `ANeuralNet` (what units learn with), `ATreeDistribution` (where trees grow), `AOptions`,
-  `AUnitFactory` (the types of units, from `Data/Units`), `AGeomTemplate` (their collision shapes). Expected values are worked
+  `AUnitFactory` (the types of units, from `Data/Units`), `AGeomTemplate` (their collision shapes),
+  `AUnitComponent` (a part of a unit), `ACommonBuildingData`, `AVisData`, `AKinematicsObstruction*`. Expected values are worked
   out by hand from the disassembly, as SimJP.exe can't run in tests; `Data/Missions/Islands/*.sav` are text saves written
   by the original: their `[Class]` block has the version of every class, and
   their objects show what the original calculated (`ADriveTests.cpp` compares 451 dinosaurs). Helpers that the original doesn't have go in

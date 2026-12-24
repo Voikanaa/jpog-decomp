@@ -40,7 +40,8 @@ gap is #42.
 
 ## Log
 - 2026-12-24: the types of units (#116): `AUnitFactory` reads all 162 of the game's (`Data/Units`), with their 153
-  collision shapes; `AGeomTemplateInstance` moves the shapes with the bones.
+  collision shapes; `AGeomTemplateInstance` moves the shapes with the bones. Then the parts of units (`AUnitComponent`),
+  what buildings and attractions of a type share, and the obstructions that units walk around.
 - 2026-12-24: where trees grow (`ATreeDistribution`), automatic saves (`AAutosaveManager`), the base classes of the
   animation system and of the photo rating (#116). `AOptions` moved to `jpog_game`, so it counts now.
 - 2026-12-24: the neural network that units learn with (#116): `ANeuralNet`, its somas, axons and files. Also the game's ini
