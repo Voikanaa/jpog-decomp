@@ -86,7 +86,7 @@ public:
 	{
 		return m_bRecording ? S_OK : FakeDevice::SetTextureStageState(stage, state, value);
 	}
-	HRESULT STDMETHODCALLTYPE SetTexture(DWORD stage, IDirect3DTexture8* texture) override
+	HRESULT STDMETHODCALLTYPE SetTexture(DWORD stage, IDirect3DBaseTexture8* texture) override
 	{
 		return m_bRecording ? S_OK : FakeDevice::SetTexture(stage, texture);
 	}
@@ -95,7 +95,7 @@ public:
 	{
 		if (width < 256)
 			return FakeDevice::CreateTexture(width, height, levels, usage, format, pool, texture);
-		*texture = new FakeD3DTexture(format, width, height, levels, 0);
+		*texture = new FakeD3DTexture("texture", format, width, height, levels, 0);
 		return S_OK;
 	}
 	HRESULT STDMETHODCALLTYPE CreateVertexBuffer(UINT size, DWORD, DWORD, D3DPOOL,
@@ -146,7 +146,7 @@ public:
 	}
 	HRESULT STDMETHODCALLTYPE GetBackBuffer(UINT index, UINT type, IDirect3DSurface8** surface) override
 	{
-		*surface = new FakeSurface(D3DFMT_X8R8G8B8, 640, 480, 0);
+		*surface = new FakeSurface("screen", D3DFMT_X8R8G8B8, 640, 480, 0);
 		return Log("GetBackBuffer", index, type);
 	}
 	HRESULT STDMETHODCALLTYPE GetRenderTarget(IDirect3DSurface8** target) override
@@ -158,7 +158,7 @@ public:
 	HRESULT STDMETHODCALLTYPE CreateImageSurface(UINT width, UINT height, D3DFORMAT format,
 	                                             IDirect3DSurface8** surface) override
 	{
-		*surface = new FakeSurface(format, width, height, 12);
+		*surface = new FakeSurface("image", format, width, height, 12);
 		return Log("CreateImageSurface", width, height, int{format});
 	}
 	// The colour of each pixel tells where it is.

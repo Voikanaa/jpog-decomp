@@ -97,7 +97,9 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "TSkinMaterial@Toshi@@", "TSkinMesh@Toshi@@", "TSkinShader@Toshi@@",
                        "TSysMaterial@Toshi@@", "TSysMesh@Toshi@@", "TSysShader@Toshi@@",
                        "TSpriteMaterial@Toshi@@", "TSpriteMesh@Toshi@@", "TSpriteShader@Toshi@@",
-                       "TGrassMaterial@Toshi@@", "TGrassMesh@Toshi@@", "TGrassShader@Toshi@@")
+                       "TGrassMaterial@Toshi@@", "TGrassMesh@Toshi@@", "TGrassShader@Toshi@@",
+                       "TTerrainMaterial@Toshi@@", "TTerrainMesh@Toshi@@", "TTerrainShader@Toshi@@",
+                       "TWaterMaterial@Toshi@@", "TWaterMesh@Toshi@@", "TWaterShader@Toshi@@")
 
 
 def original_exports(module):

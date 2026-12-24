@@ -58,6 +58,8 @@ set(toshi_render_sources
   TSkeletonInstance.cpp
   TSkeletonInstance.h
   TSkinMesh.h
+  TTerrainMesh.h
+  TWaterMesh.h
   TSun.cpp
   TSkinMesh.cpp
   TSpriteShader.cpp

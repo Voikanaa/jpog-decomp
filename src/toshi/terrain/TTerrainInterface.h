@@ -7,7 +7,7 @@ namespace Toshi
 
 class TTerrainShader;
 
-// The terrain engine (TTerrainInterface.dll). Declaration only: so far the level of detail and the heights.
+// The terrain engine (TTerrainInterface.dll). Declaration only: so far what the terrain shader needs.
 class TTerrainInterface
 {
 public:
@@ -21,6 +21,9 @@ public:
 
 	static TERRAINLOD TSTDCALL GetLODDetail();
 	static void TSTDCALL SetLODDetail(TERRAINLOD lod);
+
+	bool OnLostDevice();
+	bool OnResetDevice();
 
 	TTerrainShader* GetTerrainShader();
 	// Of the surface as it is drawn at the section's level of detail. Up is negative.

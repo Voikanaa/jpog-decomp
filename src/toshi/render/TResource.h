@@ -133,20 +133,21 @@ private:
 
 // The terrain shader (TTerrainShaderHAL in TTerrainShaderD3D.dll). The engine defines the
 // interface inline; the slots follow TTerrainShaderHAL's vtable up to the last one we use.
-// UnknownN slots have no name in the original.
+// UnknownN slots have no name in the original, and TTerrainShaderHAL doesn't use their values.
 class TTerrainShader : public TShader
 {
 public:
-	virtual void Unknown12() = 0;
-	virtual void Unknown13() = 0;
-	virtual void Unknown14() = 0;
+	// How the vertices of the meshes are stored (our names): of high-end terrain, without and with the detail pass.
+	virtual class TVertexFactoryResourceInterface* GetHighEndVertexFactory() { return m_pHighEndVertexFactory; }
+	virtual class TVertexFactoryResourceInterface* GetLowEndVertexFactory() { return m_pLowEndVertexFactory; }
+	virtual class TVertexFactoryResourceInterface* GetDetailVertexFactory() { return m_pDetailVertexFactory; }
 	virtual void SetLightColours(class TVector3& ambient, class TVector3& sun) = 0;
 	virtual void SetGrassModulateScale(float scale) = 0;
 	virtual void SetWaterHeight(float height) = 0;
-	virtual void RenderToTexture(class TTerrainMesh* mesh, unsigned int size, unsigned char* a, unsigned char* b,
-	                             unsigned char* c) = 0;
+	virtual void RenderToTexture(class TTerrainMesh* mesh, unsigned int mask, unsigned char* types,
+	                             unsigned char* strengths, unsigned char* lights) = 0;
 	virtual void SetDropletFreq(float frequency) = 0;
-	virtual void Unknown20() = 0;
+	virtual void Unknown20(int) {}
 	virtual void SetWindX(float x) = 0;
 	virtual void SetWindY(float y) = 0;
 	virtual void SetDropletMinMaxSize(float min, float max) = 0;
@@ -160,7 +161,7 @@ public:
 	virtual void SetScatteringNear(float distance) = 0;
 	virtual void SetScatteringFar(float distance) = 0;
 	virtual float GetDropletFreq() = 0;
-	virtual void Unknown34() = 0;
+	virtual float Unknown34() { return 0.0f; }
 	virtual float GetWindX() = 0;
 	virtual float GetWindY() = 0;
 	virtual float GetDropletMinSize() = 0;
@@ -176,7 +177,7 @@ public:
 	virtual float GetScatteringFar() = 0;
 	virtual class TSun* GetSun() = 0;
 	virtual class TAtmosphere* GetAtmosphere() = 0;
-	virtual void Unknown50() = 0;
+	virtual void Unknown50(int) {}
 	virtual bool IsHighEndTerrain() = 0;
 	virtual bool IsTerrainDetailPass() = 0;
 	virtual bool IsHighEndWater() = 0;
@@ -190,17 +191,62 @@ public:
 	virtual void ClearEnvMap(unsigned int colour) = 0;
 	virtual void SetSkySize(unsigned int width, unsigned int height, float a, float b) = 0;
 	virtual void SetWaterSize(unsigned int width, unsigned int height, float a, float b) = 0;
-	virtual void Unknown64() = 0;
-	virtual void Unknown65() = 0;
-	virtual void Unknown66() = 0;
-	virtual void Unknown67() = 0;
-	virtual void Unknown68() = 0;
-	virtual void Unknown69() = 0;
-	virtual void Unknown70() = 0;
-	virtual void Unknown71() = 0;
+	virtual void Unknown64(int, int) {}
+	virtual void Unknown65(int, int) {}
+	virtual void Unknown66(float& a, float& b)
+	{
+		a = m_fUnknown40;
+		b = m_fUnknown44;
+	}
+	virtual void Unknown67(float a, float b)
+	{
+		m_fUnknown40 = a;
+		m_fUnknown44 = b;
+	}
+	virtual void Unknown68(float& a, float& b)
+	{
+		a = m_fUnknown48;
+		b = m_fUnknown4C;
+	}
+	virtual void Unknown69(float a, float b)
+	{
+		m_fUnknown48 = a;
+		m_fUnknown4C = b;
+	}
+	virtual void Unknown70(float& a, float& b, float& c)
+	{
+		a = m_afUnknown50[0];
+		b = m_afUnknown50[1];
+		c = m_afUnknown50[2];
+	}
+	virtual void Unknown71(float a, float b, float c)
+	{
+		m_afUnknown50[0] = a;
+		m_afUnknown50[1] = b;
+		m_afUnknown50[2] = c;
+		m_afUnknown50[3] = 1.0f;
+	}
 	virtual class TTerrainMaterial* CreateMaterial(const char* name) = 0;
 	virtual class TTerrainMaterial* CreateDecalMaterial(const char* name) = 0;
+	virtual class TTerrainMesh* CreateMesh(const char* name) = 0;
+	virtual unsigned int GetNumRendPackets() = 0;
+	// While it is on, everything is drawn onto the texture that the water reflects.
+	virtual void EnableRenderEnvMap(bool enable) = 0;
+
+protected:
+	class TVertexFactoryResourceInterface* m_pHighEndVertexFactory = nullptr;
+	class TVertexFactoryResourceInterface* m_pLowEndVertexFactory = nullptr;
+	class TVertexFactoryResourceInterface* m_pDetailVertexFactory = nullptr;
+	int m_iUnknown3C;
+	float m_fUnknown40 = 100000.0f;
+	float m_fUnknown44 = 1000000.0f;
+	float m_fUnknown48 = 100000.0f;
+	float m_fUnknown4C = 1000000.0f;
+	float m_afUnknown50[4] = {0.0f, 0.0f, 1.0f, 1.0f};
+	TTerrainInterface* m_pTerrain = nullptr;
 };
+
+JPOG_ASSERT_SIZE(TTerrainShader, 0x64);
 
 // The grass shader (TGrassShaderHAL in TTerrainShaderD3D.dll); slots as TGrassShaderHAL's.
 class TGrassShader : public TShader
@@ -240,7 +286,7 @@ public:
 	using TResource::Create;
 
 protected:
-	class TVertexFactoryResource* m_pVertexFactory = nullptr;
+	class TVertexFactoryResourceInterface* m_pVertexFactory = nullptr;
 	void* m_pUnknown34 = nullptr;
 	int m_iUnknown38 = 0;
 	class TIndexFactoryResource* m_pIndexFactory = nullptr;
@@ -251,6 +297,64 @@ protected:
 };
 
 JPOG_ASSERT_SIZE(TGrassShader, 0x58);
+
+// The water shader (TWaterShaderHAL in TTerrainShaderD3D.dll); slots as TWaterShaderHAL's. The names that aren't in the
+// original come from the same slots of the grass shader.
+class TWaterShader : public TShader
+{
+public:
+	virtual bool IsLightScattering() { return false; }
+	virtual void SetLightScattering(bool) {}
+	virtual bool Create(TTerrainInterface* terrain)
+	{
+		m_pTerrain = terrain;
+		return TResource::Create();
+	}
+	virtual void ResetWater(TTerrainInterface* terrain) { m_pTerrain = terrain; }
+	virtual class TWaterMaterial* CreateMaterial(const char* name) = 0;
+	virtual class TWaterMesh* CreateMesh(const char* name) = 0;
+	virtual bool Render() = 0;
+	virtual void SetSunTheta(float theta) = 0;
+	virtual void SetSunIntensity(float intensity) = 0;
+	virtual void SetBetaRayMult(float mult) = 0;
+	virtual void SetBetaMieMult(float mult) = 0;
+	virtual void SetInscatteringMult(float mult) = 0;
+	virtual void SetHG(float hg) = 0;
+	virtual void SetReflectance(float reflectance) = 0;
+	virtual float GetSunTheta() = 0;
+	virtual float GetSunIntensity() = 0;
+	virtual float GetBetaRayMult() = 0;
+	virtual float GetBetaMieMult() = 0;
+	virtual float GetInscatteringMult() = 0;
+	virtual float GetHG() = 0;
+	virtual float GetReflectance() = 0;
+	virtual void SetAmbient(TVector3& ambient) = 0;
+	virtual void SetSun(TVector3& sun) = 0;
+	virtual void SetAlphaNear(float) {}
+	virtual void SetAlphaFar(float) {}
+	virtual float GetAlphaNear() { return 0.0f; }
+	virtual float GetAlphaFar() { return 0.0f; }
+	virtual bool IsCapableWater(TTerrainShader*) { return true; }
+	virtual bool IsWater() { return true; }
+	virtual void EnableWater(bool) {}
+	virtual void SetLightColours(TVector3& ambient, TVector3& sun) = 0;
+
+	TTerrainInterface* GetTerrain() const { return m_pTerrain; }
+	using TResource::Create;
+	using TShader::Render;
+
+protected:
+	class TVertexFactoryResourceInterface* m_pVertexFactory = nullptr;
+	TResource* m_pUnknown34 = nullptr;
+	int m_iUnknown38 = 0;
+	class TIndexFactoryResource* m_pIndexFactory = nullptr;
+	TTerrainInterface* m_pTerrain = nullptr;
+	TVector3 m_oWind = TVector3(1.0f, 0.0f, 0.0f);
+	float m_fUnknown50 = 0.35f;
+	float m_fUnknown54 = 0.0f;
+};
+
+JPOG_ASSERT_SIZE(TWaterShader, 0x58);
 
 // The system shader (TSysShaderHAL in TSysShaderD3D.dll); slots as TSysShaderHAL's.
 class TSysShader : public TShader

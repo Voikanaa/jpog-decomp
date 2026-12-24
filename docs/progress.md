@@ -25,9 +25,9 @@ an x86 build); do not edit it by hand.
 | TSkinShaderD3D | 81 | 0 | 81 | 100.0% |
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
-| TTerrainShaderD3D | 288 | 0 | 85 | 29.5% |
+| TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **3761** | **18.4%** |
+| **Total** | **20452** | **38** | **3964** | **19.4%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,14 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: the rest of `TTerrainShaderD3D.dll` (#93): terrain, sky and water, so all shader DLLs are done. 160 random
+  runs give the same GPU programs, textures, vertices and device calls as the original, on five kinds of graphics
+  cards from one texture to volume textures with mipmaps, with a lost device and failing GPU programs. The game starts
+  with it, but the main menu shows no terrain. Differences on purpose: the shader releases the sky's buffers and the
+  mask textures, a missing texture file no longer crashes, and the colour of the reflection has a start value. The low-end
+  terrain keeps the original's swapped weights in its second layer, because they decide how it looks.
+- 2026-12-24: files that are only read are now shared: with the original's exclusive access a texture is missing if a
+  virus scanner reads the file at that moment. `TMemFile` closes the file it was loaded from.
 - 2026-12-24: the grass of `TTerrainShaderD3D.dll` (#93), the first part of that DLL. 200 random runs give the same
   shaders, vertices and device calls as the original, on high-end and low-end terrain, with wind, light scattering
   and a lost device. The DLL isn't built yet, so the game still uses the original's. A missing texture file and a mesh

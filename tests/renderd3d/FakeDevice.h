@@ -7,11 +7,14 @@
 #include "toshi/render/ImageFile.h"
 #include "toshi/renderd3d/Direct3D8.h"
 
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <d3d9caps.h>
+#include <set>
 #include <string>
 #include <type_traits>
+#include <utility>
 #include <vector>
 
 namespace jpog::test
@@ -26,6 +29,15 @@ inline std::string BytesText(const void* data, std::size_t size)
 		text += "0123456789ABCDEF"[static_cast<const unsigned char*>(data)[i] & 15];
 	}
 	return text;
+}
+
+// Instead of contents that are too long for the log.
+inline std::string Checksum(const BYTE* data, std::size_t size)
+{
+	std::uint32_t checksum = 2166136261;
+	for (std::size_t i = 0; i < size; ++i)
+		checksum = (checksum ^ data[i]) * 16777619;
+	return std::to_string(checksum);
 }
 
 inline std::string Text(const std::string& value)
@@ -94,13 +106,14 @@ private:
 class FakeSurface : public FakeResource<IDirect3DSurface8>
 {
 public:
-	FakeSurface(D3DFORMAT format, UINT width, UINT height, std::size_t padding)
-	    : m_oDesc{format, D3DRTYPE_SURFACE, 0, D3DPOOL_MANAGED, 0, 0, width, height},
+	FakeSurface(std::string name, D3DFORMAT format, UINT width, UINT height, std::size_t padding)
+	    : m_sName(std::move(name)), m_oDesc{format, D3DRTYPE_SURFACE, 0, D3DPOOL_MANAGED, 0, 0, width, height},
 	      m_uiRowSize(GetRowSize(GetFormat(), width)), m_uiPitch(m_uiRowSize + padding),
 	      m_aData(m_uiPitch * GetNumRows(GetFormat(), height))
 	{
 	}
 
+	const std::string& GetName() const { return m_sName; }
 	PixelFormat GetFormat() const { return static_cast<PixelFormat>(m_oDesc.Format); }
 	// Without the padding.
 	std::vector<BYTE> GetPixels() const
@@ -128,6 +141,7 @@ public:
 	HRESULT STDMETHODCALLTYPE UnlockRect() override { return S_OK; }
 
 private:
+	std::string m_sName;
 	D3DSURFACE_DESC8 m_oDesc;
 	std::size_t m_uiRowSize;
 	std::size_t m_uiPitch;
@@ -137,13 +151,14 @@ private:
 class FakeD3DTexture : public FakeResource<IDirect3DTexture8>
 {
 public:
-	FakeD3DTexture(D3DFORMAT format, UINT width, UINT height, UINT levels, std::size_t padding)
+	FakeD3DTexture(std::string name, D3DFORMAT format, UINT width, UINT height, UINT levels, std::size_t padding)
+	    : m_sName(std::move(name))
 	{
 		if (levels == 0)
 			levels = 32; // all
 		for (UINT i = 0; i < levels; ++i)
 		{
-			m_apLevels.push_back(new FakeSurface(format, width, height, padding));
+			m_apLevels.push_back(new FakeSurface(m_sName + "-" + std::to_string(i), format, width, height, padding));
 			if (width == 1 && height == 1)
 				break;
 			width = width > 1 ? width / 2 : 1;
@@ -156,6 +171,7 @@ public:
 			level->Release();
 	}
 
+	const std::string& GetName() const { return m_sName; }
 	const std::vector<FakeSurface*>& GetLevels() const { return m_apLevels; }
 
 	DWORD STDMETHODCALLTYPE SetPriority(DWORD) override { return 0; }
@@ -171,6 +187,8 @@ public:
 	}
 	HRESULT STDMETHODCALLTYPE GetSurfaceLevel(UINT level, IDirect3DSurface8** surface) override
 	{
+		if (level >= m_apLevels.size())
+			return Unexpected("GetSurfaceLevel");
 		*surface = m_apLevels[level];
 		m_apLevels[level]->AddRef();
 		return S_OK;
@@ -183,8 +201,118 @@ public:
 	HRESULT STDMETHODCALLTYPE AddDirtyRect(const RECT*) override { return S_OK; }
 
 private:
+	std::string m_sName;
 	std::vector<FakeSurface*> m_apLevels;
 };
+
+// One mipmap of a texture with depth, logged with its contents when it is unlocked.
+class FakeVolume : public FakeResource<IDirect3DVolume8>
+{
+public:
+	FakeVolume(std::string name, D3DFORMAT format, UINT width, UINT height, UINT depth, std::size_t padding)
+	    : m_sName(std::move(name)), m_oDesc{format, D3DRTYPE_VOLUME, 0, D3DPOOL_MANAGED, 0, width, height, depth},
+	      m_uiPitch(GetRowSize(static_cast<PixelFormat>(format), width) + padding),
+	      m_aData(m_uiPitch * GetNumRows(static_cast<PixelFormat>(format), height) * depth)
+	{
+	}
+
+	HRESULT STDMETHODCALLTYPE GetContainer(REFIID, void**) override { return Unexpected("GetContainer"); }
+	HRESULT STDMETHODCALLTYPE GetDesc(D3DVOLUME_DESC8* desc) override
+	{
+		*desc = m_oDesc;
+		return S_OK;
+	}
+	HRESULT STDMETHODCALLTYPE LockBox(D3DLOCKED_BOX* locked, const D3DBOX* box, DWORD flags) override
+	{
+		if (box != nullptr)
+			return Unexpected("LockBox of a part");
+		locked->RowPitch = static_cast<INT>(m_uiPitch);
+		locked->SlicePitch = static_cast<INT>(m_aData.size() / m_oDesc.Depth);
+		locked->pBits = m_aData.data();
+		return Log("LockBox", m_sName, flags);
+	}
+	HRESULT STDMETHODCALLTYPE UnlockBox() override
+	{
+		return Log("UnlockBox", m_sName, Checksum(m_aData.data(), m_aData.size()));
+	}
+
+private:
+	std::string m_sName;
+	D3DVOLUME_DESC8 m_oDesc;
+	std::size_t m_uiPitch;
+	std::vector<BYTE> m_aData;
+};
+
+class FakeVolumeTexture : public FakeResource<IDirect3DVolumeTexture8>
+{
+public:
+	FakeVolumeTexture(std::string name, D3DFORMAT format, UINT width, UINT height, UINT depth, UINT levels,
+	                  std::size_t padding)
+	    : m_sName(std::move(name))
+	{
+		if (levels == 0)
+			levels = 32; // all
+		for (UINT i = 0; i < levels; ++i)
+		{
+			m_apLevels.push_back(
+			    new FakeVolume(m_sName + "-" + std::to_string(i), format, width, height, depth, padding));
+			if (width == 1 && height == 1 && depth == 1)
+				break;
+			width = width > 1 ? width / 2 : 1;
+			height = height > 1 ? height / 2 : 1;
+			depth = depth > 1 ? depth / 2 : 1;
+		}
+	}
+	~FakeVolumeTexture() override
+	{
+		for (FakeVolume* level : m_apLevels)
+			level->Release();
+	}
+
+	const std::string& GetName() const { return m_sName; }
+
+	DWORD STDMETHODCALLTYPE SetPriority(DWORD) override { return 0; }
+	DWORD STDMETHODCALLTYPE GetPriority() override { return 0; }
+	void STDMETHODCALLTYPE PreLoad() override {}
+	DWORD STDMETHODCALLTYPE GetType() override { return D3DRTYPE_VOLUMETEXTURE; }
+	DWORD STDMETHODCALLTYPE SetLOD(DWORD) override { return 0; }
+	DWORD STDMETHODCALLTYPE GetLOD() override { return 0; }
+	DWORD STDMETHODCALLTYPE GetLevelCount() override { return static_cast<DWORD>(m_apLevels.size()); }
+	HRESULT STDMETHODCALLTYPE GetLevelDesc(UINT level, D3DVOLUME_DESC8* desc) override
+	{
+		return m_apLevels[level]->GetDesc(desc);
+	}
+	HRESULT STDMETHODCALLTYPE GetVolumeLevel(UINT level, IDirect3DVolume8** volume) override
+	{
+		if (level >= m_apLevels.size())
+			return Unexpected("GetVolumeLevel");
+		*volume = m_apLevels[level];
+		m_apLevels[level]->AddRef();
+		return S_OK;
+	}
+	HRESULT STDMETHODCALLTYPE LockBox(UINT level, D3DLOCKED_BOX* locked, const D3DBOX* box, DWORD flags) override
+	{
+		return m_apLevels[level]->LockBox(locked, box, flags);
+	}
+	HRESULT STDMETHODCALLTYPE UnlockBox(UINT level) override { return m_apLevels[level]->UnlockBox(); }
+	HRESULT STDMETHODCALLTYPE AddDirtyBox(const D3DBOX*) override { return S_OK; }
+
+private:
+	std::string m_sName;
+	std::vector<FakeVolume*> m_apLevels;
+};
+
+inline std::string NameOf(const IDirect3DSurface8* surface)
+{
+	return surface == nullptr ? "none" : static_cast<const FakeSurface*>(surface)->GetName();
+}
+inline std::string NameOf(const IDirect3DBaseTexture8* texture)
+{
+	if (const auto* flat = dynamic_cast<const FakeD3DTexture*>(texture))
+		return flat->GetName();
+	const auto* volume = dynamic_cast<const FakeVolumeTexture*>(texture);
+	return volume == nullptr ? "none" : volume->GetName();
+}
 
 // How many of the next locks fail, of the buffers that are written every frame and aren't new.
 inline int s_iFailingLocks = 0;
@@ -217,7 +345,7 @@ public:
 	{
 		return Log("Unlock", m_uiNumber, BytesText(m_aData.data(), m_aData.size()));
 	}
-	HRESULT STDMETHODCALLTYPE GetDesc(void*) override { return Unexpected("GetDesc"); }
+	HRESULT STDMETHODCALLTYPE GetDesc(void*) override { return S_OK; } // the shaders ask but don't look at it
 
 protected:
 	void OnLastRelease() override { Log("Release", m_uiNumber); }
@@ -322,12 +450,29 @@ public:
 	HRESULT m_eCreateVertexShader = S_OK;
 	HRESULT m_eCreatePixelShader = S_OK;
 	HRESULT m_eCreateVertexBuffer = S_OK;
+	HRESULT m_eCreateTexture = S_OK;
+	HRESULT m_eCreateDepthSurface = S_OK;
+	DWORD m_uiUnsupportedUsage = 0;
+	std::set<int> m_aUnsupportedFormats;
+	DWORD m_uiTextureCaps = D3DPTEXTURECAPS_MIPMAP;
+	DWORD m_uiTextureFilterCaps = 0;
+	DWORD m_uiTextureAddressCaps = 0;
+	DWORD m_uiMaxTextureWidth = 4096;
+	DWORD m_uiMaxTextureHeight = 4096;
+	DWORD m_uiMaxVolumeExtent = 0;
 
 	HRESULT STDMETHODCALLTYPE CreateTexture(UINT width, UINT height, UINT levels, DWORD usage, D3DFORMAT format,
 	                                        D3DPOOL pool, IDirect3DTexture8** texture) override
 	{
-		*texture = new FakeD3DTexture(format, width, height, levels, m_uiTexturePadding);
-		return Log("CreateTexture", width, height, (*texture)->GetLevelCount(), usage, int{format}, int{pool});
+		if (FAILED(m_eCreateTexture) || (usage & m_uiUnsupportedUsage) != 0 || m_aUnsupportedFormats.count(format) != 0)
+		{
+			Log("CreateTexture failed", width, height, usage, int{format});
+			return E_FAIL;
+		}
+		*texture = new FakeD3DTexture("t" + std::to_string(++m_uiLastTexture), format, width, height, levels,
+		                              m_uiTexturePadding);
+		return Log("CreateTexture", m_uiLastTexture, width, height, (*texture)->GetLevelCount(), usage, int{format},
+		           int{pool});
 	}
 	HRESULT STDMETHODCALLTYPE GetDirect3D(IDirect3D8** direct3D) override
 	{
@@ -346,8 +491,13 @@ public:
 		caps->MaxSimultaneousTextures = m_uiMaxSimultaneousTextures;
 		caps->VertexShaderVersion = m_uiVertexShaderVersion;
 		caps->PixelShaderVersion = m_uiPixelShaderVersion;
-		caps->TextureCaps = D3DPTEXTURECAPS_MIPMAP;
-		caps->MaxTextureWidth = caps->MaxTextureHeight = 4096;
+		caps->TextureCaps = m_uiTextureCaps;
+		caps->TextureFilterCaps = m_uiTextureFilterCaps;
+		caps->VolumeTextureFilterCaps = m_uiTextureFilterCaps;
+		caps->TextureAddressCaps = m_uiTextureAddressCaps;
+		caps->MaxTextureWidth = m_uiMaxTextureWidth;
+		caps->MaxTextureHeight = m_uiMaxTextureHeight;
+		caps->MaxVolumeExtent = m_uiMaxVolumeExtent;
 		return S_OK;
 	}
 	HRESULT STDMETHODCALLTYPE GetDisplayMode(D3DDISPLAYMODE* mode) override
@@ -378,12 +528,9 @@ public:
 	{
 		return Log("LightEnable", index, enable);
 	}
-	HRESULT STDMETHODCALLTYPE SetTexture(DWORD stage, IDirect3DTexture8* texture) override
+	HRESULT STDMETHODCALLTYPE SetTexture(DWORD stage, IDirect3DBaseTexture8* texture) override
 	{
-		D3DSURFACE_DESC8 desc = {};
-		if (texture != nullptr)
-			texture->GetLevelDesc(0, &desc);
-		return Log("SetTexture", stage, desc.Width, desc.Height);
+		return Log("SetTexture", stage, NameOf(texture));
 	}
 	HRESULT STDMETHODCALLTYPE DrawPrimitive(D3DPRIMITIVETYPE type, UINT startVertex, UINT primitiveCount) override
 	{
@@ -471,9 +618,13 @@ public:
 	HRESULT STDMETHODCALLTYPE GetRasterStatus(void*) override { return Unexpected("GetRasterStatus"); }
 	void STDMETHODCALLTYPE SetGammaRamp(DWORD, const D3DGAMMARAMP*) override { Unexpected("SetGammaRamp"); }
 	void STDMETHODCALLTYPE GetGammaRamp(D3DGAMMARAMP*) override { Unexpected("GetGammaRamp"); }
-	HRESULT STDMETHODCALLTYPE CreateVolumeTexture(UINT, UINT, UINT, UINT, DWORD, D3DFORMAT, D3DPOOL, void**) override
+	HRESULT STDMETHODCALLTYPE CreateVolumeTexture(UINT width, UINT height, UINT depth, UINT levels, DWORD usage,
+	                                              D3DFORMAT format, D3DPOOL pool,
+	                                              IDirect3DVolumeTexture8** texture) override
 	{
-		return Unexpected("CreateVolumeTexture");
+		*texture = new FakeVolumeTexture("t" + std::to_string(++m_uiLastTexture), format, width, height, depth, levels,
+		                                 m_uiTexturePadding);
+		return Log("CreateVolumeTexture", m_uiLastTexture, width, height, depth, levels, usage, int{format}, int{pool});
 	}
 	HRESULT STDMETHODCALLTYPE CreateCubeTexture(UINT, UINT, DWORD, D3DFORMAT, D3DPOOL, void**) override
 	{
@@ -500,9 +651,16 @@ public:
 	{
 		return Unexpected("CreateRenderTarget");
 	}
-	HRESULT STDMETHODCALLTYPE CreateDepthStencilSurface(UINT, UINT, D3DFORMAT, UINT, IDirect3DSurface8**) override
+	HRESULT STDMETHODCALLTYPE CreateDepthStencilSurface(UINT width, UINT height, D3DFORMAT format, UINT samples,
+	                                                    IDirect3DSurface8** surface) override
 	{
-		return Unexpected("CreateDepthStencilSurface");
+		if (FAILED(m_eCreateDepthSurface))
+		{
+			Log("CreateDepthStencilSurface failed");
+			return m_eCreateDepthSurface;
+		}
+		*surface = new FakeSurface("depth" + std::to_string(++m_uiLastTexture), format, width, height, 0);
+		return Log("CreateDepthStencilSurface", m_uiLastTexture, width, height, int{format}, samples);
 	}
 	HRESULT STDMETHODCALLTYPE CreateImageSurface(UINT, UINT, D3DFORMAT, IDirect3DSurface8**) override
 	{
@@ -515,23 +673,33 @@ public:
 	}
 	HRESULT STDMETHODCALLTYPE UpdateTexture(void*, void*) override { return Unexpected("UpdateTexture"); }
 	HRESULT STDMETHODCALLTYPE GetFrontBuffer(IDirect3DSurface8*) override { return Unexpected("GetFrontBuffer"); }
-	HRESULT STDMETHODCALLTYPE SetRenderTarget(IDirect3DSurface8*, IDirect3DSurface8*) override
+	HRESULT STDMETHODCALLTYPE SetRenderTarget(IDirect3DSurface8* target, IDirect3DSurface8* depth) override
 	{
-		return Unexpected("SetRenderTarget");
+		return Log("SetRenderTarget", NameOf(target), NameOf(depth));
 	}
-	HRESULT STDMETHODCALLTYPE GetRenderTarget(IDirect3DSurface8**) override { return Unexpected("GetRenderTarget"); }
-	HRESULT STDMETHODCALLTYPE GetDepthStencilSurface(IDirect3DSurface8**) override
+	HRESULT STDMETHODCALLTYPE GetRenderTarget(IDirect3DSurface8** target) override
 	{
-		return Unexpected("GetDepthStencilSurface");
+		*target = &m_oScreen;
+		m_oScreen.AddRef();
+		return Log("GetRenderTarget");
 	}
-	HRESULT STDMETHODCALLTYPE BeginScene() override { return Unexpected("BeginScene"); }
-	HRESULT STDMETHODCALLTYPE EndScene() override { return Unexpected("EndScene"); }
+	HRESULT STDMETHODCALLTYPE GetDepthStencilSurface(IDirect3DSurface8** depth) override
+	{
+		*depth = &m_oScreenDepth;
+		m_oScreenDepth.AddRef();
+		return Log("GetDepthStencilSurface");
+	}
+	HRESULT STDMETHODCALLTYPE BeginScene() override { return Log("BeginScene"); }
+	HRESULT STDMETHODCALLTYPE EndScene() override { return Log("EndScene"); }
 	HRESULT STDMETHODCALLTYPE GetTransform(DWORD, D3DMATRIX*) override { return Unexpected("GetTransform"); }
 	HRESULT STDMETHODCALLTYPE MultiplyTransform(DWORD, const D3DMATRIX*) override
 	{
 		return Unexpected("MultiplyTransform");
 	}
-	HRESULT STDMETHODCALLTYPE SetViewport(const D3DVIEWPORT9*) override { return Unexpected("SetViewport"); }
+	HRESULT STDMETHODCALLTYPE SetViewport(const D3DVIEWPORT9* viewport) override
+	{
+		return Log("SetViewport", BytesText(viewport, sizeof(*viewport)));
+	}
 	HRESULT STDMETHODCALLTYPE GetViewport(D3DVIEWPORT9*) override { return Unexpected("GetViewport"); }
 	HRESULT STDMETHODCALLTYPE SetMaterial(const D3DMATERIAL9* material) override
 	{
@@ -559,10 +727,11 @@ public:
 	HRESULT STDMETHODCALLTYPE CreateStateBlock(DWORD, DWORD*) override { return Unexpected("CreateStateBlock"); }
 	HRESULT STDMETHODCALLTYPE SetClipStatus(const void*) override { return Unexpected("SetClipStatus"); }
 	HRESULT STDMETHODCALLTYPE GetClipStatus(void*) override { return Unexpected("GetClipStatus"); }
-	HRESULT STDMETHODCALLTYPE GetTexture(DWORD, IDirect3DTexture8**) override { return Unexpected("GetTexture"); }
-	HRESULT STDMETHODCALLTYPE GetTextureStageState(DWORD, DWORD, DWORD*) override
+	HRESULT STDMETHODCALLTYPE GetTexture(DWORD, IDirect3DBaseTexture8**) override { return Unexpected("GetTexture"); }
+	HRESULT STDMETHODCALLTYPE GetTextureStageState(DWORD stage, DWORD state, DWORD* value) override
 	{
-		return Unexpected("GetTextureStageState");
+		*value = stage * 100 + state; // tells which one is put back
+		return Log("GetTextureStageState", stage, state);
 	}
 	HRESULT STDMETHODCALLTYPE ValidateDevice(DWORD*) override { return Unexpected("ValidateDevice"); }
 	HRESULT STDMETHODCALLTYPE GetInfo(DWORD, void*, DWORD) override { return Unexpected("GetInfo"); }
@@ -627,6 +796,9 @@ public:
 private:
 	DWORD m_uiLastHandle = 0;
 	unsigned int m_uiLastBuffer = 0;
+	unsigned int m_uiLastTexture = 0;
+	FakeSurface m_oScreen{"screen", D3DFMT_X8R8G8B8, 640, 480, 0};
+	FakeSurface m_oScreenDepth{"screendepth", D3DFMT_X8R8G8B8, 640, 480, 0};
 };
 
 } // namespace jpog::test

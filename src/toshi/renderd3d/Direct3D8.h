@@ -11,11 +11,13 @@
 #include <unknwn.h>
 
 struct IDirect3D8;
+struct IDirect3DBaseTexture8;
 struct IDirect3DDevice8;
 struct IDirect3DIndexBuffer8;
 struct IDirect3DSurface8;
 struct IDirect3DTexture8;
 struct IDirect3DVertexBuffer8;
+struct IDirect3DVolumeTexture8;
 
 // Structures that differ from those of Direct3D 9.
 
@@ -105,6 +107,18 @@ struct D3DSURFACE_DESC8
 	DWORD Height;
 };
 
+struct D3DVOLUME_DESC8
+{
+	D3DFORMAT Format;
+	D3DRESOURCETYPE Type;
+	DWORD Usage;
+	D3DPOOL Pool;
+	DWORD Size;
+	DWORD Width;
+	DWORD Height;
+	DWORD Depth;
+};
+
 struct D3DPRESENT_PARAMETERS8
 {
 	DWORD BackBufferWidth;
@@ -130,6 +144,10 @@ constexpr DWORD D3D8DEVCAPS_HWTRANSFORMANDLIGHT = 0x00010000;
 constexpr DWORD D3D8DEVCAPS_PUREDEVICE = 0x00100000;
 constexpr DWORD D3D8DEVCAPS_NPATCHES = 0x01000000;
 constexpr DWORD D3D8PRASTERCAPS_MIPMAPLODBIAS = 0x2000;
+constexpr DWORD D3D8PTEXTURECAPS_VOLUMEMAP = 0x2000;
+constexpr DWORD D3D8PTFILTERCAPS_MIPFLINEAR = 0x20000;
+constexpr DWORD D3D8PTADDRESSCAPS_MIRROR = 0x2;
+constexpr DWORD D3D8PTADDRESSCAPS_CLAMP = 0x4;
 constexpr DWORD D3D8TEXOPCAPS_MODULATE = 0x8;
 constexpr DWORD D3D8ENUM_NO_WHQL_LEVEL = 2; // looking the driver's certificate up takes seconds
 constexpr DWORD D3D8CREATE_SOFTWARE_VERTEXPROCESSING = 0x20;
@@ -143,6 +161,7 @@ constexpr DWORD D3D8TSS_MAGFILTER = 16;
 constexpr DWORD D3D8TSS_MINFILTER = 17;
 constexpr DWORD D3D8TSS_MIPFILTER = 18;
 constexpr DWORD D3D8TSS_MIPMAPLODBIAS = 19;
+constexpr DWORD D3D8TSS_ADDRESSW = 25;
 
 constexpr DWORD D3D8TS_WORLD = 256;
 constexpr DWORD D3D8RS_ZBIAS = 47; // 0 to 16, higher ones are drawn in front
@@ -193,11 +212,36 @@ struct IDirect3DSurface8 : IUnknown
 	virtual HRESULT STDMETHODCALLTYPE UnlockRect() = 0;
 };
 
-struct IDirect3DTexture8 : IDirect3DResource8
+struct IDirect3DVolume8 : IUnknown
+{
+	virtual HRESULT STDMETHODCALLTYPE GetDevice(IDirect3DDevice8** device) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetPrivateData(REFGUID, const void*, DWORD, DWORD) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetPrivateData(REFGUID, void*, DWORD*) = 0;
+	virtual HRESULT STDMETHODCALLTYPE FreePrivateData(REFGUID) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetContainer(REFIID, void**) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetDesc(D3DVOLUME_DESC8* desc) = 0;
+	virtual HRESULT STDMETHODCALLTYPE LockBox(D3DLOCKED_BOX* locked, const D3DBOX* box, DWORD flags) = 0;
+	virtual HRESULT STDMETHODCALLTYPE UnlockBox() = 0;
+};
+
+struct IDirect3DBaseTexture8 : IDirect3DResource8
 {
 	virtual DWORD STDMETHODCALLTYPE SetLOD(DWORD) = 0;
 	virtual DWORD STDMETHODCALLTYPE GetLOD() = 0;
 	virtual DWORD STDMETHODCALLTYPE GetLevelCount() = 0;
+};
+
+struct IDirect3DVolumeTexture8 : IDirect3DBaseTexture8
+{
+	virtual HRESULT STDMETHODCALLTYPE GetLevelDesc(UINT level, D3DVOLUME_DESC8* desc) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetVolumeLevel(UINT level, IDirect3DVolume8** volume) = 0;
+	virtual HRESULT STDMETHODCALLTYPE LockBox(UINT level, D3DLOCKED_BOX* locked, const D3DBOX* box, DWORD flags) = 0;
+	virtual HRESULT STDMETHODCALLTYPE UnlockBox(UINT level) = 0;
+	virtual HRESULT STDMETHODCALLTYPE AddDirtyBox(const D3DBOX*) = 0;
+};
+
+struct IDirect3DTexture8 : IDirect3DBaseTexture8
+{
 	virtual HRESULT STDMETHODCALLTYPE GetLevelDesc(UINT level, D3DSURFACE_DESC8* desc) = 0;
 	virtual HRESULT STDMETHODCALLTYPE GetSurfaceLevel(UINT level, IDirect3DSurface8** surface) = 0;
 	virtual HRESULT STDMETHODCALLTYPE LockRect(UINT level, D3DLOCKED_RECT* locked, const RECT* rect, DWORD flags) = 0;
@@ -241,15 +285,17 @@ struct IDirect3DDevice8 : IUnknown
 	virtual void STDMETHODCALLTYPE GetGammaRamp(D3DGAMMARAMP* ramp) = 0;
 	virtual HRESULT STDMETHODCALLTYPE CreateTexture(UINT width, UINT height, UINT levels, DWORD usage, D3DFORMAT format,
 	                                                D3DPOOL pool, IDirect3DTexture8** texture) = 0;
-	virtual HRESULT STDMETHODCALLTYPE CreateVolumeTexture(UINT, UINT, UINT, UINT, DWORD, D3DFORMAT, D3DPOOL,
-	                                                      void**) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CreateVolumeTexture(UINT width, UINT height, UINT depth, UINT levels, DWORD usage,
+	                                                      D3DFORMAT format, D3DPOOL pool,
+	                                                      IDirect3DVolumeTexture8** texture) = 0;
 	virtual HRESULT STDMETHODCALLTYPE CreateCubeTexture(UINT, UINT, DWORD, D3DFORMAT, D3DPOOL, void**) = 0;
 	virtual HRESULT STDMETHODCALLTYPE CreateVertexBuffer(UINT size, DWORD usage, DWORD fvf, D3DPOOL pool,
 	                                                     IDirect3DVertexBuffer8** buffer) = 0;
 	virtual HRESULT STDMETHODCALLTYPE CreateIndexBuffer(UINT size, DWORD usage, D3DFORMAT format, D3DPOOL pool,
 	                                                    IDirect3DIndexBuffer8** buffer) = 0;
 	virtual HRESULT STDMETHODCALLTYPE CreateRenderTarget(UINT, UINT, D3DFORMAT, UINT, BOOL, IDirect3DSurface8**) = 0;
-	virtual HRESULT STDMETHODCALLTYPE CreateDepthStencilSurface(UINT, UINT, D3DFORMAT, UINT, IDirect3DSurface8**) = 0;
+	virtual HRESULT STDMETHODCALLTYPE CreateDepthStencilSurface(UINT width, UINT height, D3DFORMAT format, UINT samples,
+	                                                            IDirect3DSurface8** surface) = 0;
 	virtual HRESULT STDMETHODCALLTYPE CreateImageSurface(UINT width, UINT height, D3DFORMAT format,
 	                                                     IDirect3DSurface8** surface) = 0;
 	virtual HRESULT STDMETHODCALLTYPE CopyRects(IDirect3DSurface8* source, const RECT* rects, UINT count,
@@ -286,8 +332,8 @@ struct IDirect3DDevice8 : IUnknown
 	virtual HRESULT STDMETHODCALLTYPE CreateStateBlock(DWORD, DWORD*) = 0;
 	virtual HRESULT STDMETHODCALLTYPE SetClipStatus(const void*) = 0;
 	virtual HRESULT STDMETHODCALLTYPE GetClipStatus(void*) = 0;
-	virtual HRESULT STDMETHODCALLTYPE GetTexture(DWORD, IDirect3DTexture8**) = 0;
-	virtual HRESULT STDMETHODCALLTYPE SetTexture(DWORD stage, IDirect3DTexture8* texture) = 0;
+	virtual HRESULT STDMETHODCALLTYPE GetTexture(DWORD, IDirect3DBaseTexture8**) = 0;
+	virtual HRESULT STDMETHODCALLTYPE SetTexture(DWORD stage, IDirect3DBaseTexture8* texture) = 0;
 	virtual HRESULT STDMETHODCALLTYPE GetTextureStageState(DWORD, DWORD, DWORD*) = 0;
 	virtual HRESULT STDMETHODCALLTYPE SetTextureStageState(DWORD stage, DWORD state, DWORD value) = 0;
 	virtual HRESULT STDMETHODCALLTYPE ValidateDevice(DWORD*) = 0;
