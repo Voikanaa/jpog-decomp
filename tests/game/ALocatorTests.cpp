@@ -28,17 +28,16 @@ void CheckNear(const TVector3& value, float x, float y, float z)
 
 } // namespace
 
-TEST_CASE("ALocator: without a model")
+TEST_CASE("ALocator: bones of a model")
 {
 	AInstanceObj instance;
 	instance.m_pInstance = nullptr;
-	AInstanceNode node;
+	AInstanceNode node{};
 	node.m_pInstanceObj = &instance;
 	AModelInstanceData model;
 	model.m_pInstanceNode = &node;
 	CHECK(ALocator().GetID() == -1);
 
-	// SetLocator needs the model's bones, so give the locator a model that then goes away.
 	const jpog::test::TemporaryFolder folder("jpog_locator_tests");
 	folder.Write("model.tmd", jpog::test::MakeModel(jpog::test::MakeSkeleton()));
 	folder.Write("test.tkl", jpog::test::MakeLibrary());

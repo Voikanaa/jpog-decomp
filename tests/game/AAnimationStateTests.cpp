@@ -137,7 +137,9 @@ TEST_CASE("AAnimBreakpoint: things that happen during an animation")
 	const auto add = [&](unsigned char type, float time)
 	{
 		AAnimBreakpoint breakpoint;
-		breakpoint.SetBPData(type, time, data, AAnimFnPtrWrapper{&AVisibleUnit::Step});
+		AAnimFnPtrWrapper callback;
+		callback.m_pMethod = &AVisibleUnit::Step;
+		breakpoint.SetBPData(type, time, data, callback);
 		CHECK_FALSE(state.AddAnimBreakpoint("st", &breakpoint));
 		CHECK(state.AddAnimBreakpoint("LP", &breakpoint));
 	};

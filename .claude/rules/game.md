@@ -12,7 +12,7 @@ paths:
 - `src/game/` (**jpog.exe**): WinMain, `AApplication` with the original task tree,
   `ARootTask`/`ARenderer` skeletons, `AMaterialLibraryFiles` (which `.tml` to load),
   `AGUISystem` (screen and scenes; no pop-up menus yet, #53), `AOptions`/`AOptionLogic`
-  (`Options.ini`, display mode), `AConstants` (`Constant.ini`), `ALocale`, `CrashHandler`.
+  (`Options.ini`, display mode), `CrashHandler`.
 - **`jpog_game`** (`game_sources` in `src/game/CMakeLists.txt`): the portable part of SimJP.exe's code (#51), a static library
   that the tests link and `tools/coverage.py` counts; jpog.exe compiles the same files. Every function in it must do all
   that the original does; skeletons stay in jpog.exe only. So far collision: `APrim*` (shapes and their tests against each
@@ -21,7 +21,8 @@ paths:
   missions), `AParam(s)` (arguments of the units' scripts), `ASteer*` (movement), `AUnitProxy`, `APerception` and the
   drives (`ADrive*`: what a dinosaur or a visitor wants most, #116), `ANeuralNet` (what units learn with), `ATreeDistribution` (where trees grow), `AOptions`,
   `AUnitFactory` (the types of units, from `Data/Units`), `AGeomTemplate` (their collision shapes),
-  `AUnitComponent` (a part of a unit), `ACommonBuildingData`, `AVisData`, `AKinematicsObstruction*`. Expected values are worked
+  `AUnitComponent` (a part of a unit), `ACommonBuildingData`, `AVisData`, `AKinematicsObstruction*`, `AConstants` (`Constant.ini`), `ALocale`, animations by name (`AAnimationState`), `ALocator` (places on a model), `AModelRepos`,
+  `AVisitorAllTypes`. Expected values are worked
   out by hand from the disassembly, as SimJP.exe can't run in tests; `Data/Missions/Islands/*.sav` are text saves written
   by the original: their `[Class]` block has the version of every class, and
   their objects show what the original calculated (`ADriveTests.cpp` compares 451 dinosaurs). Helpers that the original doesn't have go in

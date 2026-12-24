@@ -17,6 +17,8 @@ struct AAnimFnPtrWrapper
 {
 	using Method = void (AVisibleUnit::*)(const AAnimBreakpoint* breakpoint); // our names
 
+	AAnimFnPtrWrapper() = default; // leaves the pointer unset
+	AAnimFnPtrWrapper(const AAnimFnPtrWrapper& other) = default;
 	AAnimFnPtrWrapper& operator=(const AAnimFnPtrWrapper& other);
 
 	Method m_pMethod;

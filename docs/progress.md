@@ -39,6 +39,10 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: animations and models (#116): the names and states of animations and what happens during them
+  (`AAnimationState`, `AAnimatableObjectType`, `ANamedAnimation`, `AAnimBreakpoint`), places on a model to attach things to
+  (`ALocator`), which units share a model's instance (`AModelRepos`), texts with money, distances, times and tags
+  (`ALocale`), and the visitors' types, names and umbrellas (`AVisitorAllTypes`). 41.2% of all functions.
 - 2026-12-24: the types of units (#116): `AUnitFactory` reads all 162 of the game's (`Data/Units`), with their 153
   collision shapes; `AGeomTemplateInstance` moves the shapes with the bones. Then the parts of units (`AUnitComponent`),
   what buildings and attractions of a type share, and the obstructions that units walk around.
