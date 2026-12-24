@@ -19,6 +19,8 @@ paths:
 - `render/FakeRenderer.h`: our renderer with fake shaders and textures that log their calls; the fakes work
   in the original renderer too. `render/GameFiles.h`: opens files of a folder in our and the original kernel.
   `render/SceneFixtures.h`: logs what a scene draws; `Side` calls the original's function or ours.
+- Before pushing, run the tests as CI does, without the game: copy `jpog_tests.exe` with the `original_game` in its
+  path changed to a name of the same length. Differential suites must skip, the rest must pass.
 - `support/FloatCompare.h`: ULP compare + `InputGenerator`.
 - Call `__thiscall` originals via `Method<R, Args...>`; by-value class returns pass the hidden
   result pointer first.

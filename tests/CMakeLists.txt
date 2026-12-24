@@ -16,6 +16,8 @@ add_executable(jpog_tests
   ../src/game/AOptions.cpp
   ../src/game/AUnitFactoryUnitType.cpp
   gui/TGUIClassesTests.cpp
+  gui/TGUIFontTests.cpp
+  gui/TGUIPropertyTests.cpp
   input/TInputDeviceTests.cpp
   kernel/TDebugTests.cpp
   kernel/TEventTests.cpp

@@ -38,6 +38,11 @@
 #else
 #define TRENDER_DATA TIMPORT_DATA
 #endif
+#if defined(JPOG_BUILD_TGUIINTERFACE)
+#define TGUI_DATA
+#else
+#define TGUI_DATA TIMPORT_DATA
+#endif
 #if defined(JPOG_BUILD_PGUIRENDERER)
 #define PGUIRENDERER_DATA
 #else
