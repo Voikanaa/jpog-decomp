@@ -17,8 +17,6 @@ struct AAnimFnPtrWrapper
 {
 	using Method = void (AVisibleUnit::*)(const AAnimBreakpoint* breakpoint); // our names
 
-	AAnimFnPtrWrapper(Method method = nullptr) : m_pMethod(method) {}
-	AAnimFnPtrWrapper(const AAnimFnPtrWrapper& other) = default;
 	AAnimFnPtrWrapper& operator=(const AAnimFnPtrWrapper& other);
 
 	Method m_pMethod;
@@ -45,7 +43,7 @@ public:
 	static unsigned char TSTDCALL GetTypeForName(const Toshi::TCString& name);
 
 private:
-	static const char* s_szTypeNames[3];
+	static char* s_szTypeNames[3];
 
 	unsigned char m_uiType;
 	float m_fTime;

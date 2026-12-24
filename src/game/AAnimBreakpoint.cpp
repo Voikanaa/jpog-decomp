@@ -5,11 +5,20 @@
 
 #include <iterator>
 
-const char* AAnimBreakpoint::s_szTypeNames[3] = {"generic", "footstep", "sound"};
+namespace
+{
+
+char s_szGeneric[] = "generic";
+char s_szFootstep[] = "footstep";
+char s_szSound[] = "sound";
+
+} // namespace
+
+char* AAnimBreakpoint::s_szTypeNames[3] = {s_szGeneric, s_szFootstep, s_szSound};
 
 AAnimFnPtrWrapper& AAnimFnPtrWrapper::operator=(const AAnimFnPtrWrapper& other) = default;
 
-AAnimBreakpoint::AAnimBreakpoint() : m_uiType(0), m_fTime(0.0f)
+AAnimBreakpoint::AAnimBreakpoint() : m_uiType(0), m_fTime(0.0f), m_oCallback{}
 {
 }
 

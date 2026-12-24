@@ -4,6 +4,7 @@
 #include "toshi/kernel/math/TRandom.h"
 #include "toshi/render/DefineClass.h"
 
+using jpog::StateAnimation;
 using Toshi::TClass;
 using Toshi::TCString;
 using Toshi::TObject;
@@ -31,18 +32,18 @@ template <class Node, class Matches> Node* FindNode(const Toshi::TNodeList<Node>
 	return nullptr;
 }
 
-template <class Node> Node* FindAnimation(const Toshi::TNodeList<Node>& animations, unsigned int id)
+StateAnimation* FindAnimation(const Toshi::TNodeList<StateAnimation>& animations, unsigned int id)
 {
-	return FindNode(animations, [id](const Node& animation) { return animation.m_uiID == id; });
+	return FindNode(animations, [id](const StateAnimation& animation) { return animation.m_uiID == id; });
 }
 
-template <class Node> Node* FindAnimation(const Toshi::TNodeList<Node>& animations, const TCString& name)
+StateAnimation* FindAnimation(const Toshi::TNodeList<StateAnimation>& animations, const TCString& name)
 {
-	return FindNode(animations, [&name](const Node& animation)
+	return FindNode(animations, [&name](const StateAnimation& animation)
 	                { return animation.m_sName.CompareNoCase(name.GetString(0), -1) == 0; });
 }
 
-template <class Node> bool HasFlag(const Node* animation, int flag)
+bool HasFlag(const StateAnimation* animation, int flag)
 {
 	return animation != nullptr && (animation->m_uiFlags & (1u << flag)) != 0;
 }
@@ -82,7 +83,7 @@ void AAnimationState::AddAnimation(const TCString& name, unsigned int id)
 	if (GetAnimationID(uniqueName) != 0)
 		return;
 
-	auto* animation = new Animation(name.GetString(0), id);
+	auto* animation = new StateAnimation(name.GetString(0), id);
 	const TCString kindName(kind);
 	if (kindName.CompareNoCase("st", -1) == 0)
 	{
@@ -111,7 +112,7 @@ void AAnimationState::AddAnimation(const TCString& name, unsigned int id)
 
 unsigned int AAnimationState::GetAnimationID(const TCString& name) const
 {
-	const Animation* animation = FindAnimation(m_oAnimations, name);
+	const StateAnimation* animation = FindAnimation(m_oAnimations, name);
 	return animation == nullptr ? 0 : animation->m_uiID;
 }
 
@@ -121,7 +122,7 @@ unsigned int AAnimationState::GetRandomAnimationID(const TCString& nameStart) co
 	unsigned int ids[MAX_COUNT];
 	int count = 0;
 	const int length = nameStart.Length();
-	for (const Animation* animation = m_oAnimations.Begin(); animation != m_oAnimations.End() && count < MAX_COUNT;
+	for (const StateAnimation* animation = m_oAnimations.Begin(); animation != m_oAnimations.End() && count < MAX_COUNT;
 	     animation = animation->Next())
 	{
 		if (animation->m_sName.CompareNoCase(nameStart.GetString(0), length) == 0)
@@ -142,7 +143,7 @@ unsigned int AAnimationState::GetLastAnimationID() const
 
 unsigned int AAnimationState::GetNextAnimation(unsigned int id) const
 {
-	const Animation* current = FindAnimation(m_oAnimations, id);
+	const StateAnimation* current = FindAnimation(m_oAnimations, id);
 	int next;
 	if (HasFlag(current, FLAG_HAS_START))
 		next = HasLoop() ? FLAG_HAS_LOOP : FLAG_HAS_END;
@@ -150,14 +151,14 @@ unsigned int AAnimationState::GetNextAnimation(unsigned int id) const
 		next = FLAG_HAS_END;
 	else
 		return 0;
-	const Animation* animation =
-	    FindNode(m_oAnimations, [next](const Animation& other) { return HasFlag(&other, next); });
+	const StateAnimation* animation =
+	    FindNode(m_oAnimations, [next](const StateAnimation& other) { return HasFlag(&other, next); });
 	return animation == nullptr ? 0 : animation->m_uiID;
 }
 
 const char* AAnimationState::GetAnimName(unsigned int id) const
 {
-	const Animation* animation = FindAnimation(m_oAnimations, id);
+	const StateAnimation* animation = FindAnimation(m_oAnimations, id);
 	return animation == nullptr ? nullptr : animation->m_sName.GetString(0);
 }
 
@@ -178,7 +179,7 @@ bool AAnimationState::IsEnd(unsigned int id) const
 
 bool AAnimationState::AddAnimBreakpoint(const TCString& animationName, AAnimBreakpoint* breakpoint)
 {
-	Animation* animation = FindAnimation(m_oAnimations, animationName);
+	StateAnimation* animation = FindAnimation(m_oAnimations, animationName);
 	if (animation == nullptr)
 		return false;
 	AAnimBreakpoint* next = animation->m_oBreakpoints.Begin();
@@ -195,13 +196,14 @@ bool AAnimationState::AddAnimBreakpoint(const TCString& animationName, AAnimBrea
 
 void AAnimationState::RemoveAllAnimBreakpoints()
 {
-	for (Animation* animation = m_oAnimations.Begin(); animation != m_oAnimations.End(); animation = animation->Next())
+	for (StateAnimation* animation = m_oAnimations.Begin(); animation != m_oAnimations.End();
+	     animation = animation->Next())
 		animation->m_oBreakpoints.DeleteAll();
 }
 
 Toshi::TNodeList<AAnimBreakpoint>* AAnimationState::GetAnimBreakpoints(unsigned int id)
 {
-	Animation* animation = FindAnimation(m_oAnimations, id);
+	StateAnimation* animation = FindAnimation(m_oAnimations, id);
 	return animation == nullptr || animation->m_oBreakpoints.Count() == 0 ? nullptr : &animation->m_oBreakpoints;
 }
 
@@ -247,7 +249,7 @@ bool AAnimationState::WillBlend(OBJECT_MOVEMENT_STATES, OBJECT_POSTURE_STATES, O
 
 void AAnimationState::DumpAnimations() const
 {
-	for (const Animation* animation = m_oAnimations.Begin(); animation != m_oAnimations.End();
+	for (const StateAnimation* animation = m_oAnimations.Begin(); animation != m_oAnimations.End();
 	     animation = animation->Next())
 		TCString().Format("  ID %i : %s\n", animation->m_uiID, animation->m_sName.GetString(0)).Print();
 }
@@ -270,8 +272,8 @@ unsigned int AAnimationState::GetRandomBodyAnimation() const
 	if (m_iNumBodyAnimations == 0)
 		return 0;
 	int skipped = jpog::GetGameRandom().GetInt(m_iNumBodyAnimations);
-	const Animation* animation =
-	    FindNode(m_oAnimations, [&skipped](const Animation& other)
+	const StateAnimation* animation =
+	    FindNode(m_oAnimations, [&skipped](const StateAnimation& other)
 	             { return !HasFlag(&other, FLAG_HAS_START) && !HasFlag(&other, FLAG_HAS_END) && skipped-- == 0; });
 	return animation == nullptr ? 0 : animation->m_uiID;
 }

@@ -7,6 +7,21 @@
 #include "toshi/kernel/containers/TNodeList.h"
 #include "toshi/kernel/strings/TCString.h"
 
+namespace jpog
+{
+
+struct StateAnimation : Toshi::TNodeList<StateAnimation>::TNode
+{
+	StateAnimation(const char* name, unsigned int id) : m_sName(name), m_uiID(id), m_uiFlags(0) {}
+
+	Toshi::TCString m_sName;
+	unsigned int m_uiID;
+	Toshi::TNodeList<AAnimBreakpoint> m_oBreakpoints; // by time
+	unsigned int m_uiFlags;                           // bits with the numbers of FLAG_HAS_START to FLAG_HAS_END
+};
+
+} // namespace jpog
+
 // The animations a type of objects has for one state (SimJP.exe): "st" starts it, "lp" repeats, "ed" ends it, and
 // others, such as "01", are variants of the middle. Longer names end in one of these: "swim_lp".
 class AAnimationState : public Toshi::TObject
@@ -71,17 +86,7 @@ private:
 
 	unsigned int GetRandomBodyAnimation() const; // neither a start nor an end
 
-	struct Animation : Toshi::TNodeList<Animation>::TNode // our name
-	{
-		Animation(const char* name, unsigned int id) : m_sName(name), m_uiID(id), m_uiFlags(0) {}
-
-		Toshi::TCString m_sName;
-		unsigned int m_uiID;
-		Toshi::TNodeList<AAnimBreakpoint> m_oBreakpoints; // by time
-		unsigned int m_uiFlags;                           // bits with the numbers of FLAG_HAS_START to FLAG_HAS_END
-	};
-
-	Toshi::TNodeList<Animation> m_oAnimations;
+	Toshi::TNodeList<jpog::StateAnimation> m_oAnimations;
 	unsigned int m_uiFlags;
 	int m_iNumBodyAnimations;
 	unsigned int m_uiStateID;
