@@ -99,7 +99,7 @@ struct Dinosaur
 
 	AUIDMap map;
 	FakePerception perception;
-	AActiveUnit unit;
+	TestActiveUnit unit;
 };
 
 class TestDrive : public ADrive
@@ -226,7 +226,7 @@ TEST_CASE("Drives: what a dinosaur needs")
 {
 	const TestGameKernel kernel;
 	Dinosaur dinosaur;
-	AActiveUnit& unit = dinosaur.unit;
+	TestActiveUnit& unit = dinosaur.unit;
 	FakePerception& perception = dinosaur.perception;
 	unsigned int type = 0;
 
@@ -283,7 +283,7 @@ TEST_CASE("Drives: food and water")
 {
 	const TestGameKernel kernel;
 	Dinosaur dinosaur;
-	AActiveUnit& unit = dinosaur.unit;
+	TestActiveUnit& unit = dinosaur.unit;
 	FakePerception& perception = dinosaur.perception;
 
 	unit.m_afVars[FOOD_ENERGY] = 0.5f;
@@ -309,7 +309,7 @@ TEST_CASE("AFleeDrive: who flees from what")
 {
 	const TestGameKernel kernel;
 	Dinosaur dinosaur;
-	AActiveUnit& unit = dinosaur.unit;
+	TestActiveUnit& unit = dinosaur.unit;
 	FakePerception& perception = dinosaur.perception;
 	TestUnit vehicle(dinosaur.map, 8);
 	perception.m_afDanger[APerception::AVAILABILITY_AGGRESSOR] = 0.25f; // counts twice
@@ -337,7 +337,7 @@ TEST_CASE("AFlockDrive: staying with the herd")
 {
 	const TestGameKernel kernel;
 	Dinosaur dinosaur;
-	AActiveUnit& unit = dinosaur.unit;
+	TestActiveUnit& unit = dinosaur.unit;
 	unsigned int type = 0;
 	unit.m_oFlock.radius = 10.0f;
 	unit.m_oFlock.centreMass = TVector3(0.0f, 0.0f, 20.0f);
@@ -374,7 +374,7 @@ TEST_CASE("ATerritoryDrive, ADefTerritoryDrive: rivals")
 	const TestGameKernel kernel;
 	Dinosaur dinosaur;
 	Dinosaur rival(9);
-	AActiveUnit& unit = dinosaur.unit;
+	TestActiveUnit& unit = dinosaur.unit;
 	FakePerception& perception = dinosaur.perception;
 	unit.m_bTerritoryAllowed = unit.m_bTerritorial = unit.m_bTerritory = true;
 	unit.m_afVars[TERRITORY] = 0.875f;
@@ -410,7 +410,7 @@ TEST_CASE("ADriveManager: the most important drive wins")
 {
 	const TestGameKernel kernel;
 	Dinosaur dinosaur;
-	AActiveUnit& unit = dinosaur.unit;
+	TestActiveUnit& unit = dinosaur.unit;
 	FakePerception& perception = dinosaur.perception;
 	CHECK(Decide(unit) == 1);
 	unit.m_afVars[SOCIALISE] = 0.25f;

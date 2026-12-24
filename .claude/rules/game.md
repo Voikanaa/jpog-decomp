@@ -21,7 +21,8 @@ paths:
   missions), `AParam(s)` (arguments of the units' scripts), `ASteer*` (movement), `AUnitProxy`, `APerception` and the
   drives (`ADrive*`: what a dinosaur or a visitor wants most, #116), `ANeuralNet` (what units learn with), `ATreeDistribution` (where trees grow), `AOptions`,
   `AUnitFactory` (the types of units, from `Data/Units`), `AGeomTemplate` (their collision shapes),
-  `AUnit`, `AUnitManager`, `AUnitHash` (units near a place), `AUnitOrders`, `AFSM*` (their state machines; test with `tests/game/TestUnit.h`), `AUnitComponent` (a part of a unit), `ACommonBuildingData`, `AVisData`, `AKinematicsObstruction*`, `AConstants` (`Constant.ini`), `ALocale`, animations by name (`AAnimationState`), `ALocator` (places on a model), `AModelRepos`,
+  `AUnit`, `AUnitManager`, `AUnitHash` (units near a place), `AUnitOrders`, `AFSM*` (their state machines; test with `tests/game/TestUnit.h`), `AUnitBehaviour` (runs them), `AUnitNNPerception` (what
+  units see in others), `AVisibleUnit` (with a model; test with `tests/game/TestVisibleUnit.h`), `AActiveUnit*` (dinosaurs and people: what their state machines call, one file for each subject), `AUnitIcons`, `AFlock*` (herds), `ADinoInfo`/`ADinoList` (the species and their DNA; test with `tests/game/SpeciesPark.h`), `ADNAManager` (fossils, market, sequencing), `ADiseaseManager`, `AUnitComponent` (a part of a unit), `ACommonBuildingData`, `AVisData`, `AKinematicsObstruction*`, `AConstants` (`Constant.ini`), `ALocale`, animations by name (`AAnimationState`), `ALocator` (places on a model), `AModelRepos`,
   `AVisitorAllTypes`, `AToshiAnimationSystem` (animates, moves and attaches the models), `AAnimatableObject` (a unit's model with its
   animations; test it with `tests/game/AnimationFixture.h`), `ASteerKinematics*` (moves a unit; `Ground.h` is the terrain's height),
   `AParkTime` (the park's calendar; test saving with `tests/game/SaveFixture.h`). Expected values are worked
@@ -30,10 +31,11 @@ paths:
   their objects show what the original calculated (`ADriveTests.cpp` compares 451 dinosaurs). Helpers that the original doesn't have go in
   namespace `jpog` or an anonymous one, or the coverage check fails.
 - What `jpog_game` needs of unfinished code is declared in `GameKernel.h` (the kernel), `ParkState.h` (the park and the root
-  task), `UnitLink.h` (the animation system, units' links to unfinished classes) and `ActiveUnitInfo.h` (`AActiveUnit`), and defined by jpog.exe (`AApplication.cpp`) and by the tests (`tests/game/Test*.cpp`).
+  task), `UnitLink.h` (the animation system, units' links to unfinished classes) and `ActiveUnitInfo.h` (what the drives ask an `AActiveUnit`, until `AUnitDinosaur` is done), and defined by jpog.exe (`AApplication.cpp`) and by the tests (`tests/game/Test*.cpp`).
 - Large classes land in parts: the header declares the whole class, and `Unfinished.cpp` (jpog.exe and the tests only, so it never
   counts) has a loud stub for each function that finished code calls but that is not written yet. Delete the stub with the real function.
-  `tests/game/UnfinishedGame.cpp` has the same for functions that only jpog.exe defines.
+  `tests/game/UnfinishedGame.cpp` has the same for functions that only jpog.exe defines, and `UnfinishedPark.cpp` for the
+  park's managers, which the tests replace with ones that remember what was asked (`tests/game/TestParkManagers.h`).
 - **States:** `ARootStateController` runs a stack of `ARootState`s, the last one being current:
   `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState`. Each names the
   picture behind the GUI in its `AGUIGameHUD`; `AGUISystem::OnScreenPaint` draws it, then the movie.
@@ -80,7 +82,7 @@ paths:
 - `src/pguirenderer/`: PGUIRenderer.dll (#106), portable: draws the GUI with the sprite shader.
 - `src/pguicore/`: PGUICore.dll (#111), portable: the widgets, layout managers and menus of the game's dialogs. The
   `PGUI_*` macros in `PGUIClass.h` and `PGUIClassDefinition.h` declare and define what every widget class has.
-- `src/simjpterrain/`: SimJPTerrain.dll (#113). The island generator is portable. The terrain itself (`ASimJPTerrain*`,
+- `src/simjpterrain/`: SimJPTerrain.dll (#113). The island generator and what stands on the ground (`TerrainCells.cpp`) are portable. The terrain itself (`ASimJPTerrain*`,
   `ASimJPHeightField.cpp`, `ASimJPPrevTerrain*`) is only in the x86 build, on the original TTerrainInterface.dll.
   Bugs that change what the player sees are kept, with a comment. `terrain/TerrainComparison` runs everything with the original DLL and ours.
 - `src/toshi/terrain/` (lib `toshi_terrain`, #66): height field, sections, decals, quad tree and interface, portable.

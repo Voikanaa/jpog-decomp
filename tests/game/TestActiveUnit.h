@@ -1,17 +1,29 @@
 #pragma once
 
+#include "game/AActiveUnit.h"
 #include "game/APerception.h"
 #include "game/ActiveUnitInfo.h"
 #include "game/TestUnit.h"
 
-// Stands in for the class of dinosaurs and people, which isn't reimplemented yet: jpog::GetActiveUnitInfo returns the
-// unit itself. Tests set the members.
-class AActiveUnit : public jpog::ActiveUnitInfo
+// A dinosaur or a person for which jpog::GetActiveUnitInfo gives `info`.
+class ActiveUnitWithInfo : public AActiveUnit
 {
 public:
-	AActiveUnit(AUIDMap& map, unsigned int id) : m_oUnit(map, id) {}
+	explicit ActiveUnitWithInfo(const jpog::ActiveUnitInfo& info) : m_oInfo(info) {}
+
+	const jpog::ActiveUnitInfo& m_oInfo;
+};
+
+// What the drives ask such a unit, until AUnitDinosaur is reimplemented. Tests set the members.
+class TestActiveUnit : public jpog::ActiveUnitInfo
+{
+public:
+	TestActiveUnit(AUIDMap& map, unsigned int id) : m_oUnit(map, id), m_oActiveUnit(*this) {}
+
+	operator const AActiveUnit&() const { return m_oActiveUnit; }
 
 	const AUnit& GetUnit() const override { return m_oUnit; }
+	TestUnit& GetTestUnit() { return m_oUnit; }
 	Toshi::TVector3 GetPosition() const override { return m_vPosition; }
 	APerception* GetPerception() const override { return m_pPerception; }
 	float GetVar(unsigned int index) const override { return m_afVars[index]; }
@@ -51,6 +63,7 @@ public:
 	bool IsUpdateNeededByTerritory() const override { return m_bUpdateNeededByTerritory; }
 
 	TestUnit m_oUnit;
+	ActiveUnitWithInfo m_oActiveUnit;
 	Toshi::TVector3 m_vPosition = Toshi::TVector3(0.0f, 0.0f, 0.0f);
 	Toshi::TVector3 m_vTerritoryCentre = Toshi::TVector3(0.0f, 0.0f, 0.0f);
 	APerception* m_pPerception = nullptr;
@@ -89,6 +102,6 @@ public:
 namespace jpog::test
 {
 
-inline const AActiveUnit* g_pRival; // what jpog::FindDinosaur finds, by its id
+inline const TestActiveUnit* g_pRival; // what jpog::FindDinosaur finds, by its id
 
 } // namespace jpog::test

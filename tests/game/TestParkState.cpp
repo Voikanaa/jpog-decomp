@@ -78,6 +78,31 @@ void jpog::StopSound(int)
 {
 }
 
+bool jpog::IsMissionRunning()
+{
+	return test::g_bMissionRunning;
+}
+
+bool jpog::IsCheatMode()
+{
+	return test::g_bCheatMode;
+}
+
+bool jpog::IsCheatActive(int cheat)
+{
+	return cheat == test::g_iActiveCheat;
+}
+
+void jpog::PlayMusic(int music, float)
+{
+	test::g_iMusic = music;
+}
+
+bool jpog::IsMusicPlaying()
+{
+	return test::g_iMusic != -1;
+}
+
 ARootStateController& jpog::GetRootStateController()
 {
 	std::abort(); // no test has the game's states

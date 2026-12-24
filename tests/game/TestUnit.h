@@ -17,6 +17,7 @@ public:
 
 	void SetFlag(Flags flag) { m_uiFlags |= flag; }
 	using AUnit::SetUID;
+	using AUnit::SetUnitManagerPtr;
 
 	void SetSimLOD(AUnitLOD lod) override { m_eLOD = lod; }
 	AUnitLOD GetSimLOD() const override { return m_eLOD; }
@@ -36,6 +37,18 @@ public:
 	void SetUnitCountIdentifier(unsigned int identifier) override { m_uiIdentifier = identifier; }
 	unsigned int GetUnitCountIdentifier() override { return m_uiIdentifier; }
 	bool IsSerialiseable() override { return true; }
+	bool IsSick() const override { return m_uiDisease != 0; }
+	bool MakeSick(unsigned int disease, float severity) override
+	{
+		m_uiDisease = disease;
+		m_fSeverity = severity;
+		return true;
+	}
+	bool UpdateSickness(float time) override
+	{
+		m_fTimeSick += time;
+		return true;
+	}
 	void MakePanic(AUnit* cause) override { m_pPanicCause = cause; }
 	int GetNumTraits() const override { return 0x26; }
 
@@ -48,6 +61,9 @@ public:
 	bool m_bHasIdentifier = true;
 	unsigned int m_uiIdentifier = 0;
 	AUnit* m_pPanicCause = nullptr;
+	unsigned int m_uiDisease = 0;
+	float m_fSeverity = 0.0f;
+	float m_fTimeSick = 0.0f;
 
 protected:
 	bool OnCreate() override; // also gives it a steer that stands still

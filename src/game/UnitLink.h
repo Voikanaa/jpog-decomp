@@ -5,16 +5,17 @@
 
 namespace Toshi
 {
+class TGUIScreen;
+class TGUITextureSection;
+class TPCString;
 class TResource;
 class TVector2;
+class TVector3;
 } // namespace Toshi
 
 class AAnimationSystem;
 class AUnit;
 class ASecurityCameraComponent;
-class AAnimBreakpoint;
-class JPOG_MULTIPLE_INHERITANCE AVisibleUnit;
-struct AAnimFnPtrWrapper;
 
 namespace jpog
 {
@@ -26,12 +27,32 @@ AAnimationSystem* GetAnimationSystem();
 // The part of the park's scene for objects without a shadow.
 Toshi::TResource* GetSceneNode();
 
+// The part of the park's scene for a kind of units, with or without shadows (AVisibleUnit::GetSceneGraphType).
+Toshi::TResource* GetSceneNode(bool hasShadow, int kind);
+// The part for members of a herd.
+Toshi::TResource* GetFlockSceneNode();
+
 // ASecurityCameraComponent::AlertBreakout: gives whether the camera saw the unit that broke out.
 bool AlertCameraOfBreakout(ASecurityCameraComponent& camera, const Toshi::TVector2& position,
                            const Toshi::TManagedPtr<AUnitProxy>& unit);
 
-// Calls the member function of a unit.
-void CallUnit(AVisibleUnit& unit, const AAnimFnPtrWrapper& method, const AAnimBreakpoint& breakpoint);
+// How high the water of the park is.
+float GetWaterHeight();
+
+// AMissionController::IsMissionAction; -1 is the current mission.
+bool IsMissionAction(int mission);
+
+// AParticleSystem: the splash with the settings "Large_footstep" of its library, and sparks that fly up.
+void CreateFootstepSplash(const Toshi::TVector3& position, const Toshi::TVector3& direction);
+void CreateSparks(const Toshi::TVector3& position);
+
+// The game's screen, and a picture of its GUI (AGUISystem).
+Toshi::TGUIScreen* GetGUIScreen();
+Toshi::TGUITextureSection* FindTextureSection(const Toshi::TPCString& name);
+// Whether the current state shows the icons over the units (a flag of its AGUIGameHUD).
+bool AreUnitIconsShown();
+// ARenderer::ConvertToScreenCoords: from a place in the park to pixels.
+void ConvertToScreenCoords(Toshi::TVector3& position);
 
 // What AParticleSystem::StopOwnedParticles does: ends the effects that belong to a unit.
 void StopOwnedParticles(AUnit& unit);

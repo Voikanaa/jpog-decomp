@@ -34,6 +34,14 @@ const char* SplitName(const TCString& name, OBJECT_ANIM_STATES& state)
 
 } // namespace
 
+OBJECT_ANIM_STATES jpog::FindAnimState(const TCString& name)
+{
+	int index = 0;
+	while (index < OBJECT_ANIM_COUNT && name.CompareNoCase(STATE_NAMES[index], -1) != 0)
+		++index;
+	return static_cast<OBJECT_ANIM_STATES>(index);
+}
+
 JPOG_DEFINE_CLASS(AAnimatableObjectType, TObject)
 
 AAnimatableObjectType::AAnimatableObjectType() = default;

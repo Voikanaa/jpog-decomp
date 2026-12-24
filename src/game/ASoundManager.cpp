@@ -159,6 +159,57 @@ int ASoundManager::PlaySound(int sound)
 	return channel;
 }
 
+// TODO(#116): the park's sounds. Until then no unit has any.
+bool ASoundManager::LoadSection(int, const char*)
+{
+	return false;
+}
+
+int ASoundManager::PlaySound3D(int, const TVector3&, unsigned int, float)
+{
+	return -1;
+}
+
+bool ASoundManager::SetVolume(int, float)
+{
+	return true;
+}
+
+bool ASoundManager::SetPitch(int, float)
+{
+	return false;
+}
+
+bool ASoundManager::SetPaused(int, bool)
+{
+	return true;
+}
+
+bool ASoundManager::StopSound(int)
+{
+	return true;
+}
+
+int ASoundManager::GetSound(int) const
+{
+	return -1;
+}
+
+bool TSTDCALL ASoundManager::IsLoopingSample(int)
+{
+	return false;
+}
+
+int TSTDCALL ASoundManager::FindSampleByEnumName(const TPCString&)
+{
+	return -1;
+}
+
+int TSTDCALL ASoundManager::FindSampleByEnumName(const char*)
+{
+	return -1;
+}
+
 // The original also pauses the sounds that are playing, except the GUI's; we have no others.
 void TSTDCALL ASoundManager::Pause()
 {

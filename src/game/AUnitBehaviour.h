@@ -32,9 +32,10 @@ public:
 	// Runs the exit of the current machine first, over several updates. True once the new one runs; call it again until
 	// then.
 	bool SetBehaviour(unsigned int behaviour);
-	void ForceBehaviour(unsigned int behaviour); // at once
-	void RunMachine(const AFSM* machine);        // instead of the behaviour's
-	const AFSM* GetRunningMachine();             // can be null
+	void ForceBehaviour(unsigned int behaviour);                // at once
+	void RunMachine(const AFSM* machine);                       // instead of the behaviour's
+	const AFSM* GetRunningMachine();                            // can be null
+	unsigned int GetBehaviour() const { return m_uiBehaviour; } // our name
 	unsigned int GetPrevBehaviour() const;
 
 	// A second machine that runs at the same time, only for units that are drawn. False if there is none with this
@@ -42,7 +43,8 @@ public:
 	bool SetLookFSM(const Toshi::TCString& name);
 	void ClearLookFSM();
 
-	// Calls of other machines, at most 16. PopCall gives the state to go on with, null without a call.
+	// Calls of other machines, at most 16 (the original crashes with more). PopCall gives the state to go on with, null
+	// without a call.
 	void PushCall(AFSM* machine, AFSMState* returnState);
 	AFSMState* PopCall();
 	bool IsCallStackEmpty();

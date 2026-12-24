@@ -4,9 +4,9 @@
 #include "game/AAnimatableObjectType.h"
 #include "game/AAnimationState.h"
 #include "game/ANamedAnimation.h"
+#include "game/AVisibleUnit.h"
 #include "game/ParkState.h"
 #include "game/TestGameKernel.h"
-#include "game/UnitLink.h"
 #include "toshi/kernel/math/TRandom.h"
 #include "toshi/kernel/strings/TCString.h"
 
@@ -16,26 +16,17 @@
 
 using Toshi::TCString;
 
-// Stands in for the unit class, which isn't reimplemented yet and has several bases too.
-struct FirstBase
+namespace
 {
-	int m_iFirst = 0;
-};
-struct SecondBase
-{
-	int m_iSecond = 0;
-};
-class AVisibleUnit : public FirstBase, public SecondBase
+
+class SteppingUnit : public AVisibleUnit
 {
 public:
 	void Step(const AAnimBreakpoint* breakpoint) { m_fTime = breakpoint->GetBPTime(); }
 	float m_fTime = 0.0f;
 };
 
-void jpog::CallUnit(AVisibleUnit& unit, const AAnimFnPtrWrapper& method, const AAnimBreakpoint& breakpoint)
-{
-	(unit.*method.m_pMethod)(&breakpoint);
-}
+} // namespace
 
 TEST_CASE("AAnimatableObjectType: sorts animations by their state")
 {
@@ -138,7 +129,7 @@ TEST_CASE("AAnimBreakpoint: things that happen during an animation")
 	{
 		AAnimBreakpoint breakpoint;
 		AAnimFnPtrWrapper callback;
-		callback.m_pMethod = &AVisibleUnit::Step;
+		callback.m_pMethod = static_cast<AAnimFnPtrWrapper::Method>(&SteppingUnit::Step);
 		breakpoint.SetBPData(type, time, data, callback);
 		CHECK_FALSE(state.AddAnimBreakpoint("st", &breakpoint));
 		CHECK(state.AddAnimBreakpoint("LP", &breakpoint));
@@ -157,7 +148,7 @@ TEST_CASE("AAnimBreakpoint: things that happen during an animation")
 		CHECK(it->GetUserData().GetParam(0).GetInt32() == 42);
 	}
 	CHECK(order == "25:1 50:1 50:2 75:1 ");
-	AVisibleUnit unit;
+	SteppingUnit unit;
 	breakpoints->Last()->ExecuteCallback(unit);
 	CHECK(unit.m_fTime == 0.75f);
 

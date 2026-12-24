@@ -45,3 +45,11 @@ private:
 };
 
 JPOG_ASSERT_SIZE(AAnimatableObjectType, 0xCC);
+
+namespace jpog
+{
+
+// A state by its whole name; OBJECT_ANIM_COUNT if there is no such state.
+OBJECT_ANIM_STATES FindAnimState(const Toshi::TCString& name);
+
+} // namespace jpog

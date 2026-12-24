@@ -6,10 +6,12 @@
 #include "toshi/gui/TGUIScreen.h"
 #include "toshi/gui/TGUIWindow.h"
 #include "toshi/kernel/TSystem.h"
+#include "toshi/kernel/file/TFile.h"
 
 #include <fstream>
 #include <iterator>
 #include <memory>
+#include <optional>
 #include <string>
 
 namespace jpog::test
@@ -24,8 +26,10 @@ inline Toshi::TPCString Name(const char* name)
 class TestGui
 {
 public:
-	explicit TestGui(const TemporaryFolder& folder) : m_oFolder(folder), m_oFiles(folder.Get())
+	explicit TestGui(const TemporaryFolder& folder) : m_oFolder(folder)
 	{
+		if (!Toshi::TFileManager::GetFileManager()) // a TestGameKernel has one
+			m_oFiles.emplace(folder.Get());
 		g_oGuiLog.clear();
 		Toshi::TGUIInterface::m_sClass.InitialiseStatic();
 		m_pInterface = static_cast<Toshi::TGUIInterface*>(Toshi::TGUIInterface::m_sClass.CreateObject());
@@ -86,7 +90,7 @@ public:
 	}
 
 	const TemporaryFolder& m_oFolder;
-	LocalFiles m_oFiles;
+	std::optional<LocalFiles> m_oFiles;
 	TextureFactory m_oTextures;
 	FontFactory m_oFonts;
 	SoundFactory m_oSounds;

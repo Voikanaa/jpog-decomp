@@ -9,6 +9,8 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <random>
+#include <string>
 #include <system_error>
 #include <vector>
 
@@ -27,7 +29,8 @@ template <class T> void Append(Bytes& bytes, const T& value)
 class TemporaryFolder
 {
 public:
-	explicit TemporaryFolder(const char* name) : m_oPath(std::filesystem::temp_directory_path() / name)
+	explicit TemporaryFolder(const std::string& name)
+	    : m_oPath(std::filesystem::temp_directory_path() / (name + "_" + std::to_string(std::random_device()())))
 	{
 		std::filesystem::create_directories(m_oPath);
 	}

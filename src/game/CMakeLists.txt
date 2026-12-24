@@ -7,6 +7,17 @@ set(game_sources
   AActionPoint.h
   AActionValues.cpp
   AActionValues.h
+  AActiveUnit.cpp
+  AActiveUnit.h
+  AActiveUnitAnimation.cpp
+  AActiveUnitAttack.cpp
+  AActiveUnitBehaviours.cpp
+  AActiveUnitFence.cpp
+  AActiveUnitFight.cpp
+  AActiveUnitFlock.cpp
+  AActiveUnitMovement.cpp
+  AActiveUnitState.cpp
+  AActiveUnitTargets.cpp
   AAdvisorSystem.cpp
   AAdvisorSystem.h
   AAnimatableObject.cpp
@@ -44,13 +55,24 @@ set(game_sources
   ADebugProfile.h
   ADialogFieldManager.cpp
   ADialogFieldManager.h
+  ADinoBehaviourLOD.cpp
   ADinoBehaviourLOD.h
   ADinoConstants.cpp
   ADinoConstants.h
   ADinoEventTypes.cpp
   ADinoEventTypes.h
+  ADinoInfo.cpp
+  ADinoInfo.h
+  ADinoList.cpp
+  ADinoList.h
   ADirectivesList.cpp
   ADirectivesList.h
+  ADiseaseManager.cpp
+  ADiseaseManager.h
+  ADNAItem.cpp
+  ADNAItem.h
+  ADNAManager.cpp
+  ADNAManager.h
   ADrive.cpp
   ADrive.h
   ADriveGroups.cpp
@@ -65,6 +87,11 @@ set(game_sources
   AFadeDist.h
   AFeatureInfo.cpp
   AFeatureInfo.h
+  AFlock.cpp
+  AFlock.h
+  AFlockManager.cpp
+  AFlockManager.h
+  AFossilHuntManager.h
   AFossilHuntRegion.cpp
   AFossilHuntRegion.h
   AFSM.cpp
@@ -116,6 +143,7 @@ set(game_sources
   APerception.h
   APhotoAnalyserComponent.cpp
   APhotoAnalyserComponent.h
+  APlayerInfo.h
   APrim.cpp
   APrim.h
   APrimIntersection.cpp
@@ -127,6 +155,8 @@ set(game_sources
   ARandomAnimations.h
   AResearchEffect.cpp
   AResearchEffect.h
+  AResearchItem.h
+  AResearchManager.h
   ASaveData.cpp
   ASaveData.h
   ASecurityManager.cpp
@@ -154,6 +184,7 @@ set(game_sources
   ATreeDistribution.h
   AUnit.cpp
   AUnit.h
+  AUnitBehaviour.cpp
   AUnitBehaviour.h
   AUnitBehaviourMgr.cpp
   AUnitBehaviourMgr.h
@@ -165,12 +196,20 @@ set(game_sources
   AUnitFactoryUnitType.h
   AUnitHash.cpp
   AUnitHash.h
+  AUnitIcons.cpp
+  AUnitIcons.h
   AUnitManager.cpp
   AUnitManager.h
+  AUnitNNManager.cpp
+  AUnitNNManager.h
+  AUnitNNPerception.cpp
+  AUnitNNPerception.h
   AUnitOrders.cpp
   AUnitOrders.h
   AUnitProxy.cpp
   AUnitProxy.h
+  AUnitSelection.cpp
+  AUnitSelection.h
   AUnitStaticData.cpp
   AUnitStaticData.h
   AUnitTimer.cpp
@@ -183,6 +222,8 @@ set(game_sources
   AVersion.h
   AVisData.cpp
   AVisData.h
+  AVisibleUnit.cpp
+  AVisibleUnit.h
   AVisitorAllTypes.cpp
   AVisitorAllTypes.h
   AVisitorInterface.cpp
@@ -196,10 +237,12 @@ set(game_sources
   ParkState.h
   PrivateProfile.cpp
   PrivateProfile.h
+  SaveSection.h
   UnitLink.h
+  WeightedChoice.h
 )
 add_library(jpog_game STATIC ${game_sources})
-target_link_libraries(jpog_game PUBLIC pguicore ppropertyparser toshi_kernel toshi_render)
+target_link_libraries(jpog_game PUBLIC pguicore ppropertyparser simjpterrain toshi_kernel toshi_render toshi_terrain)
 
 if(NOT JPOG_X86)
   return()
@@ -264,11 +307,12 @@ add_executable(jpog WIN32
   main.cpp
   Memory.cpp
   Unfinished.cpp
+  UnfinishedPark.cpp
 )
 # Like SimJP.exe, jpog.exe links the engine modules it uses directly (our kernel DLL replaces the
 # original TKernelInterface.dll at run time) and imports their data explicitly.
 target_link_libraries(jpog PRIVATE jpog_common original::TKernelInterface original::TApplication original::TRenderInterface
-                                   original::TRenderD3DInterface original::TGuiInterface original::TInputInterface original::TTerrainInterface original::PGUIRenderer original::PGUICore
+                                   original::TRenderD3DInterface original::TGuiInterface original::TInputInterface original::TTerrainInterface original::SimJPTerrain original::PGUIRenderer original::PGUICore
                                    original::PPropertyParser original::binkw32 original::fmod
                                    dbghelp dsound)
 target_compile_definitions(jpog PRIVATE JPOG_IMPORT_ENGINE_DATA JPOG_IMPORT_PPROPERTYPARSER_DATA)

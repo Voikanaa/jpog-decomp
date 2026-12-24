@@ -6,6 +6,7 @@ add_executable(jpog_tests
   support/OriginalModule.h
   application/TApplicationTests.cpp
   game/AAccessorTests.cpp
+  game/AActiveUnitTests.cpp
   game/AAnimatableObjectTests.cpp
   game/AAnimationDataTests.cpp
   game/AAnimationStateTests.cpp
@@ -13,8 +14,11 @@ add_executable(jpog_tests
   game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
   game/ADinoDataTests.cpp
+  game/ADiseaseManagerTests.cpp
+  game/ADNAManagerTests.cpp
   game/ADriveTests.cpp
   game/AFeatureTests.cpp
+  game/AFlockTests.cpp
   game/AFSMParserTests.cpp
   game/AGeomTemplateTests.cpp
   game/AGeomTests.cpp
@@ -36,21 +40,30 @@ add_executable(jpog_tests
   game/ASteerTests.cpp
   game/AToshiAnimationSystemTests.cpp
   game/ATreeDistributionTests.cpp
+  game/AUnitBehaviourTests.cpp
   game/AUnitComponentTests.cpp
   game/AUnitFactoryTests.cpp
+  game/AUnitIconsTests.cpp
   game/AUnitManagerTests.cpp
+  game/AUnitNNPerceptionTests.cpp
   game/AUnitTimerTests.cpp
+  game/AVisibleUnitTests.cpp
   game/AVisitorAllTypesTests.cpp
   game/AVisitorDataTests.cpp
   game/SaveFixture.h
+  game/SpeciesPark.h
   game/TestActiveUnit.cpp
   game/TestActiveUnit.h
   game/TestGameKernel.cpp
   game/TestGameKernel.h
+  game/TestParkManagers.cpp
+  game/TestParkManagers.h
   game/TestParkState.cpp
   game/TestParkState.h
+  game/TestSoundManager.cpp
   game/TestUnit.cpp
   game/TestUnit.h
+  game/TestVisibleUnit.cpp
   game/UnfinishedGame.cpp
   game/UnitFiles.h
   ../src/game/AMaterialLibraryFiles.cpp
