@@ -6,9 +6,11 @@
 
 #include <new>
 
-#define JPOG_DEFINE_CLASS_COMMON(Class, Parent) \
+#define JPOG_DEFINE_CLASS_COMMON(Class, Parent) JPOG_DEFINE_CLASS_COMMON_WITH_VERSION(Class, Parent, 0x10000)
+
+#define JPOG_DEFINE_CLASS_COMMON_WITH_VERSION(Class, Parent, version) \
 	TClass Class::m_sClass(#Class, &Parent::m_sClass, CreateObject, CreateObjectInPlace, InitialiseStatic, \
-	                       DeinitialiseStatic, 0x10000); \
+	                       DeinitialiseStatic, version); \
 	TClass& Class::GetClass() const \
 	{ \
 		return m_sClass; \
@@ -29,6 +31,14 @@
 // For classes that define InitialiseStatic and DeinitialiseStatic themselves.
 #define JPOG_DEFINE_CLASS_WITH_STATICS(Class, Parent) \
 	JPOG_DEFINE_CLASS_COMMON(Class, Parent) \
+	JPOG_DEFINE_CREATE_FUNCTIONS(Class)
+
+#define JPOG_DEFINE_CLASS_WITH_VERSION(Class, Parent, version) \
+	JPOG_DEFINE_NO_STATICS(Class) \
+	JPOG_DEFINE_CLASS_COMMON_WITH_VERSION(Class, Parent, version) \
+	JPOG_DEFINE_CREATE_FUNCTIONS(Class)
+
+#define JPOG_DEFINE_CREATE_FUNCTIONS(Class) \
 	TObject* Class::CreateObject() \
 	{ \
 		return new Class(); \

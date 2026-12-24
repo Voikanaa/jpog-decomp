@@ -19,7 +19,7 @@ an x86 build); do not edit it by hand.
 | TGuiInterface | 1157 | 1 | 1156 | 100.0% |
 | PGUICore | 823 | 0 | 823 | 100.0% |
 | PGUIRenderer | 144 | 0 | 144 | 100.0% |
-| SimJPTerrain | 263 | 1 | 0 | 0.0% |
+| SimJPTerrain | 263 | 1 | 262 | 100.0% |
 | Units | 194 | 0 | 0 | 0.0% |
 | TLineShaderD3D | 58 | 0 | 58 | 100.0% |
 | TSkinShaderD3D | 81 | 0 | 81 | 100.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **6087** | **29.8%** |
+| **Total** | **20452** | **38** | **6349** | **31.1%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,13 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: `SimJPTerrain.dll` (#113), the game's terrain: the island generator (noise, rivers, hills, mountains), changing
+  the ground (levelling, paths, lakes), and what stands on it (buildings, roads, fences, trees, water), with grass, light
+  and the preview terrain. One program runs all of it with the original DLL and with ours: 17,144 log lines, many of them
+  about whole height fields, are the same bit for bit. Flaws of the original that are fixed (each has a comment): writing
+  outside of the field near its edges, freeing copied height fields twice, reading undefined heights and seeds, and loops
+  that never end. Kept, because players would notice: high mountains count as water for buildings, grass is refreshed from
+  the wrong row, and long regions find roads by the wrong bits.
 - 2026-12-24: `PGUICore.dll` (#111), the game's own widgets, so all GUI DLLs are done: layout managers, panels, labels,
   buttons, sliders, lists, tables and menus. `jpog.exe` shows the main menu on it. The test that runs the game's 134
   dialogs now also fills and uses their lists and tables, moves the sliders and opens menus: the original DLLs, one of

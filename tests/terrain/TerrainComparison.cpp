@@ -8,6 +8,7 @@
 #include "support/ImportOverride.h"
 #include "terrain/IslandScenarios.h"
 #include "terrain/TerrainLog.h"
+#include "terrain/TerrainScenarios.h"
 #include "toshi/kernel/TKernelInterface.h"
 
 #include <cstdarg>
@@ -68,12 +69,17 @@ void LogValues(const char* name, const std::vector<float>& values)
 		std::fprintf(g_pLog, " %u %.9g\n", static_cast<unsigned int>(i), static_cast<double>(values[i]));
 }
 
+void LogBytes(const char* name, const void* data, std::size_t size)
+{
+	Log("%d %s: %u bytes, %08x\n", g_iLine, name, static_cast<unsigned int>(size),
+	    GetHash(static_cast<const char*>(data), size));
+}
+
 void LogFile(const char* name, const std::string& path)
 {
 	std::ifstream file(path, std::ios::binary);
 	const std::string data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-	Log("%d %s: %u bytes, %08x\n", g_iLine, name, static_cast<unsigned int>(data.size()),
-	    GetHash(data.data(), data.size()));
+	LogBytes(name, data.data(), data.size());
 }
 
 } // namespace jpog::test
@@ -119,16 +125,15 @@ int main(int argc, char** argv)
 	const std::string files = std::string(folder) + "/" + argv[2] + ".files";
 	CreateDirectoryA(files.c_str(), nullptr);
 	CreateDirectoryA((files + "/Data").c_str(), nullptr);
+	CreateDirectoryA((files + "/Data/Terrain").c_str(), nullptr);
 	if (fopen_s(&jpog::test::g_pLog, argv[2], "wb") != 0)
 		return 2;
 	SetCurrentDirectoryA(files.c_str());
-	HMODULE kernelModule = GetModuleHandleA("TKernelInterface.dll");
-	if (kernelModule == nullptr)
-		kernelModule = GetModuleHandleA(nullptr);
-	const jpog::test::ImportOverride counter(kernelModule, "QueryPerformanceCounter",
+	const jpog::test::ImportOverride counter(GetModuleHandleA("TKernelInterface.dll"), "QueryPerformanceCounter",
 	                                         reinterpret_cast<void*>(GetConstantTime));
 	TKernelInterface kernel(argc, argv, false);
 	jpog::test::LogIslandGeneration(files);
+	jpog::test::LogTerrain(kernel, files);
 	std::fclose(jpog::test::g_pLog);
 	return 0;
 }

@@ -161,6 +161,8 @@ public:
 	static SIMJPTERRAIN_DATA Toshi::TRandom m_oRand;
 
 private:
+	friend class ASimJPHeightField;
+
 	float** m_ppfHeights; // [x][y]
 	short m_sWidth;
 	short m_sHeight;

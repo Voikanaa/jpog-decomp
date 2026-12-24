@@ -60,13 +60,18 @@ paths:
 - `src/pguirenderer/`: PGUIRenderer.dll (#106), portable: draws the GUI with the sprite shader.
 - `src/pguicore/`: PGUICore.dll (#111), portable: the widgets, layout managers and menus of the game's dialogs. The
   `PGUI_*` macros in `PGUIClass.h` and `PGUIClassDefinition.h` declare and define what every widget class has.
+- `src/simjpterrain/`: SimJPTerrain.dll (#113). The island generator is portable. The terrain itself (`ASimJPTerrain*`,
+  `ASimJPHeightField.cpp`, `ASimJPPrevTerrain*`) is only in the x86 build, on the original TTerrainInterface.dll, whose
+  classes `TerrainEngine.h` declares; never include it together with `src/toshi/terrain/`. Bugs that change what the
+  player sees are kept, with a comment. `terrain/TerrainComparison` runs everything with the original DLL and ours.
 - Declarations only: `src/toshi/terrain/`. They must match the original signatures and vtable order.
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`
   (`tools/make_import_lib.py`, `cmake/OriginalModules.cmake`, `jpog_original_module(Name)`).
   Configuring copies `original_game/` to `game_run/` if that is missing; each build installs
   `jpog.exe` there, and it must run there. Crashes write `game_run/jpog_crash.log`.
 - L2 (the main menu) is reached, on **our** kernel, PPropertyParser, TApplication, TInputInterface,
-  TInputDXInterface, TRenderInterface, TRenderD3DInterface, shader, TGuiInterface, PGUIRenderer and PGUICore DLLs.
+  TInputDXInterface, TRenderInterface, TRenderD3DInterface, shader, TGuiInterface, PGUIRenderer, PGUICore and
+  SimJPTerrain DLLs.
 - The original can't delete its renderer (#20), so the game crashes on exit with
   `JPOG_REPLACE_TRENDERD3DINTERFACE=OFF`; ours can.
 - No hook DLL yet (deferred, #2).

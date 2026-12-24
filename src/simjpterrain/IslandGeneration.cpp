@@ -374,7 +374,11 @@ void ASimJPHeightFieldGeneration::CreateIslandShape(unsigned int worldWidth, uns
 		                                                                : GetLength(fromCenterX, fromCenterY);
 		            float outside = 1.0f;
 		            if (distance < radius)
-			            outside = std::max(TMath::ApproxPow(distance * scale, roundness), 0.0f);
+		            {
+			            // In the middle of the island the original kernel's result is not a number, which counts as 0.
+			            const float power = TMath::ApproxPow(distance * scale, roundness);
+			            outside = power > 0.0f ? power : 0.0f;
+		            }
 		            outside = (outside + offset) * 1.4f;
 		            outside += coast.GetPerlinNoise(x, y);
 

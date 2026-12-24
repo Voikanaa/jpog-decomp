@@ -4,6 +4,7 @@
 #include "simjpterrain/ASimJPHeightFieldGeneration.h"
 #include "simjpterrain/ASimJPRiverGeneration.h"
 #include "simjpterrain/ASimJPTendrilsGeneration.h"
+#include "terrain/Numbers.h"
 #include "terrain/TerrainLog.h"
 #include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/strings/TCString.h"
@@ -24,18 +25,6 @@ namespace
 {
 
 using Field = ASimJPHeightFieldGeneration;
-
-// Our own numbers, so that both versions get the same.
-class Numbers
-{
-public:
-	explicit Numbers(unsigned int seed) { m_oRandom.SetSeed(seed); }
-	int Int(int min, int max) { return m_oRandom.GetInt(min, max); }
-	float Float(float min, float max) { return m_oRandom.GetFloatMinMax(min, max); }
-
-private:
-	TRandom m_oRandom;
-};
 
 // The original doesn't set the seed of a new field.
 class ZeroedField : public Field
