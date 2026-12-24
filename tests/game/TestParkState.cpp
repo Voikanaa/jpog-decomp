@@ -14,3 +14,8 @@ void jpog::DeserialiseRootTask(ASaveData& data)
 {
 	test::g_fnRootTask(data);
 }
+
+Toshi::TRandom& jpog::GetGameRandom()
+{
+	return test::g_oRandom;
+}

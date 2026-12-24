@@ -7,20 +7,27 @@ add_executable(jpog_tests
   application/TApplicationTests.cpp
   game/AAccessorTests.cpp
   game/AAnimationDataTests.cpp
+  game/AAutosaveManagerTests.cpp
   game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
   game/ADinoDataTests.cpp
+  game/ADriveTests.cpp
+  game/AFeatureTests.cpp
   game/AGeomTests.cpp
   game/AGraphicsDetailTests.cpp
   game/AMaterialLibraryFilesTests.cpp
+  game/ANeuralNetTests.cpp
   game/AOptionsTests.cpp
   game/AParamTests.cpp
   game/AParserTests.cpp
   game/APrimTests.cpp
   game/ASaveDataTests.cpp
   game/ASteerTests.cpp
+  game/ATreeDistributionTests.cpp
   game/AUnitTimerTests.cpp
   game/AVisitorDataTests.cpp
+  game/TestActiveUnit.cpp
+  game/TestActiveUnit.h
   game/TestGameKernel.cpp
   game/TestGameKernel.h
   game/TestParkState.cpp
@@ -31,7 +38,6 @@ add_executable(jpog_tests
   ../src/game/AFadeDist.cpp
   ../src/game/AMaterialLibraryFiles.cpp
   ../src/game/AParticleSystem.cpp
-  ../src/game/AOptions.cpp
   ../src/game/AUnitFactoryUnitType.cpp
   gui/GuiStandIns.h
   gui/PGUICoreTests.cpp

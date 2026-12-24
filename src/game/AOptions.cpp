@@ -32,6 +32,12 @@ const PPropertyValue* Find(PProperties* group, const char* name)
 	return group->GetProperty(Pooled(name));
 }
 
+void ThrowChange(TEmitter<AOptions, AOptionChangeEvent>& emitter, const TPCString& name)
+{
+	AOptionChangeEvent event{name};
+	emitter.Throw(&event);
+}
+
 } // namespace
 
 AOptions::AOptions()
@@ -234,52 +240,46 @@ bool AOptions::GetOption(const char* name, unsigned int* values, const int& coun
 	return true;
 }
 
-void AOptions::ThrowChange(const TPCString& name)
-{
-	AOptionChangeEvent event{name};
-	m_oChangeEmitter.Throw(&event);
-}
-
 void AOptions::PutOption(const char* name, const int& value)
 {
 	const TPCString pooled = Pooled(name);
 	m_pCurrent->PutPropertyUnique(pooled, PPropertyValue(value));
-	ThrowChange(pooled);
+	ThrowChange(m_oChangeEmitter, pooled);
 }
 
 void AOptions::PutOption(const char* name, const unsigned int& value)
 {
 	const TPCString pooled = Pooled(name);
 	m_pCurrent->PutPropertyUnique(pooled, PPropertyValue(value));
-	ThrowChange(pooled);
+	ThrowChange(m_oChangeEmitter, pooled);
 }
 
 void AOptions::PutOption(const char* name, const float& value)
 {
 	const TPCString pooled = Pooled(name);
 	m_pCurrent->PutPropertyUnique(pooled, PPropertyValue(value));
-	ThrowChange(pooled);
+	ThrowChange(m_oChangeEmitter, pooled);
 }
 
 void AOptions::PutOption(const char* name, const bool& value)
 {
 	const TPCString pooled = Pooled(name);
 	m_pCurrent->PutPropertyUnique(pooled, PPropertyValue(value));
-	ThrowChange(pooled);
+	ThrowChange(m_oChangeEmitter, pooled);
 }
 
 void AOptions::PutOption(const char* name, const TPCString& value)
 {
 	const TPCString pooled = Pooled(name);
 	m_pCurrent->PutPropertyUnique(pooled, PPropertyValue(value));
-	ThrowChange(pooled);
+	ThrowChange(m_oChangeEmitter, pooled);
 }
 
 void AOptions::PutOption(const char* name, const TPWString& value)
 {
 	const TPCString pooled = Pooled(name);
 	m_pCurrent->PutPropertyUnique(pooled, PPropertyValue(value));
-	ThrowChange(pooled);
+	ThrowChange(m_oChangeEmitter, pooled);
 }
 
 void AOptions::PutOption(const char* name, const TVector2& value)
@@ -289,7 +289,7 @@ void AOptions::PutOption(const char* name, const TVector2& value)
 	array->GetValues().Push(PPropertyValue(value.y));
 	const TPCString pooled = Pooled(name);
 	m_pCurrent->PutPropertyUnique(pooled, PPropertyValue(array));
-	ThrowChange(pooled);
+	ThrowChange(m_oChangeEmitter, pooled);
 }
 
 void AOptions::PutOption(const char* name, const TVector3& value)
@@ -300,14 +300,14 @@ void AOptions::PutOption(const char* name, const TVector3& value)
 	array->GetValues().Push(PPropertyValue(value.z));
 	const TPCString pooled = Pooled(name);
 	m_pCurrent->PutPropertyUnique(pooled, PPropertyValue(array));
-	ThrowChange(pooled);
+	ThrowChange(m_oChangeEmitter, pooled);
 }
 
 void AOptions::PutOption(const char* name, const PPropertyValue& value)
 {
 	const TPCString pooled = Pooled(name);
 	m_pCurrent->PutPropertyUnique(pooled, value);
-	ThrowChange(pooled);
+	ThrowChange(m_oChangeEmitter, pooled);
 }
 
 void AOptions::PutOption(const char* name, const unsigned int* values, const int& count)
@@ -329,7 +329,7 @@ void AOptions::PutOption(const char* name, const unsigned int* values, const int
 			array->GetValues().Push(PPropertyValue(values[i]));
 		m_pCurrent->PutPropertyUnique(pooled, PPropertyValue(array));
 	}
-	ThrowChange(pooled);
+	ThrowChange(m_oChangeEmitter, pooled);
 }
 
 int AOptions::GetAutoSaveState() const

@@ -4,6 +4,7 @@
 #include "game/ALocale.h"
 #include "game/ARootTask.h"
 #include "game/ASteerTraits.h"
+#include "game/ActiveUnitInfo.h"
 #include "game/GameKernel.h"
 #include "game/ParkState.h"
 #include "game/UnitLink.h"
@@ -12,6 +13,7 @@
 #include "toshi/kernel/TKernelInterface.h"
 #include "toshi/kernel/TLocale.h"
 #include "toshi/kernel/TSystem.h"
+#include "toshi/kernel/math/TRandom.h"
 #include "toshi/kernel/memory/TFreeList.h"
 #include "toshi/kernel/memory/TMemory.h"
 #include "toshi/kernel/strings/TCString.h"
@@ -45,6 +47,12 @@ void jpog::DeserialiseRootTask(ASaveData&)
 {
 }
 
+Toshi::TRandom& jpog::GetGameRandom()
+{
+	static TRandom random; // the root task doesn't have it yet
+	return random;
+}
+
 // No units yet either, so nobody calls these.
 
 const Toshi::TManagedPtr<AUnitProxy>& jpog::GetUnitProxy(const AUnit&)
@@ -62,6 +70,21 @@ const ASteerTraits& jpog::GetUnitSteerTraits(AUnit&)
 {
 	static const ASteerTraits none;
 	return none;
+}
+
+const jpog::ActiveUnitInfo& jpog::GetActiveUnitInfo(const AActiveUnit&)
+{
+	std::abort();
+}
+
+const jpog::ActiveUnitInfo* jpog::FindDinosaur(unsigned int)
+{
+	return nullptr;
+}
+
+bool jpog::IsVehicle(const AUnit&)
+{
+	return false;
 }
 
 // SimJP.exe 0x4846C0. The original sizes the free lists through inline access to their static
