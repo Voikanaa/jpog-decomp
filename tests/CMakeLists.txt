@@ -16,9 +16,12 @@ add_executable(jpog_tests
   ../src/game/AOptions.cpp
   ../src/game/AUnitFactoryUnitType.cpp
   gui/GuiStandIns.h
+  gui/PGUICoreTests.cpp
+  gui/Player.h
   gui/TGUIClassesTests.cpp
   gui/TGUIFontTests.cpp
   gui/TGUIInterfaceTests.cpp
+  gui/TestGui.h
   gui/TGUIPropertyTests.cpp
   input/TInputDeviceTests.cpp
   kernel/TDebugTests.cpp
@@ -76,7 +79,7 @@ else()
   target_sources(jpog_tests PRIVATE shell/GameDataTests.cpp ../src/shell/GameData.cpp)
 endif()
 target_include_directories(jpog_tests PRIVATE .)
-target_link_libraries(jpog_tests PRIVATE toshi_kernel toshi_application toshi_input toshi_render toshi_lineshader toshi_gui ppropertyparser doctest)
+target_link_libraries(jpog_tests PRIVATE toshi_kernel toshi_application toshi_input toshi_render toshi_lineshader pguicore toshi_gui ppropertyparser doctest)
 target_compile_definitions(jpog_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
 if(NOT JPOG_X86 AND NOT MSVC)
   # Helpers that only the x86 differential tests use are unused in portable builds.
@@ -104,18 +107,21 @@ foreach(source ${test_sources})
   endif()
 endforeach()
 
-# Every dialog of the game, with the original TGuiInterface.dll and with ours.
+# Every dialog of the game, with the original TGuiInterface.dll and PGUICore.dll and with ours.
 if(JPOG_X86)
-  add_executable(gui_comparison gui/GuiComparison.cpp gui/GuiStandIns.h ../src/game/Memory.cpp)
+  add_executable(gui_comparison gui/GuiComparison.cpp gui/GuiStandIns.h gui/Player.h gui/WidgetScenarios.cpp
+                                gui/WidgetScenarios.h ../src/game/Memory.cpp)
   target_link_libraries(gui_comparison PRIVATE jpog_common original::TKernelInterface original::TGuiInterface
-                                               original::TInputInterface original::PPropertyParser)
+                                               original::TInputInterface original::PPropertyParser
+                                               original::PGUICore)
   target_include_directories(gui_comparison PRIVATE .)
   target_compile_definitions(gui_comparison PRIVATE JPOG_IMPORT_ENGINE_DATA JPOG_IMPORT_PPROPERTYPARSER_DATA)
   if(EXISTS "${JPOG_ORIGINAL_DIR}/TGuiInterface.dll")
     add_test(NAME gui/GuiComparison COMMAND ${CMAKE_COMMAND}
       "-DPROGRAM=$<TARGET_FILE:gui_comparison>" "-DGAME=${JPOG_ORIGINAL_DIR}"
       "-DOUR_DLLS=$<TARGET_FILE_DIR:toshi_kernel_dll>;$<TARGET_FILE_DIR:toshi_input_dll>;$<TARGET_FILE_DIR:ppropertyparser_dll>"
-      "-DOUR_GUI=$<TARGET_FILE_DIR:toshi_gui_dll>" "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/gui_comparison"
+      "-DOUR_GUI=$<TARGET_FILE_DIR:toshi_gui_dll>" "-DOUR_WIDGETS=$<TARGET_FILE_DIR:pguicore_dll>"
+      "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/gui_comparison"
       -P "${CMAKE_CURRENT_SOURCE_DIR}/gui/GuiComparison.cmake")
     set_tests_properties(gui/GuiComparison PROPERTIES RESOURCE_LOCK game_data)
   endif()

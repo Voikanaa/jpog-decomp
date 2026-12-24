@@ -1,14 +1,16 @@
 // Loads the game's GUI files, then shows, lays out, paints and controls every dialog and logs what happens.
-// GuiComparison.cmake runs it with the original TGuiInterface.dll and with ours: both logs must be the same.
+// GuiComparison.cmake runs it with the original TGuiInterface.dll and PGUICore.dll and with ours: the logs must be the
+// same.
 //
 //   gui_comparison <game folder> <name of the log file in the current folder>
 
-#include "gui/GuiStandIns.h"
+#include "gui/Player.h"
+#include "gui/WidgetScenarios.h"
+#include "pguicore/PGUIMenuDialog.h"
 #include "toshi/gui/TGUIInterface.h"
 #include "toshi/gui/TGUIMemory.h"
 #include "toshi/gui/TGUIScreen.h"
 #include "toshi/gui/TGUIStyle.h"
-#include "toshi/input/TInputDevice.h"
 #include "toshi/kernel/TKernelInterface.h"
 #include "toshi/kernel/TLocale.h"
 #include "toshi/kernel/TSystem.h"
@@ -17,6 +19,7 @@
 #undef GetCurrentTime
 #undef PlaySound
 
+#include <algorithm>
 #include <cstdio>
 #include <float.h>
 #include <string>
@@ -28,79 +31,53 @@ using namespace Toshi;
 namespace
 {
 
-class Device : public TInputDevice
+void LogProperty(const TGUIPropertySpec* property, const TClass* owner)
 {
-public:
-	bool Acquire() override { return true; }
-	bool Unacquire() override { return true; }
-	void Release() override {}
-	void Update(float) override {}
-	int ProcessEvents(InputEmitter&, float) override { return 0; }
-	int GetButtonCount() override { return 0; }
-	int GetAxisCount() override { return 0; }
-	bool GetDoodadProperties(int, DoodadProperties&) const override { return false; }
-	bool StartRepeat(int doodad, float delay, float interval) override
+	const TClass* type = property->GetType();
+	const TClass* source = property->GetSourceClass();
+	Log("  %s type %s from %s\n", property->GetName().GetCString().GetString(0),
+	    type != nullptr ? type->GetName() : "none", source != nullptr ? source->GetName() : "none");
+	// The original leaves it out when it copies the properties of the parent class.
+	if (source == owner)
+		Log("   hint %d\n", property->GetSortHint());
+	for (int i = 0; i < property->GetEnumCount(); ++i)
+		Log("   %s\n", property->GetEnumName(i).GetCString().GetString(0));
+}
+
+// The classes of widgets and layout managers with their properties, states and parts.
+void LogClasses()
+{
+	const TNodeList<TGUIWidgetInfo>& widgets = TGUIInterface::GetWidgetClassList();
+	for (TGUIWidgetInfo* info = widgets.Begin(); info != widgets.End(); info = info->Next())
 	{
-		Log("repeat %x %a %a\n", doodad, delay, interval);
-		return true;
+		Log("widget class %s '%s' concrete %d actions %x\n", info->GetWidgetName().GetCString().GetString(0),
+		    info->GetWidgetLabel().GetCString().GetString(0), info->IsConcrete(), info->GetInputActions());
+		for (int i = 0; i < info->GetComponentCount(); ++i)
+			Log(" part %s\n", info->GetComponentName(i).GetCString().GetString(0));
+		for (int i = 0; i < info->GetStateVarCount(); ++i)
+			Log(" state %s %x\n", info->GetStateVarInfo(i)->m_oName.GetCString().GetString(0),
+			    info->GetStateVarInfo(i)->m_uiMask);
 	}
-	bool IsDown(int) const override { return false; }
-	int GetAxisInt(int, int) const override { return 0; }
-	float GetAxisFloat(int, int) const override { return 0.0f; }
-};
-
-using Widgets = std::vector<TGUIWidget*>;
-
-bool TSTDCALL AddWidget(TGUIWidget* widget, void* widgets)
-{
-	static_cast<Widgets*>(widgets)->push_back(widget);
-	return true;
-}
-
-Widgets GetTree(TGUIWidget& root)
-{
-	Widgets widgets;
-	root.RecurseTree(AddWidget, nullptr, nullptr, &widgets);
-	return widgets;
-}
-
-const char* GetName(const TGUIWidget& widget)
-{
-	return widget.GetName().GetCString().GetString(0);
-}
-
-void LogWidget(const char* what, const TGUIWidget* widget)
-{
-	if (widget == nullptr)
-		Log("%s: none\n", what);
-	else
-		Log("%s: %s '%s'\n", what, widget->GetClass().GetName(), GetName(*widget));
-}
-
-void LogTree(const char* what, TGUIWidget& root)
-{
-	Log("== %s\n", what);
-	for (TGUIWidget* widget : GetTree(root))
+	const TNodeList<TGUILayoutInfo>& layouts = TGUIInterface::GetLayoutClassList();
+	for (TGUILayoutInfo* info = layouts.Begin(); info != layouts.End(); info = info->Next())
 	{
-		const TGUIStyle* style = widget->GetStyle();
-		Log("%s '%s' %d %d %d %d enabled %d visible %d focus %d %d children %d style '%s'\n",
-		    widget->GetClass().GetName(), GetName(*widget), widget->GetXPos(), widget->GetYPos(), widget->GetWidth(),
-		    widget->GetHeight(), widget->IsEnabled(), widget->IsVisible(), widget->AcceptsFocus(), widget->CanFocus(),
-		    widget->GetChildCount(), style != nullptr ? style->GetName().GetCString().GetString(0) : "");
+		Log("layout class %s '%s'\n", info->GetLayoutName().GetCString().GetString(0),
+		    info->GetLayoutLabel().GetCString().GetString(0));
+		const TClass* type = TClass::Find(info->GetLayoutName().GetCString().GetString(0), nullptr);
+		for (int i = 0; i < info->GetPropertyCount(); ++i)
+			LogProperty(info->GetPropertyInfo(i), type);
 	}
 }
 
 class Comparison
 {
 public:
-	Comparison(TGUIScreen& screen, DisplayContext& context)
-	    : m_oScreen(screen), m_oContext(context), m_pMenuClass(TClass::Find("PGUIMenuDialog", &TObject::m_sClass))
-	{
-	}
+	Comparison(TGUIScreen& screen, DisplayContext& context) : m_oScreen(screen), m_oContext(context) {}
 
 	void Run(TGUIWidget& original)
 	{
 		LogTree("dialog", original);
+		LogProperties(original);
 		TGUIWidget* dialog = original.Clone();
 		LogTree("clone", *dialog);
 		m_oScreen.AddWidget(dialog, false);
@@ -115,12 +92,10 @@ public:
 		MovePointer();
 		dialog->SetState(TGUIWidget::STATE_VISIBLE, TGUIWidget::STATE_VISIBLE);
 		Paint(0.3f);
-		// Menus need the game's menu tree for buttons.
+		// Menus need a menu tree for buttons.
 		const Widgets widgets = GetTree(*dialog);
-		bool hasMenu = false;
-		for (const TGUIWidget* widget : widgets)
-			hasMenu = hasMenu || widget->IsA(*m_pMenuClass);
-		if (!hasMenu)
+		if (std::none_of(widgets.begin(), widgets.end(),
+		                 [](const TGUIWidget* widget) { return widget->IsA(PGUIMenuDialog::m_sClass); }))
 			PressButtons();
 		MoveAxes();
 
@@ -156,6 +131,21 @@ private:
 		{
 			widget->SetState(ALL_STATES, state & ALL_STATES);
 			state += factor;
+		}
+	}
+
+	// Of each class of widgets once.
+	void LogProperties(TGUIWidget& root)
+	{
+		for (TGUIWidget* widget : GetTree(root))
+		{
+			const TClass* type = &widget->GetClass();
+			if (std::find(m_aLoggedClasses.begin(), m_aLoggedClasses.end(), type) != m_aLoggedClasses.end())
+				continue;
+			m_aLoggedClasses.push_back(type);
+			Log("properties of %s\n", type->GetName());
+			for (int i = 0; i < widget->TGUIDeserialisable::GetPropertyCount(); ++i)
+				LogProperty(widget->TGUIDeserialisable::GetPropertyInfo(i), type);
 		}
 	}
 
@@ -225,7 +215,7 @@ private:
 
 	TGUIScreen& m_oScreen;
 	DisplayContext& m_oContext;
-	const TClass* m_pMenuClass;
+	std::vector<const TClass*> m_aLoggedClasses;
 	Device m_oDevice;
 };
 
@@ -243,7 +233,12 @@ void SaveLog()
 // Without a report to Windows, which would keep the program open.
 long __stdcall OnCrash(_EXCEPTION_POINTERS* info)
 {
-	Log("crash at %p\n", info->ExceptionRecord->ExceptionAddress);
+	HMODULE module = nullptr;
+	char name[MAX_PATH] = {};
+	auto* address = static_cast<char*>(info->ExceptionRecord->ExceptionAddress);
+	GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, address, &module);
+	GetModuleFileNameA(module, name, MAX_PATH);
+	Log("crash at %x in %s\n", static_cast<unsigned int>(address - reinterpret_cast<char*>(module)), name);
 	SaveLog();
 	TerminateProcess(GetCurrentProcess(), 3);
 	return EXCEPTION_EXECUTE_HANDLER;
@@ -278,6 +273,7 @@ int main(int argc, char** argv)
 	SoundFactory sounds;
 	AudioContext audio;
 	DisplayContext context;
+	InputContext input;
 	gui->SetKernelInterface(&kernel);
 	gui->SetTextureFactory(&textures);
 	gui->SetFontFactory(&fonts);
@@ -287,6 +283,7 @@ int main(int argc, char** argv)
 	screen->SetSize(640, 480);
 	screen->SetDisplayContext(&context);
 	screen->SetAudioContext(&audio);
+	screen->SetInputContext(&input);
 	screen->SetState(TGUIWidget::STATE_VISIBLE, TGUIWidget::STATE_VISIBLE);
 	gui->AddScreenInstance(screen);
 
@@ -298,16 +295,23 @@ int main(int argc, char** argv)
 
 	// The original's crashes when it is full.
 	TGUIMemory::ms_bAllocUsePile = false;
+	LogClasses();
 	Comparison comparison(*screen, context);
 	int count = 0;
 	for (TGUIInterface::TopLevelInfo* info = gui->GetTopLevelInstanceList().Begin();
 	     info != gui->GetTopLevelInstanceList().End(); info = info->Next(), ++count)
+	{
 		comparison.Run(*info->m_pWidget);
+		UseWidgets(*screen, context, *info->m_pWidget);
+	}
+	UseMenus(*gui, *screen, context);
 	Log("%d dialogs\n", count);
 	SaveLog();
-	char dllName[MAX_PATH] = {};
-	GetModuleFileNameA(GetModuleHandleA("TGuiInterface.dll"), dllName, MAX_PATH);
-	std::printf("%d dialogs with %s\n", count, dllName);
+	char guiName[MAX_PATH] = {};
+	char widgetsName[MAX_PATH] = {};
+	GetModuleFileNameA(GetModuleHandleA("TGuiInterface.dll"), guiName, MAX_PATH);
+	GetModuleFileNameA(GetModuleHandleA("PGUICore.dll"), widgetsName, MAX_PATH);
+	std::printf("%d dialogs with %s and %s\n", count, guiName, widgetsName);
 	std::fflush(stdout);
 	// The game doesn't delete its GUI either.
 	TerminateProcess(GetCurrentProcess(), count > 0 ? 0 : 4);
