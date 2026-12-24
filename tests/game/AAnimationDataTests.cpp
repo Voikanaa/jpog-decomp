@@ -152,7 +152,7 @@ TEST_CASE("AModel: instances and their data")
 	AModel model;
 	auto* instance = new AInstanceObj;
 	model.m_oVisibleInstances.InsertTail(instance);
-	AInstanceNode node;
+	AInstanceNode node{};
 	node.m_pInstanceObj = instance;
 	node.m_pModel = &model;
 	CHECK(!node.IsVisible());

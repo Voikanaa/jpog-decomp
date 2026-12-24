@@ -1,12 +1,11 @@
 #pragma once
 
 #include "common/layout.h"
+#include "game/AAnimationStates.h"
 #include "toshi/kernel/containers/TNodeList.h"
 #include "toshi/kernel/math/TMath.h"
 #include "toshi/kernel/math/TQuaternion.h"
 #include "toshi/kernel/math/TVector3.h"
-
-enum OBJECT_ANIM_STATES : int;
 
 // A place on an object, relative to it, where others can do something with it, and from which side (SimJP.exe).
 class AActionPoint : public Toshi::TNodeList<AActionPoint>::TNode

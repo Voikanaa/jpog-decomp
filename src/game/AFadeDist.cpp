@@ -1,6 +1,8 @@
 #include "game/AFadeDist.h"
 
 #include "game/AConstants.h"
+#include "game/UnitLink.h"
+#include "toshi/render/TGFXFileObject.h"
 
 using C = AConstantTypes;
 
@@ -55,6 +57,18 @@ float TSTDCALL AFadeDist::GetFadeFar(Type type)
 {
 	return sm_afFadeDistFar[type];
 }
+
+void TSTDCALL AFadeDist::SetFadeData(Toshi::TGFXFileInstanceObject* instance, Type type)
+{
+	instance->SetFade(sm_afFadeDistNear[type], sm_afFadeDistFar[type]);
+}
+
+void TSTDCALL AFadeDist::SetFadeData(AAnimatableObject* object, Type type)
+{
+	SetFadeData(jpog::GetModelInstance(*object), type);
+}
+
+AFadeDist& AFadeDist::operator=(const AFadeDist& other) = default;
 
 void TSTDCALL AFadeDist::SetFade(Type type, float nearDistance, float farDistance)
 {

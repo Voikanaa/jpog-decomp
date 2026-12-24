@@ -114,6 +114,25 @@ jpog::AnimatedSkeleton jpog::GetAnimatedSkeleton(AAnimatableObject&)
 	return AnimatedSkeleton();
 }
 
+AVisitorTypeInfo::VisitorExperienceType jpog::GetRandomVisitorExperienceType()
+{
+	return AVisitorTypeInfo::EXPERIENCE_NEUTRAL;
+}
+
+Toshi::TLString jpog::GetCommandKeyName(const TPCString&)
+{
+	return TLString();
+}
+
+Toshi::TGFXFileInstanceObject* jpog::GetModelInstance(AAnimatableObject&)
+{
+	return nullptr;
+}
+
+void jpog::CallUnit(AVisibleUnit&, const AAnimFnPtrWrapper&, const AAnimBreakpoint&)
+{
+}
+
 bool jpog::AlertCameraOfBreakout(ASecurityCameraComponent&, const Toshi::TVector2&,
                                  const Toshi::TManagedPtr<AUnitProxy>&)
 {

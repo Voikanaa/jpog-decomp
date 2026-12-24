@@ -42,16 +42,16 @@ struct AInstanceObj : Toshi::TNodeList<AInstanceObj>::TNode
 // One user of a model. Users that aren't visible share the model's main instance.
 struct AInstanceNode
 {
-	AInstanceNode() = default;
+	AInstanceNode() = default; // leaves the members unset
 	AInstanceNode(const AInstanceNode& other) = default;
 	AInstanceNode& operator=(const AInstanceNode& other);
 
 	Toshi::TGFXFileInstanceObject* GetInstance();
 	bool IsVisible();
 
-	AInstanceObj* m_pInstanceObj = nullptr;
-	Toshi::TResource* m_pParent = nullptr;
-	AModel* m_pModel = nullptr;
+	AInstanceObj* m_pInstanceObj;
+	Toshi::TResource* m_pParent;
+	AModel* m_pModel;
 };
 
 struct AModel : Toshi::TNodeList<AModel>::TNode

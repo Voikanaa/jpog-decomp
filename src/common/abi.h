@@ -16,6 +16,13 @@
 #define JPOG_CONST_RESULT
 #endif
 
+// Pointers to member functions of a class that is only declared have the size that classes with several bases need.
+#if defined(_MSC_VER)
+#define JPOG_MULTIPLE_INHERITANCE __multiple_inheritance
+#else
+#define JPOG_MULTIPLE_INHERITANCE
+#endif
+
 // Data (not functions) that our x86 jpog.exe or PPropertyParser.dll imports from an engine DLL
 // must be declared dllimport; functions go through import thunks. Only those modules define
 // JPOG_IMPORT_ENGINE_DATA: in our own kernel the same declarations define the data.

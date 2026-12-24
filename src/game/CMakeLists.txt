@@ -11,12 +11,19 @@ set(game_sources
   AAdvisorSystem.h
   AAnimatableObjectCreateData.cpp
   AAnimatableObjectCreateData.h
+  AAnimatableObjectType.cpp
+  AAnimatableObjectType.h
   AAnimationRepos.cpp
   AAnimationRepos.h
+  AAnimationState.cpp
+  AAnimationState.h
   AAnimationSystem.cpp
   AAnimationSystem.h
+  AAnimBreakpoint.cpp
+  AAnimBreakpoint.h
   AAttachedTransform.cpp
   AAttachedTransform.h
+  AAttachmentObjectTypeData.h
   AAutosaveManager.cpp
   AAutosaveManager.h
   ABehavoirSimLOD.cpp
@@ -25,6 +32,9 @@ set(game_sources
   ACollider2D.h
   ACommonBuildingData.cpp
   ACommonBuildingData.h
+  AConstantNames.inl
+  AConstants.cpp
+  AConstants.h
   ActiveUnitInfo.h
   ADebugProfile.cpp
   ADebugProfile.h
@@ -46,6 +56,8 @@ set(game_sources
   ADriveTypes.h
   AExperienceModifiers.cpp
   AExperienceModifiers.h
+  AFadeDist.cpp
+  AFadeDist.h
   AFeatureInfo.cpp
   AFeatureInfo.h
   AFossilHuntRegion.cpp
@@ -61,10 +73,18 @@ set(game_sources
   AInteriorNetworkNames.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
+  ALocale.cpp
+  ALocale.h
+  ALocator.cpp
+  ALocator.h
   AModel.cpp
   AModel.h
+  AModelRepos.cpp
+  AModelRepos.h
   AMoveAnimationSet.cpp
   AMoveAnimationSet.h
+  ANamedAnimation.cpp
+  ANamedAnimation.h
   ANeuralNet.cpp
   ANeuralNet.h
   AOptions.cpp
@@ -127,6 +147,9 @@ set(game_sources
   AVersion.h
   AVisData.cpp
   AVisData.h
+  AVisitorAllTypes.cpp
+  AVisitorAllTypes.h
+  AVisitorNameInfo.h
   AVisitorTemptation.cpp
   AVisitorTemptation.h
   AVisitorTypeInfo.cpp
@@ -152,13 +175,8 @@ add_executable(jpog WIN32
   AApplication.h
   ABINKMoviePlayer.cpp
   ABINKMoviePlayer.h
-  AConstantNames.inl
-  AConstants.cpp
-  AConstants.h
   ADummyTask.cpp
   ADummyTask.h
-  AFadeDist.cpp
-  AFadeDist.h
   AFrontEndMainMenuState.cpp
   AFrontEndMainMenuState.h
   AFrontEndSplashState.cpp
@@ -178,8 +196,6 @@ add_executable(jpog WIN32
   AGUITextureFactory.h
   AInputHandler.cpp
   AInputHandler.h
-  ALocale.cpp
-  ALocale.h
   AMaterialLibraryFiles.cpp
   AMaterialLibraryFiles.h
   AMoviePlayer.h

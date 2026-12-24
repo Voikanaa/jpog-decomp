@@ -7,6 +7,7 @@ add_executable(jpog_tests
   application/TApplicationTests.cpp
   game/AAccessorTests.cpp
   game/AAnimationDataTests.cpp
+  game/AAnimationStateTests.cpp
   game/AAutosaveManagerTests.cpp
   game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
@@ -17,7 +18,10 @@ add_executable(jpog_tests
   game/AGeomTests.cpp
   game/AGraphicsDetailTests.cpp
   game/AKinematicsObstructionTests.cpp
+  game/ALocaleTests.cpp
+  game/ALocatorTests.cpp
   game/AMaterialLibraryFilesTests.cpp
+  game/AModelReposTests.cpp
   game/ANeuralNetTests.cpp
   game/AOptionsTests.cpp
   game/AParamTests.cpp
@@ -29,6 +33,7 @@ add_executable(jpog_tests
   game/AUnitComponentTests.cpp
   game/AUnitFactoryTests.cpp
   game/AUnitTimerTests.cpp
+  game/AVisitorAllTypesTests.cpp
   game/AVisitorDataTests.cpp
   game/TestActiveUnit.cpp
   game/TestActiveUnit.h
@@ -39,8 +44,6 @@ add_executable(jpog_tests
   game/TestUnit.cpp
   game/TestUnit.h
   game/UnitFiles.h
-  ../src/game/AConstants.cpp
-  ../src/game/AFadeDist.cpp
   ../src/game/AMaterialLibraryFiles.cpp
   ../src/game/AParticleSystem.cpp
   gui/GuiStandIns.h
@@ -85,6 +88,7 @@ add_executable(jpog_tests
   render/ImageFileTests.cpp
   render/OriginalRender.h
   render/SceneFixtures.h
+  render/ModelFixtures.h
   render/SkeletonFixtures.h
   render/ShaderAssemblerTests.cpp
   render/TDImpTests.cpp
