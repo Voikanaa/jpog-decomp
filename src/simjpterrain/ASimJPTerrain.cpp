@@ -6,6 +6,8 @@
 #include "toshi/render/DefineClass.h"
 #include "toshi/render/TRenderInterface.h"
 #include "toshi/render/TTerrainMesh.h"
+#include "toshi/terrain/TTerrainBuffers.h"
+#include "toshi/terrain/TTerrainSection.h"
 
 #include <algorithm>
 #include <cmath>
@@ -22,8 +24,8 @@ using Toshi::TVector3;
 namespace
 {
 
-constexpr unsigned int SECTION_SIZE = Toshi::TERRAIN_SECTION_SIZE;
-constexpr unsigned int SECTION_VERTICES = Toshi::TERRAIN_SECTION_VERTICES;
+constexpr unsigned int SECTION_SIZE = Toshi::THeightFieldBuffer::SIZE;
+constexpr unsigned int SECTION_VERTICES = Toshi::TStrataFieldBuffer::SIZE;
 
 ASimJPHeightField& GetGameHeightField(const ASimJPTerrain& terrain)
 {
@@ -188,7 +190,7 @@ void ASimJPTerrain::Precache()
 			section->SetGrass(grassMask < 0xF);
 			Toshi::TTerrainMeshEx* item = GetFreeMesh();
 			item->m_pSection = section;
-			item->m_pNext = section->GetMeshList();
+			item->m_pNextInSection = section->GetMeshList();
 			section->SetMeshList(item);
 			if (Toshi::TTerrainMesh* mesh = item->m_pMesh)
 			{
@@ -208,15 +210,15 @@ void ASimJPTerrain::Precache()
 						heights.GetSectionDataRaw(x, z, average, offsets);
 						for (unsigned int i = 0; i < NUM_VERTICES; ++i)
 						{
-							vertices[vertexOrder[i]] = static_cast<unsigned int>(shadow->GetSunlight()[i]) << 24 |
-							                           static_cast<unsigned int>(shadow->GetStrengths()[i]) << 16 |
+							vertices[vertexOrder[i]] = static_cast<unsigned int>(shadow->m_aui8Sunlight[i]) << 24 |
+							                           static_cast<unsigned int>(shadow->m_aui8Strengths[i]) << 16 |
 							                           static_cast<unsigned int>(offsets[i] + 128) << 8 |
-							                           strata->GetTypes()[i];
+							                           strata->m_aui8Strata[i];
 						}
 						mesh->Unlock(NUM_VERTICES, 0);
 					}
-					shader->RenderToTexture(mesh, grassMask, strata->GetTypes(), shadow->GetStrengths(),
-					                        shadow->GetSunlight());
+					shader->RenderToTexture(mesh, grassMask, strata->m_aui8Strata, shadow->m_aui8Strengths,
+					                        shadow->m_aui8Sunlight);
 				}
 			}
 			DeactivateTerrainSectionMesh(section);
@@ -277,7 +279,7 @@ void ASimJPTerrain::ComputeStrataBuffer(Toshi::TStrataFieldBuffer& buffer, unsig
 				if (height < m_fHillsBegin)
 					type = std::max((height - m_fSandEnd) * hillsScale * type, m_fSand);
 			}
-			buffer.GetTypes()[z * SECTION_VERTICES + x] = static_cast<unsigned char>(Truncate(type * 253.0f));
+			buffer.m_aui8Strata[z * SECTION_VERTICES + x] = static_cast<unsigned char>(Truncate(type * 253.0f));
 		}
 	}
 }
@@ -302,7 +304,7 @@ void ASimJPTerrain::ComputeShadowBuffer(Toshi::TShadowFieldBuffer& buffer, unsig
 			normal.Normalise();
 			const float light = std::max(normal.z * s_vSunlight.z + normal.y * s_vSunlight.y, 0.0f);
 			const unsigned int i = z * SECTION_VERTICES + x;
-			buffer.GetSunlight()[i] = static_cast<unsigned char>(Truncate(light * light * light * 255.0f));
+			buffer.m_aui8Sunlight[i] = static_cast<unsigned char>(Truncate(light * light * light * 255.0f));
 
 			int strength = 0;
 			if (height >= m_fDetailBegin)
@@ -316,7 +318,7 @@ void ASimJPTerrain::ComputeShadowBuffer(Toshi::TShadowFieldBuffer& buffer, unsig
 			{
 				strength = Truncate(height * detailScale);
 			}
-			buffer.GetStrengths()[i] = static_cast<unsigned char>(strength);
+			buffer.m_aui8Strengths[i] = static_cast<unsigned char>(strength);
 		}
 	}
 }
@@ -666,7 +668,7 @@ void ASimJPTerrain::InitializeUIFlags()
 		{
 			// Sections that can't have water because of their average height are water too, so nothing can be built
 			// on high mountains.
-			const float average = heights.GetSection(sectionX, sectionZ)->m_fHeight;
+			const float average = heights.GetSection(sectionX, sectionZ)->m_fBaseHeight;
 			const bool allWater = average - 128.0f * THeightField::s_fSectionHRangeOn128 > 0.0f;
 			const bool someLand = 127.0f * THeightField::s_fSectionHRangeOn128 + average > 0.0f;
 			for (unsigned int i = 0; i < 4 && someLand; ++i)

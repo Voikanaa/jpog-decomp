@@ -110,6 +110,12 @@ add_executable(jpog_tests
   render/TSceneTests.cpp
   render/TSunTests.cpp
   terrain/IslandGenerationTests.cpp
+  terrain/THeightFieldTests.cpp
+  terrain/TTerrainDecalTests.cpp
+  terrain/TTerrainInterfaceSceneTests.cpp
+  terrain/TTerrainInterfaceTests.cpp
+  terrain/TTerrainQuadTreeTests.cpp
+  terrain/TTerrainSectionTests.cpp
 )
 if(JPOG_X86)
   target_sources(jpog_tests PRIVATE support/ImportOverride.h gui/PGUIRendererTests.cpp input/TInputDXInterfaceTests.cpp renderd3d/BlockResourceTests.cpp renderd3d/D3DRenderer.h
@@ -120,7 +126,7 @@ else()
   target_sources(jpog_tests PRIVATE shell/GameDataTests.cpp ../src/shell/GameData.cpp)
 endif()
 target_include_directories(jpog_tests PRIVATE .)
-target_link_libraries(jpog_tests PRIVATE jpog_game toshi_kernel toshi_application toshi_input toshi_render toshi_lineshader pguicore simjpterrain toshi_gui ppropertyparser doctest)
+target_link_libraries(jpog_tests PRIVATE jpog_game toshi_kernel toshi_application toshi_input toshi_render toshi_lineshader pguicore simjpterrain toshi_terrain toshi_gui ppropertyparser doctest)
 target_compile_definitions(jpog_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
 if(NOT JPOG_X86 AND NOT MSVC)
   # Helpers that only the x86 differential tests use are unused in portable builds.

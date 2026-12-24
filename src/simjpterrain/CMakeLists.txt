@@ -26,7 +26,6 @@ if(JPOG_X86)
     ASimJPTerrain.cpp
     ASimJPTerrain.h
     Slope.h
-    TerrainEngine.h
     TerrainSafety.cpp
   )
 endif()

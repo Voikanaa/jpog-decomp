@@ -43,7 +43,8 @@ public:
 	static const char MAXCCHAR;
 	TIMPORT_DATA static const unsigned short MAXWCHAR;
 
-	// Rounding and conversion. The *ToInt functions expect values within int range.
+	// Rounding and conversion. Out of int range (and for NaN) the *ToInt functions give what the
+	// original's fist-based code gives.
 	static int TSTDCALL FloorToInt(float value);
 	static int TSTDCALL CeilToInt(float value);
 	static int TSTDCALL TruncToInt(float value);

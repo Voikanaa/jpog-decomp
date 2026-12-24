@@ -112,7 +112,7 @@ public:
 	float GetReflectance() override;
 	void SetAmbient(TVector3& ambient) override;
 	void SetSun(TVector3& sun) override;
-	void SetLightColours(TVector3& ambient, TVector3& sun) override;
+	void SetLightColours(TVector3& sun, TVector3& ambient) override;
 
 	TRenderD3DInterface* GetRenderer() const;
 

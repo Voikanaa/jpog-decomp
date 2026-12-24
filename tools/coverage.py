@@ -41,7 +41,7 @@ MODULES = [
     ("TInputDXInterface", "src/toshi/inputdx/toshi_inputdx.lib"),
     ("TRenderInterface", "src/toshi/render/toshi_render.lib"),
     ("TRenderD3DInterface", "src/toshi/renderd3d/toshi_renderd3d.lib"),
-    ("TTerrainInterface", None),
+    ("TTerrainInterface", "src/toshi/terrain/toshi_terrain.lib"),
     ("PPropertyParser", "src/ppropertyparser/ppropertyparser.lib"),
     ("TGuiInterface", "src/toshi/gui/toshi_gui.lib"),
     ("PGUICore", "src/pguicore/pguicore.lib"),
@@ -87,7 +87,7 @@ def superseded(module, name):
 
 
 # Helpers the compiler emits on its own (scalar/vector deleting destructors and the like); never our code.
-COMPILER_GENERATED = ("??_G", "??_E", "??_H", "??_R")  # + array constructors, C++ RTTI descriptors
+COMPILER_GENERATED = ("??_G", "??_E", "??_H", "??_I", "??_R")  # + array constructors, C++ RTTI descriptors
 # Classes the original defines entirely inline (no exported members), so ours are header-only too.
 HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", "?$TEmitter@", "?$TListener@",
                        "?$TNodeList@", "?$TMap@", "?$TNodeTree@", "?$TComparator@", "Comparator@TPCString@",
@@ -110,9 +110,10 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "ContextCommandInfo@TGUIInputContext@", "TopLevelInfo@TGUIInterface@",
                        "StateSlaveInfo@TGUIWidget@", "Neighbour@TGUIWindow@", "Cache@TGUIFrameComponent@",
                        "Data@TGUIComponentCache@", "?GetCount@TSumOfMinterms@", "?IsSame@TSumOfMinterms@",
-                       "?GetHeight@THeightFieldBuffer@", "?GetHighestPoint@TTerrainSection@",
-                       "?GetTypes@TStrataFieldBuffer@", "?GetSunlight@TShadowFieldBuffer@",
-                       "?GetStrengths@TShadowFieldBuffer@",
+                       # data-only terrain classes without exports: their implicit constructors
+                       "??0TTerrainFieldBuffer@", "??0TStrataFieldBuffer@", "??0TShadowFieldBuffer@",
+                       "??0TTerrainSectionSetElem@",
+                       "?GetHighestPoint@TTerrainSection@",
                        "APrimIntersectResult@@Q", "APrimIntersectResult@@U", "??_7APrimIntersectResult@@",
                        "??1AAnimation@@",
                        "RayIntersectList@APrim@@Q", "?AddChild@APrimComposite@@", "ATransform@@Q",

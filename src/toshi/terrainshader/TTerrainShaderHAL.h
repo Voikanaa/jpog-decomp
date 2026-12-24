@@ -102,7 +102,7 @@ public:
 	void Flush() override;
 	void Render(TRenderPacket* packet) override;
 
-	void SetLightColours(TVector3& ambient, TVector3& sun) override;
+	void SetLightColours(TVector3& sun, TVector3& ambient) override;
 	void SetGrassModulateScale(float scale) override;
 	void SetWaterHeight(float height) override; // does nothing
 	// Draws a part of the terrain onto the texture of the whole. The bits of `mask` say which quarters of the mesh to
@@ -304,8 +304,8 @@ private:
 	bool m_bHighEndTerrain = false;
 	bool m_bHighEndWater = false;
 	bool m_bTerrainDetailPass = false;
-	TVector3 m_oAmbientColour;
 	TVector3 m_oSunColour;
+	TVector3 m_oAmbientColour;
 	float m_fGrassModulateScale = 1.0f; // nothing uses it
 
 	// The water simulation. The render targets change roles (the indices below).

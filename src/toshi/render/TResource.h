@@ -141,7 +141,7 @@ public:
 	virtual class TVertexFactoryResourceInterface* GetHighEndVertexFactory() { return m_pHighEndVertexFactory; }
 	virtual class TVertexFactoryResourceInterface* GetLowEndVertexFactory() { return m_pLowEndVertexFactory; }
 	virtual class TVertexFactoryResourceInterface* GetDetailVertexFactory() { return m_pDetailVertexFactory; }
-	virtual void SetLightColours(class TVector3& ambient, class TVector3& sun) = 0;
+	virtual void SetLightColours(class TVector3& sun, class TVector3& ambient) = 0;
 	virtual void SetGrassModulateScale(float scale) = 0;
 	virtual void SetWaterHeight(float height) = 0;
 	virtual void RenderToTexture(class TTerrainMesh* mesh, unsigned int mask, unsigned char* types,
@@ -232,6 +232,8 @@ public:
 	virtual unsigned int GetNumRendPackets() = 0;
 	// While it is on, everything is drawn onto the texture that the water reflects.
 	virtual void EnableRenderEnvMap(bool enable) = 0;
+
+	void SetTerrain(TTerrainInterface* terrain) { m_pTerrain = terrain; } // our name
 
 protected:
 	class TVertexFactoryResourceInterface* m_pHighEndVertexFactory = nullptr;
@@ -337,7 +339,7 @@ public:
 	virtual bool IsCapableWater(TTerrainShader*) { return true; }
 	virtual bool IsWater() { return true; }
 	virtual void EnableWater(bool) {}
-	virtual void SetLightColours(TVector3& ambient, TVector3& sun) = 0;
+	virtual void SetLightColours(TVector3& sun, TVector3& ambient) = 0;
 
 	TTerrainInterface* GetTerrain() const { return m_pTerrain; }
 	using TResource::Create;

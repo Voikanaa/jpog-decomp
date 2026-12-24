@@ -64,8 +64,7 @@ paths:
   with their bones ("high-end"), or the processor does. The menu has no models: only the tests exercise it so far.
 - `src/toshi/terrainshader/`: TTerrainShaderD3D.dll (#93), x86 only: terrain, sky, water and grass. `TTerrainShaderHAL`
   is split over `Terrain{Setup,Sky,Water,Texture}.cpp`; "high-end" uses pixel shaders and volume textures. The menu
-  shows none of it: only the tests exercise it so far. They define four functions of `TTerrainInterface` that call
-  the original's; delete them when our own exists (#66).
+  shows none of it: only the tests exercise it so far.
 - `src/toshi/renderd3d/`: all of TRenderD3DInterface.dll (#94), x86 only. `Direct3D8.h` declares Direct3D 8
   ourselves (the SDK has no d3d8.h) and `d3d8.dll` is loaded at run time. Tests compare the calls logged by
   `tests/renderd3d/FakeDevice.h`; call our virtuals non-virtually there, the fake renderer has its own vtable.
@@ -81,10 +80,11 @@ paths:
 - `src/pguicore/`: PGUICore.dll (#111), portable: the widgets, layout managers and menus of the game's dialogs. The
   `PGUI_*` macros in `PGUIClass.h` and `PGUIClassDefinition.h` declare and define what every widget class has.
 - `src/simjpterrain/`: SimJPTerrain.dll (#113). The island generator is portable. The terrain itself (`ASimJPTerrain*`,
-  `ASimJPHeightField.cpp`, `ASimJPPrevTerrain*`) is only in the x86 build, on the original TTerrainInterface.dll, whose
-  classes `TerrainEngine.h` declares; never include it together with `src/toshi/terrain/`. Bugs that change what the
-  player sees are kept, with a comment. `terrain/TerrainComparison` runs everything with the original DLL and ours.
-- Declarations only: `src/toshi/terrain/`. They must match the original signatures and vtable order.
+  `ASimJPHeightField.cpp`, `ASimJPPrevTerrain*`) is only in the x86 build, on the original TTerrainInterface.dll.
+  Bugs that change what the player sees are kept, with a comment. `terrain/TerrainComparison` runs everything with the original DLL and ours.
+- `src/toshi/terrain/` (lib `toshi_terrain`, #66): height field, sections, decals, quad tree and interface, portable.
+  Construction and drawing are missing, so jpog.exe still uses the original DLL. Turn floats into integers with
+  `Truncation.h`: a plain cast differs on ARM for values out of range.
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`
   (`tools/make_import_lib.py`, `cmake/OriginalModules.cmake`, `jpog_original_module(Name)`).
   Configuring copies `original_game/` to `game_run/` if that is missing; each build installs

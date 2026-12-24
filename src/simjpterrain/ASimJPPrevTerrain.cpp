@@ -3,6 +3,8 @@
 #include "simjpterrain/HeightGrid.h"
 #include "toshi/kernel/math/TMath.h"
 #include "toshi/render/DefineClass.h"
+#include "toshi/terrain/TTerrainBuffers.h"
+#include "toshi/terrain/TTerrainSection.h"
 
 #include <algorithm>
 
@@ -42,7 +44,7 @@ void ASimJPPrevTerrain::Create(unsigned int sectionsX, unsigned int sectionsZ, T
 void ASimJPPrevTerrain::ComputeStrataBuffer(Toshi::TStrataFieldBuffer& buffer, unsigned int sectionX,
                                             unsigned int sectionZ, unsigned int, unsigned int)
 {
-	constexpr unsigned int SIZE = Toshi::TERRAIN_SECTION_VERTICES;
+	constexpr unsigned int SIZE = Toshi::TStrataFieldBuffer::SIZE;
 	CacheSectionHeights(sectionX, sectionZ);
 	const float mountainScale = 1.0f / m_fMountainRange;
 	const unsigned char* texture = GetNoiseTexture().GetSectionTexture(sectionX, sectionZ);
@@ -84,7 +86,7 @@ void ASimJPPrevTerrain::ComputeStrataBuffer(Toshi::TStrataFieldBuffer& buffer, u
 					type = std::max(height * type, m_fSand);
 			}
 			TMath::Clip(type, 0.0f, 1.0f);
-			buffer.GetTypes()[z * SIZE + x] = static_cast<unsigned char>(std::min(Truncate(type * 255.0f), 253));
+			buffer.m_aui8Strata[z * SIZE + x] = static_cast<unsigned char>(std::min(Truncate(type * 255.0f), 253));
 		}
 	}
 }

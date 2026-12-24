@@ -2,7 +2,7 @@
 
 #include "simjpterrain/APerlinNoise.h"
 #include "simjpterrain/ATerrainFootprintObstructionData.h"
-#include "simjpterrain/TerrainEngine.h"
+#include "toshi/terrain/TTerrainInterface.h"
 
 namespace Toshi
 {
