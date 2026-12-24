@@ -10,7 +10,6 @@
 #include "toshi/renderd3d/TRenderD3DInterface.h"
 #include "toshi/renderd3d/TVertexBlockResource.h"
 
-#include <bit>
 #include <cstdint>
 
 namespace Toshi
@@ -148,18 +147,6 @@ struct MeshBase
 {
 	static inline jpog::AbstractClass m_sClass{"TSysMesh", TMesh::m_sClass};
 };
-
-DWORD GetBits(float value)
-{
-	return std::bit_cast<DWORD>(value);
-}
-
-DWORD GetFogColour(const TRenderContext& context)
-{
-	const auto channel = [](float value) { return static_cast<DWORD>(static_cast<std::int64_t>(value * 255.0f)); };
-	const TVector4& colour = context.GetFogColour();
-	return 0xFF000000 | channel(colour.x) << 16 | channel(colour.y) << 8 | channel(colour.z);
-}
 
 } // namespace
 
@@ -491,14 +478,7 @@ void TSysShaderHAL::Flush()
 	{
 		device->SetVertexShader(m_uiVertexShader);
 		SetVertexShaderScatteringConstants();
-		// The vertex shader computes the fog, from 1 (none) to 0.
-		device->SetRenderState(D3DRS_FOGENABLE, TRUE);
-		device->SetRenderState(D3DRS_FOGCOLOR, GetFogColour(context));
-		device->SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
-		device->SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_NONE);
-		device->SetRenderState(D3DRS_RANGEFOGENABLE, FALSE);
-		device->SetRenderState(D3DRS_FOGSTART, GetBits(1.0f));
-		device->SetRenderState(D3DRS_FOGEND, GetBits(0.0f));
+		SetVertexShaderFog(device, context);
 		SetConstant(device, CONSTANT_FOG, TVector4(fogStart, 1.0f / (fogEnd - fogStart), 1.0f, 0.0f));
 	}
 

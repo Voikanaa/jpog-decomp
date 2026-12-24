@@ -150,7 +150,7 @@ void LogModel(TModel& model)
 			auto* mesh = static_cast<ModelMesh*>(lod.GetMesh(j));
 			auto* material = static_cast<TSkinMaterial*>(mesh->GetMaterial());
 			REQUIRE(material != nullptr);
-			Log("material", material->GetFlags(), material->GetBlendMode(), material->m_apTextures[0]);
+			Log("material", material->GetFlags(), material->m_iBlendMode, material->m_apTextures[0]);
 		}
 	}
 }

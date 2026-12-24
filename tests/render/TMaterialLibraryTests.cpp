@@ -87,7 +87,7 @@ TEST_SUITE("TMaterialLibrary")
 			auto* brick = static_cast<TSkinMaterial*>(manager.GetMaterial("BRICK"));
 			REQUIRE(brick != manager.GetInvalidMaterial());
 			CHECK(brick->GetNumTextures() == 2);
-			CHECK(brick->GetBlendMode() == 1);
+			CHECK(brick->m_iBlendMode == 1);
 			CHECK(brick->GetFlags() == 3);
 			CHECK(brick->m_apTextures[0]->GetWidth() == 2);
 			auto* cursor = static_cast<TSpriteMaterial*>(manager.GetMaterial("cursor"));

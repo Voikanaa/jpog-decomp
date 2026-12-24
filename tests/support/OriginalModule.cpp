@@ -91,6 +91,15 @@ OriginalModule& OriginalModule::TSysShaderD3D()
 	return s_module;
 }
 
+OriginalModule& OriginalModule::TSkinShaderD3D()
+{
+	TRenderD3DInterface(); // its dependency, which is in another directory
+	// It makes a TSun when it is loaded, for which the renderer works out an angle that it keeps.
+	const GamePrecisionScope precision;
+	static OriginalModule s_module("Shaders/D3D/TSkinShaderD3D.dll");
+	return s_module;
+}
+
 OriginalModule& OriginalModule::TSpriteShaderD3D()
 {
 	TRenderD3DInterface(); // its dependency, which is in another directory

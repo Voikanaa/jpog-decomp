@@ -84,6 +84,7 @@ if(JPOG_X86)
   add_subdirectory(src/toshi/inputdx)
   add_subdirectory(src/toshi/renderd3d)
   add_subdirectory(src/toshi/sysshader)
+  add_subdirectory(src/toshi/skinshader)
   add_subdirectory(src/toshi/spriteshader)
 endif()
 

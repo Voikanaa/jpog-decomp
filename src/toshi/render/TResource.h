@@ -259,6 +259,9 @@ public:
 	{
 	}
 
+	float GetAlpha() const { return m_fAlpha; }
+	float GetSecondAlpha() const { return m_fSecondAlpha; }
+
 	virtual void SetSunTheta(float theta) = 0;
 	virtual void SetSunIntensity(float intensity) = 0;
 	virtual void SetBetaRayMult(float mult) = 0;
@@ -295,8 +298,8 @@ public:
 protected:
 	unsigned int m_uiTextureStages; // a byte for each stage
 	unsigned int m_uiTextureAlphas;
-	float m_fAlpha; // of the whole model
-	float m_fSecondAlpha;
+	float m_fAlpha;       // of the whole model
+	float m_fSecondAlpha; // of the second texture
 	float m_fUnknown40;
 };
 
