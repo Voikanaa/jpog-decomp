@@ -1,10 +1,26 @@
 # The part of SimJP.exe's code that is portable, tested and counted as progress. Every function in it does all that
 # the original does; the classes that are only in jpog.exe below still have skeletons.
 set(game_sources
+  AAccessor.cpp
+  AAccessor.h
+  AActionPoint.cpp
+  AActionPoint.h
+  AAnimatableObjectCreateData.cpp
+  AAnimatableObjectCreateData.h
+  AAnimationRepos.cpp
+  AAnimationRepos.h
+  AAttachedTransform.cpp
+  AAttachedTransform.h
   AGeom.cpp
   AGeom.h
   AGeomResults.cpp
   AGeomResults.h
+  AModel.cpp
+  AModel.h
+  AMoveAnimationSet.cpp
+  AMoveAnimationSet.h
+  AParser.cpp
+  AParser.h
   APrim.cpp
   APrim.h
   APrimIntersection.cpp
@@ -12,9 +28,14 @@ set(game_sources
   APrimShapes.cpp
   APrimShapes.h
   ATransform.h
+  AUnitTimer.cpp
+  AUnitTimer.h
+  AVersion.cpp
+  AVersion.h
+  GameKernel.h
 )
 add_library(jpog_game STATIC ${game_sources})
-target_link_libraries(jpog_game PUBLIC toshi_kernel)
+target_link_libraries(jpog_game PUBLIC ppropertyparser toshi_kernel toshi_render)
 
 if(NOT JPOG_X86)
   return()

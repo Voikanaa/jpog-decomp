@@ -112,6 +112,7 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "?GetTypes@TStrataFieldBuffer@", "?GetSunlight@TShadowFieldBuffer@",
                        "?GetStrengths@TShadowFieldBuffer@",
                        "APrimIntersectResult@@Q", "APrimIntersectResult@@U", "??_7APrimIntersectResult@@",
+                       "??1AAnimation@@",
                        "RayIntersectList@APrim@@Q", "?AddChild@APrimComposite@@", "ATransform@@Q",
                        "Child@APrimComposite@@Q")
 

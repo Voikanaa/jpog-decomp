@@ -3,6 +3,7 @@
 #include "game/ADummyTask.h"
 #include "game/ALocale.h"
 #include "game/ARootTask.h"
+#include "game/GameKernel.h"
 #include "ppropertyparser/PProperties.h"
 #include "toshi/gui/TGUIWidgetAction.h"
 #include "toshi/kernel/TKernelInterface.h"
@@ -20,6 +21,11 @@
 using namespace Toshi;
 
 AApplication g_oTheApp;
+
+TKernelInterface* jpog::GetGameKernel()
+{
+	return g_oTheApp.GetKernel();
+}
 
 // SimJP.exe 0x4846C0. The original sizes the free lists through inline access to their static
 // members; the exported GetFreeList functions reach the same objects.
