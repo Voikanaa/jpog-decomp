@@ -1,0 +1,14 @@
+#pragma once
+
+#include "game/ParkState.h"
+
+#include <functional>
+
+namespace jpog::test
+{
+
+// The park that ASaveData writes about, and what it saves or loads as the root task.
+inline ParkSummary g_oPark;
+inline std::function<void(ASaveData&)> g_fnRootTask;
+
+} // namespace jpog::test

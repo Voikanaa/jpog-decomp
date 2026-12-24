@@ -4,6 +4,7 @@
 #include "game/ALocale.h"
 #include "game/ARootTask.h"
 #include "game/GameKernel.h"
+#include "game/ParkState.h"
 #include "ppropertyparser/PProperties.h"
 #include "toshi/gui/TGUIWidgetAction.h"
 #include "toshi/kernel/TKernelInterface.h"
@@ -25,6 +26,21 @@ AApplication g_oTheApp;
 TKernelInterface* jpog::GetGameKernel()
 {
 	return g_oTheApp.GetKernel();
+}
+
+// No park and nothing to save yet.
+
+jpog::ParkSummary jpog::GetParkSummary()
+{
+	return ParkSummary();
+}
+
+void jpog::SerialiseRootTask(ASaveData&)
+{
+}
+
+void jpog::DeserialiseRootTask(ASaveData&)
+{
 }
 
 // SimJP.exe 0x4846C0. The original sizes the free lists through inline access to their static

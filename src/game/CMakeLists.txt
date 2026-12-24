@@ -35,6 +35,10 @@ set(game_sources
   AModel.h
   AMoveAnimationSet.cpp
   AMoveAnimationSet.h
+  AParam.cpp
+  AParam.h
+  AParamNamedType.cpp
+  AParamNamedType.h
   AParser.cpp
   AParser.h
   APrim.cpp
@@ -44,6 +48,8 @@ set(game_sources
   APrimShapes.cpp
   APrimShapes.h
   AQualities.h
+  ASaveData.cpp
+  ASaveData.h
   ASteerTraits.cpp
   ASteerTraits.h
   ATransform.h
@@ -56,6 +62,7 @@ set(game_sources
   AVisitorTemptation.cpp
   AVisitorTemptation.h
   GameKernel.h
+  ParkState.h
 )
 add_library(jpog_game STATIC ${game_sources})
 target_link_libraries(jpog_game PUBLIC ppropertyparser toshi_kernel toshi_render)
