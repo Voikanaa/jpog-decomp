@@ -6,7 +6,7 @@
 
 <p>
 <a href="https://github.com/Voikanaa/jpog-decomp/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Voikanaa/jpog-decomp/ci.yml?branch=main&label=CI&style=flat-square&logo=githubactions&logoColor=white"></a>
-<a href="docs/progress.md"><!-- coverage-badge:begin --><img alt="Reimplemented" src="https://img.shields.io/badge/reimplemented-19.4%25-orange?style=flat-square"><!-- coverage-badge:end --></a>
+<a href="docs/progress.md"><!-- coverage-badge:begin --><img alt="Reimplemented" src="https://img.shields.io/badge/reimplemented-20.7%25-orange?style=flat-square"><!-- coverage-badge:end --></a>
 <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square"></a>
 <img alt="Status: early development" src="https://img.shields.io/badge/status-early%20development-orange?style=flat-square">
 <br>
@@ -150,9 +150,11 @@ src/
   toshi/skinshader/  Shaders/D3D/TSkinShaderD3D.dll
   toshi/terrainshader/ Shaders/D3D/TTerrainShaderD3D.dll (terrain, sky, water, grass)
   toshi/renderd3d/   TRenderD3DInterface.dll (Direct3D 8, x86 build only)
-  toshi/…            declarations of the other engine DLLs: gui, terrain
+  toshi/gui/         TGuiInterface.dll (begun)
+  toshi/terrain/     declarations of TTerrainInterface.dll
   ppropertyparser/   PPropertyParser.dll
-  pguicore/, pguirenderer/   declarations of PGUICore.dll and PGUIRenderer.dll
+  pguirenderer/      PGUIRenderer.dll (draws the GUI with the sprite shader)
+  pguicore/          declarations of PGUICore.dll
   game/              jpog.exe: startup, intro, main menu, video, sound, options
   shell/             portable jpog: SDL3 window, bgfx, Dear ImGui developer menu, miniaudio
 tests/               doctest suite: unit and differential tests, original-DLL loader

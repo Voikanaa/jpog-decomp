@@ -22,8 +22,10 @@ class TSphere;
 class TRenderContext
 {
 public:
-	enum PROJTYPE : int
+	enum PROJTYPE : int // our names, as in TCameraObject
 	{
+		PROJTYPE_PERSPECTIVE,
+		PROJTYPE_ORTHOGRAPHIC,
 	};
 
 	struct VIEWPORTPARAMS

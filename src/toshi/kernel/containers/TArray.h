@@ -49,6 +49,9 @@ public:
 		return m_pData[m_iNumElements++];
 	}
 
+	// Keeps the storage.
+	void Clear() { m_iNumElements = 0; }
+
 	// Drops the last element (nothing when empty).
 	void Pop()
 	{

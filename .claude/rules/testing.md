@@ -4,7 +4,7 @@ paths:
 ---
 # Tests
 
-- doctest suite `jpog_tests` (ctest; `kernel/ input/ application/ render/ ppropertyparser/ game/ support/`;
+- doctest suite `jpog_tests` (ctest; `kernel/ input/ application/ render/ gui/ ppropertyparser/ game/ support/`;
   `lsan.supp`: leaks the original has). Each `*Tests.cpp` is its own ctest test and runs in parallel with the
   others, so names of temporary folders must differ between files, and files that read the same game data
   need the `game_data` lock in `tests/CMakeLists.txt` (the original kernel opens files for itself alone, ours shares them for reading). One file: `jpog_tests -sf="*TMeshTests.cpp"`.

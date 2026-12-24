@@ -56,6 +56,22 @@ OriginalModule& OriginalModule::TApplication()
 	return s_module;
 }
 
+OriginalModule& OriginalModule::PGUIRenderer()
+{
+	TRenderInterface(); // its dependencies, loaded from the same directory first
+	TGuiInterface();
+	static OriginalModule s_module("PGUIRenderer.dll");
+	return s_module;
+}
+
+OriginalModule& OriginalModule::TGuiInterface()
+{
+	PPropertyParser(); // its dependencies, loaded from the same directory first
+	TInputInterface();
+	static OriginalModule s_module("TGuiInterface.dll");
+	return s_module;
+}
+
 OriginalModule& OriginalModule::TInputDXInterface()
 {
 	TInputInterface(); // its dependency, loaded from the same directory first

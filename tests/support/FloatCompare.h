@@ -47,7 +47,12 @@ public:
 		return min + (max - min) * unit;
 	}
 
-	int NextInt(int min, int max) { return min + static_cast<int>(NextU32() % static_cast<uint32_t>(max - min + 1)); }
+	// From the high bits: the low ones of such a generator repeat after a few numbers.
+	int NextInt(int min, int max)
+	{
+		const uint64_t range = static_cast<uint64_t>(static_cast<int64_t>(max) - min + 1);
+		return static_cast<int>(min + static_cast<int64_t>(NextU32() * range >> 32));
+	}
 
 private:
 	uint32_t m_state;

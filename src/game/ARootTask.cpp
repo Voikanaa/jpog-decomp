@@ -17,7 +17,7 @@
 #include "game/ASoundManager.h"
 #include "game/ASystemTasks.h"
 #include "game/AWeatherManager.h"
-#include "pguirenderer/PGUIRenderer.h"
+#include "pguirenderer/PGUITRDisplayContext.h"
 #include "toshi/kernel/TKernelInterface.h"
 #include "toshi/kernel/file/TFile.h"
 #include "toshi/kernel/strings/TCString.h"

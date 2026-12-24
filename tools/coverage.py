@@ -43,9 +43,9 @@ MODULES = [
     ("TRenderD3DInterface", "src/toshi/renderd3d/toshi_renderd3d.lib"),
     ("TTerrainInterface", None),
     ("PPropertyParser", "src/ppropertyparser/ppropertyparser.lib"),
-    ("TGuiInterface", None),
+    ("TGuiInterface", "src/toshi/gui/toshi_gui.lib"),
     ("PGUICore", None),
-    ("PGUIRenderer", None),
+    ("PGUIRenderer", "src/pguirenderer/pguirenderer.lib"),
     ("SimJPTerrain", None),
     ("Units", None),
     ("TLineShaderD3D", "src/toshi/lineshader/toshi_lineshader.lib"),
@@ -99,7 +99,8 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "TSpriteMaterial@Toshi@@", "TSpriteMesh@Toshi@@", "TSpriteShader@Toshi@@",
                        "TGrassMaterial@Toshi@@", "TGrassMesh@Toshi@@", "TGrassShader@Toshi@@",
                        "TTerrainMaterial@Toshi@@", "TTerrainMesh@Toshi@@", "TTerrainShader@Toshi@@",
-                       "TWaterMaterial@Toshi@@", "TWaterMesh@Toshi@@", "TWaterShader@Toshi@@")
+                       "TWaterMaterial@Toshi@@", "TWaterMesh@Toshi@@", "TWaterShader@Toshi@@",
+                       "??0TGUIRectangle@Toshi@@", "??0Node@TextureSet@PGUITRTextureFactory@@")
 
 
 def original_exports(module):
