@@ -10,7 +10,7 @@ namespace Toshi
 {
 
 JPOG_DEFINE_CLASS_COMMON(PGUILayoutManager, TGUILayoutManager)
-JPOG_DEFINE_PROPERTY_LISTS(PGUILayoutManager, TGUILayoutInfo, ms_layout_info)
+PGUI_DEFINE_STATICS(PGUILayoutManager, TGUILayoutInfo, ms_layout_info)
 
 TObject* PGUILayoutManager::CreateObject()
 {

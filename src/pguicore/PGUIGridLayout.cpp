@@ -40,7 +40,7 @@ public:
 		{
 			if (!IsManaged(*child))
 				continue;
-			if (child->IsValidated())
+			if (child->IsLayoutValid())
 			{
 				Add(m_aRows[row], child->GetHeight(), child->GetSizeModeVert());
 				Add(m_aColumns[column], child->GetWidth(), child->GetSizeModeHoriz());
@@ -203,7 +203,7 @@ void PGUIGridLayout::DoPack(TGUIWidget* widget) const
 		const std::int16_t width = grid.m_aColumns[column].m_iSize;
 		const std::int16_t height = grid.m_aRows[row].m_iSize;
 		Place(*child, x, y, width, height);
-		if (!child->IsValidated())
+		if (!child->IsLayoutValid())
 			child->Layout(width, height);
 		child->Pack();
 		x += m_iPadX + width;

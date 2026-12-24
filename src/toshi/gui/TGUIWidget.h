@@ -76,6 +76,16 @@ public:
 		SIZE_PREFERRED, // by the content
 		SIZE_FREE,      // by the layout
 	};
+	enum Orientation : int // for the widgets that have one
+	{
+		ORIENTATION_HORIZONTAL,
+		ORIENTATION_VERTICAL,
+	};
+	enum Placement : int // likewise
+	{
+		PLACEMENT_BEFORE,
+		PLACEMENT_AFTER,
+	};
 	enum PlaceMode : int
 	{
 		PLACE_FIXED,

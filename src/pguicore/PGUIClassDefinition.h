@@ -3,9 +3,12 @@
 // The definitions that go with PGUIClass.h (private to PGUICore.dll).
 
 #include "pguicore/PGUIClass.h"
+#include "toshi/gui/TGUIInterface.h"
+#include "toshi/gui/TGUIWidgetInfo.h"
 #include "toshi/kernel/TSystem.h"
 #include "toshi/render/DefineClass.h"
 
+#include <initializer_list>
 #include <span>
 #include <type_traits>
 
@@ -64,6 +67,49 @@ private:
 	int m_iSortHint = 0;
 };
 
+inline void DeletePropertyLists(PropertySet*& set, OrderedPropertySet*& ordered)
+{
+	for (int i = 0; set != nullptr && i < set->GetNumElements(); ++i)
+		delete (*set)[i];
+	delete set;
+	delete ordered;
+	set = nullptr;
+	ordered = nullptr;
+}
+
+struct StateName
+{
+	const char* m_szName;
+	unsigned int m_uiMask;
+};
+
+// Describes a class of widgets, with the states of its parent class, and makes it known to the GUI interface. A style
+// says how the `parts` look; `actions` are the buttons the widget reacts to.
+inline Toshi::TGUIWidgetInfo* RegisterWidgetClass(const char* name, const char* label, OrderedPropertySet* properties,
+                                                  const Toshi::TGUIWidgetInfo* parent, bool concrete,
+                                                  unsigned int actions, std::initializer_list<const char*> parts,
+                                                  std::initializer_list<StateName> states = {})
+{
+	auto* info = new Toshi::TGUIWidgetInfo();
+	for (const char* part : parts)
+		info->GetComponentNameSet().Push(Name(part));
+	info->AddInputAction(actions);
+	info->SetWidgetName(Name(name));
+	info->SetWidgetLabel(Name(label));
+	info->SetProperties(properties);
+	info->AddStateVars(const_cast<Toshi::TGUIWidgetInfo*>(parent)->GetStateVarSet());
+	for (const StateName& state : states)
+	{
+		Toshi::TGUIStateVarInfo variable;
+		variable.m_oName = Name(state.m_szName);
+		variable.m_uiMask = state.m_uiMask;
+		info->GetStateVarSet().Insert(variable);
+	}
+	info->SetConcrete(concrete);
+	Toshi::TGUIInterface::AddWidgetClass(*info);
+	return info;
+}
+
 // Members as property values: bool, float, and everything else as integers.
 template <class T> const Toshi::TClass* GetPropertyType()
 {
@@ -97,12 +143,21 @@ template <class T> void SetFromPropertyValue(T& member, const PPropertyValue& va
 
 #define PGUI_DEFINE_CLASS(Class, Parent, Info, info) \
 	JPOG_DEFINE_CLASS_WITH_STATICS(Class, Parent) \
-	JPOG_DEFINE_PROPERTY_LISTS(Class, Info, info)
+	PGUI_DEFINE_STATICS(Class, Info, info)
 
-#define JPOG_DEFINE_PROPERTY_LISTS(Class, Info, info) \
+#define PGUI_DEFINE_STATICS(Class, Info, info) \
+	PGUI_DEFINE_PROPERTY_LISTS(Class) \
+	Info* Class::info = nullptr; \
+	void Class::DeinitialiseStatic() \
+	{ \
+		delete info; \
+		info = nullptr; \
+		jpog::pguicore::DeletePropertyLists(ms_oPropertySet, ms_oPropertySetOrdered); \
+	}
+
+#define PGUI_DEFINE_PROPERTY_LISTS(Class) \
 	jpog::pguicore::PropertySet* Class::ms_oPropertySet = nullptr; \
 	jpog::pguicore::OrderedPropertySet* Class::ms_oPropertySetOrdered = nullptr; \
-	Info* Class::info = nullptr; \
 	const jpog::pguicore::PropertySet* Class::GetPropertyInfoSet() const \
 	{ \
 		return ms_oPropertySet; \
@@ -110,18 +165,34 @@ template <class T> void SetFromPropertyValue(T& member, const PPropertyValue& va
 	const jpog::pguicore::OrderedPropertySet* Class::GetPropertyInfoOrderedSet() const \
 	{ \
 		return ms_oPropertySetOrdered; \
-	} \
-	void Class::DeinitialiseStatic() \
+	}
+
+// For widgets that have nothing of their own in files besides properties.
+#define PGUI_DEFINE_WIDGET(Class, Parent) \
+	PGUI_DEFINE_CLASS(Class, Parent, Toshi::TGUIWidgetInfo, ms_widget_info) \
+	PGUI_DEFINE_WIDGET_FUNCTIONS(Class, Parent)
+
+#define PGUI_DEFINE_WIDGET_FUNCTIONS(Class, Parent) \
+	Class::~Class() \
 	{ \
-		delete info; \
-		info = nullptr; \
-		if (ms_oPropertySet != nullptr) \
-			for (int i = 0; i < ms_oPropertySet->GetNumElements(); ++i) \
-				delete (*ms_oPropertySet)[i]; \
-		delete ms_oPropertySet; \
-		delete ms_oPropertySetOrdered; \
-		ms_oPropertySet = nullptr; \
-		ms_oPropertySetOrdered = nullptr; \
+	} \
+	PGUI_DEFINE_WIDGET_FILE_FUNCTIONS(Class, Parent)
+
+#define PGUI_DEFINE_WIDGET_FILE_FUNCTIONS(Class, Parent) \
+	bool Class::Deserialise(const PProperties* properties) \
+	{ \
+		return Parent::Deserialise(properties); \
+	} \
+	bool Class::Serialise(PProperties* properties) \
+	{ \
+		return Parent::Serialise(properties); \
+	} \
+	PGUI_DEFINE_STATIC_WIDGET_INFO(Class)
+
+#define PGUI_DEFINE_STATIC_WIDGET_INFO(Class) \
+	const Toshi::TGUIWidgetInfo* Class::GetStaticWidgetInfo() \
+	{ \
+		return ms_widget_info; \
 	}
 
 // A property that is a member as it is.
@@ -139,6 +210,47 @@ template <class T> void SetFromPropertyValue(T& member, const PPropertyValue& va
 	{ \
 		return value.CanBeType(PPropertyValue::TYPE_INT) && value.GetInteger() >= (minimum) && \
 		       value.GetInteger() <= (maximum); \
+	}
+
+// A float that a function of the class sets.
+#define PGUI_DEFINE_PROPERTY_WITH_SETTER(Class, name, member, setter) \
+	PPropertyValue Class::Get_##name##_property() const \
+	{ \
+		return PPropertyValue(member); \
+	} \
+	void Class::Set_##name##_property(const PPropertyValue& value) \
+	{ \
+		setter(value.GetFloat()); \
+	} \
+	bool Class::Val_##name##_property(const PPropertyValue& value) \
+	{ \
+		return value.CanBeType(PPropertyValue::TYPE_FLOAT); \
+	}
+
+// A style, by its name or as an object.
+#define PGUI_DEFINE_STYLE_PROPERTY(Class, name, member, setter) \
+	PPropertyValue Class::Get_##name##_property() const \
+	{ \
+		return PPropertyValue((member) != nullptr ? (member)->GetName() : Toshi::TPCString()); \
+	} \
+	void Class::Set_##name##_property(const PPropertyValue& value) \
+	{ \
+		if (value.IsType(&Toshi::TGUIStyle::m_sClass)) \
+			setter(static_cast<Toshi::TGUIStyle*>(value.GetTObject())); \
+		else if (value.IsType(PPropertyValue::TYPE_TPCSTRING)) \
+			setter(value.GetTPCString()); \
+	} \
+	bool Class::Val_##name##_property(const PPropertyValue& value) \
+	{ \
+		return value.CanBeType(&Toshi::TGUIStyle::m_sClass) || value.CanBeType(PPropertyValue::TYPE_TPCSTRING); \
+	}
+
+// Floats that aren't negative.
+#define PGUI_DEFINE_PROPERTY_FROM_ZERO(Class, name, member) \
+	PGUI_DEFINE_PROPERTY_ACCESS(Class, name, member) \
+	bool Class::Val_##name##_property(const PPropertyValue& value) \
+	{ \
+		return value.CanBeType(PPropertyValue::TYPE_FLOAT) && value.GetFloat() >= 0.0f; \
 	}
 
 #define PGUI_DEFINE_PROPERTY_ACCESS(Class, name, member) \

@@ -45,7 +45,7 @@ public:
 };
 
 // Takes the input for a screen: the screen itself, or a pop-up menu while one is open.
-class TGUIInputManager : public TNodeList<TGUIInputManager>::TNode
+class TGUIInputManager
 {
 public:
 	virtual bool DoButtonPress(TInputInterface::InputEvent* event, int action) = 0;
@@ -56,11 +56,11 @@ public:
 	virtual void DoRolloverUpdate() = 0;
 };
 
-JPOG_ASSERT_SIZE(TGUIInputManager, 0x10);
+JPOG_ASSERT_SIZE(TGUIInputManager, 0x4);
 
 // The root of a tree of widgets: paints them and gives them the input (TGuiInterface.dll). Not read from files. The
 // virtual order matches the original vtables (symbols/vtables.csv).
-class TGUIScreen : public TGUIWidget, public TGUIInputManager
+class TGUIScreen : public TGUIWidget, public TGUIInputManager, public TNodeList<TGUIScreen>::TNode
 {
 public:
 	// What to do with fast moves of the mouse; our names.

@@ -165,7 +165,7 @@ void PGUIStackLayout::DoPack(TGUIWidget* widget) const
 
 		for (TGUIWidget* child = children.Begin(); child != children.End(); child = child->Next())
 		{
-			if (!IsManaged(*child) || child->IsValidated())
+			if (!IsManaged(*child) || child->IsLayoutValid())
 				continue;
 			if (isHorizontal && child->GetSizeModeHoriz() != TGUIWidget::SIZE_FIXED)
 				child->Layout(static_cast<short>(invalidSize), static_cast<short>(interior.m_iHeight));
@@ -228,7 +228,7 @@ void PGUIStackLayout::CalculateLayoutSizes(TGUIWidget* widget, bool sameSize, in
 		if (!IsManaged(*child))
 			continue;
 		++count;
-		if (!child->IsValidated())
+		if (!child->IsLayoutValid())
 			++invalidCount;
 		const int width = child->GetWidth();
 		const int height = child->GetHeight();

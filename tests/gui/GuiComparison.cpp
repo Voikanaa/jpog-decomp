@@ -320,6 +320,8 @@ int main(int argc, char** argv)
 	GetCurrentDirectoryA(MAX_PATH, folder);
 	const std::string logName = std::string(folder) + "/" + argv[2];
 	g_sLogName = logName.c_str();
+	// Before the game folder is the current one, whose DLLs come before those in PATH. The kernel then uses this one.
+	const HMODULE widgets = LoadLibraryA("PGUICore.dll");
 	SetCurrentDirectoryA(argv[1]);
 	TKernelInterface kernel(argc, argv, false);
 	if (kernel.LoadInterface(TCString("PGUICore")) == nullptr) // the game's widgets
@@ -362,9 +364,11 @@ int main(int argc, char** argv)
 		comparison.Run(*info->m_pWidget);
 	Log("%d dialogs\n", count);
 	SaveLog();
-	char dllName[MAX_PATH] = {};
-	GetModuleFileNameA(GetModuleHandleA("TGuiInterface.dll"), dllName, MAX_PATH);
-	std::printf("%d dialogs with %s\n", count, dllName);
+	char guiName[MAX_PATH] = {};
+	char widgetsName[MAX_PATH] = {};
+	GetModuleFileNameA(GetModuleHandleA("TGuiInterface.dll"), guiName, MAX_PATH);
+	GetModuleFileNameA(widgets, widgetsName, MAX_PATH);
+	std::printf("%d dialogs with %s and %s\n", count, guiName, widgetsName);
 	std::fflush(stdout);
 	// The game doesn't delete its GUI either.
 	TerminateProcess(GetCurrentProcess(), count > 0 ? 0 : 4);
