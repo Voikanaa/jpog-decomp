@@ -4,6 +4,7 @@
 
 #include "game/AConstants.h"
 #include "game/ADNAManager.h"
+#include "game/AFossilHuntManager.h"
 #include "game/AUnitManager.h"
 #include "game/TestGameKernel.h"
 #include "game/TestParkManagers.h"
@@ -35,13 +36,19 @@ public:
 		    "DNAItemPurchasePremium = 2; SellPriceModifierMin = .5; SellPriceModifierMax = 1.5; "
 		    "SellPriceModifierStartMin = 1; SellPriceModifierStartMax = 1; SellPriceModifierLowMarketLevel = .8; "
 		    "SellPriceModifierHighMarketLevel = 1.2; SellPriceModifierSellChangeMin = -.25; "
-		    "SellPriceModifierSellChangeMax = -.25; DiseasePeriodCheck = 6; }\n"
+		    "SellPriceModifierSellChangeMax = -.25; DiseasePeriodCheck = 6; "
+		    "FossilHuntChanceAmber = 0; FossilHuntMinFailProb = 0; FossilHuntMaxFailProb = 0; "
+		    "FossilHuntFailCRPScale = .025; }\n"
 		    "IntConstants { DinoCompleteGenomeCRP = 20; DinoMinimumHatchableDNA = 50; DinoGiveInitialDNA = 70; "
 		    "DinoGive2ndInitialDNA = 50; DinoGiveRestInitialDNA = 10; DinoCostRoundTo = 15; "
 		    "FossilStorageMaxItems = 2; FossilMarketMaxItems = 3; FossilHuntMinFossilCRP = 1; "
 		    "FossilHuntMaxFossilCRP = 3; FossilHuntMinAmberCRP = 4; FossilHuntMaxAmberCRP = 6; "
 		    "DNAItemGoldCRPValue = 6000; DNAItemFossilBaseValue = 750; DNAItemAmberBaseValue = 1000; "
-		    "DNAItemAmberCRPValue = 1750; DNAItemDinoRatingValue = 450; MaxDinoPopulation = 2; }\n");
+		    "DNAItemAmberCRPValue = 1750; DNAItemDinoRatingValue = 450; MaxDinoPopulation = 2; "
+		    "FossilHuntStartNumTeams = 3; FossilHuntDepositThresholdGood = 10; FossilHuntEquiprobableCRP = 2; "
+		    "FossilHuntMinSpeciesDepositCRP = 1; FossilHuntMinGoldDepositCRP = 0; DinoAllocateCRPChunk = 2; "
+		    "DinoFossilHunt1StarCRP = 10; DinoFossilHunt2StarCRP = 8; DinoFossilHunt3StarCRP = 6; "
+		    "DinoFossilHunt4StarCRP = 4; DinoFossilHunt5StarCRP = 3; }\n");
 		const std::string list = "DinoList = { steg, brach, raptor, trex };\n";
 		folder.Write("Data/DinoList.ini", Bytes(list.begin(), list.end()));
 		WriteSpecies("steg", 0, 2);
@@ -56,11 +63,14 @@ public:
 		units = std::make_unique<AUnitManager>();
 		dna = std::make_unique<ADNAManager>();
 		ParkManagerAccess::SetDNAManager(dna.get());
+		fossilHunt = std::make_unique<AFossilHuntManager>();
+		ParkManagerAccess::SetFossilHuntManager(fossilHunt.get());
 	}
 
 	~SpeciesPark()
 	{
 		units->DestroyAllUnits();
+		fossilHunt.reset();
 		dna.reset();
 		units.reset();
 		// Other tests expect that nothing is set.
@@ -69,6 +79,15 @@ public:
 			text.replace(i, text.find(';', i) - i, "= 0");
 		SetConstants(text);
 		sounds->Delete();
+	}
+
+	// Changes one of the constants below.
+	void SetConstant(const std::string& name, const std::string& value)
+	{
+		std::string text = constants;
+		const std::size_t start = text.find(" " + name + " = ") + name.size() + 4;
+		REQUIRE(start > name.size() + 4);
+		SetConstants(text.replace(start, text.find(';', start) - start, value));
 	}
 
 	ADinoList& Dinos() { return *dna->GetDinoList(); }
@@ -80,6 +99,7 @@ public:
 	ParkManagerAccess park;
 	std::unique_ptr<AUnitManager> units;
 	std::unique_ptr<ADNAManager> dna;
+	std::unique_ptr<AFossilHuntManager> fossilHunt;
 
 private:
 	void SetConstants(const std::string& text)
@@ -102,6 +122,27 @@ private:
 	}
 
 	std::string constants;
+};
+
+// A park with the species of the game. Use it only if the game is there.
+class OriginalPark : public SpeciesPark
+{
+public:
+	OriginalPark()
+	{
+		SetGameFolder(std::filesystem::path(JPOG_ORIGINAL_DIR));
+		fossilHunt.reset();
+		dna = std::make_unique<ADNAManager>();
+		ParkManagerAccess::SetDNAManager(dna.get());
+		fossilHunt = std::make_unique<AFossilHuntManager>();
+		ParkManagerAccess::SetFossilHuntManager(fossilHunt.get());
+	}
+	~OriginalPark() { SetGameFolder(folder.Get()); }
+
+	static bool IsAvailable()
+	{
+		return std::filesystem::exists(std::filesystem::path(JPOG_ORIGINAL_DIR) / "Data/DinoList.ini");
+	}
 };
 
 } // namespace jpog::test

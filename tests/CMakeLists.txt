@@ -19,6 +19,7 @@ add_executable(jpog_tests
   game/ADriveTests.cpp
   game/AFeatureTests.cpp
   game/AFlockTests.cpp
+  game/AFossilHuntTests.cpp
   game/AFSMParserTests.cpp
   game/AGeomTemplateTests.cpp
   game/AGeomTests.cpp

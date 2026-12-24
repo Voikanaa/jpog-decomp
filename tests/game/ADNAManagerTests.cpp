@@ -1,4 +1,7 @@
 #include "game/ADNAManager.h"
+#include "game/AFossilHuntDigSite.h"
+#include "game/AFossilHuntGround.h"
+#include "game/OriginalSaves.h"
 #include "game/SaveFixture.h"
 #include "game/SpeciesPark.h"
 
@@ -176,6 +179,10 @@ TEST_SUITE("ADNAManager")
 		SpeciesPark park;
 		ADNAManager& dna = *park.dna;
 		park.Dino(TREX).PutInSelectedSet();
+		auto* ground = new AFossilHuntGround;
+		park.fossilHunt->GetHuntGroundList().InsertTail(ground);
+		auto* digSite = new AFossilHuntDigSite(ground);
+		ground->GetDigSites().InsertTail(digSite);
 		auto* first = new ADNAItem(Item::ITEM_TYPE_FOSSIL, TREX, 3, 0);
 		CHECK(first->GetSellValue() == 750 + 5 * 450 * 3);
 		CHECK(first->GetBuyValue() == 2 * first->GetSellValue());
@@ -184,15 +191,15 @@ TEST_SUITE("ADNAManager")
 		CHECK(amber->GetSellValue() == 1000 + 1750 * 5);
 		CHECK(amber->GetQuality() == 3);
 		REQUIRE(dna.AddStoredItem(first));
-		CHECK(jpog::test::g_bDiggingEnabled);
+		CHECK(digSite->IsDiggingEnabled());
 		REQUIRE(dna.AddStoredItem(amber));
 		CHECK(dna.IsStorageFull());
-		CHECK_FALSE(jpog::test::g_bDiggingEnabled);
+		CHECK_FALSE(digSite->IsDiggingEnabled());
 		CHECK(g_aEvents == std::vector<int>{0x65});
 		CHECK(dna.GetSequencingProgress() == -1.0f);
 
 		dna.Sequence(first);
-		CHECK(jpog::test::g_bDiggingEnabled);
+		CHECK(digSite->IsDiggingEnabled());
 		CHECK(dna.GetSequenceItem() == first);
 		CHECK(dna.GetItemsQueued().IsEmpty());
 		CHECK(dna.GetSequencingProgress() == 0.0f);
@@ -275,5 +282,15 @@ TEST_SUITE("ADNAManager")
 		CHECK(trex.IsExposed());
 		CHECK_FALSE(trex.IsSelectedSet()); // as in the original
 		CHECK(trex.GetDNAMod().m_aGenes[2] == 4);
+	}
+
+	TEST_CASE("the original's saves")
+	{
+		if (!jpog::test::OriginalPark::IsAvailable())
+			return;
+		jpog::test::OriginalPark park;
+		CHECK(jpog::test::CheckOriginalSaves(
+		          "ADNAManager", [&](ASaveData& data) { park.dna->Deserialise(data); },
+		          [&](ASaveData& data) { park.dna->Serialise(data); }) > 0);
 	}
 }

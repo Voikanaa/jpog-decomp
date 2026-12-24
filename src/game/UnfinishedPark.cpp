@@ -1,7 +1,8 @@
 // The same as Unfinished.cpp, for functions of the park that the tests have doubles of (TestParkManagers.cpp).
 
-#include "game/AFossilHuntManager.h"
+#include "game/AMissionController.h"
 #include "game/AParkEventSystem.h"
+#include "game/AParkInfo.h"
 #include "game/AParkStatistics.h"
 #include "game/APlayerInfo.h"
 #include "game/AResearchItem.h"
@@ -27,10 +28,16 @@ namespace
 
 } // namespace
 
-// ?SetDiggingEnabled@AFossilHuntManager@@QAEX_N@Z
-void AFossilHuntManager::SetDiggingEnabled(bool)
+// ?IsFossilGroundUnlocked@AMissionController@@QAE_NABVTPCString@Toshi@@@Z
+bool AMissionController::IsFossilGroundUnlocked(const Toshi::TPCString&)
 {
-	NotWritten("AFossilHuntManager::SetDiggingEnabled");
+	NotWritten("AMissionController::IsFossilGroundUnlocked");
+}
+
+// ?IsMissionSiteB@AMissionController@@QBE_NH@Z
+bool AMissionController::IsMissionSiteB(int) const
+{
+	NotWritten("AMissionController::IsMissionSiteB");
 }
 
 // ?GetParkEventSystem@AParkEventSystem@@SGPAV1@XZ
@@ -62,6 +69,12 @@ void AParkEventSystem::AddEvent(int, const PPropertyValue&, const PPropertyValue
                                 unsigned int, float)
 {
 	NotWritten("AParkEventSystem::AddEvent");
+}
+
+// ?GetCurrent10Rating@AParkInfo@@QBEHXZ
+int AParkInfo::GetCurrent10Rating() const
+{
+	NotWritten("AParkInfo::GetCurrent10Rating");
 }
 
 // ?SetStatistic@AParkStatistics@@QAEXW4StatisticType@1@M@Z

@@ -50,6 +50,13 @@ ARootStateController& GetRootStateController();
 bool IsLoadingGame();
 void IncrementLoadingProgress(float amount);
 
+// The root task's material libraries, by index; AMaterialLibraryFiles::COUNT if there is none.
+int FindMaterialLibrary(const char* name);
+const char* GetMaterialLibraryName(int library);
+void LoadMaterialLibrary(int library);
+
+bool IsNewPark(); // rather than a saved one (AGameController::sm_bInitializePark)
+
 void StopSound(int channel); // of the root task's ASoundManager
 
 // The root task's AMusicManager. The numbers of the music are in ADinoList.cpp.

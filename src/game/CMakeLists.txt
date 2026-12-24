@@ -91,6 +91,13 @@ set(game_sources
   AFlock.h
   AFlockManager.cpp
   AFlockManager.h
+  AFossilHuntDigSite.cpp
+  AFossilHuntDigSite.h
+  AFossilHuntGround.cpp
+  AFossilHuntGround.h
+  AFossilHuntGroundSet.cpp
+  AFossilHuntGroundSet.h
+  AFossilHuntManager.cpp
   AFossilHuntManager.h
   AFossilHuntRegion.cpp
   AFossilHuntRegion.h
@@ -131,6 +138,7 @@ set(game_sources
   AParam.h
   AParamNamedType.cpp
   AParamNamedType.h
+  AParkInfo.h
   AParkManager.cpp
   AParkManager.h
   AParkTime.cpp

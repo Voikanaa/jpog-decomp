@@ -135,6 +135,26 @@ bool jpog::IsMissionAction(int)
 	return false;
 }
 
+int jpog::FindMaterialLibrary(const char* name)
+{
+	return g_oTheApp.GetRootTask()->FindMaterialLibrary(name);
+}
+
+const char* jpog::GetMaterialLibraryName(int library)
+{
+	return g_oTheApp.GetRootTask()->GetMaterialLibraryName(library);
+}
+
+void jpog::LoadMaterialLibrary(int library)
+{
+	g_oTheApp.GetRootTask()->LoadMaterialLibrary(library);
+}
+
+bool jpog::IsNewPark()
+{
+	return true;
+}
+
 bool jpog::IsMissionRunning()
 {
 	return false;

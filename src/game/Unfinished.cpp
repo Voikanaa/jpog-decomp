@@ -211,12 +211,6 @@ AMessagePopupState::AMessagePopupState(const Toshi::TLString&, const Toshi::TLSt
 	NotWritten("AMessagePopupState::AMessagePopupState");
 }
 
-// ?IsMissionSiteB@AMissionController@@QBE_NH@Z
-bool AMissionController::IsMissionSiteB(int) const
-{
-	NotWritten("AMissionController::IsMissionSiteB");
-}
-
 // ?AddLocationEvent@AParkEventSystem@@QAEXHABVTVector3@Toshi@@ABVPPropertyValue@@1@Z
 void AParkEventSystem::AddLocationEvent(int, const Toshi::TVector3&, const PPropertyValue&, const PPropertyValue&)
 {

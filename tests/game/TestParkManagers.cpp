@@ -47,9 +47,19 @@ void APlayerInfo::EarnProfit(int amount, MoneyType)
 	g_iMoney += amount;
 }
 
-void AFossilHuntManager::SetDiggingEnabled(bool isEnabled)
+int AParkInfo::GetCurrent10Rating() const
 {
-	jpog::test::g_bDiggingEnabled = isEnabled;
+	return jpog::test::g_iParkRating;
+}
+
+bool AMissionController::IsMissionSiteB(int) const
+{
+	return jpog::test::g_bMissionSiteB;
+}
+
+bool AMissionController::IsFossilGroundUnlocked(const Toshi::TPCString& ground)
+{
+	return ground.GetCString() == jpog::test::g_sUnlockedGround.c_str();
 }
 
 AResearchItem* AResearchManager::FindItemByName(const Toshi::TPCString&) const

@@ -1,5 +1,6 @@
 #include "game/TestParkState.h"
 
+#include "game/AMaterialLibraryFiles.h"
 #include "game/Ground.h"
 #include "toshi/kernel/TLocale.h"
 #include "toshi/kernel/TSystem.h"
@@ -76,6 +77,26 @@ void jpog::IncrementLoadingProgress(float amount)
 
 void jpog::StopSound(int)
 {
+}
+
+int jpog::FindMaterialLibrary(const char* name)
+{
+	return AMaterialLibraryFiles::Find(name);
+}
+
+const char* jpog::GetMaterialLibraryName(int library)
+{
+	return AMaterialLibraryFiles::GetName(library);
+}
+
+void jpog::LoadMaterialLibrary(int library)
+{
+	test::g_iMaterialLibrary = library;
+}
+
+bool jpog::IsNewPark()
+{
+	return true;
 }
 
 bool jpog::IsMissionRunning()
