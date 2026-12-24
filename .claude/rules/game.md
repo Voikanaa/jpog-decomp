@@ -19,7 +19,7 @@ paths:
   other and rays), `AGeom` (a shape with a place and a name), `AGeomResults`. Leaf classes (#116): models, animation
   data, timers, accessors, `AParser`, tables about dinosaurs and visitors. Then `ASaveData` (saved games and
   missions), `AParam(s)` (arguments of the units' scripts), `ASteer*` (movement), `AUnitProxy`, `APerception` and the
-  drives (`ADrive*`: what a dinosaur or a visitor wants most, #116), `ANeuralNet` (what units learn with). Expected values are worked
+  drives (`ADrive*`: what a dinosaur or a visitor wants most, #116), `ANeuralNet` (what units learn with), `ATreeDistribution` (where trees grow), `AOptions`. Expected values are worked
   out by hand from the disassembly, as SimJP.exe can't run in tests; `Data/Missions/Islands/*.sav` are text saves written
   by the original: their `[Class]` block has the version of every class, and
   their objects show what the original calculated (`ADriveTests.cpp` compares 451 dinosaurs). Helpers that the original doesn't have go in

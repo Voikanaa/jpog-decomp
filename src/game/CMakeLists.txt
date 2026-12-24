@@ -13,8 +13,12 @@ set(game_sources
   AAnimatableObjectCreateData.h
   AAnimationRepos.cpp
   AAnimationRepos.h
+  AAnimationSystem.cpp
+  AAnimationSystem.h
   AAttachedTransform.cpp
   AAttachedTransform.h
+  AAutosaveManager.cpp
+  AAutosaveManager.h
   ABehavoirSimLOD.cpp
   ABehavoirSimLOD.h
   ACollider2D.cpp
@@ -55,6 +59,8 @@ set(game_sources
   AMoveAnimationSet.h
   ANeuralNet.cpp
   ANeuralNet.h
+  AOptions.cpp
+  AOptions.h
   AParam.cpp
   AParam.h
   AParamNamedType.cpp
@@ -65,6 +71,8 @@ set(game_sources
   APathfindingNetwork.h
   APerception.cpp
   APerception.h
+  APhotoAnalyserComponent.cpp
+  APhotoAnalyserComponent.h
   APrim.cpp
   APrim.h
   APrimIntersection.cpp
@@ -87,6 +95,8 @@ set(game_sources
   ATargetController.cpp
   ATargetController.h
   ATransform.h
+  ATreeDistribution.cpp
+  ATreeDistribution.h
   AUnitProxy.cpp
   AUnitProxy.h
   AUnitStaticData.cpp
@@ -155,8 +165,6 @@ add_executable(jpog WIN32
   AMusicManager.h
   AOptionLogic.cpp
   AOptionLogic.h
-  AOptions.cpp
-  AOptions.h
   AParticleSystem.cpp
   AParticleSystem.h
   ARenderer.cpp

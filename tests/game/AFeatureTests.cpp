@@ -1,16 +1,19 @@
 // Features, directives, the values of dialogs and small base classes.
 
+#include "game/AAnimationSystem.h"
 #include "game/ABehavoirSimLOD.h"
 #include "game/ADialogFieldManager.h"
 #include "game/ADirectivesList.h"
 #include "game/AFeatureInfo.h"
 #include "game/APathfindingNetwork.h"
+#include "game/APhotoAnalyserComponent.h"
 #include "game/AResearchEffect.h"
 #include "game/ATargetController.h"
 #include "game/AUnitStaticData.h"
 #include "game/TestGameKernel.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/TSystem.h"
+#include "toshi/kernel/math/TVector2.h"
 
 #include <doctest/doctest.h>
 #include <string>
@@ -136,7 +139,28 @@ TEST_CASE("Small base classes of the game")
 	delete static_cast<ABehavoirSimLOD*>(behaviour);
 	for (const Toshi::TClass* type :
 	     {&AUnitStaticData::m_sClass, &APathfindingNetwork::m_sClass, &AResearchEffect::m_sClass,
-	      &AAwardEffect::m_sClass, &ATargetController::m_sClass})
+	      &AAwardEffect::m_sClass, &ATargetController::m_sClass, &AAnimationSystem::m_sClass})
 		CHECK(type->CreateObject() == nullptr);
 	CHECK(ATargetController::m_sClass.IsA(Toshi::TTask::m_sClass));
+}
+
+TEST_CASE("APhotoAnalyserComponent: what is in the photo")
+{
+	class TestComponent : public APhotoAnalyserComponent
+	{
+	public:
+		using APhotoAnalyserComponent::APhotoAnalyserComponent;
+		using APhotoAnalyserComponent::IsLocationInView;
+	};
+	const TestGameKernel kernel;
+	TestComponent component(50.0f, nullptr);
+	CHECK(component.GetScoreMultiplier() == 200.0f);
+	const Toshi::TVector2 position(1.0f, 1.0f);
+	const Toshi::TVector2 direction(1.0f, 0.0f);
+	const float fieldOfView = 1.0f; // half a radian to both sides
+	CHECK(component.IsLocationInView(Toshi::TVector2(11.0f, 6.0f), position, direction, fieldOfView));
+	CHECK(component.IsLocationInView(Toshi::TVector2(11.0f, -4.0f), position, direction, fieldOfView));
+	CHECK_FALSE(component.IsLocationInView(Toshi::TVector2(11.0f, 7.0f), position, direction, fieldOfView));
+	CHECK_FALSE(component.IsLocationInView(Toshi::TVector2(-9.0f, 1.0f), position, direction, fieldOfView));
+	CHECK(component.DetermineScore(position, direction, fieldOfView) == 0.0f);
 }
