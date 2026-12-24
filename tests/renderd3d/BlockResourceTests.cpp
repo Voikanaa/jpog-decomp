@@ -97,16 +97,6 @@ struct Indices
 	static unsigned int GetPoolMax(const Pool* pool) { return pool->GetMaxIndices(); }
 };
 
-const TClass* FindClass(const D3DSide& side, const char* name, const TClass& ours)
-{
-	if (!side.IsOriginal())
-		return &ours;
-	using Find = const TClass*(__stdcall*)(const char*, const TClass*);
-	const TClass* found = OriginalModule::Kernel().Get<Find>("?Find@TClass@Toshi@@SGPBV12@PBDPBV12@@Z")(name, nullptr);
-	REQUIRE(found != nullptr);
-	return found;
-}
-
 std::vector<TResource*> GetChildren(TResource* parent)
 {
 	std::vector<TResource*> children;

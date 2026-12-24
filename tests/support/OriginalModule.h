@@ -74,6 +74,7 @@ public:
 	static OriginalModule& TInputInterface();
 	static OriginalModule& TRenderInterface();
 	static OriginalModule& TLineShaderD3D();
+	static OriginalModule& TSysShaderD3D();
 	static OriginalModule& TRenderD3DInterface();
 
 private:

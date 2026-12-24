@@ -67,11 +67,17 @@ public:
 class TSysMaterial : public TMaterial
 {
 public:
-	virtual void SetBlendMode(int mode) = 0;
-	virtual int GetBlendMode() = 0;
+	virtual bool Create(int) { return TMaterial::Create(); } // the blend mode, which it ignores
+	virtual void SetBlendMode(int mode) { m_iBlendMode = mode; }
+	using TMaterial::Create;
+	using TMaterial::SetShader;
 
-	TTextureResource* m_apTextures[4];
+	TTextureResource* m_apTextures[4] = {};
+	int m_iBlendMode = 0;
+	float m_afColour[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 };
+
+JPOG_ASSERT_SIZE(TSysMaterial, 0x64);
 
 class TTerrainMaterial : public TMaterial
 {

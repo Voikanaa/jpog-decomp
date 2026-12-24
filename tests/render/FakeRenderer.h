@@ -254,7 +254,6 @@ class FakeScene : public Toshi::TNullResource
 };
 
 inline FakeClass<FakeSkinShader> s_oSkinShaderClass("TSkinShaderHAL", Toshi::TShader::m_sClass);
-inline FakeClass<FakeSysShader> s_oSysShaderClass("TSysShaderHAL", Toshi::TShader::m_sClass);
 inline FakeClass<FakeSpriteShader> s_oSpriteShaderClass("TSpriteShaderHAL", Toshi::TShader::m_sClass);
 inline FakeClass<FakeTextureFactory> s_oTextureFactoryClass("TTextureFactoryHAL", Toshi::TTextureFactory::m_sClass);
 inline FakeClass<FakeVertexFactory> s_oVertexFactoryClass("TVertexFactoryResource",
@@ -289,8 +288,9 @@ public:
 
 	bool CreateSystemResources() override
 	{
-		// The class registered last is the one found, so this hides the real one of the Direct3D renderer.
-		static FakeClass<FakeTextureFactory> s_oLast("TTextureFactoryHAL", Toshi::TTextureFactory::m_sClass);
+		// The class registered last is the one found, so these hide the real ones, which need Direct3D.
+		static FakeClass<FakeTextureFactory> s_oTextures("TTextureFactoryHAL", Toshi::TTextureFactory::m_sClass);
+		static FakeClass<FakeSysShader> s_oSysShader("TSysShaderHAL", Toshi::TShader::m_sClass);
 		return TRenderInterface::CreateSystemResources();
 	}
 	using TRenderInterface::DestroyShaders;

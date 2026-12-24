@@ -6,7 +6,7 @@
 
 <p>
 <a href="https://github.com/Voikanaa/jpog-decomp/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Voikanaa/jpog-decomp/ci.yml?branch=main&label=CI&style=flat-square&logo=githubactions&logoColor=white"></a>
-<a href="docs/progress.md"><!-- coverage-badge:begin --><img alt="Reimplemented" src="https://img.shields.io/badge/reimplemented-17.0%25-orange?style=flat-square"><!-- coverage-badge:end --></a>
+<a href="docs/progress.md"><!-- coverage-badge:begin --><img alt="Reimplemented" src="https://img.shields.io/badge/reimplemented-17.2%25-orange?style=flat-square"><!-- coverage-badge:end --></a>
 <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue?style=flat-square"></a>
 <img alt="Status: early development" src="https://img.shields.io/badge/status-early%20development-orange?style=flat-square">
 <br>
@@ -145,6 +145,7 @@ src/
   toshi/application/ TApplication.dll
   toshi/render/      TRenderInterface.dll (resources, scenes, models, animation)
   toshi/lineshader/  Shaders/D3D/TLineShaderD3D.dll
+  toshi/sysshader/   Shaders/D3D/TSysShaderD3D.dll
   toshi/renderd3d/   TRenderD3DInterface.dll (Direct3D 8, x86 build only)
   toshi/…            declarations of the other engine DLLs: gui, terrain
   ppropertyparser/   PPropertyParser.dll
