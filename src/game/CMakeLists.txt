@@ -1,6 +1,10 @@
 # The classes of SimJP.exe that are complete. They are portable, tested, and counted as progress; those
 # only in jpog.exe below still lack functions.
 set(game_sources
+  AGeom.cpp
+  AGeom.h
+  AGeomResults.cpp
+  AGeomResults.h
   APrim.cpp
   APrim.h
   APrimIntersection.cpp

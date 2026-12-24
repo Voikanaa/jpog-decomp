@@ -111,8 +111,9 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "?GetHeight@THeightFieldBuffer@", "?GetHighestPoint@TTerrainSection@",
                        "?GetTypes@TStrataFieldBuffer@", "?GetSunlight@TShadowFieldBuffer@",
                        "?GetStrengths@TShadowFieldBuffer@",
-                       "APrimIntersectResult@@Q", "APrimIntersectResult@@U", "RayIntersectList@APrim@@Q",
-                       "?AddChild@APrimComposite@@", "ATransform@@Q", "Child@APrimComposite@@Q")
+                       "APrimIntersectResult@@Q", "APrimIntersectResult@@U", "??_7APrimIntersectResult@@",
+                       "RayIntersectList@APrim@@Q", "?AddChild@APrimComposite@@", "ATransform@@Q",
+                       "Child@APrimComposite@@Q")
 
 
 def original_exports(module):

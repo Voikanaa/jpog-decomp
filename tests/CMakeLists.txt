@@ -6,6 +6,7 @@ add_executable(jpog_tests
   support/OriginalModule.h
   application/TApplicationTests.cpp
   game/AConstantsTests.cpp
+  game/AGeomTests.cpp
   game/AGraphicsDetailTests.cpp
   game/AMaterialLibraryFilesTests.cpp
   game/AOptionsTests.cpp

@@ -30,6 +30,7 @@ public:
 		m_Contacts.Push(contact);
 	}
 
+	void RemoveContacts() { m_Contacts.Clear(); }
 	int GetContactCount() const { return m_Contacts.GetNumElements(); }
 	const Contact& GetContact(int index) const { return m_Contacts[index]; }
 

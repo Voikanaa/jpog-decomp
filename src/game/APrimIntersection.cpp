@@ -234,8 +234,7 @@ bool APrim::TestPrimIntersect_Composite_Prim(const APrim* a, const ATransform* t
 	for (int i = 0; i < count; ++i)
 	{
 		const APrimComposite::Child& child = composite->GetChild(i);
-		ATransform transform = *transformA;
-		transform.Multiply(child.transform);
+		const ATransform transform(*transformA, child.transform);
 		if (TestPrimIntersect(child.prim, &transform, b, transformB))
 			intersects = true;
 		if (result == nullptr && intersects)
@@ -335,8 +334,7 @@ float APrim::FindPrimRayIntersect_Composite(const APrim* prim, const ATransform*
 	for (int i = 0; i < count; ++i)
 	{
 		const APrimComposite::Child& child = composite->GetChild(i);
-		ATransform childTransform = *transform;
-		childTransform.Multiply(child.transform);
+		const ATransform childTransform(*transform, child.transform);
 		const float distance =
 		    Imp_FindPrimRayIntersect(child.prim, &childTransform, origin, direction, list, maxDistance, maxCount);
 		if (distance > 0.0f && nearest > distance)
