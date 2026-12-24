@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 2299 | 16.8% |
-| **Total** | **20452** | **38** | **8648** | **42.4%** |
+| SimJP | 13680 | 12 | 2470 | 18.1% |
+| **Total** | **20452** | **38** | **8819** | **43.2%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,8 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: how a unit moves over the ground (`ASteerKinematics2D`, `ASteerKinematicsBuilding`, `AStationarySteer`), the
+  park's calendar (`AParkTime`) and the first part of `AParkManager` (#116). 43.2% of all functions.
 - 2026-12-24: the animations of the units (#116): `AToshiAnimationSystem` animates, moves and attaches the models, now also
   in `jpog.exe`, and `AAnimatableObject` chooses what they play: starts, loops and ends, walking, running, turning and
   looking at something. `ARandomAnimations` adds some from time to time. 42.4% of all functions.

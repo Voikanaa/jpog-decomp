@@ -97,6 +97,10 @@ set(game_sources
   AParam.h
   AParamNamedType.cpp
   AParamNamedType.h
+  AParkManager.cpp
+  AParkManager.h
+  AParkTime.cpp
+  AParkTime.h
   AParser.cpp
   AParser.h
   APathfindingNetwork.cpp
@@ -120,12 +124,18 @@ set(game_sources
   ASaveData.h
   ASecurityManager.cpp
   ASecurityManager.h
+  AStationarySteer.cpp
+  AStationarySteer.h
   ASteer.cpp
   ASteer.h
   ASteerInteraction.cpp
   ASteerInteraction.h
   ASteerKinematics.cpp
   ASteerKinematics.h
+  ASteerKinematics2D.cpp
+  ASteerKinematics2D.h
+  ASteerKinematicsBuilding.cpp
+  ASteerKinematicsBuilding.h
   ASteerTraits.cpp
   ASteerTraits.h
   ATargetController.cpp
@@ -233,6 +243,7 @@ add_executable(jpog WIN32
   FmodApi.h
   main.cpp
   Memory.cpp
+  Unfinished.cpp
 )
 # Like SimJP.exe, jpog.exe links the engine modules it uses directly (our kernel DLL replaces the
 # original TKernelInterface.dll at run time) and imports their data explicitly.

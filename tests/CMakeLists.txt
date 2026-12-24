@@ -27,9 +27,11 @@ add_executable(jpog_tests
   game/AnimationFixture.h
   game/AOptionsTests.cpp
   game/AParamTests.cpp
+  game/AParkTimeTests.cpp
   game/AParserTests.cpp
   game/APrimTests.cpp
   game/ASaveDataTests.cpp
+  game/ASteerKinematics2DTests.cpp
   game/ASteerTests.cpp
   game/AToshiAnimationSystemTests.cpp
   game/ATreeDistributionTests.cpp
@@ -38,6 +40,7 @@ add_executable(jpog_tests
   game/AUnitTimerTests.cpp
   game/AVisitorAllTypesTests.cpp
   game/AVisitorDataTests.cpp
+  game/SaveFixture.h
   game/TestActiveUnit.cpp
   game/TestActiveUnit.h
   game/TestGameKernel.cpp
@@ -49,6 +52,7 @@ add_executable(jpog_tests
   game/UnitFiles.h
   ../src/game/AMaterialLibraryFiles.cpp
   ../src/game/AParticleSystem.cpp
+  ../src/game/Unfinished.cpp
   gui/GuiStandIns.h
   gui/PGUICoreTests.cpp
   gui/Player.h
