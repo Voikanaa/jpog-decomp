@@ -255,7 +255,7 @@ bool AUnitIcons::AddIcon(unsigned int unit, bool isOnlyInInfoMode)
 {
 	RemoveIcon(unit);
 	auto* icon = new AUnitIconNode;
-	SetUnit(*icon, unit, isOnlyInInfoMode ? AUnitIconNode::FLAG_ONLY_IN_INFO_MODE : 0);
+	SetUnit(*icon, unit, isOnlyInInfoMode ? AUnitIconNode::FLAG_ONLY_IN_INFO_MODE : 0u);
 	sm_oUnitIcons.InsertTail(icon);
 	return true;
 }
@@ -318,7 +318,7 @@ bool AUnitIcons::UpdateIcon(AUnit* unit, bool isOnlyInInfoMode)
 		icon = new AUnitIconNode;
 		sm_oUnitIcons.InsertTail(icon);
 	}
-	SetUnit(*icon, unit->GetUID(), isOnlyInInfoMode ? AUnitIconNode::FLAG_ONLY_IN_INFO_MODE : 0);
+	SetUnit(*icon, unit->GetUID(), isOnlyInInfoMode ? AUnitIconNode::FLAG_ONLY_IN_INFO_MODE : 0u);
 	return true;
 }
 
