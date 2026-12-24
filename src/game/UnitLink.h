@@ -8,6 +8,7 @@
 namespace Toshi
 {
 class TClass;
+class TGFXFileInstanceObject;
 class TSkeleton;
 class TSkeletonInstance;
 class TVector2;
@@ -48,6 +49,7 @@ struct AnimatedSkeleton
 	Toshi::TSkeletonInstance* instance;
 };
 AnimatedSkeleton GetAnimatedSkeleton(AAnimatableObject& object);
+Toshi::TGFXFileInstanceObject* GetModelInstance(AAnimatableObject& object);
 
 // ASecurityCameraComponent::AlertBreakout: gives whether the camera saw the unit that broke out.
 bool AlertCameraOfBreakout(ASecurityCameraComponent& camera, const Toshi::TVector2& position,

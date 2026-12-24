@@ -32,7 +32,10 @@ AModel::AModel()
 {
 }
 
-AModel::~AModel() = default;
+AModel::~AModel()
+{
+	delete m_pRootNodeOffset;
+}
 
 AModelInstanceData::AModelInstanceData() = default;
 AModelInstanceData::AModelInstanceData(const AModelInstanceData& other) = default;

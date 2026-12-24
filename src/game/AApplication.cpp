@@ -114,6 +114,11 @@ jpog::AnimatedSkeleton jpog::GetAnimatedSkeleton(AAnimatableObject&)
 	return AnimatedSkeleton();
 }
 
+Toshi::TGFXFileInstanceObject* jpog::GetModelInstance(AAnimatableObject&)
+{
+	return nullptr;
+}
+
 void jpog::CallUnit(AVisibleUnit&, const AAnimFnPtrWrapper&, const AAnimBreakpoint&)
 {
 }

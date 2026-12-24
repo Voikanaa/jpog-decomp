@@ -31,6 +31,9 @@ set(game_sources
   ACollider2D.h
   ACommonBuildingData.cpp
   ACommonBuildingData.h
+  AConstantNames.inl
+  AConstants.cpp
+  AConstants.h
   ActiveUnitInfo.h
   ADebugProfile.cpp
   ADebugProfile.h
@@ -52,6 +55,8 @@ set(game_sources
   ADriveTypes.h
   AExperienceModifiers.cpp
   AExperienceModifiers.h
+  AFadeDist.cpp
+  AFadeDist.h
   AFeatureInfo.cpp
   AFeatureInfo.h
   AFossilHuntRegion.cpp
@@ -71,6 +76,8 @@ set(game_sources
   ALocator.h
   AModel.cpp
   AModel.h
+  AModelRepos.cpp
+  AModelRepos.h
   AMoveAnimationSet.cpp
   AMoveAnimationSet.h
   ANamedAnimation.cpp
@@ -162,13 +169,8 @@ add_executable(jpog WIN32
   AApplication.h
   ABINKMoviePlayer.cpp
   ABINKMoviePlayer.h
-  AConstantNames.inl
-  AConstants.cpp
-  AConstants.h
   ADummyTask.cpp
   ADummyTask.h
-  AFadeDist.cpp
-  AFadeDist.h
   AFrontEndMainMenuState.cpp
   AFrontEndMainMenuState.h
   AFrontEndSplashState.cpp

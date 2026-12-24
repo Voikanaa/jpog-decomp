@@ -20,6 +20,7 @@ add_executable(jpog_tests
   game/AKinematicsObstructionTests.cpp
   game/ALocatorTests.cpp
   game/AMaterialLibraryFilesTests.cpp
+  game/AModelReposTests.cpp
   game/ANeuralNetTests.cpp
   game/AOptionsTests.cpp
   game/AParamTests.cpp
@@ -41,8 +42,6 @@ add_executable(jpog_tests
   game/TestUnit.cpp
   game/TestUnit.h
   game/UnitFiles.h
-  ../src/game/AConstants.cpp
-  ../src/game/AFadeDist.cpp
   ../src/game/AMaterialLibraryFiles.cpp
   ../src/game/AParticleSystem.cpp
   gui/GuiStandIns.h
