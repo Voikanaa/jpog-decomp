@@ -57,6 +57,13 @@ void TGUIWindow::InitialiseStatic()
 
 	ms_oPropertySet = new PropertySet(4, 0);
 	ms_oPropertySetOrdered = new OrderedPropertySet(4);
+	// With copies of those of all widgets.
+	for (int i = 0; i < TGUIWidget::ms_oPropertySet->GetNumElements(); ++i)
+	{
+		TGUIPropertySpec* spec = (*TGUIWidget::ms_oPropertySet)[i]->Clone();
+		ms_oPropertySet->Push(spec);
+		ms_oPropertySetOrdered->Insert(spec);
+	}
 	using Set = void (TGUIWindow::*)(const PPropertyValue&);
 	using Get = PPropertyValue (TGUIWindow::*)() const;
 	const Set set = &TGUIWindow::Set_default_focus_property;
@@ -119,7 +126,7 @@ TGUIWindow::TGUIWindow(const TGUIWindow& other) : TGUIWidget(other)
 		else
 			SetFocusNeighbour(FindNamedChild(fromName), from.m_eDirection, FindNamedChild(toName));
 	}
-	RecurseTree(clone_stateslaves_callback, nullptr, nullptr, this);
+	RecurseTree(nullptr, nullptr, clone_stateslaves_callback, this);
 }
 
 TGUIWindow::~TGUIWindow()
@@ -154,8 +161,8 @@ bool TGUIWindow::Serialise(PProperties* properties)
 		return false;
 	auto* slaves = new PProperties(properties);
 	const PPropertyValue value(slaves); // deletes them if they aren't used
-	// The original writes the window's own twice.
-	RecurseTree(serialise_stateslaves_callback, nullptr, nullptr, slaves);
+	// This writes the window's own twice, as filters are called twice for the root.
+	RecurseTree(nullptr, nullptr, serialise_stateslaves_callback, slaves);
 	if (!slaves->IsEmpty())
 	{
 		slaves->Sort();

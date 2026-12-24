@@ -345,7 +345,7 @@ bool TGUIDialogBlock::Load(PPropertyReader* reader)
 		return false;
 	}
 	object->Deserialise(properties.get()); // kept even after an error
-	TSumOfMinterms skus((TMinterm(true)));
+	TSumOfMinterms skus(1);                // without any minterms
 	m_pInterface->AddTopLevelInstance(static_cast<TGUIWidget*>(object.release()), skus);
 	return true;
 }

@@ -99,6 +99,13 @@ void TGUIScreen::InitialiseStatic()
 	TCStringPool* pool = TSystem::GetCStringPool();
 	ms_oPropertySet = new PropertySet(4, 0);
 	ms_oPropertySetOrdered = new OrderedPropertySet(4);
+	// With copies of those of all widgets.
+	for (int i = 0; i < TGUIWidget::ms_oPropertySet->GetNumElements(); ++i)
+	{
+		TGUIPropertySpec* spec = (*TGUIWidget::ms_oPropertySet)[i]->Clone();
+		ms_oPropertySet->Push(spec);
+		ms_oPropertySetOrdered->Insert(spec);
+	}
 	ms_widget_info = new TGUIWidgetInfo();
 	ms_widget_info->SetWidgetName(pool->Get("TGUIScreen"));
 	ms_widget_info->SetWidgetLabel(pool->Get("Screen"));
@@ -111,6 +118,8 @@ void TGUIScreen::InitialiseStatic()
 void TGUIScreen::DeinitialiseStatic()
 {
 	delete ms_widget_info;
+	for (int i = 0; i < ms_oPropertySet->GetNumElements(); ++i)
+		delete (*ms_oPropertySet)[i];
 	delete ms_oPropertySet;
 	delete ms_oPropertySetOrdered;
 	ms_widget_info = nullptr;

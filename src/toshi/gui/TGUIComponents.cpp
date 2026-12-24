@@ -36,7 +36,7 @@ public:
 
 	void SetAlpha(int alpha)
 	{
-		m_oColour.SetAlpha(static_cast<unsigned char>(alpha));
+		m_oColour.m_uiAlpha = static_cast<unsigned char>(alpha);
 		m_bChanged = true;
 	}
 	void SetGrowth(const TGUIRectangle& growth)
