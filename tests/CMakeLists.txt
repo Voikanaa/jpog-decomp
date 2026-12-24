@@ -10,6 +10,7 @@ add_executable(jpog_tests
   game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
   game/ADinoDataTests.cpp
+  game/ADriveTests.cpp
   game/AGeomTests.cpp
   game/AGraphicsDetailTests.cpp
   game/AMaterialLibraryFilesTests.cpp
@@ -25,6 +26,8 @@ add_executable(jpog_tests
   game/TestGameKernel.h
   game/TestParkState.cpp
   game/TestParkState.h
+  game/TestActiveUnit.cpp
+  game/TestActiveUnit.h
   game/TestUnit.cpp
   game/TestUnit.h
   ../src/game/AConstants.cpp

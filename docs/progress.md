@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 886 | 6.5% |
-| **Total** | **20452** | **38** | **7235** | **35.4%** |
+| SimJP | 13680 | 12 | 1256 | 9.2% |
+| **Total** | **20452** | **38** | **7605** | **37.3%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,10 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: the drives (#116): what a dinosaur or a visitor wants most, from food and sleep to fleeing and the player's
+  commands. The missions of the game contain the drives of 468 dinosaurs, saved by the original with their values and
+  the decision: ours is the same for the 451 where the save has it (the others were not calculated yet, or had a
+  command, which saving stops). `APerception` is the base class of what they see.
 - 2026-12-24: saved games and steering (#116). `ASaveData` reads and writes the game's saves, as text (missions) and binary
   (saved games), and reads all 19 missions; `AParam`, `AParams` and the named types hold the arguments of the units' scripts.
   `ASteer`, its kinematics and interactions decide how units move, and `AUIDMap` finds units by their ids. Finding: wide

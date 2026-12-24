@@ -15,14 +15,21 @@ set(game_sources
   AAttachedTransform.h
   ACollider2D.cpp
   ACollider2D.h
+  ActiveUnitInfo.h
   ADebugProfile.cpp
   ADebugProfile.h
   ADinoConstants.cpp
   ADinoConstants.h
   ADinoEventTypes.cpp
   ADinoEventTypes.h
+  ADrive.cpp
+  ADrive.h
+  ADriveGroups.cpp
+  ADriveGroups.h
   ADrivesEnumeration.cpp
   ADrivesEnumeration.h
+  ADriveTypes.cpp
+  ADriveTypes.h
   AExperienceModifiers.cpp
   AExperienceModifiers.h
   AFossilHuntRegion.cpp
@@ -42,6 +49,8 @@ set(game_sources
   AParamNamedType.h
   AParser.cpp
   AParser.h
+  APerception.cpp
+  APerception.h
   APrim.cpp
   APrim.h
   APrimIntersection.cpp

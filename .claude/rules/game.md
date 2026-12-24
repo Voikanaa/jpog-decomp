@@ -18,12 +18,14 @@ paths:
   that the original does; skeletons stay in jpog.exe only. So far collision: `APrim*` (shapes and their tests against each
   other and rays), `AGeom` (a shape with a place and a name), `AGeomResults`. Leaf classes (#116): models, animation
   data, timers, accessors, `AParser`, tables about dinosaurs and visitors. Then `ASaveData` (saved games and
-  missions), `AParam(s)` (arguments of the units' scripts), `ASteer*` (movement) and `AUnitProxy`. Expected values are worked
+  missions), `AParam(s)` (arguments of the units' scripts), `ASteer*` (movement), `AUnitProxy`, `APerception` and the
+  drives (`ADrive*`: what a dinosaur or a visitor wants most, #116). Expected values are worked
   out by hand from the disassembly, as SimJP.exe can't run in tests; `Data/Missions/Islands/*.sav` are text saves written
-  by the original: their `[Class]` block has the version of every class. Helpers that the original doesn't have go in
+  by the original: their `[Class]` block has the version of every class, and
+  their objects show what the original calculated (`ADriveTests.cpp` compares 451 dinosaurs). Helpers that the original doesn't have go in
   namespace `jpog` or an anonymous one, or the coverage check fails.
 - What `jpog_game` needs of unfinished code is declared in `GameKernel.h` (the kernel), `ParkState.h` (the park and the root
-  task) and `UnitLink.h` (`AUnit`), and defined by jpog.exe (`AApplication.cpp`) and by the tests (`tests/game/Test*.cpp`).
+  task), `UnitLink.h` (`AUnit`) and `ActiveUnitInfo.h` (`AActiveUnit`), and defined by jpog.exe (`AApplication.cpp`) and by the tests (`tests/game/Test*.cpp`).
 - **States:** `ARootStateController` runs a stack of `ARootState`s, the last one being current:
   `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState`. Each names the
   picture behind the GUI in its `AGUIGameHUD`; `AGUISystem::OnScreenPaint` draws it, then the movie.

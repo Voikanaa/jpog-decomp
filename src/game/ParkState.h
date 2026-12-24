@@ -2,10 +2,15 @@
 
 #include "toshi/kernel/strings/TCStringPool.h"
 
+namespace Toshi
+{
+class TRandom;
+} // namespace Toshi
+
 class ASaveData;
 
-// What saving needs from the running game. The original asks its globals; the portable game code can't, so each program
-// that uses it (jpog.exe, the tests) defines these functions.
+// What the portable game code needs from the running game. The original asks its globals; here each program
+// that uses the code (jpog.exe, the tests) defines these functions.
 namespace jpog
 {
 
@@ -23,5 +28,8 @@ ParkSummary GetParkSummary();
 // What ARootTask::Serialise and Deserialise do: everything in the game.
 void SerialiseRootTask(ASaveData& data);
 void DeserialiseRootTask(ASaveData& data);
+
+// The random numbers of the root task.
+Toshi::TRandom& GetGameRandom();
 
 } // namespace jpog
