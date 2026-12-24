@@ -9,6 +9,13 @@
 #define TSTDCALL
 #endif
 
+// Some functions of the original return a "const" value. That means nothing, but it is part of their mangled names.
+#if defined(_M_IX86)
+#define JPOG_CONST_RESULT const
+#else
+#define JPOG_CONST_RESULT
+#endif
+
 // Data (not functions) that our x86 jpog.exe or PPropertyParser.dll imports from an engine DLL
 // must be declared dllimport; functions go through import thunks. Only those modules define
 // JPOG_IMPORT_ENGINE_DATA: in our own kernel the same declarations define the data.

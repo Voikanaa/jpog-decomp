@@ -3,7 +3,10 @@
 #include "game/ADummyTask.h"
 #include "game/ALocale.h"
 #include "game/ARootTask.h"
+#include "game/ASteerTraits.h"
 #include "game/GameKernel.h"
+#include "game/ParkState.h"
+#include "game/UnitLink.h"
 #include "ppropertyparser/PProperties.h"
 #include "toshi/gui/TGUIWidgetAction.h"
 #include "toshi/kernel/TKernelInterface.h"
@@ -25,6 +28,40 @@ AApplication g_oTheApp;
 TKernelInterface* jpog::GetGameKernel()
 {
 	return g_oTheApp.GetKernel();
+}
+
+// No park and nothing to save yet.
+
+jpog::ParkSummary jpog::GetParkSummary()
+{
+	return ParkSummary();
+}
+
+void jpog::SerialiseRootTask(ASaveData&)
+{
+}
+
+void jpog::DeserialiseRootTask(ASaveData&)
+{
+}
+
+// No units yet either, so nobody calls these.
+
+const Toshi::TManagedPtr<AUnitProxy>& jpog::GetUnitProxy(const AUnit&)
+{
+	static const Toshi::TManagedPtr<AUnitProxy> none;
+	return none;
+}
+
+unsigned int jpog::GetUnitId(const AUnit&)
+{
+	return 0;
+}
+
+const ASteerTraits& jpog::GetUnitSteerTraits(AUnit&)
+{
+	static const ASteerTraits none;
+	return none;
 }
 
 // SimJP.exe 0x4846C0. The original sizes the free lists through inline access to their static

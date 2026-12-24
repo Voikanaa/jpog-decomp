@@ -14,12 +14,19 @@ add_executable(jpog_tests
   game/AGraphicsDetailTests.cpp
   game/AMaterialLibraryFilesTests.cpp
   game/AOptionsTests.cpp
+  game/AParamTests.cpp
   game/AParserTests.cpp
   game/APrimTests.cpp
+  game/ASaveDataTests.cpp
+  game/ASteerTests.cpp
   game/AUnitTimerTests.cpp
   game/AVisitorDataTests.cpp
   game/TestGameKernel.cpp
   game/TestGameKernel.h
+  game/TestParkState.cpp
+  game/TestParkState.h
+  game/TestUnit.cpp
+  game/TestUnit.h
   ../src/game/AConstants.cpp
   ../src/game/AFadeDist.cpp
   ../src/game/AMaterialLibraryFiles.cpp

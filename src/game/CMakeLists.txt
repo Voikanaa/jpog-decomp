@@ -31,10 +31,15 @@ set(game_sources
   AGeom.h
   AGeomResults.cpp
   AGeomResults.h
+  AInteriorNetworkNames.h
   AModel.cpp
   AModel.h
   AMoveAnimationSet.cpp
   AMoveAnimationSet.h
+  AParam.cpp
+  AParam.h
+  AParamNamedType.cpp
+  AParamNamedType.h
   AParser.cpp
   AParser.h
   APrim.cpp
@@ -44,9 +49,19 @@ set(game_sources
   APrimShapes.cpp
   APrimShapes.h
   AQualities.h
+  ASaveData.cpp
+  ASaveData.h
+  ASteer.cpp
+  ASteer.h
+  ASteerInteraction.cpp
+  ASteerInteraction.h
+  ASteerKinematics.cpp
+  ASteerKinematics.h
   ASteerTraits.cpp
   ASteerTraits.h
   ATransform.h
+  AUnitProxy.cpp
+  AUnitProxy.h
   AUnitTimer.cpp
   AUnitTimer.h
   AUnitTraits.cpp
@@ -56,6 +71,8 @@ set(game_sources
   AVisitorTemptation.cpp
   AVisitorTemptation.h
   GameKernel.h
+  ParkState.h
+  UnitLink.h
 )
 add_library(jpog_game STATIC ${game_sources})
 target_link_libraries(jpog_game PUBLIC ppropertyparser toshi_kernel toshi_render)

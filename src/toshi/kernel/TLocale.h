@@ -11,6 +11,7 @@
 #include <cstddef>
 
 // PPropertyParser.dll reads a string's numeric id inline.
+class ASaveData;
 class PPropertyWriter;
 
 namespace Toshi
@@ -91,6 +92,7 @@ JPOG_ASSERT_SIZE(TLocalisedString, 0x14);
 // Handle to a localised string; a null handle reads as empty strings.
 class TLString
 {
+	friend class ::ASaveData;
 	friend class ::PPropertyWriter;
 
 public:
