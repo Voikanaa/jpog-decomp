@@ -107,6 +107,22 @@ OriginalModule& OriginalModule::TSpriteShaderD3D()
 	return s_module;
 }
 
+OriginalModule& OriginalModule::TTerrainInterface()
+{
+	TRenderInterface(); // its dependency, loaded from the same directory first
+	static OriginalModule s_module("TTerrainInterface.dll");
+	return s_module;
+}
+
+OriginalModule& OriginalModule::TTerrainShaderD3D()
+{
+	TRenderD3DInterface(); // its dependencies, which are in another directory
+	TTerrainInterface();
+	const GamePrecisionScope precision; // like the skin shader's
+	static OriginalModule s_module("Shaders/D3D/TTerrainShaderD3D.dll");
+	return s_module;
+}
+
 OriginalModule& OriginalModule::TRenderD3DInterface()
 {
 	TRenderInterface(); // its dependencies, loaded from the same directory first

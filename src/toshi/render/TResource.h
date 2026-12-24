@@ -4,6 +4,7 @@
 #include "common/layout.h"
 #include "toshi/kernel/TObject.h"
 #include "toshi/kernel/containers/TNodeTree.h"
+#include "toshi/kernel/math/TVector3.h"
 
 namespace Toshi
 {
@@ -235,8 +236,21 @@ public:
 	virtual bool IsGrass() = 0;
 	virtual void EnableGrass(bool enable) = 0;
 
+	TTerrainInterface* GetTerrain() const { return m_pTerrain; }
 	using TResource::Create;
+
+protected:
+	class TVertexFactoryResource* m_pVertexFactory = nullptr;
+	void* m_pUnknown34 = nullptr;
+	int m_iUnknown38 = 0;
+	class TIndexFactoryResource* m_pIndexFactory = nullptr;
+	TTerrainInterface* m_pTerrain = nullptr;
+	TVector3 m_oWind = TVector3(1.0f, 0.0f, 0.0f); // how far it moves the grass
+	float m_fUnknown50 = 0.35f;
+	float m_fUnknown54 = 0.0f;
 };
+
+JPOG_ASSERT_SIZE(TGrassShader, 0x58);
 
 // The system shader (TSysShaderHAL in TSysShaderD3D.dll); slots as TSysShaderHAL's.
 class TSysShader : public TShader

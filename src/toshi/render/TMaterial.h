@@ -102,4 +102,17 @@ public:
 	TTextureResource* m_apTextures[3];
 };
 
+class TGrassMaterial : public TMaterial
+{
+public:
+	virtual void SetUVMatrix(TMatrix44* matrix) { m_pUVMatrix = matrix; } // our name; nothing uses it
+	using TMaterial::SetShader;
+
+	TTextureResource* m_pTexture = nullptr;
+	int m_iUnknown44 = 0;
+	TMatrix44* m_pUVMatrix = nullptr;
+};
+
+JPOG_ASSERT_SIZE(TGrassMaterial, 0x4C);
+
 } // namespace Toshi

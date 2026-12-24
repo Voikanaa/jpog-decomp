@@ -7,5 +7,5 @@ add_library(toshi_skinshader STATIC ${toshi_skinshader_sources})
 target_link_libraries(toshi_skinshader PUBLIC toshi_renderd3d)
 
 jpog_drop_in_dll(TSkinShaderD3D toshi_skinshader_dll FOLDER Shaders/D3D
-  SOURCES ${toshi_skinshader_sources} ../render/ShaderAssembler.cpp ../render/TSkinMesh.cpp
+  SOURCES ${toshi_skinshader_sources} ../render/LightScattering.cpp ../render/ShaderAssembler.cpp ../render/TSkinMesh.cpp
   LIBRARIES toshi_renderd3d_dll toshi_render_dll)

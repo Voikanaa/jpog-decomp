@@ -25,9 +25,9 @@ an x86 build); do not edit it by hand.
 | TSkinShaderD3D | 81 | 0 | 81 | 100.0% |
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
-| TTerrainShaderD3D | 288 | 0 | 0 | 0.0% |
+| TTerrainShaderD3D | 288 | 0 | 85 | 29.5% |
 | SimJP | 13680 | 12 | 0 | 0.0% |
-| **Total** | **20452** | **38** | **3676** | **18.0%** |
+| **Total** | **20452** | **38** | **3761** | **18.4%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,10 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-24: the grass of `TTerrainShaderD3D.dll` (#93), the first part of that DLL. 200 random runs give the same
+  shaders, vertices and device calls as the original, on high-end and low-end terrain, with wind, light scattering
+  and a lost device. The DLL isn't built yet, so the game still uses the original's. A missing texture file and a mesh
+  without a device no longer crash.
 - 2026-12-24: `TSkinShaderD3D.dll` (#93), which draws the dinosaurs, people and other models. 400 random runs give the
   same shaders, vertices and device calls as the original: with bones moved by the graphics card or by the processor,
   light scattering, fading models, reflections and a lost device. The game starts with it, but the main menu shows no

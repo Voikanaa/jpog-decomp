@@ -3,6 +3,8 @@ set(toshi_render_sources
   DefineClass.h
   ImageFile.cpp
   ImageFile.h
+  LightScattering.cpp
+  LightScattering.h
   SceneChildren.h
   ShaderAssembler.cpp
   ShaderAssembler.h
@@ -18,6 +20,7 @@ set(toshi_render_sources
   TDebugText.h
   TGFXFileObject.cpp
   TGFXFileObject.h
+  TGrassMesh.h
   TIndexPoolResource.cpp
   TIndexPoolResource.h
   TKeyframeLibrary.cpp

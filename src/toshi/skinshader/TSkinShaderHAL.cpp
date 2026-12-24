@@ -3,6 +3,7 @@
 #include "toshi/kernel/math/TMath.h"
 #include "toshi/kernel/strings/TCString.h"
 #include "toshi/render/DefineClass.h"
+#include "toshi/render/LightScattering.h"
 #include "toshi/render/TRenderAdapter.h"
 #include "toshi/render/TSkeletonInstance.h"
 #include "toshi/renderd3d/ShaderHelpers.h"
@@ -190,20 +191,13 @@ struct SkinVertex
 };
 static_assert(sizeof(SkinVertex) == TSkinMesh::VERTEX_SIZE);
 
-// See SetSunTheta. Made when they are first used, because they need the renderer's constants.
-TSun& GetUnusedSun()
+// See SetSunTheta.
+UnusedSky& GetUnusedSky()
 {
-	static TSun s_oSun(1.45f, TMath::PI * 0.25f);
-	return s_oSun;
+	static UnusedSky s_oSky;
+	return s_oSky;
 }
 
-TAtmosphere& GetUnusedAtmosphere()
-{
-	static TAtmosphere s_oAtmosphere(0.5f, 0.5f, 7.5f, 0.5f, -0.25f);
-	return s_oAtmosphere;
-}
-
-float s_fReflectance = 8.1f;
 TMatrix44 s_oWorldView; // of the mesh that was added last
 
 TVector4 ToVector4(const TVector3& vec, float w)
@@ -214,24 +208,6 @@ TVector4 ToVector4(const TVector3& vec, float w)
 TVector3 GetRow(const TMatrix44& matrix, unsigned int row)
 {
 	return TVector3(matrix(row, 0), matrix(row, 1), matrix(row, 2));
-}
-
-unsigned int GetVertexShaderUsage(TRenderInterface* renderer)
-{
-	return renderer->GetCurrentDevice()->SupportsHardwareTransfomations() ? 0 : D3DUSAGE_SOFTWAREPROCESSING;
-}
-
-unsigned long CreatePixelShader(IDirect3DDevice8* device, const char* source)
-{
-	DWORD shader;
-	return SUCCEEDED(device->CreatePixelShader(GetTokens(AssembleShader(source)), &shader)) ? shader : NO_SHADER;
-}
-
-void DeletePixelShader(IDirect3DDevice8* device, unsigned long& shader)
-{
-	if (shader != NO_SHADER)
-		device->DeletePixelShader(shader);
-	shader = NO_SHADER;
 }
 
 // With `skinned` from there instead of the current stream.
@@ -538,11 +514,7 @@ void TSkinShaderHAL::Flush()
 	{
 		result = device->SetVertexShader(VERTEX_FORMAT);
 		device->SetRenderState(D3DRS_LIGHTING, TRUE);
-		device->SetRenderState(D3DRS_FOGENABLE, TRUE);
-		device->SetRenderState(D3DRS_FOGCOLOR, GetFogColour(context));
-		device->SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
-		device->SetRenderState(D3DRS_FOGSTART, GetBits(fogStart));
-		device->SetRenderState(D3DRS_FOGEND, GetBits(fogEnd));
+		SetFog(device, context, fogStart, fogEnd);
 	}
 	else if (!m_bLightScattering)
 	{
@@ -735,63 +707,10 @@ void TSkinShaderHAL::Render(TRenderPacket* packet)
 // The model of Hoffman and Preetham as in the system shader's vertex shader, but once for the whole mesh.
 void TSkinShaderHAL::SetTerrainScatteringConstantsSkin(IDirect3DDevice8* device, TVector3& model, TVector3& camera)
 {
-	TRenderContext& context = *GetRenderer()->GetCurrentRenderContext();
-	const TSun& sun = context.GetSun();
-	const TAtmosphere& atmosphere = context.GetAtmosphere();
-	const float intensity = sun.GetIntensity();
-	const TVector4& sunColour = sun.GetColor();
-	static const float s_fOneOverLog2 = 1.0f / TMath::Log(2.0f);
-
-	TVector4 toCamera(camera.x - model.x, camera.y - model.y, camera.z - model.z, 0.0f);
-	const float distance = TMath::Sqrt(TVector4::DotProduct3(toCamera, toCamera));
-	const float oneOverDistance = 1.0f / distance;
-	toCamera.x *= oneOverDistance;
-	toCamera.y *= oneOverDistance;
-	toCamera.z *= oneOverDistance;
-	const float cosine = std::max(TVector4::DotProduct3(toCamera, ToVector4(sun.GetDirection(), 1.0f)), 0.0f);
-	const float onePlusCosine2 = cosine * cosine + 1.0f;
-
-	// How much light gets through. The fourth part isn't light, and isn't used.
-	const TVector4& beta = atmosphere.GetVSC_BETA_1_PLUS_2();
-	const auto getDepth = [&](float value) { return value * distance * s_fOneOverLog2; };
-	const float throughRed = QuickExp(getDepth(beta.x));
-	const float throughGreen = QuickExp(getDepth(beta.y));
-	const float throughBlue = QuickExp(getDepth(beta.z));
-
-	// The phase function of Henyey and Greenstein.
-	const TVector4& hg = atmosphere.GetVSC_HG();
-	const float root = 1.0f / TMath::Sqrt(cosine * hg.z + hg.y);
-	const float phase = root * root * root * hg.x;
-
-	const TVector4& mie = atmosphere.GetVSC_BETA_DASH_1();
-	const TVector4& rayleigh = atmosphere.GetVSC_BETA_DASH_2();
-	const TVector4& oneOverBeta = atmosphere.GetVSC_ONE_OVER_BETA_1_PLUS_2();
-	const auto getInscattering = [&](float mie, float rayleigh, float through, float oneOverBeta, float light)
-	{
-		return (mie * onePlusCosine2 + rayleigh * phase) * (1.0f - through) * oneOverBeta *
-		       atmosphere.GetAtmInscatteringMult() * light;
-	};
-	TVector4 inscattering(getInscattering(mie.x, rayleigh.x, throughRed, oneOverBeta.x, sunColour.x),
-	                      getInscattering(mie.y, rayleigh.y, throughGreen, oneOverBeta.y, sunColour.y),
-	                      getInscattering(mie.z, rayleigh.z, throughBlue, oneOverBeta.z, sunColour.z),
-	                      getInscattering(mie.w, rayleigh.w, getDepth(beta.w), oneOverBeta.w, intensity));
-	inscattering.Multiply(intensity);
-
-	// The light of the ground.
-	const float extinctionMult = atmosphere.GetAtmExtinctionMult();
-	TVector4 extinction(throughRed * 0.138f, throughGreen * 0.113f, throughBlue * 0.08f, 0.0f);
-	extinction.Multiply(extinctionMult);
-	extinction.Multiply(sunColour);
-	extinction.Multiply(intensity);
-	extinction.w = extinctionMult;
-
-	// Near and far are parts of the distance to the far plane.
-	const float depth = context.GetViewPlanes()[5].d;
-	const float start = atmosphere.GetNear() * depth;
-	const float end = atmosphere.GetFar() * depth;
-	SetConstant(device, CONSTANT_INSCATTERING, inscattering);
-	SetConstant(device, CONSTANT_FOG, TVector4(start, 1.0f / (end - start), 1.0f, 0.0f));
-	SetConstant(device, CONSTANT_EXTINCTION, extinction);
+	const LightScattering scattering = GetLightScattering(*GetRenderer()->GetCurrentRenderContext(), model, camera);
+	SetConstant(device, CONSTANT_INSCATTERING, scattering.oInscattering);
+	SetConstant(device, CONSTANT_FOG, TVector4(scattering.fStart, scattering.fOneOverLength, 1.0f, 0.0f));
+	SetConstant(device, CONSTANT_EXTINCTION, scattering.oExtinction);
 }
 
 TSkinMaterial* TSkinShaderHAL::CreateMaterial(const char* name)
@@ -939,77 +858,77 @@ void TSkinShaderHAL::SSETransformAndRotateVector(TVector3& position, TVector3& n
 
 float TSkinShaderHAL::QuickExp(float x)
 {
-	return 1.0f / (x + (x * x * 0.5f + 1.0f));
+	return jpog::QuickExp(x);
 }
 
 void TSkinShaderHAL::SetSunTheta(float theta)
 {
-	GetUnusedSun().SetTheta(theta);
+	GetUnusedSky().oSun.SetTheta(theta);
 }
 
 void TSkinShaderHAL::SetSunIntensity(float intensity)
 {
-	GetUnusedSun().SetIntensity(intensity);
+	GetUnusedSky().oSun.SetIntensity(intensity);
 }
 
 void TSkinShaderHAL::SetBetaRayMult(float mult)
 {
-	GetUnusedAtmosphere().SetAtmBetaRayMult(mult);
+	GetUnusedSky().oAtmosphere.SetAtmBetaRayMult(mult);
 }
 
 void TSkinShaderHAL::SetBetaMieMult(float mult)
 {
-	GetUnusedAtmosphere().SetAtmBetaMieMult(mult);
+	GetUnusedSky().oAtmosphere.SetAtmBetaMieMult(mult);
 }
 
 void TSkinShaderHAL::SetInscatteringMult(float mult)
 {
-	GetUnusedAtmosphere().SetAtmInscatteringMult(mult);
+	GetUnusedSky().oAtmosphere.SetAtmInscatteringMult(mult);
 }
 
 void TSkinShaderHAL::SetHG(float hg)
 {
-	GetUnusedAtmosphere().SetAtmHGg(hg);
+	GetUnusedSky().oAtmosphere.SetAtmHGg(hg);
 }
 
 void TSkinShaderHAL::SetReflectance(float reflectance)
 {
-	s_fReflectance = reflectance;
+	GetUnusedSky().fReflectance = reflectance;
 }
 
 float TSkinShaderHAL::GetSunTheta()
 {
-	return GetUnusedSun().GetTheta();
+	return GetUnusedSky().oSun.GetTheta();
 }
 
 float TSkinShaderHAL::GetSunIntensity()
 {
-	return GetUnusedSun().GetIntensity();
+	return GetUnusedSky().oSun.GetIntensity();
 }
 
 float TSkinShaderHAL::GetBetaRayMult()
 {
-	return GetUnusedAtmosphere().GetAtmBetaRayMult();
+	return GetUnusedSky().oAtmosphere.GetAtmBetaRayMult();
 }
 
 float TSkinShaderHAL::GetBetaMieMult()
 {
-	return GetUnusedAtmosphere().GetAtmBetaMieMult();
+	return GetUnusedSky().oAtmosphere.GetAtmBetaMieMult();
 }
 
 float TSkinShaderHAL::GetInscatteringMult()
 {
-	return GetUnusedAtmosphere().GetAtmInscatteringMult();
+	return GetUnusedSky().oAtmosphere.GetAtmInscatteringMult();
 }
 
 float TSkinShaderHAL::GetHG()
 {
-	return GetUnusedAtmosphere().GetAtmHGg();
+	return GetUnusedSky().oAtmosphere.GetAtmHGg();
 }
 
 float TSkinShaderHAL::GetReflectance()
 {
-	return s_fReflectance;
+	return GetUnusedSky().fReflectance;
 }
 
 unsigned long TSkinShaderHAL::GetVertexShaderHandle()
