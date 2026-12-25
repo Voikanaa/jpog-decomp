@@ -90,8 +90,9 @@ add_executable(jpog_tests
   game/AWallManagerTests.cpp
   game/BuildingFixture.cpp
   game/CameraFixture.h
-  game/GuiSystem.h
   game/CameraTests.cpp
+  game/GuiSystem.h
+  game/HudElementTests.cpp
   game/SafariTests.cpp
   game/SaveFixture.h
   game/SpeciesPark.h

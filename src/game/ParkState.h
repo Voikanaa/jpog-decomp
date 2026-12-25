@@ -67,6 +67,7 @@ bool IsNewPark(); // rather than a saved one (AGameController::sm_bInitializePar
 // (QueueMovie). Our names.
 enum GameEvent
 {
+	GAME_EVENT_FATALITY = 0,
 	GAME_EVENT_MONEY_WARNING = 2
 };
 enum GameMovie

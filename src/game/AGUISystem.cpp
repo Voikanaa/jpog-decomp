@@ -506,18 +506,18 @@ void AGUISystem::PositionHudElement(AHudElement* element, BetweenPosition positi
                                     const TGUIRectangle& second)
 {
 	TGUIRectangle place;
-	element->GetRectangle(place);
+	element->GetBBox(place);
 	if (position == BETWEEN_HORIZONTALLY)
 	{
 		const int end = first.iX + first.iWidth;
 		element->SetPosition(end + gap, place.iY);
-		element->SetFixedSize(second.iX - 2 * gap - end, place.iHeight);
+		element->SetSize(second.iX - 2 * gap - end, place.iHeight);
 	}
 	else if (position == BETWEEN_VERTICALLY)
 	{
 		const int end = first.iY + first.iHeight;
 		element->SetPosition(place.iX, end + gap);
-		element->SetFixedSize(place.iWidth, second.iY - 2 * gap - end);
+		element->SetSize(place.iWidth, second.iY - 2 * gap - end);
 	}
 }
 
@@ -525,7 +525,7 @@ void AGUISystem::PositionHudElement(AHudElement* element, RelativePosition posit
                                     const TGUIRectangle& other)
 {
 	TGUIRectangle place;
-	element->GetRectangle(place);
+	element->GetBBox(place);
 	switch (position)
 	{
 	case RELATIVE_LEFT:
@@ -546,7 +546,7 @@ void AGUISystem::PositionHudElement(AHudElement* element, RelativePosition posit
 void AGUISystem::PositionHudElement(AHudElement* element, AbsolutePosition position)
 {
 	TGUIRectangle place;
-	element->GetRectangle(place);
+	element->GetBBox(place);
 	const int right = m_pScreen->GetWidth() - SCREEN_MARGIN_RIGHT - place.iWidth;
 	const int bottom = m_pScreen->GetHeight() - SCREEN_MARGIN_BOTTOM - place.iHeight;
 	switch (position)

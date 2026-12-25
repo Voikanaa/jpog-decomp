@@ -24,7 +24,7 @@ void AHudElement::SetVisible(bool isVisible)
 	const bool wasShown = IsShown();
 	m_bVisible = isVisible;
 	if (IsShown() != wasShown)
-		OnShow(IsShown());
+		OnChangeVisibility(IsShown());
 }
 
 void AHudElement::SetEnabled(bool isEnabled)
@@ -32,7 +32,7 @@ void AHudElement::SetEnabled(bool isEnabled)
 	const bool wasShown = IsShown();
 	m_bEnabled = isEnabled;
 	if (IsShown() != wasShown)
-		OnShow(IsShown());
+		OnChangeVisibility(IsShown());
 }
 
 void AHudElement::SetHudVisibility(AGUIGameHUD::HUDComponents)
@@ -67,23 +67,23 @@ TClass& AWidgetHudElement::GetClass() const
 	return m_sClass;
 }
 
-int AWidgetHudElement::GetWidth()
+int AWidgetHudElement::GetWidth() const
 {
 	return m_pWidget->GetWidth();
 }
 
-int AWidgetHudElement::GetHeight()
+int AWidgetHudElement::GetHeight() const
 {
 	return m_pWidget->GetHeight();
 }
 
-void AWidgetHudElement::GetPosition(int& x, int& y)
+void AWidgetHudElement::GetPosition(int& x, int& y) const
 {
 	x = m_pWidget->GetXPos();
 	y = m_pWidget->GetYPos();
 }
 
-void AWidgetHudElement::GetRectangle(TGUIRectangle& rectangle)
+void AWidgetHudElement::GetBBox(TGUIRectangle& rectangle) const
 {
 	rectangle.iX = m_pWidget->GetXPos();
 	rectangle.iY = m_pWidget->GetYPos();
@@ -96,12 +96,12 @@ void AWidgetHudElement::SetPosition(int x, int y)
 	m_pWidget->SetPosition(x, y);
 }
 
-void AWidgetHudElement::SetFixedSize(int width, int height)
+void AWidgetHudElement::SetSize(int width, int height)
 {
 	m_pWidget->SetFixedSize(width, height);
 }
 
-void AWidgetHudElement::OnShow(bool isShown)
+void AWidgetHudElement::OnChangeVisibility(bool isShown)
 {
 	m_pWidget->SetState(TGUIWidget::STATE_VISIBLE, isShown);
 }

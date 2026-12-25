@@ -118,6 +118,8 @@ set(game_sources
   ADinoInfo.h
   ADinoList.cpp
   ADinoList.h
+  ADinoRampageHudElement.cpp
+  ADinoRampageHudElement.h
   ADinoVetControllerList.cpp
   ADinoVetControllerList.h
   ADirectivesList.cpp
@@ -148,8 +150,12 @@ set(game_sources
   AExperienceModifiers.h
   AFadeDist.cpp
   AFadeDist.h
+  AFatalityHudElement.cpp
+  AFatalityHudElement.h
   AFeatureInfo.cpp
   AFeatureInfo.h
+  AFenceBreakHudElement.cpp
+  AFenceBreakHudElement.h
   AFlock.cpp
   AFlock.h
   AFlockManager.cpp
@@ -249,6 +255,8 @@ set(game_sources
   AInteriorSpecialPath.h
   AInteriorSpecialPathData.cpp
   AInteriorSpecialPathData.h
+  AJeepsLeftHUDElement.cpp
+  AJeepsLeftHUDElement.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
   ALensFlareGroupParticles.h
@@ -279,6 +287,10 @@ set(game_sources
   AMessagePopupState.h
   AMiniGameFollowCamera.cpp
   AMiniGameFollowCamera.h
+  AMiniGameMouseHudElement.cpp
+  AMiniGameMouseHudElement.h
+  AMiniGameMsgHudElement.cpp
+  AMiniGameMsgHudElement.h
   AMinimap.h
   AModalDialogState.cpp
   AModalDialogState.h
@@ -309,6 +321,8 @@ set(game_sources
   AParkManager.h
   AParkStatistics.cpp
   AParkStatistics.h
+  AParkStatusHudElement.cpp
+  AParkStatusHudElement.h
   AParkTime.cpp
   AParkTime.h
   AParser.cpp
@@ -324,6 +338,8 @@ set(game_sources
   APlayerInfo.h
   APopupHudElement.cpp
   APopupHudElement.h
+  APriceTagHudElement.cpp
+  APriceTagHudElement.h
   APrim.cpp
   APrim.h
   APrimIntersection.cpp
@@ -427,6 +443,8 @@ set(game_sources
   ATerrainSelection.h
   AToolbarHudElement.cpp
   AToolbarHudElement.h
+  ATornadoHudElement.cpp
+  ATornadoHudElement.h
   AToshiAnimationSystem.cpp
   AToshiAnimationSystem.h
   ATransform.h
@@ -550,6 +568,8 @@ set(game_sources
   AWallSceneNode.h
   AWallUnitNode.cpp
   AWallUnitNode.h
+  AWeatherHudElement.cpp
+  AWeatherHudElement.h
   AWindowsOptionsDialog.h
   AWorldCamera.cpp
   AWorldCamera.h
@@ -570,6 +590,7 @@ set(game_sources
   WallNodes.cpp
   WallNodes.h
   WeightedChoice.h
+  WidgetText.h
 )
 add_library(jpog_game STATIC ${game_sources})
 target_link_libraries(jpog_game PUBLIC pguicore pguirenderer ppropertyparser simjpterrain toshi_kernel toshi_render toshi_terrain)
