@@ -217,6 +217,10 @@ set(game_sources
   AGUIMenuItem.h
   AGUIPicture.cpp
   AGUIPicture.h
+  AGUIRenderModel.cpp
+  AGUIRenderModel.h
+  AGUIRenderObject.cpp
+  AGUIRenderObject.h
   AGUISystem.cpp
   AGUISystem.h
   AGUITempAudioContext.cpp
@@ -577,6 +581,7 @@ set(game_sources
   AWorldCamera.h
   ColourCorrection.h
   DeclareClass.h
+  DeclareWidget.h
   FlightControl.h
   GameKernel.h
   Ground.cpp
@@ -588,6 +593,8 @@ set(game_sources
   SaveLists.h
   SaveSection.h
   StateLink.h
+  TreeBones.cpp
+  TreeBones.h
   UnitLink.h
   WallNodes.cpp
   WallNodes.h

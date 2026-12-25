@@ -33,6 +33,7 @@ add_executable(jpog_tests
   game/AGUIInputContextTests.cpp
   game/AGUIMatLibPictureTests.cpp
   game/AGUIMenuTests.cpp
+  game/AGUIRenderModelTests.cpp
   game/AGUISystemTests.cpp
   game/AHelicopterSteerTests.cpp
   game/AHelipadEntranceComponentTests.cpp
