@@ -39,6 +39,7 @@
 #include "game/AUnitDinosaur.h"
 #include "game/AUnitFactoryUnitType.h"
 #include "game/AUnitFood.h"
+#include "game/AUnitMaintenanceState.h"
 #include "game/AUnitOrders.h"
 #include "game/AUnitProxy.h"
 #include "game/AUnitTerritory.h"
@@ -276,6 +277,13 @@ void AParkManager::TriggerFenceBreakPopup()
 }
 
 // ??0ASafariPoint@@QAE@XZ
+
+// ?IsSteerState@ASafariSteer@@QAE_NABH@Z
+bool ASafariSteer::IsSteerState(const int&)
+{
+	NotWritten("ASafariSteer::IsSteerState");
+	return false;
+}
 
 // ?StartSteer@ASafariSteer@@QAEXXZ
 void ASafariSteer::StartSteer()
@@ -519,6 +527,12 @@ void AVisibleUnit::SparkCallback(const AAnimBreakpoint*)
 void AVisibleUnit::SplashCallback(const AAnimBreakpoint*)
 {
 	NotWritten("AVisibleUnit::SplashCallback");
+}
+
+// ??0AUnitMaintenanceState@@QAE@V?$TManagedPtr@VAUnitProxy@@@Toshi@@@Z
+AUnitMaintenanceState::AUnitMaintenanceState(Toshi::TManagedPtr<AUnitProxy>)
+{
+	NotWritten("AUnitMaintenanceState::AUnitMaintenanceState");
 }
 
 // ??0ATacMapState@@QAE@XZ

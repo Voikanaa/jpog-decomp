@@ -535,6 +535,7 @@ set(game_sources
   AUnitIcons.h
   AUnitInfoState.cpp
   AUnitInfoState.h
+  AUnitMaintenanceState.h
   AUnitManager.cpp
   AUnitManager.h
   AUnitNNManager.cpp
@@ -615,6 +616,8 @@ set(game_sources
   AWallBlockPath.h
   AWallBuilding.cpp
   AWallFence.cpp
+  AWallLayingState.cpp
+  AWallLayingState.h
   AWallManager.cpp
   AWallManager.h
   AWallRendering.cpp

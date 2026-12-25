@@ -7,7 +7,9 @@
 #include "game/ARoadNetwork.h"
 #include "game/ARoadPoint.h"
 #include "game/AUnitSelection.h"
+#include "game/AWallLayingState.h"
 #include "game/AWallManager.h"
+#include "game/AWallUnitNode.h"
 #include "game/PlacementPark.h"
 #include "game/PopupGui.h"
 #include "game/RoadStatePark.h"
@@ -60,7 +62,129 @@ struct DemolitionPark : PlacementPark
 	int GetMoney() const { return park.player.GetPlayerMoney(); }
 };
 
+// Knows what the player would pay, and which models show that something can't be built.
+struct FencePark : DemolitionPark
+{
+	explicit FencePark(const char* folderName) : DemolitionPark(folderName)
+	{
+		const auto model = jpog::test::MakeModel(jpog::test::MakeSkeleton());
+		folder.Write("Data/Models/curpost.tmd", model);
+		folder.Write("Data/Models/cursec90.tmd", model);
+		jpog::test::WriteUnit(folder, "walker.ini",
+		                      "Unit { TClass = TestUnit; }\nTraits { Radius = 2.0; }\nFlags { UnitFlags = 32; }\n");
+		listener.Connect(&park.player.GetMoneyPreviewEmitter(), this, OnPreview, 0);
+	}
+	~FencePark() { listener.Disconnect(); }
+
+	static bool TSTDCALL OnPreview(FencePark* park, APlayerInfo*, APlayerInfo::MoneyPreviewEvent* event)
+	{
+		park->preview = event->GetPreviewValue();
+		return false;
+	}
+	int CountInvalid()
+	{
+		int count = 0;
+		const Toshi::TResource* first = lights[4].Child();
+		for (const Toshi::TResource* child = first; child && (count == 0 || child != first); child = child->Next())
+			++count;
+		return count;
+	}
+
+	int preview = -1;
+	Toshi::TListener<FencePark, APlayerInfo, APlayerInfo::MoneyPreviewEvent> listener;
+};
+
 } // namespace
+
+TEST_SUITE("AWallLayingState")
+{
+	TEST_CASE("fences from place to place")
+	{
+		FencePark park("jpog_wall_state");
+		auto& state = park.Start(new AWallLayingState(AWallManager::WALLSIZE_SMALL));
+		CHECK(GetButton(state, 1) == Commands::COMMAND_NONE); // there is no fence to delete
+		park.Point(state, 30.0f, 30.0f);
+		CHECK(park.preview == 0);
+		CHECK(park.CountInvalid() == 0);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.walls->GetWallCount() == 0); // only the start
+		park.Point(state, 78.0f, 30.0f);
+		CHECK(park.preview == 600); // two parts of three sections
+		CHECK(park.CountInvalid() == 0);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.walls->GetWallCount() == 6);
+		CHECK(park.GetMoney() == 400);
+		CHECK(GetButton(state, 1) == Commands::COMMAND_DELETE);
+
+		// The end is the start of the next one, which costs too much.
+		park.Point(state, 78.0f, 78.0f);
+		CHECK(park.preview == 600);
+		park.Point(state, 78.0f,
+		           79.0f); // in the same cell: after the check, the models have the light of what can't be
+		CHECK(park.CountInvalid() == 13); // built: a post at the end, and six with their sections
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.walls->GetWallCount() == 6);
+		park.park.player.SetInitialMoney(600);
+		park.Point(state, 78.0f, 54.0f);
+		CHECK(park.preview == 300);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.walls->GetWallCount() == 9);
+		CHECK(park.GetMoney() == 300);
+
+		CHECK(park.Do(state, Commands::COMMAND_PLACE_NEW));
+		park.Point(state, 30.0f, 78.0f);
+		CHECK(park.preview == 0);
+		CHECK(park.Do(state, Commands::COMMAND_MENU));
+		CHECK(park.IsCurrent(*park.m_pState));
+	}
+
+	TEST_CASE("what is in the way")
+	{
+		FencePark park("jpog_wall_blocked");
+		REQUIRE(park.Build(28.0f, 28.0f, 52.0f, 28.0f, AWallManager::WALLSIZE_MEDIUM));
+		auto& state = park.Start(new AWallLayingState(AWallManager::WALLSIZE_SMALL));
+		CHECK(GetButton(state, 1) == Commands::COMMAND_DELETE);
+		park.Point(state, 52.0f, 28.0f); // a fence of another size
+		CHECK(park.CountInvalid() == 1);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		park.Point(state, 28.0f, 76.0f);
+		CHECK(park.preview == 0);
+		park.terrain->Get().SetUIFlags(28, 76, ASimJPTerrain::s_uiRoad);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		park.Point(state, 76.0f, 76.0f);
+		CHECK(park.preview == 0);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.preview == 0);
+
+		// A unit between the start and the end.
+		AUnit* walker = park.manager->CreateUnit("walker", TVector3(40.0f, 0.0f, 76.0f), TVector3(0.0f, 0.0f, 1.0f));
+		REQUIRE(walker != nullptr);
+		park.terrain->Get().SetUIFlags(28, 76, 0);
+		park.Point(state, 28.0f, 76.0f);
+		CHECK(park.preview == 600);
+		const int count = park.walls->GetWallCount();
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.walls->GetWallCount() == count);
+		// Then it goes away. The state notices it after a while.
+		walker->GetSteer().SetPosition(TVector3(40.0f, 0.0f, 90.0f));
+		state.OnUpdate(1.0f);
+		CHECK(park.CountInvalid() == 0);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.walls->GetWallCount() == count + 6);
+	}
+
+	TEST_CASE("from a post")
+	{
+		FencePark park("jpog_wall_from_post");
+		REQUIRE(park.Build(28.0f, 28.0f, 52.0f, 28.0f, AWallManager::WALLSIZE_LARGE));
+		park.park.player.SetInitialMoney(5000);
+		auto& state = park.Start(new AWallLayingState(AWallManager::WALLSIZE_SMALL, &park.PostAt(52, 28)));
+		park.Point(state, 52.0f, 52.0f);
+		CHECK(park.preview == 1500); // of the same size as the post
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.WallAt(52, 32).GetType() == WALLTYPE_LARGE_SECTION);
+	}
+}
 
 TEST_SUITE("APathLayingState")
 {

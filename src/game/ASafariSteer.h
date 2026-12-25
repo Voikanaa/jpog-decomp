@@ -7,6 +7,7 @@
 class ASafariSteer : public ASteer
 {
 public:
+	bool IsSteerState(const int& state);
 	void StopSteer();
 	void StartSteer();
 

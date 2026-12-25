@@ -55,6 +55,7 @@ Toshi::TMaterial* GetSafariPointMaterial(); // while a safari's way is being bui
 enum SceneLights
 {
 	LIGHTS_MODELS = 0,
+	LIGHTS_VALID = 3,   // for what can be built
 	LIGHTS_INVALID = 4, // for what can't be built
 	LIGHTS_PREVIEW = 8, // for the model of what the player is about to build
 	LIGHTS_GROUND = 9

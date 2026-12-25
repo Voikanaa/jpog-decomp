@@ -203,6 +203,7 @@ public:
 	static const Toshi::TSphere sm_aszWallVisSpheres[WALLTYPE_COUNT];
 
 private:
+	friend class AWallLayingState;
 	friend class jpog::WallRenderCache;
 	friend struct jpog::WallLoader;
 	friend struct jpog::test::WallManagerAccess;
