@@ -37,6 +37,13 @@ struct GraphFixture
 		jpog::test::g_oStates.renderer = &m_oRenderer;
 		m_oGui.m_pAccess->CreateTextures(m_oRenderer);
 	}
+	~GraphFixture()
+	{
+		// A graph doesn't destroy the first texture.
+		PGUITRTextureFactory* textures = m_oGui.GetSystem().GetTextureFactory();
+		if (textures->GetTextureCount() > 0)
+			textures->DestroyTexture(0);
+	}
 
 	// The texture of a graph, with pixels that the graph can lock.
 	FakeTexture& OpenTexture()

@@ -3,10 +3,12 @@
 // A building whose model has animations and paths, in a park with a unit manager. Each animation takes 2 seconds.
 
 #include "game/AAnimatableObject.h"
+#include "game/AGUIMenuItem.h"
 #include "game/AModel.h"
 #include "game/AStationarySteer.h"
 #include "game/AUnitBuilding.h"
 #include "game/AUnitManager.h"
+#include "game/AUnitOrders.h"
 #include "game/AnimationFixture.h"
 #include "game/TestParkManagers.h"
 #include "game/TestRoads.h"
@@ -53,6 +55,16 @@ private:
 };
 namespace jpog::test
 {
+
+// Orders that also delete their menus.
+struct TestOrders : AUnitOrders
+{
+	~TestOrders()
+	{
+		delete GetCommandMenu();
+		delete GetOrderMenu();
+	}
+};
 
 struct BuildingFixture : AnimationFixture
 {

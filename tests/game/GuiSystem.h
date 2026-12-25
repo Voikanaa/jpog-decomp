@@ -152,6 +152,7 @@ public:
 		while (&GetStates().GetCurrentGameState() != m_pState)
 			GetStates().GetCurrentGameState().RemoveSelf();
 		AGUISystem* system = g_oStates.guiSystem;
+		system->FlushDialogCaches();
 		m_pStates.reset();
 		g_oStates.guiSystem = system;
 		m_pAccess.reset();

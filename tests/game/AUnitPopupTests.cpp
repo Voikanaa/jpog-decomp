@@ -120,7 +120,7 @@ TEST_SUITE("AUnitDialog")
 		TGUIWidget& bucket = *dialog.GetGUIDialog()->FindNamedChild("ButtonBucket");
 		REQUIRE(bucket.GetChildCount() == 8);
 
-		AUnitOrders orders;
+		jpog::test::TestOrders orders;
 		AUnitOrder::Hack forbidden = {nullptr, static_cast<AUnitOrder::Hack::Function>(&AnimatedBuilding::CountOrder)};
 		AUnitOrder::Hack allowed = forbidden;
 		allowed.m_fnIsAllowed = &AUnit::IsOrderAllowed_Info;
