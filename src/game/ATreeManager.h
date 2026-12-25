@@ -44,6 +44,7 @@ public:
 	void ApplyAnimation(unsigned int x, unsigned int z, TREEANIMATIONTYPE type, float strength,
 	                    const Toshi::TVector3& from, const Toshi::TVector3& direction, float);
 	void ResetCacheRegion(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom, bool);
+	void CalcSteepness(unsigned int sectionX, unsigned int sectionZ);
 	void ReduceDensity(unsigned int x, unsigned int z, unsigned int amount);
 
 	// These give trees that aren't in the park yet, or null.

@@ -6,8 +6,10 @@
 #include "game/ABuildingExit.h"
 #include "game/ARoadNetwork.h"
 #include "game/ARoadPoint.h"
+#include "game/ASteerManager.h"
 #include "game/AUnitBuilding.h"
 #include "game/AUnitManager.h"
+#include "game/AWallManager.h"
 #include "game/TestParkManagers.h"
 #include "game/TestTerrain.h"
 #include "game/UnitFiles.h"
@@ -41,7 +43,15 @@ public:
 		for (const char* name : {"road", "bin", "bench"})
 			WriteUnit(folder, (std::string(name) + ".ini").c_str(),
 			          "Unit { TClass = TestUnit; }\nUnitSpecific { UnitsAllowed = 20; }\n");
+		// Fences, as they follow a change of the ground.
+		for (const Toshi::TCString& name : AWallManager::sm_aszWallNames)
+			WriteUnit(folder, (std::string(name.GetString(0)) + ".ini").c_str(),
+			          "Unit { TClass = TestUnit; }\nUnitSpecific { UnitsAllowed = 20; }\n");
+		walls = std::make_unique<AWallManager>();
+		ParkManagerAccess::SetWallManager(walls.get());
 		ParkManagerAccess::SetTerrain(&terrain.Get());
+		REQUIRE(steers.OnCreate());
+		ParkManagerAccess::SetSteerManager(&steers);
 		network = std::make_unique<ARoadNetwork>();
 		ParkManagerAccess::SetRoadNetwork(network.get());
 		REQUIRE(network->Create());
@@ -51,6 +61,8 @@ public:
 		AUnitManager::GetUnitManager()->DestroyAllUnits();
 		network.reset();
 		ParkManagerAccess::SetRoadNetwork(&m_oPark.roads);
+		ParkManagerAccess::SetWallManager(nullptr);
+		ParkManagerAccess::SetSteerManager(nullptr);
 		ParkManagerAccess::SetTerrain(nullptr);
 	}
 
@@ -61,6 +73,8 @@ public:
 	}
 
 	TestTerrain terrain;
+	ASteerManager steers;
+	std::unique_ptr<AWallManager> walls;
 	std::unique_ptr<ARoadNetwork> network;
 
 private:

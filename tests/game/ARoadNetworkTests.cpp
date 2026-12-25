@@ -235,7 +235,8 @@ TEST_SUITE("ARoadNetwork" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 			cells.push_back(park.GetContent(i % 8 * 8, i / 8 * 8));
 		CHECK(std::vector<unsigned int>(cells.begin(), cells.begin() + 5) ==
 		      std::vector<unsigned int>{ASimJPTerrain::s_uiDirtyRoadWithBench, ASimJPTerrain::s_uiRoad,
-		                                ASimJPTerrain::s_uiRoadWithBin, ASimJPTerrain::s_uiDirtyRoad, 0});
+		                                ASimJPTerrain::s_uiRoadWithBin, ASimJPTerrain::s_uiDirtyRoad,
+		                                ASimJPTerrain::s_uiWater}); // the ground is as low as the water
 		{
 			const jpog::test::TemporaryFolder folder("jpog_save_roads");
 			jpog::test::SaveText(folder, [&](ASaveData& data) { CHECK(park.network->Serialise(data)); });

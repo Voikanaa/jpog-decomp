@@ -1,6 +1,7 @@
 // What stands on the terrain. This part doesn't draw anything, so it works on all platforms.
 
 #include "simjpterrain/ASimJPTerrain.h"
+#include "simjpterrain/HeightGrid.h"
 #include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/terrain/THeightField.h"
@@ -11,6 +12,7 @@
 #include <cmath>
 #include <iterator>
 
+using jpog::simjpterrain::Truncate;
 using Toshi::THeightField;
 using Toshi::TVector2;
 using Toshi::TVector3;
@@ -111,6 +113,11 @@ bool ASimJPTerrain::ClampPositionToTerrain(TVector3& position) const
 {
 	const bool changedX = ClampCoordinate(position.x, GetHeightField()->GetFieldSizeX());
 	return ClampCoordinate(position.z, GetHeightField()->GetFieldSizeZ()) || changedX;
+}
+
+APerlinNoise& ASimJPTerrain::GetNoiseTexture()
+{
+	return m_oNoiseTexture;
 }
 
 const unsigned int ASimJPTerrain::s_uiNumBitsPerUI = 5;
@@ -657,4 +664,78 @@ bool ASimJPTerrain::IsEdgeOfMountain(float height, float mountains, float range)
 bool ASimJPTerrain::IsSteep(float slope, float limit)
 {
 	return slope > limit;
+}
+
+float ASimJPTerrain::CalcTerrainIntersectDist(const TVector3& start, const TVector3& direction, float maxDistance) const
+{
+	float step = 10.0f;
+	for (float distance = 0.0f; distance < maxDistance;)
+	{
+		const TVector3 position = start + direction * distance;
+		const float height = GetHeightField()->GetHeight(static_cast<unsigned int>(Truncate(position.x)),
+		                                                 static_cast<unsigned int>(Truncate(position.z)));
+		if (-position.y < height) // go back and take smaller steps
+		{
+			distance = distance - step;
+			step = step * 0.5f;
+		}
+		distance = distance + step;
+		if (distance < maxDistance && step < 1.0f)
+			return distance;
+	}
+	return -1.0f;
+}
+
+void ASimJPTerrain::RefreshGrassFlags(unsigned int left, unsigned int, unsigned int right, unsigned int bottom)
+{
+	const THeightField& heights = *GetHeightField();
+	const unsigned int lastX = std::min(right / SECTION_SIZE, heights.GetFieldSectionsX() - 1);
+	const unsigned int lastZ = std::min(bottom / SECTION_SIZE, heights.GetFieldSectionsZ() - 1);
+	// The original starts at `left` instead of `top` too. That changes what the player sees, so it stays.
+	for (unsigned int sectionZ = left / SECTION_SIZE; sectionZ <= lastZ; ++sectionZ)
+	{
+		for (unsigned int sectionX = left / SECTION_SIZE; sectionX <= lastX; ++sectionX)
+		{
+			const unsigned int x = sectionX * SECTION_SIZE + SECTION_SIZE / 2;
+			const unsigned int z = sectionZ * SECTION_SIZE + SECTION_SIZE / 2;
+			const float strata = ComputeStrataPoint(x, z);
+			const unsigned int flags = GetFlags(x, z);
+			if (strata > 0.25f && strata < 0.6f)
+				AddFlags(x, z, TerrainSectionGrass);
+			else if ((flags & TerrainSectionGrass) != 0)
+				SetFlags(x, z, flags & ~TerrainSectionGrass);
+		}
+	}
+}
+
+float ASimJPTerrain::ComputeStrataPoint(unsigned int x, unsigned int z)
+{
+	const THeightField& heights = *GetHeightField();
+	if (x >= heights.GetFieldSizeX() || z >= heights.GetFieldSizeZ())
+		return 0.0f;
+	const float height = heights.GetHeight(x, z);
+	const auto sectionX = static_cast<int>(x / SECTION_SIZE);
+	const auto sectionZ = static_cast<int>(z / SECTION_SIZE);
+	// As in the original, not the position in the section, so the noise is another than in ComputeStrataBuffer.
+	const int offsetX = static_cast<int>(x) - sectionX;
+	const int offsetZ = static_cast<int>(z) - sectionZ;
+	const float noise =
+	    static_cast<float>(m_oNoiseTexture.GetCurSectionTextureValue(sectionX, sectionZ, offsetX, offsetZ));
+	if (height < m_fSeaFloorEnd)
+		return m_fSeaFloorNoise * noise + m_fSeaFloor;
+	if (!(height >= m_fSandEnd))
+		return m_fSand;
+	if (height > m_fMountainsBegin)
+	{
+		const float share = (height - m_fMountainsBegin) / m_fMountainRange;
+		const float mountainNoise = static_cast<float>(
+		    m_oNoiseTexture.GetCurSectionTextureValue(sectionX * 2, sectionZ * 2, offsetX * 2, offsetZ * 2));
+		if (share < 1.0f)
+			return std::min((1.0f - share) * (m_fHillsNoise * noise + m_fHills) + m_fMountains +
+			                    mountainNoise * m_fMountainsNoise * share,
+			                1.0f);
+		return std::min(mountainNoise * m_fMountainsNoise + m_fMountains, 1.0f);
+	}
+	const float type = m_fHillsNoise * noise + m_fHills;
+	return height < m_fHillsBegin ? std::max((1.0f - (m_fHillsBegin - height)) * type, m_fSand) : type;
 }

@@ -35,4 +35,5 @@ public:
 	JPOG_CONST_RESULT float GetTerritoryRadius();
 	const Toshi::TVector3& GetTerritoryCentre();
 	int GetNumFactors();
+	void EnableDecal(bool isEnabled); // its border on the ground
 };

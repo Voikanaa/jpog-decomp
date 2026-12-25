@@ -12,6 +12,11 @@ class TKernelInterface;
 class ASimJPHeightFieldGeneration;
 class ASimJPTerrain;
 
+namespace jpog::test
+{
+struct TerrainAccess;
+} // namespace jpog::test
+
 // The heights of the game's terrain and the tools that change them (SimJPTerrain.dll). Rectangles are given by the
 // heights at their corners.
 class ASimJPHeightField : public Toshi::THeightField
@@ -94,6 +99,7 @@ public:
 
 private:
 	friend class ASimJPTerrain;
+	friend struct jpog::test::TerrainAccess;
 
 	// Our names.
 	enum eTerrainDirEnum

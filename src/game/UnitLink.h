@@ -67,6 +67,8 @@ void ConvertToScreenCoords(Toshi::TVector3& position);
 // AFloatHudElement::AddTimedFloat: a text that rises from a place in the park for some seconds.
 void ShowFloatingText(const Toshi::TLString& text, const Toshi::TGUIColour& colour, const Toshi::TVector3& position,
                       float duration, float height);
+void ShowFloatingName(const Toshi::TLString& text, const Toshi::TGUIColour& colour,
+                      const Toshi::TVector3& position); // AFloatHudElement::AddFloat: for one frame
 
 // AParticleSystem::CreateLensFlareParticles, null if there are too many, and StopParticles, which deletes them.
 ALensFlareParticles* CreateLensFlares();

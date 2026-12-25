@@ -73,6 +73,8 @@ set(game_sources
   ABuildingSteer.h
   ACamera.cpp
   ACamera.h
+  ACameraManager.cpp
+  ACameraManager.h
   ACameraMove.cpp
   ACameraMove.h
   ACleanerControllerList.cpp
@@ -222,6 +224,7 @@ set(game_sources
   AMainTask.h
   AMiniGameFollowCamera.cpp
   AMiniGameFollowCamera.h
+  AMinimap.h
   AModalDialogState.h
   AModel.cpp
   AModel.h
@@ -343,10 +346,13 @@ set(game_sources
   AStructureSummaryDialog.h
   ATacMapCamera.cpp
   ATacMapCamera.h
+  ATarget.cpp
+  ATarget.h
   ATargetController.cpp
   ATargetController.h
   ATerrainAnalyserComponent.cpp
   ATerrainAnalyserComponent.h
+  ATerrainSelection.cpp
   ATerrainSelection.h
   AToshiAnimationSystem.cpp
   AToshiAnimationSystem.h
@@ -363,6 +369,7 @@ set(game_sources
   AUnitAesthetic.h
   AUnitAestheticBoostEffect.cpp
   AUnitAestheticBoostEffect.h
+  AUnitArtifact.h
   AUnitBehaviour.cpp
   AUnitBehaviour.h
   AUnitBehaviourMgr.cpp
@@ -379,6 +386,7 @@ set(game_sources
   AUnitFactory.h
   AUnitFactoryUnitType.cpp
   AUnitFactoryUnitType.h
+  AUnitFood.h
   AUnitHash.cpp
   AUnitHash.h
   AUnitHelicopter.cpp
@@ -467,6 +475,8 @@ set(game_sources
   AWorldCamera.h
   FlightControl.h
   GameKernel.h
+  Ground.cpp
+  Ground.h
   ParkState.h
   PrivateProfile.cpp
   PrivateProfile.h

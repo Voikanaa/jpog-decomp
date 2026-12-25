@@ -119,6 +119,11 @@ void jpog::StopOwnedParticles(AUnit&)
 {
 }
 
+void jpog::ShowFloatingName(const Toshi::TLString&, const Toshi::TGUIColour& colour, const Toshi::TVector3&)
+{
+	test::g_aFloatingTexts.push_back({colour.GetARGB(), 0.0f});
+}
+
 void jpog::ShowFloatingText(const Toshi::TLString&, const Toshi::TGUIColour& colour, const Toshi::TVector3&, float,
                             float height)
 {

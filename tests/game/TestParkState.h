@@ -3,6 +3,7 @@
 #include "game/AFeatureInfo.h"
 #include "game/ParkState.h"
 #include "toshi/kernel/math/TRandom.h"
+#include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/math/TVector3.h"
 
 #include <functional>
@@ -36,6 +37,16 @@ inline std::function<float(float x, float z)> g_fnGroundHeight;
 inline Toshi::TLightingNode* g_apSceneLights[10] = {}; // by SceneLights
 inline float g_fVisibility = 1.0f;                     // from any place to another; they are obstructed below 1
 inline Toshi::TVector3 g_oCameraPosition;
+struct TestDecal
+{
+	Toshi::TVector2 min;
+	Toshi::TVector2 max;
+	Toshi::TVector3 colour;
+	float alpha;
+};
+inline std::vector<TestDecal> g_aDecals; // that were ever made
+inline ACameraManager* g_pCameraManager = nullptr;
+inline ATarget* g_pTarget = nullptr;
 
 inline AFeatureInfo g_oFeatures;
 inline bool g_bMissionRunning = false;

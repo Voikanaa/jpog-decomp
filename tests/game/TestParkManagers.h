@@ -7,6 +7,7 @@
 #include "game/ADinoVetControllerList.h"
 #include "game/AFossilHuntManager.h"
 #include "game/ALensFlareGroupParticles.h"
+#include "game/AMinimap.h"
 #include "game/AMissionController.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkInfo.h"
@@ -47,7 +48,6 @@ inline std::vector<std::string> g_aTrees;          // that buildings have asked 
 inline std::vector<Toshi::TVector3> g_aGrownTrees; // those that stand in the park
 inline std::vector<float> g_aShakenTrees;          // how strongly units have moved trees
 inline int g_iBuildingsWithTrees = 0;
-inline AUnit* g_pSelectedUnit = nullptr;
 struct Flare
 {
 	int iType;
@@ -55,9 +55,33 @@ struct Flare
 	float fAngle;
 	bool bIsRemoved;
 };
-inline std::vector<Flare> g_aFlares;               // of ALensFlareGroupParticles, by number
-inline int g_iElectricFences = 0;                  // those that have sparks
-inline std::vector<Toshi::TVector2> g_aFootPrints; // of ATerrainSelection
+inline std::vector<Flare> g_aFlares; // of ALensFlareGroupParticles, by number
+inline int g_iElectricFences = 0;    // those that have sparks
+// The regions that the minimap had to draw again, and how often the trees had to look at a section.
+struct Region
+{
+	unsigned int left, top, right, bottom;
+	bool operator==(const Region&) const = default;
+};
+inline std::vector<Region> g_aRefreshed;
+inline int g_iSteepnessUpdates = 0;
+
+struct TerrainSelectionAccess
+{
+	static void AddFreeFootPrints(ATerrainSelection& selection, int count)
+	{
+		while (count-- > 0)
+			selection.m_oFreeFootPrints.PushFront(new FootPrint);
+	}
+	static std::vector<Toshi::TVector2> GetFootPrints(const ATerrainSelection& selection)
+	{
+		std::vector<Toshi::TVector2> places;
+		const auto& footPrints = selection.m_oFootPrints;
+		for (auto it = footPrints.Begin(); it != footPrints.End(); ++it)
+			places.emplace_back(it->usX, it->usZ);
+		return places;
+	}
+};
 inline std::vector<const AVisSafariComponent*> g_apSwitchedOff;
 inline AUnit* g_pSafariJeep = nullptr;
 inline Toshi::TVector4 g_oFeelerPosition; // of the vibrations
@@ -101,9 +125,11 @@ struct ParkManagerAccess
 		AParkManager::m_pTerrainSelection = &selection;
 		AParkManager::m_pWeatherManager = &weather;
 		AParkManager::m_pTreeManager = &trees;
-		g_pSelectedUnit = nullptr;
 		AParkManager::m_pUnitSelection = &unitSelection;
-		g_aFootPrints.clear();
+		g_aRefreshed.clear();
+		g_iSteepnessUpdates = 0;
+		TerrainSelectionAccess::AddFreeFootPrints(selection, 128);
+		AParkManager::m_pMiniMap = &minimap;
 		g_apSwitchedOff.clear();
 		g_aFlares.clear();
 		g_iElectricFences = 0;
@@ -118,15 +144,20 @@ struct ParkManagerAccess
 		AMissionController::s_pInstance = &missions;
 	}
 	// Before the unit manager goes, as they refer to units.
-	static void ClearStaffLists()
+	static void ForgetUnits()
 	{
 		g_oRangers.Clear();
 		g_oCleaners.Clear();
 		g_oVets.Clear();
+		if (AUnitSelection* selection = AParkManager::GetUnitSelection())
+		{
+			selection->SetSelectedUnit(nullptr);
+			selection->SetTargetedUnit(nullptr);
+		}
 	}
 	~ParkManagerAccess()
 	{
-		ClearStaffLists();
+		ForgetUnits();
 		AParkManager::s_pThisObject = nullptr;
 		AParkManager::m_pRoadNetwork = nullptr;
 		AParkManager::m_pSafariNetworkManager = nullptr;
@@ -134,6 +165,7 @@ struct ParkManagerAccess
 		AParkManager::m_pTerrainSelection = nullptr;
 		AParkManager::m_pWeatherManager = nullptr;
 		AParkManager::m_pTreeManager = nullptr;
+		AParkManager::m_pMiniMap = nullptr;
 		AParkManager::m_pUnitSelection = nullptr;
 		AParkManager::m_pWallManager = nullptr;
 		AParkManager::m_pGroupLensFlares = nullptr;
@@ -170,6 +202,7 @@ struct ParkManagerAccess
 	ATerrainSelection selection;
 	AWeatherManager weather;
 	ATreeManager trees;
+	AMinimap minimap;
 	AUnitSelection unitSelection;
 	AParkTime time;
 	AParkStatistics statistics;
