@@ -93,7 +93,8 @@ TEST_SUITE("ALODRoadSteer" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 		CHECK(steer.HasArrived());
 		CHECK(steer.GetCurrentRoadPoint() == park.At(4, 28));
 		CHECK(segment->GetUserCount() == 0);
-		CHECK((steer.GetPosition() - TVector3(4.0f, 0.0f, 28.0f)).Magnitude() < 2.0f);
+		// Up to 2 to the side (a random part), and it arrives within 1 of that place.
+		CHECK((steer.GetPosition() - TVector3(4.0f, 0.0f, 28.0f)).MagnitudeSq() < 5.0f);
 
 		CHECK(steer.Command_SetTargetRoadSegment(*park.At(4, 28)->GetSegmentForRoadPoint(park.At(12, 28))));
 		Walk(steer, 1.5f);

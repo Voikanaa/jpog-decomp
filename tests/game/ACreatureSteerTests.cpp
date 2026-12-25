@@ -447,7 +447,8 @@ TEST_SUITE("ACreatureSteer" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 		Access::TreeImpulses(steer, turn, weight);
 		CHECK(weight == doctest::Approx(1.0f - 0.68f / 1.75f)); // (1 + 2 * 0.5 * 0.5 + 0.25)
 		// Past the tree at 1.5 to negative z: the direction (0.8, -1.3).
-		CHECK(std::fabs(turn) == doctest::Approx(std::atan2(1.3f, 0.8f) / TMath::PI * weight));
+		const float expected = std::atan2(1.3f, 0.8f) / TMath::PI * weight;
+		CHECK(std::fabs(turn) == doctest::Approx(expected));
 
 		// Heavy ones shake them.
 		savanna.terrain.Get().SetUIFlags(40, 40, ASimJPTerrain::s_uiModernTree);
