@@ -40,9 +40,10 @@ struct OptionsGui : GuiSystem
 		    Widget("PGUIPushButton", "ScreenResolution", "CurrentItem") + Buttons() +
 		    Dialog("AWindowsScreenResDialog") + List("ModeList") + Buttons() + Dialog("AWindowsControlsOptionsDialog") +
 		    "widget {\ntype = PGUITableBox;\nname = BindingTable;\nstyle = Table;\nEnabled = true;\nVisible = true;\n"
-		    "columns = 3;\n";
+		    "sizemode_vert = fixed;\nheight = 100;\ncolumns = 3;\n";
 		for (int i = 0; i < 6; ++i) // the headers, and what draws the rows
-			text += Widget("PGUIDialog", "Cell", "Label");
+			text += "widget {\ntype = PGUIDialog;\nname = Cell;\nstyle = Label;\nsizemode_vert = fixed;\nheight = 20;\n"
+			        "Enabled = true;\nVisible = true;\n}\n";
 		text += "}\n" + Widget("PGUIToggleButton", "EdgeScroll", "Toggle") +
 		        Widget("PGUIToggleButton", "InvertMouse", "Toggle") + Slider("MouseSensitivity", 10) + Buttons();
 		for (const char* name : {"FrontEndCredits1", "FrontEndCredits2"})
