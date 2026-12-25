@@ -10,5 +10,7 @@ public:
 	bool IsMissionSiteB(int mission) const; // -1 for the current one
 	bool IsFossilGroundUnlocked(const Toshi::TPCString& ground);
 
+	bool EndCurrentMission();
+
 	static AMissionController* s_pInstance;
 };

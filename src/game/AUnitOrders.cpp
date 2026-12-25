@@ -97,7 +97,10 @@ void AUnitOrders::AddOrder(AUnitOrder::Type type, const TPCString& name, const T
 			m_pOrderMenu = item->Clone();
 		m_pCommandMenu->AddItem(item);
 	}
-	// The original leaks the item of any other type.
+	else
+	{
+		delete item; // the original leaks it
+	}
 }
 
 const AUnitOrder* AUnitOrders::FindOrder(AUnitOrder::Type type, const AUnitOrder* previous) const

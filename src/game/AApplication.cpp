@@ -317,7 +317,7 @@ const jpog::ActiveUnitInfo* jpog::FindDinosaur(unsigned int)
 
 AFeatureInfo& jpog::GetFeatureInfo()
 {
-	std::abort();
+	return *g_oTheApp.GetRootTask()->GetFeatureInfo();
 }
 
 bool jpog::IsLoadingGame()

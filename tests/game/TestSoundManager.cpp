@@ -121,6 +121,19 @@ bool TSTDCALL ASoundManager::IsLoopingSample(int sound)
 	return sound == jpog::test::LOOPING_SOUND;
 }
 
+void TSTDCALL ASoundManager::Pause(bool)
+{
+}
+
+void TSTDCALL ASoundManager::UnPause(bool)
+{
+}
+
+void ASoundManager::StopAllSounds()
+{
+	g_aChannels.clear();
+}
+
 int TSTDCALL ASoundManager::FindSampleByEnumName(const char* name)
 {
 	return FindSampleByEnumName(Toshi::TSystem::GetCStringPool()->Get(name));

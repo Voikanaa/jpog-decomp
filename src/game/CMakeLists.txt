@@ -209,6 +209,8 @@ set(game_sources
   AGUIMenuItem.h
   AGUIPicture.cpp
   AGUIPicture.h
+  AGUISystem.cpp
+  AGUISystem.h
   AGUITempAudioContext.cpp
   AGUITempAudioContext.h
   AGUITempSoundFactory.cpp
@@ -224,9 +226,13 @@ set(game_sources
   AHelicopterSteerStates.cpp
   AHelipadEntranceComponent.cpp
   AHelipadEntranceComponent.h
+  AHelpMessageHudElement.cpp
+  AHelpMessageHudElement.h
   AHermiteTransition.cpp
   AHQualities.cpp
   AHQualities.h
+  AHudElement.cpp
+  AHudElement.h
   AInputMap.cpp
   AInputMap.h
   AInteriorNetwork.cpp
@@ -251,6 +257,7 @@ set(game_sources
   ALiftAnimation.h
   ALinkedAnimation.cpp
   ALinkedAnimation.h
+  ALoadSaveState.h
   ALoadTimeProfiler.cpp
   ALoadTimeProfiler.h
   ALocale.cpp
@@ -264,6 +271,8 @@ set(game_sources
   AMailReadingState.h
   AMainTask.cpp
   AMainTask.h
+  AMenuState.cpp
+  AMenuState.h
   AMessagePopup.cpp
   AMessagePopup.h
   AMessagePopupState.cpp
@@ -313,6 +322,8 @@ set(game_sources
   APhotoAnalyserComponent.h
   APlayerInfo.cpp
   APlayerInfo.h
+  APopupHudElement.cpp
+  APopupHudElement.h
   APrim.cpp
   APrim.h
   APrimIntersection.cpp
@@ -380,8 +391,10 @@ set(game_sources
   AServiceTarget.h
   ASimpleAnimation.cpp
   ASimpleAnimation.h
+  ASound.h
   AStaffController.cpp
   AStaffController.h
+  AStartMenuState.cpp
   AStartMenuState.h
   AStationarySteer.cpp
   AStationarySteer.h
@@ -412,6 +425,8 @@ set(game_sources
   ATerrainAnalyserComponent.h
   ATerrainSelection.cpp
   ATerrainSelection.h
+  AToolbarHudElement.cpp
+  AToolbarHudElement.h
   AToshiAnimationSystem.cpp
   AToshiAnimationSystem.h
   ATransform.h
@@ -465,6 +480,8 @@ set(game_sources
   AUnitNNPerception.h
   AUnitOrders.cpp
   AUnitOrders.h
+  AUnitOrdersState.cpp
+  AUnitOrdersState.h
   AUnitProxy.cpp
   AUnitProxy.h
   AUnitRoadBuilding.cpp
@@ -533,9 +550,11 @@ set(game_sources
   AWallSceneNode.h
   AWallUnitNode.cpp
   AWallUnitNode.h
+  AWindowsOptionsDialog.h
   AWorldCamera.cpp
   AWorldCamera.h
   ColourCorrection.h
+  DeclareClass.h
   FlightControl.h
   GameKernel.h
   Ground.cpp
@@ -571,8 +590,6 @@ add_executable(jpog WIN32
   AFrontEndMainMenuState.h
   AFrontEndSplashState.cpp
   AFrontEndSplashState.h
-  AGUISystem.cpp
-  AGUISystem.h
   AInputHandler.cpp
   AInputHandler.h
   AMaterialLibraryFiles.cpp
@@ -601,6 +618,7 @@ add_executable(jpog WIN32
   Unfinished.cpp
   UnfinishedPark.cpp
   UnfinishedParticles.cpp
+  StateLink.cpp
 )
 # Like SimJP.exe, jpog.exe links the engine modules it uses directly (our kernel DLL replaces the
 # original TKernelInterface.dll at run time) and imports their data explicitly.

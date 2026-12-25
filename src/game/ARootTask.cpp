@@ -6,6 +6,7 @@
 #include "game/AConstants.h"
 #include "game/ADummyTask.h"
 #include "game/AFadeDist.h"
+#include "game/AFeatureInfo.h"
 #include "game/AFrontEndMainMenuState.h"
 #include "game/AFrontEndSplashState.h"
 #include "game/AGUISystem.h"
@@ -76,6 +77,7 @@ bool jpog::HasGameController()
 
 ARootTask::ARootTask()
 {
+	m_pFeatureInfo = new AFeatureInfo();
 	m_pOptions = new AOptions();
 	AllocateRenderInterface();
 	AllocateCameraManager();
@@ -88,13 +90,14 @@ ARootTask::ARootTask()
 	AllocateSoundSystem();
 	m_pParticleSystem = static_cast<AParticleSystem*>(
 	    g_oTheApp.GetKernel()->GetScheduler()->CreateTask(AParticleSystem::m_sClass, this));
-	// TODO(#21): the original also allocates AFeatureInfo and loads the Units interface, which
-	// imports from SimJP.exe and so needs jpog.exe's exports first.
+	// TODO(#21): the original also loads the Units interface, which imports from SimJP.exe and so needs jpog.exe's
+	// exports first.
 }
 
 ARootTask::~ARootTask()
 {
 	m_pMoviePlayer.reset();
+	delete m_pFeatureInfo;
 	delete m_pOptions;
 }
 
@@ -116,6 +119,11 @@ AOptions* ARootTask::GetOptions()
 AGUISystem* ARootTask::GetGUISystem()
 {
 	return m_pGUISystem;
+}
+
+AFeatureInfo* ARootTask::GetFeatureInfo()
+{
+	return m_pFeatureInfo;
 }
 
 AMoviePlayer* ARootTask::GetMoviePlayer()

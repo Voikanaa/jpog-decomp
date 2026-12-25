@@ -74,6 +74,21 @@ Toshi::TGUIInterface* jpog::GetGUIInterface()
 	return test::g_pGuiInterface;
 }
 
+AGUISystem* jpog::GetGameGUISystem()
+{
+	return g_oStates.guiSystem;
+}
+
+Toshi::TRenderInterface* jpog::GetRenderInterface()
+{
+	return g_oStates.renderer;
+}
+
+void jpog::RenderMovie()
+{
+	++g_oStates.movieRenders;
+}
+
 void jpog::StopKeyRepeats()
 {
 	++g_oStates.repeatStops;

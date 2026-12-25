@@ -15,6 +15,7 @@ class AMoviePlayer;
 
 class AAnimationSystem;
 class ACameraManager;
+class AFeatureInfo;
 class AOptions;
 class ARenderer;
 class AGUISystem;
@@ -42,6 +43,7 @@ public:
 	ARootStateController* GetRootStateController() { return m_pRootStateController; }
 	ACameraManager* GetCameraManager() { return m_pCameraManager; }
 	Toshi::AMoviePlayer* GetMoviePlayer();
+	AFeatureInfo* GetFeatureInfo();
 
 	// Load and unload the front end's material libraries.
 	void LoadFrontEndController();
@@ -136,6 +138,7 @@ private:
 	ARootStateController* m_pRootStateController = nullptr;         // original +0xD8
 	Toshi::TTask* m_pSoundManager = nullptr;                        // original +0xDC
 	Toshi::TTask* m_pMissionController = nullptr;                   // original +0xE0
+	AFeatureInfo* m_pFeatureInfo = nullptr;                         // original +0xE4
 	Toshi::TTask* m_pVibrationManager = nullptr;                    // original +0xE8
 	ACameraManager* m_pCameraManager = nullptr;                     // original +0xEC
 	std::unique_ptr<Toshi::AMoviePlayer> m_pMoviePlayer;            // original +0xF0

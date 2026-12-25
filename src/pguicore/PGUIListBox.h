@@ -1,6 +1,7 @@
 #pragma once
 
 #include "pguicore/PGUIClass.h"
+#include "pguicore/PGUIItemChangeEvent.h"
 #include "pguicore/PGUIItemData.h"
 #include "toshi/gui/TGUIActionEvent.h"
 #include "toshi/gui/TGUIWidget.h"
@@ -34,10 +35,6 @@ public:
 	{
 		STATE_SCROLLABLE_BACKWARD = 0x20,
 		STATE_SCROLLABLE_FORWARD = 0x40,
-	};
-	struct SelectionEvent // our name
-	{
-		PGUIItemData* m_pItem; // null for none
 	};
 
 	PGUIListBox* Clone() const override;
@@ -91,7 +88,7 @@ public:
 	bool IsScrollableForward() const;
 
 	// The original has these inline only.
-	Toshi::TEmitter<PGUIListBox, SelectionEvent>* GetSelectionEmitter() { return &m_oSelectionEmitter; }
+	Toshi::TEmitter<PGUIListBox, Toshi::PGUIItemChangeEvent>* GetItemChangeEmitter() { return &m_oItemChangeEmitter; }
 	Toshi::TEmitter<PGUIListBox, Toshi::TGUIActionEvent>* GetActionEmitter() { return &m_oActionEmitter; }
 
 	PGUI_DECLARE_PROPERTY(orientation)
@@ -125,7 +122,7 @@ protected:
 	void SetFirstItem(PGUIItemData* item);
 
 private:
-	Toshi::TEmitter<PGUIListBox, SelectionEvent> m_oSelectionEmitter;
+	Toshi::TEmitter<PGUIListBox, Toshi::PGUIItemChangeEvent> m_oItemChangeEmitter;
 	Toshi::TEmitter<PGUIListBox, Toshi::TGUIActionEvent> m_oActionEmitter;
 	ArrangeMode m_eArrangeMode = ARRANGE_VERTICAL;
 	Placement m_eScrollBarPosition = PLACEMENT_BEFORE;

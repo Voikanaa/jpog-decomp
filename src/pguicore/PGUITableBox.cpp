@@ -43,13 +43,13 @@ void PGUITableBox::InitialiseStatic()
 	    {{"scrollableback", STATE_SCROLLABLE_BACKWARD}, {"scrollableforward", STATE_SCROLLABLE_FORWARD}});
 }
 
-PGUITableBox::PGUITableBox() : m_oSelectionEmitter(this), m_oActionEmitter(this)
+PGUITableBox::PGUITableBox() : m_oRowChangeEmitter(this), m_oRowSelectEmitter(this)
 {
 	m_pWidgetInfo = ms_widget_info;
 }
 
 PGUITableBox::PGUITableBox(const PGUITableBox& other)
-    : PGUIPanel(other), m_oSelectionEmitter(this), m_oActionEmitter(this), m_iColumnCount(other.m_iColumnCount),
+    : PGUIPanel(other), m_oRowChangeEmitter(this), m_oRowSelectEmitter(this), m_iColumnCount(other.m_iColumnCount),
       m_eOrientation(other.m_eOrientation), m_bHoverSelect(other.m_bHoverSelect),
       m_eSelectionMode(other.m_eSelectionMode)
 {
@@ -326,8 +326,8 @@ bool PGUITableBox::OnButtonPress(TInputInterface::InputEvent* event, int action)
 	if ((m_eSelectionMode & (isEnabled ? SELECTION_ENABLED : SELECTION_DISABLED)) != 0)
 	{
 		PlayWidgetSound(*this, CLASS_NAME, "select");
-		ActionEvent chosen{m_pSelectedRow, -1, 2};
-		m_oActionEmitter.Throw(&chosen);
+		PGUIRowSelectEvent chosen{m_pSelectedRow, -1, 2};
+		m_oRowSelectEmitter.Throw(&chosen);
 	}
 	return true;
 }
@@ -370,7 +370,7 @@ bool PGUITableBox::DoButtonEvent(TInputInterface::InputEvent* event, int action)
 	int x = 0;
 	int y = 0;
 	TransformDeviceToWidget(GetScreen()->GetPointerPositionX(), GetScreen()->GetPointerPositionY(), x, y);
-	ActionEvent chosen{nullptr, 0, 0};
+	PGUIRowSelectEvent chosen{nullptr, 0, 0};
 	if (Contains(m_aComponentCaches[PART_SCROLL_BACK].GetBBox(), x, y))
 		Navigate(event, -1);
 	else if (Contains(m_aComponentCaches[PART_SCROLL_FORWARD].GetBBox(), x, y))
@@ -381,7 +381,7 @@ bool PGUITableBox::DoButtonEvent(TInputInterface::InputEvent* event, int action)
 		SelectItemImpl(chosen.m_pRow);
 		RefreshItemList();
 		PlayWidgetSound(*this, CLASS_NAME, "select");
-		m_oActionEmitter.Throw(&chosen);
+		m_oRowSelectEmitter.Throw(&chosen);
 	}
 	return true;
 }
@@ -543,8 +543,8 @@ void PGUITableBox::SelectItemImpl(PGUIRowData* row)
 	}
 	for (TGUIWidgetAction* action = m_oActions.Head(); action != nullptr; action = m_oActions.Next(action))
 		action->SetEnabled(row != nullptr);
-	SelectionEvent event{m_pSelectedRow};
-	m_oSelectionEmitter.Throw(&event);
+	PGUIRowChangeEvent event{m_pSelectedRow};
+	m_oRowChangeEmitter.Throw(&event);
 	if (TGUIScreen* screen = GetScreen())
 		screen->GetInputContext()->UpdateStatusDisplay();
 }

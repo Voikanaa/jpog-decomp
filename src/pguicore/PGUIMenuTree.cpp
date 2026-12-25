@@ -35,8 +35,8 @@ void PGUIMenuTree::DeinitialiseStatic()
 }
 
 PGUIMenuTree::PGUIMenuTree()
-    : m_pRootItem(new PGUIMenuTreeItem(nullptr, TLString())), m_oActionEmitter(this), m_oCloseEmitter(this),
-      m_oSelectionEmitter(this)
+    : m_pRootItem(new PGUIMenuTreeItem(nullptr, TLString())), m_oPreSelectionEmitter(this), m_oCloseEmitter(this),
+      m_oItemChangeEmitter(this)
 {
 }
 
@@ -44,8 +44,8 @@ PGUIMenuTree::PGUIMenuTree(const PGUIMenuTree& other)
     : TGUIDeserialisable(other), TGUIInputManager(), m_pInterface(other.m_pInterface), m_pScreen(other.m_pScreen),
       m_pRootItem(other.m_pRootItem->Clone()), m_iScreenMarginLeft(other.m_iScreenMarginLeft),
       m_iScreenMarginRight(other.m_iScreenMarginRight), m_iScreenMarginTop(other.m_iScreenMarginTop),
-      m_iScreenMarginBottom(other.m_iScreenMarginBottom), m_oActionEmitter(this), m_oCloseEmitter(this),
-      m_oSelectionEmitter(this)
+      m_iScreenMarginBottom(other.m_iScreenMarginBottom), m_oPreSelectionEmitter(this), m_oCloseEmitter(this),
+      m_oItemChangeEmitter(this)
 {
 }
 
@@ -248,8 +248,8 @@ void PGUIMenuTree::SetSelectedItem(PGUIMenuTreeItem* item)
 	m_pCurrentMenu = item->GetParent();
 	if (m_bInvoked)
 	{
-		SelectionEvent event{item};
-		m_oSelectionEmitter.Throw(&event);
+		Toshi::PGUIItemChangeEvent event{item};
+		m_oItemChangeEmitter.Throw(&event);
 		// Again, as a listener may have selected another.
 		m_pSelectedItem = item;
 		m_pCurrentMenu = item->GetParent();
@@ -321,8 +321,8 @@ void PGUIMenuTree::SelectMenu()
 	}
 	if (!m_pSelectedItem->CanSelect())
 		return;
-	ActionEvent action{m_pSelectedItem, true};
-	m_oActionEmitter.Throw(&action);
+	PreSelectionEvent action{m_pSelectedItem, true};
+	m_oPreSelectionEmitter.Throw(&action);
 	PlayWidgetSound(*m_pInterface, *m_pScreen, "PGUIMenuTree", action.m_bAccepted ? "select" : "select_fail");
 	if (!action.m_bAccepted)
 		return;
@@ -335,8 +335,8 @@ void PGUIMenuTree::DeselectMenu()
 	if (m_pCurrentMenu == nullptr)
 		return;
 	m_pSelectedItem = nullptr;
-	SelectionEvent event{nullptr};
-	m_oSelectionEmitter.Throw(&event);
+	Toshi::PGUIItemChangeEvent event{nullptr};
+	m_oItemChangeEmitter.Throw(&event);
 	UpdateMenu(nullptr);
 }
 

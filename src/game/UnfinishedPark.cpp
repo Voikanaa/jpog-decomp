@@ -240,6 +240,12 @@ Toshi::TManagedPtr<AUnitProxy> AVisSafariComponent::GetSafariJeep()
 	NotWritten("AVisSafariComponent::GetSafariJeep");
 }
 
+// ?SetAestheticsPaused@AWeatherManager@@QAEX_N@Z
+void AWeatherManager::SetAestheticsPaused(bool)
+{
+	NotWritten("AWeatherManager::SetAestheticsPaused");
+}
+
 // ?GetCurrentWeather@AWeatherManager@@QAE?AW4WEATHERTYPE@1@XZ
 AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
 {

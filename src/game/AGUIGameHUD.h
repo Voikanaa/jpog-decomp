@@ -62,7 +62,6 @@ public:
 	// The `.tml` of the picture, which AGUISystem shows while the state is the current one.
 	void SetBackgroundMatLib(const char* file);
 	void ClearBackgroundPicture();
-	const Toshi::TCString& GetBackgroundMatLib() const { return m_oBackground; }
 
 private:
 	Toshi::TLString m_oStatusMessage;
@@ -84,6 +83,8 @@ struct HudView
 
 	AGUICommands::eSimJPCommandEnum GetCommand(int button) const { return hud.m_aeCommands[button]; }
 	const Toshi::TLString& GetLabel(int button) const { return hud.m_aLabels[button]; }
+	const Toshi::TLString& GetStatusMessage() const { return hud.m_oStatusMessage; }
+	const Toshi::TCString& GetBackgroundMatLib() const { return hud.m_oBackground; } // of the picture
 	float GetHintEndTime() const { return hud.m_fHintEndTime; }
 };
 

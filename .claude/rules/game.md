@@ -11,7 +11,7 @@ paths:
 
 - `src/game/` (**jpog.exe**): WinMain, `AApplication` with the original task tree,
   `ARootTask`/`ARenderer` skeletons, `AMaterialLibraryFiles` (which `.tml` to load),
-  `AGUISystem` (screen and scenes; no pop-up menus yet, #53), `AOptions` with `AOptionLogic` (in `jpog_game`; test with `tests/game/SwitchShaders.h`)
+  `AOptions` with `AOptionLogic` (in `jpog_game`; test with `tests/game/SwitchShaders.h`)
   (`Options.ini`, display mode), `CrashHandler`.
 - **`jpog_game`** (`game_sources` in `src/game/CMakeLists.txt`): the portable part of SimJP.exe's code (#51), a static library
   that the tests link and `tools/coverage.py` counts; jpog.exe compiles the same files. Every function in it must do all
@@ -40,18 +40,21 @@ paths:
 - Large classes land in parts: the header declares the whole class, and `Unfinished.cpp` (jpog.exe and the tests only, so it never
   counts) has a loud stub for each function that finished code calls but that is not written yet. Delete the stub with the real function.
   `UnfinishedParticles.cpp` has what SimJP.exe doesn't export.
-  `tests/game/UnfinishedGame.cpp` has the same for functions that only jpog.exe defines, and `UnfinishedPark.cpp` for the
-  park's managers, which the tests replace with ones that remember what was asked (`tests/game/TestParkManagers.h`, `TestVisitors.h`).
+  `UnfinishedPark.cpp` has the same for the park's managers, which the tests replace with ones that remember what was asked (`tests/game/TestParkManagers.h`, `TestVisitors.h`).
 - `tests/game/TestTerrain.h`: a flat terrain for tests of what stands on it. It has no vtable (#66), so nothing virtual works, and
   the sanitizers of GCC and Clang skip those tests (`JPOG_TEST_TERRAIN`); MSVC's address sanitizer runs them.
 - **States:** `ARootStateController` runs a stack of `ARootState`s (test with `tests/game/StateFixture.h`; what they need of the GUI is in `StateLink.h`), those of the park being `AGameState`s, and `AScrollingState`s if the player can move the camera. The last one is current:
   `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState`. Each names the
-  picture behind the GUI in its `AGUIGameHUD` (also the hints, the parts of the HUD and its buttons, which nothing draws yet, #53); `AGUISystem::OnScreenPaint` draws it, then the movie.
+  picture behind the GUI in its `AGUIGameHUD` (also the hints, the parts of the HUD and its buttons); `AGUISystem::OnScreenPaint` draws it, then the movie.
 - **Dialogs:** an `AGameDialog` is a dialog of the `.gui` files with `ADialogField`s: widgets that show a value of the game by the name in
   its `AAccessorCollection`, and that let the player change it. `AModalDialogState` shows one (test with `AGameDialogTests.cpp`), `AMessagePopupState` a question with buttons
   (`AMessagePopup`; test with `tests/game/PopupGui.h`). `AUnitDialog` and `AUnitBuildingDialog` show a unit's values.
   A dialog's `Create` runs only once.
-- **Menus:** `AGUIMenu` loads the `*Menu.ini` files into `AGUIMenuItem`s (test with `AGUIMenuTests.cpp`); `AGUIInputContext` gives the screen's buttons and a pop-up menu
+- **GUI system:** `AGUISystem` owns the screen, the menus, the dialogs on it and the HUD: a list of `AHudElement`s (`AWidgetHudElement` with a
+  widget, `APopupHudElement` for some seconds, `AToolbarHudElement`). Test with `tests/game/GuiSystem.h`, which has small dialogs in
+  place of the game's; menus need texts there, as those with the same text are one menu.
+  `JPOG_DECLARE_GAME_CLASS` (`DeclareClass.h`) declares what a class with a `TClass` needs.
+- **Menus:** `AMenuState` shows one (`AStartMenuState`, `AUnitOrdersState`). `AGUIMenu` loads the `*Menu.ini` files into `AGUIMenuItem`s (test with `AGUIMenuTests.cpp`); `AGUIInputContext` gives the screen's buttons and a pop-up menu
   the commands of the current state.
 - **Video and sound:** `ABINKMoviePlayer` (binkw32), `ASoundManager` (GUI sounds only) and
   `AMusicManager` (fmod), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's

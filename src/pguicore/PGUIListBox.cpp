@@ -54,13 +54,13 @@ void PGUIListBox::InitialiseStatic()
 	    {{"scrollableback", STATE_SCROLLABLE_BACKWARD}, {"scrollableforward", STATE_SCROLLABLE_FORWARD}});
 }
 
-PGUIListBox::PGUIListBox() : m_oSelectionEmitter(this), m_oActionEmitter(this)
+PGUIListBox::PGUIListBox() : m_oItemChangeEmitter(this), m_oActionEmitter(this)
 {
 	m_pWidgetInfo = ms_widget_info;
 }
 
 PGUIListBox::PGUIListBox(const PGUIListBox& other)
-    : TGUIWidget(other), m_oSelectionEmitter(this), m_oActionEmitter(this), m_eArrangeMode(other.m_eArrangeMode),
+    : TGUIWidget(other), m_oItemChangeEmitter(this), m_oActionEmitter(this), m_eArrangeMode(other.m_eArrangeMode),
       m_eScrollBarPosition(other.m_eScrollBarPosition), m_pListItemStyle(other.m_pListItemStyle),
       m_pBlankItem(other.m_pBlankItem != nullptr ? other.m_pBlankItem->Clone() : nullptr),
       m_bHoverSelect(other.m_bHoverSelect), m_eSelectionMode(other.m_eSelectionMode)
@@ -651,8 +651,8 @@ void PGUIListBox::SelectItemImpl(PGUIItemData* item)
 		action->SetEnabled(isEnabled);
 	if (TGUIScreen* screen = GetScreen())
 		screen->GetInputContext()->UpdateStatusDisplay();
-	SelectionEvent event{m_pSelectedItem};
-	m_oSelectionEmitter.Throw(&event);
+	PGUIItemChangeEvent event{m_pSelectedItem};
+	m_oItemChangeEmitter.Throw(&event);
 }
 
 void PGUIListBox::EnsureVisible(PGUIItemData* item)

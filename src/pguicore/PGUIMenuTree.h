@@ -1,6 +1,7 @@
 #pragma once
 
 #include "pguicore/PGUIClass.h"
+#include "pguicore/PGUIItemChangeEvent.h"
 #include "pguicore/PGUIMenuTreeItem.h"
 #include "pguicore/PGUIMenuTreeItemStyle.h"
 #include "toshi/gui/TGUIActionEvent.h"
@@ -18,14 +19,10 @@ class PGUIMenuTree : public Toshi::TGUIDeserialisable, public Toshi::TGUIInputMa
 	PGUI_DECLARE_CLASS_WITHOUT_INFO
 
 public:
-	struct ActionEvent // our names from here to the end of SelectionEvent
+	struct PreSelectionEvent // the names of the members are ours
 	{
 		PGUIMenuTreeItem* m_pItem;
 		bool m_bAccepted; // a listener can set it to false, which keeps the menus open
-	};
-	struct SelectionEvent
-	{
-		PGUIMenuTreeItem* m_pItem; // null for none
 	};
 
 	PGUIMenuTree();
@@ -91,10 +88,10 @@ public:
 	void FlushOldDialogs();                      // deletes all the menus' dialogs
 
 	// The original has these inline only.
-	Toshi::TEmitter<PGUIMenuTree, ActionEvent>* GetActionEmitter() { return &m_oActionEmitter; }
+	Toshi::TEmitter<PGUIMenuTree, PreSelectionEvent>* GetPreSelectionEmitter() { return &m_oPreSelectionEmitter; }
 	// 0 after an action, 1 if the player went back or used something else.
 	Toshi::TEmitter<PGUIMenuTree, Toshi::TGUIActionEvent>* GetCloseEmitter() { return &m_oCloseEmitter; }
-	Toshi::TEmitter<PGUIMenuTree, SelectionEvent>* GetSelectionEmitter() { return &m_oSelectionEmitter; }
+	Toshi::TEmitter<PGUIMenuTree, Toshi::PGUIItemChangeEvent>* GetItemChangeEmitter() { return &m_oItemChangeEmitter; }
 
 protected:
 	PGUIMenuTree(const PGUIMenuTree& other);
@@ -123,9 +120,9 @@ private:
 	bool m_bInvoked = false;
 	int m_iX = 0; // of the first menu; the original leaves these two undefined
 	int m_iY = 0;
-	Toshi::TEmitter<PGUIMenuTree, ActionEvent> m_oActionEmitter;
+	Toshi::TEmitter<PGUIMenuTree, PreSelectionEvent> m_oPreSelectionEmitter;
 	Toshi::TEmitter<PGUIMenuTree, Toshi::TGUIActionEvent> m_oCloseEmitter;
-	Toshi::TEmitter<PGUIMenuTree, SelectionEvent> m_oSelectionEmitter;
+	Toshi::TEmitter<PGUIMenuTree, Toshi::PGUIItemChangeEvent> m_oItemChangeEmitter;
 };
 
 JPOG_ASSERT_SIZE(PGUIMenuTree, 0x94);

@@ -435,8 +435,8 @@ TEST_SUITE("ARootState")
 		const AGUIGameHUD copy = hud;
 		CHECK(HudView{copy}.GetCommand(AGUIGameHUD::CONTEXT_BUTTON_4) == Commands::COMMAND_NO);
 		CHECK(HudView{copy}.GetLabel(AGUIGameHUD::CONTEXT_BUTTON_4) == text);
-		CHECK(copy.GetBackgroundMatLib() == "picture.tml");
+		CHECK(jpog::HudView{copy}.GetBackgroundMatLib() == "picture.tml");
 		hud.ClearBackgroundPicture();
-		CHECK(hud.GetBackgroundMatLib().IsEmpty());
+		CHECK(jpog::HudView{hud}.GetBackgroundMatLib().IsEmpty());
 	}
 }

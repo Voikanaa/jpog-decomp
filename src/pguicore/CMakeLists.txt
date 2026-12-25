@@ -17,6 +17,7 @@ set(pguicore_sources
   PGUIHorizontalSplit.cpp
   PGUIHorizontalSplit.h
   PGUIItemData.cpp
+  PGUIItemChangeEvent.h
   PGUIItemData.h
   PGUILabel.cpp
   PGUILabel.h
@@ -49,6 +50,7 @@ set(pguicore_sources
   PGUIPushButton.h
   PGUIRowData.cpp
   PGUIRowData.h
+  PGUIRowEvents.h
   PGUISliderBar.cpp
   PGUISliderBar.h
   PGUIStackLayout.cpp

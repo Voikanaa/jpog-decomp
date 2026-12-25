@@ -61,8 +61,9 @@ public:
 	static int TSTDCALL FindSampleByEnumName(const char* name);
 
 	// Calls nest. While paused only the GUI's sounds play, and new music starts silent.
-	static void TSTDCALL Pause();
-	static void TSTDCALL UnPause();
+	static void TSTDCALL Pause(bool isSmooth);
+	static void TSTDCALL UnPause(bool isSmooth);
+	void StopAllSounds();
 	static bool IsPaused() { return s_iPauseCount > 0; }
 
 	static Toshi::TClass m_sClass;

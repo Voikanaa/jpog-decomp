@@ -70,7 +70,7 @@ template <class Function> void ForPointsIn(TGUIWidget& widget, Function function
 		}
 }
 
-bool TSTDCALL OnListSelection(void*, PGUIListBox* list, PGUIListBox::SelectionEvent* event)
+bool TSTDCALL OnListSelection(void*, PGUIListBox* list, PGUIItemChangeEvent* event)
 {
 	Log("list selects %d\n", GetIndex(*list->GetItemData(), event->m_pItem));
 	return true;
@@ -118,9 +118,9 @@ void UseList(Player& player, PGUIListBox& list, bool pointer)
 	const TGUIStyle* style = list.GetListItemStyle();
 	if (style == nullptr)
 		return;
-	TListener<void, PGUIListBox, PGUIListBox::SelectionEvent> selection;
+	TListener<void, PGUIListBox, PGUIItemChangeEvent> selection;
 	TListener<void, PGUIListBox, TGUIActionEvent> action;
-	selection.Connect(list.GetSelectionEmitter(), nullptr, OnListSelection, 0);
+	selection.Connect(list.GetItemChangeEmitter(), nullptr, OnListSelection, 0);
 	action.Connect(list.GetActionEmitter(), nullptr, OnListAction, 0);
 	constexpr int ITEM_COUNT = 9;
 	for (int i = 0; i < ITEM_COUNT; ++i)
@@ -191,13 +191,13 @@ void UseList(Player& player, PGUIListBox& list, bool pointer)
 	player.Press(SELECT);
 }
 
-bool TSTDCALL OnTableSelection(void*, PGUITableBox* table, PGUITableBox::SelectionEvent* event)
+bool TSTDCALL OnTableSelection(void*, PGUITableBox* table, PGUIRowChangeEvent* event)
 {
 	Log("table selects %d\n", GetIndex(*table->GetItemData(), event->m_pRow));
 	return true;
 }
 
-bool TSTDCALL OnTableAction(void*, PGUITableBox* table, PGUITableBox::ActionEvent* event)
+bool TSTDCALL OnTableAction(void*, PGUITableBox* table, PGUIRowSelectEvent* event)
 {
 	Log("table action %d with %d column %d\n", event->m_iAction, GetIndex(*table->GetItemData(), event->m_pRow),
 	    event->m_iColumn);
@@ -237,10 +237,10 @@ void UseTable(Player& player, PGUITableBox& table)
 		valueCounts.push_back(style != nullptr ? style->GetParameterCount() : 0);
 		styles.push_back(style);
 	}
-	TListener<void, PGUITableBox, PGUITableBox::SelectionEvent> selection;
-	TListener<void, PGUITableBox, PGUITableBox::ActionEvent> action;
-	selection.Connect(table.GetSelectionEmitter(), nullptr, OnTableSelection, 0);
-	action.Connect(table.GetActionEmitter(), nullptr, OnTableAction, 0);
+	TListener<void, PGUITableBox, PGUIRowChangeEvent> selection;
+	TListener<void, PGUITableBox, PGUIRowSelectEvent> action;
+	selection.Connect(table.GetRowChangeEmitter(), nullptr, OnTableSelection, 0);
+	action.Connect(table.GetRowSelectEmitter(), nullptr, OnTableAction, 0);
 	table.Initialise();
 	constexpr int ROW_COUNT = 40;
 	for (int i = 0; i < ROW_COUNT; ++i)
@@ -328,7 +328,7 @@ void UseSlider(Player& player, PGUISliderBar& slider)
 	player.Paint();
 }
 
-bool TSTDCALL OnMenuAction(void*, PGUIMenuTree*, PGUIMenuTree::ActionEvent* event)
+bool TSTDCALL OnMenuAction(void*, PGUIMenuTree*, PGUIMenuTree::PreSelectionEvent* event)
 {
 	static int s_iCount = 0;
 	event->m_bAccepted = ++s_iCount % 3 != 0;
@@ -353,9 +353,9 @@ int GetNumber(const PGUIMenuTreeItem* item)
 	return found != g_aMenuItems.end() ? static_cast<int>(found - g_aMenuItems.begin()) : -1;
 }
 
-bool TSTDCALL OnMenuSelection(void*, PGUIMenuTree*, PGUIMenuTree::SelectionEvent* event)
+bool TSTDCALL OnMenuSelection(void*, PGUIMenuTree*, PGUIItemChangeEvent* event)
 {
-	Log("menu selects %d\n", GetNumber(event->m_pItem));
+	Log("menu selects %d\n", GetNumber(static_cast<PGUIMenuTreeItem*>(event->m_pItem)));
 	return true;
 }
 
@@ -410,12 +410,12 @@ void UseMenu(TGUIInterface& gui, TGUIScreen& screen, Player& player, const MenuN
 	tree->SetScreenMargins(20, 30, 40, 50);
 	PGUIMenuTreeItemStyle* style = tree->CreateMenuStyleGroup(names.m_szItem, names.m_szSelected, names.m_szNextItem,
 	                                                          names.m_szPrevious, names.m_szCurrent, names.m_szNext);
-	TListener<void, PGUIMenuTree, PGUIMenuTree::ActionEvent> action;
+	TListener<void, PGUIMenuTree, PGUIMenuTree::PreSelectionEvent> action;
 	TListener<void, PGUIMenuTree, TGUIActionEvent> close;
-	TListener<void, PGUIMenuTree, PGUIMenuTree::SelectionEvent> selection;
-	action.Connect(tree->GetActionEmitter(), nullptr, OnMenuAction, 0);
+	TListener<void, PGUIMenuTree, PGUIItemChangeEvent> selection;
+	action.Connect(tree->GetPreSelectionEmitter(), nullptr, OnMenuAction, 0);
 	close.Connect(tree->GetCloseEmitter(), nullptr, OnMenuClose, 0);
-	selection.Connect(tree->GetSelectionEmitter(), nullptr, OnMenuSelection, 0);
+	selection.Connect(tree->GetItemChangeEmitter(), nullptr, OnMenuSelection, 0);
 	PGUIMenuTreeItem* root = tree->GetRootItem();
 	root->SetStyle(style);
 	g_aMenuItems = {root};

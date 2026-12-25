@@ -239,15 +239,20 @@ int TSTDCALL ASoundManager::FindSampleByEnumName(const char*)
 }
 
 // The original also pauses the sounds that are playing, except the GUI's; we have no others.
-void TSTDCALL ASoundManager::Pause()
+void TSTDCALL ASoundManager::Pause(bool)
 {
 	++s_iPauseCount;
 }
 
-void TSTDCALL ASoundManager::UnPause()
+void TSTDCALL ASoundManager::UnPause(bool)
 {
 	if (s_iPauseCount > 0)
 		--s_iPauseCount;
+}
+
+// TODO: only the GUI's sounds play so far, and those end by themselves.
+void ASoundManager::StopAllSounds()
+{
 }
 
 TObject* TSTDCALL ASoundManager::CreateObject()
