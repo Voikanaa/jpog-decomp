@@ -2,6 +2,9 @@
 
 #include "game/AApplication.h"
 #include "game/AGUISystem.h"
+#include "game/AOptions.h"
+#include "game/Keyboard.h"
+#include "toshi/inputdx/TInputDXDevice.h"
 #include "toshi/kernel/TKernelInterface.h"
 #include "toshi/kernel/strings/TCString.h"
 
@@ -11,6 +14,24 @@ using namespace Toshi;
 
 TClass AInputHandler::m_sClass("AInputHandler", &TTask::m_sClass, CreateObject, CreateObjectInPlace, InitialiseStatic,
                                DeinitialiseStatic, 0x10000);
+
+namespace
+{
+
+TInputDXDeviceKeyboard* s_pKeyboard = nullptr;
+
+} // namespace
+
+TLString jpog::GetLocalisedKeyName(int doodad)
+{
+	return s_pKeyboard ? s_pKeyboard->GetLocalisedKeyName(doodad) : TLString();
+}
+
+void jpog::SetCursorKeys(int set, int up, int down, int left, int right)
+{
+	if (s_pKeyboard)
+		s_pKeyboard->SetVirtStickDoodads(set, up, down, left, right);
+}
 
 AInputHandler::AInputHandler()
 {
@@ -22,6 +43,7 @@ AInputHandler::AInputHandler()
 AInputHandler::~AInputHandler()
 {
 	m_oInputListener.Disconnect();
+	s_pKeyboard = nullptr;
 	delete m_pInputInterface;
 }
 
@@ -33,6 +55,14 @@ TClass& AInputHandler::GetClass() const
 bool AInputHandler::OnCreate()
 {
 	m_pInputInterface->Initialise();
+	TNodeList<TInputDevice>& devices = m_pInputInterface->GetDevices();
+	for (TInputDevice* device = devices.Begin(); device != devices.End(); device = device->Next())
+		if (device->IsA(TInputDeviceKeyboard::m_sClass))
+			s_pKeyboard = static_cast<TInputDXDeviceKeyboard*>(device);
+	m_pCommands = std::make_unique<AGUICommands>();
+	m_pInputMap = std::make_unique<AInputMap>();
+	m_pInputMap->DeserialiseOptions(*AOptions::GetOptions());
+	m_pInputMap->SerialiseOptions(*AOptions::GetOptions());
 	m_oInputListener.Connect(m_pInputInterface->GetInputEventEmitter(), this, OnInputEvent, 0);
 	return true;
 }

@@ -11,6 +11,59 @@
 namespace jpog::kernel
 {
 
+// Upper bound of `key` in sorted elements (one past the last equal one); `found` tells whether one exists.
+// `compare(key, element)` returns <0, 0 or >0.
+template <typename T, typename Key, typename Compare>
+int SearchSorted(const T* data, int count, const Key& key, Compare compare, bool& found)
+{
+	found = false;
+	int low = 0;
+	int high = count - 1;
+	while (low <= high)
+	{
+		int middle = (low + high) / 2;
+		const int order = compare(key, data[middle]);
+		if (order < 0)
+			high = middle - 1;
+		else if (order > 0)
+			low = middle + 1;
+		else
+		{
+			for (++middle; middle <= high && compare(key, data[middle]) == 0; ++middle)
+			{
+			}
+			found = true;
+			return middle;
+		}
+	}
+	return low;
+}
+
+// Index of the first element equal to `key`, or -1.
+template <typename T, typename Key, typename Compare>
+int FindFirstSorted(const T* data, int count, const Key& key, Compare compare)
+{
+	int low = 0;
+	int high = count - 1;
+	while (low <= high)
+	{
+		int middle = (low + high) / 2;
+		const int order = compare(key, data[middle]);
+		if (order < 0)
+			high = middle - 1;
+		else if (order > 0)
+			low = middle + 1;
+		else
+		{
+			for (--middle; middle >= low && compare(key, data[middle]) == 0; --middle)
+			{
+			}
+			return middle + 1;
+		}
+	}
+	return -1;
+}
+
 template <typename T> struct SortedArray
 {
 	int growSize;
@@ -30,55 +83,14 @@ template <typename T> struct SortedArray
 	T& operator[](int index) { return data[index]; }
 	const T& operator[](int index) const { return data[index]; }
 
-	// Upper bound of `key` (one past the last equal element); `found` tells whether one exists.
-	// `compare(key, element)` returns <0, 0 or >0.
+	// See SearchSorted and FindFirstSorted.
 	template <typename Key, typename Compare> int Search(const Key& key, Compare compare, bool& found) const
 	{
-		found = false;
-		int low = 0;
-		int high = count - 1;
-		while (low <= high)
-		{
-			int middle = (low + high) / 2;
-			const int order = compare(key, data[middle]);
-			if (order < 0)
-				high = middle - 1;
-			else if (order > 0)
-				low = middle + 1;
-			else
-			{
-				for (++middle; middle <= high && compare(key, data[middle]) == 0; ++middle)
-				{
-				}
-				found = true;
-				return middle;
-			}
-		}
-		return low;
+		return SearchSorted(data, count, key, compare, found);
 	}
-
-	// Index of the first element equal to `key`, or -1.
 	template <typename Key, typename Compare> int FindFirst(const Key& key, Compare compare) const
 	{
-		int low = 0;
-		int high = count - 1;
-		while (low <= high)
-		{
-			int middle = (low + high) / 2;
-			const int order = compare(key, data[middle]);
-			if (order < 0)
-				high = middle - 1;
-			else if (order > 0)
-				low = middle + 1;
-			else
-			{
-				for (--middle; middle >= low && compare(key, data[middle]) == 0; --middle)
-				{
-				}
-				return middle + 1;
-			}
-		}
-		return -1;
+		return FindFirstSorted(data, count, key, compare);
 	}
 
 	// Opens `slots` elements at `index` by copy-assigning the tail upwards. When full, a new

@@ -6,7 +6,9 @@
 #include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/math/TVector3.h"
 
+#include <array>
 #include <functional>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -47,6 +49,11 @@ struct TestDecal
 inline std::vector<TestDecal> g_aDecals; // that were ever made
 inline ACameraManager* g_pCameraManager = nullptr;
 inline ATarget* g_pTarget = nullptr;
+
+// The keys that move the cursor (Keyboard.h), by set: up, down, left, right.
+inline std::array<std::array<int, 4>, 2> g_aaiCursorKeys = {};
+// What is written on the keys, by doodad.
+inline std::map<int, std::string> g_oKeyLabels;
 
 inline AFeatureInfo g_oFeatures;
 inline bool g_bMissionRunning = false;

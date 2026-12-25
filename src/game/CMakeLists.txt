@@ -178,6 +178,9 @@ set(game_sources
   AGeomTemplate.h
   AGeomTemplateInstance.cpp
   AGeomTemplateInstance.h
+  AGUICommands.cpp
+  AGUICommandList.inl
+  AGUICommands.h
   AGUIMenuItem.cpp
   AGUIMenuItem.h
   AHeadOfficePerformanceData.cpp
@@ -190,6 +193,8 @@ set(game_sources
   AHermiteTransition.cpp
   AHQualities.cpp
   AHQualities.h
+  AInputMap.cpp
+  AInputMap.h
   AInteriorNetwork.cpp
   AInteriorNetwork.h
   AInteriorNetworkData.cpp
@@ -477,6 +482,7 @@ set(game_sources
   GameKernel.h
   Ground.cpp
   Ground.h
+  Keyboard.h
   ParkState.h
   PrivateProfile.cpp
   PrivateProfile.h
@@ -557,7 +563,7 @@ add_executable(jpog WIN32
 # Like SimJP.exe, jpog.exe links the engine modules it uses directly (our kernel DLL replaces the
 # original TKernelInterface.dll at run time) and imports their data explicitly.
 target_link_libraries(jpog PRIVATE jpog_common original::TKernelInterface original::TApplication original::TRenderInterface
-                                   original::TRenderD3DInterface original::TGuiInterface original::TInputInterface original::TTerrainInterface original::SimJPTerrain original::PGUIRenderer original::PGUICore
+                                   original::TRenderD3DInterface original::TGuiInterface original::TInputInterface original::TInputDXInterface original::TTerrainInterface original::SimJPTerrain original::PGUIRenderer original::PGUICore
                                    original::PPropertyParser original::binkw32 original::fmod
                                    dbghelp dsound)
 target_compile_definitions(jpog PRIVATE JPOG_IMPORT_ENGINE_DATA JPOG_IMPORT_PPROPERTYPARSER_DATA)
