@@ -72,6 +72,10 @@ void jpog::PutOnGround(Toshi::TVector3& position)
 	position.y = 0.0f;
 }
 
+void jpog::LevelGround(const Toshi::TVector2&, unsigned int, unsigned int, float)
+{
+}
+
 void jpog::DestroyDecal(Toshi::TTerrainDecal*)
 {
 }
@@ -148,6 +152,11 @@ Toshi::TGUIScreen* jpog::GetGUIScreen()
 Toshi::TGUITextureSection* jpog::FindTextureSection(const TPCString& name)
 {
 	return g_oTheApp.GetRootTask()->GetGUISystem()->GetGUIInterface()->FindTextureSection(name);
+}
+
+PGUIMenuTreeItemStyle* jpog::GetOrderMenuStyle()
+{
+	return AGUISystem::GetGUISystem()->GetDiscMenuStyle();
 }
 
 bool jpog::AreUnitIconsShown()

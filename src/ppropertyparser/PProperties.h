@@ -125,6 +125,7 @@ private:
 
 	PProperties* m_pParent;
 	Toshi::TQList<PProperty> m_oProperties;
+	int m_iNumProperties;
 };
 
 JPOG_ASSERT_SIZE(PProperties::PProperty, 0x1C);

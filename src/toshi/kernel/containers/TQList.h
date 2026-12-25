@@ -3,7 +3,7 @@
 namespace Toshi
 {
 
-// Intrusive circular doubly-linked list with an element count; the original defines it inline.
+// Intrusive circular doubly-linked list; the original defines it inline. Its owners count the elements, if needed.
 // Elements derive from TQList<T>::TNode; the list's root node marks the end.
 template <class T> class TQList
 {
@@ -54,11 +54,8 @@ public:
 		TNode* m_pNode;
 	};
 
-	TQList() : m_iCount(0) {}
-
 	Iterator Begin() const { return Iterator(m_oRoot.m_pNext); }
 	Iterator End() const { return Iterator(const_cast<TNode*>(&m_oRoot)); }
-	int Count() const { return m_iCount; }
 	bool IsEmpty() const { return m_oRoot.m_pNext == &m_oRoot; }
 
 	void PushFront(T* element)
@@ -68,7 +65,6 @@ public:
 		node->m_pPrev = &m_oRoot;
 		m_oRoot.m_pNext->m_pPrev = node;
 		m_oRoot.m_pNext = node;
-		++m_iCount;
 	}
 
 	void PushBack(T* element)
@@ -78,56 +74,31 @@ public:
 		node->m_pPrev = m_oRoot.m_pPrev;
 		m_oRoot.m_pPrev->m_pNext = node;
 		m_oRoot.m_pPrev = node;
-		++m_iCount;
 	}
 
-	void Remove(T* element)
-	{
-		static_cast<TNode*>(element)->Remove();
-		--m_iCount;
-	}
+	void Remove(T* element) { static_cast<TNode*>(element)->Remove(); }
 
 	// The first element, or nullptr when the list is empty.
 	T* Head() const { return IsEmpty() ? nullptr : static_cast<T*>(m_oRoot.m_pNext); }
+	T* Tail() const { return IsEmpty() ? nullptr : static_cast<T*>(m_oRoot.m_pPrev); }
 
-	// Links/unlinks at the head without counting: the original's free lists (which never count)
-	// and its moves between lists (which fix the count afterwards) work this way.
-	void LinkHead(T* element)
-	{
-		TNode* node = element;
-		node->m_pNext = m_oRoot.m_pNext;
-		node->m_pPrev = &m_oRoot;
-		m_oRoot.m_pNext->m_pPrev = node;
-		m_oRoot.m_pNext = node;
-	}
-	void LinkTail(T* element)
-	{
-		TNode* node = element;
-		node->m_pNext = &m_oRoot;
-		node->m_pPrev = m_oRoot.m_pPrev;
-		m_oRoot.m_pPrev->m_pNext = node;
-		m_oRoot.m_pPrev = node;
-	}
-	T* UnlinkHead()
+	T* PopFront()
 	{
 		T* head = Head();
 		if (head != nullptr)
 			static_cast<TNode*>(head)->Remove();
 		return head;
 	}
-	void ResetCount() { m_iCount = 0; }
 
 	// Unlinks every element without destroying it.
 	void UnlinkAll()
 	{
 		while (!IsEmpty())
 			m_oRoot.m_pNext->Remove();
-		m_iCount = 0;
 	}
 
 private:
 	TNode m_oRoot;
-	int m_iCount;
 };
 
 } // namespace Toshi

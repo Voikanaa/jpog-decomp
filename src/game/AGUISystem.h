@@ -56,6 +56,7 @@ public:
 	// The dialogs of units, which are kept; null if there is none.
 	AGameDialog* GetCachedGameDialog(const Toshi::TClass* dialogClass);
 	AGameDialog* GetCachedUnitDialog(AUnitFactoryUnitType* type);
+	AGameDialog* GetCachedBuildingDialog(AUnitFactoryUnitType* type);
 	PGUIMenuTreeItemStyle* GetDiscMenuStyle();
 
 	// A dialog of `main.gui`: its Windows version (`<name>_WIN`) if there is one.

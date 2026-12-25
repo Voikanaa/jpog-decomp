@@ -9,6 +9,7 @@ class AGameDialog;
 class AUnitInfoState : public ARootState
 {
 	friend class AUnit;
+	friend class AUnitBuilding;
 
 public:
 	explicit AUnitInfoState(Toshi::TManagedPtr<AUnitProxy> unit);

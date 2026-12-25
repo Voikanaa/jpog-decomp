@@ -453,7 +453,7 @@ void AVisitorInterface::CalculateBuildingRatings(AVisComponent& component, float
 	const bool isFull = building.IsBuildingComponentFull(component);
 	const float population = building.GetBuildingComponentPopulationRatio(component);
 	ACommonBuildingComponent* common = building.GetCommonBuildingComponent();
-	const auto* data = static_cast<const ACommonBuildingData*>(common->GetUnitStaticData());
+	const auto* data = common->GetCommonData();
 	float quality = (-(population * data->GetCrowdingEffect()) + 1.0f) * serviceQuality;
 
 	const VisitorAttractionTypes type = component.GetVisitorAttractionType(attraction);

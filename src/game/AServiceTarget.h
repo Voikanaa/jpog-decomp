@@ -17,6 +17,7 @@ class AServiceTarget : public Toshi::TObject, public Toshi::TNodeList<AServiceTa
 public:
 	enum TargetType : int // our names; more are not known yet
 	{
+		TARGET_CLEAN = 1,
 		TARGET_VACCINATE = 6,
 		TARGET_DEPLOY_ARTIFACT = 11
 	};

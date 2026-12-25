@@ -29,7 +29,7 @@ public:
 	TIMPORT_DATA static const float PI;
 	TIMPORT_DATA static const float HALF_PI;
 	TIMPORT_DATA static const float TWO_PI;
-	static const float ONEOVER_PI;
+	TIMPORT_DATA static const float ONEOVER_PI;
 	static const float ONEOVERTWO_PI;
 	static const float E;
 	static const float SQRT_TWO;

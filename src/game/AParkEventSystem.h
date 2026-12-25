@@ -10,6 +10,12 @@ class TVector3;
 
 class PPropertyValue;
 
+class AParkEventInfo
+{
+public:
+	int m_iNumValues; // in its text; our name, original +0x24
+};
+
 // Tells the player what happens in the park (SimJP.exe). Not written yet: only what finished code uses.
 class AParkEventSystem
 {
@@ -23,6 +29,9 @@ public:
 	              bool, unsigned int, float);
 	void AddUnitEvent(int event, Toshi::TManagedPtr<AUnitProxy> unit);
 	void AddUnitEvent(int event, Toshi::TManagedPtr<AUnitProxy> unit, const PPropertyValue& value);
+	void AddUnitEvent(int event, Toshi::TManagedPtr<AUnitProxy> unit, const PPropertyValue& value,
+	                  const PPropertyValue& value2);
+	AParkEventInfo* GetParkEventInfo(int event);
 	void AddLocationEvent(int event, const Toshi::TVector3& position);
 	void AddLocationEvent(int event, const Toshi::TVector3& position, const PPropertyValue& value);
 	void AddLocationEvent(int event, const Toshi::TVector3& position, const PPropertyValue& value,

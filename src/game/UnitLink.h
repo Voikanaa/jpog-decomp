@@ -16,8 +16,10 @@ class TVector3;
 } // namespace Toshi
 
 class AAnimationSystem;
+class ALensFlareParticles;
 class AUnit;
 class ASecurityCameraComponent;
+class PGUIMenuTreeItemStyle;
 
 namespace jpog
 {
@@ -55,6 +57,7 @@ void CreateSparks(const Toshi::TVector3& position);
 // The game's screen, and a picture of its GUI (AGUISystem).
 Toshi::TGUIScreen* GetGUIScreen();
 Toshi::TGUITextureSection* FindTextureSection(const Toshi::TPCString& name);
+PGUIMenuTreeItemStyle* GetOrderMenuStyle(); // of the menus with units' orders
 // Whether the current state shows the icons over the units (a flag of its AGUIGameHUD).
 bool AreUnitIconsShown();
 // ARenderer::ConvertToScreenCoords: from a place in the park to pixels.
@@ -62,6 +65,10 @@ void ConvertToScreenCoords(Toshi::TVector3& position);
 // AFloatHudElement::AddTimedFloat: a text that rises from a place in the park for some seconds.
 void ShowFloatingText(const Toshi::TLString& text, const Toshi::TGUIColour& colour, const Toshi::TVector3& position,
                       float duration, float height);
+
+// AParticleSystem::CreateLensFlareParticles, null if there are too many, and StopParticles, which deletes them.
+ALensFlareParticles* CreateLensFlares();
+void StopLensFlares(ALensFlareParticles* flares);
 
 // What AParticleSystem::StopOwnedParticles does: ends the effects that belong to a unit.
 void StopOwnedParticles(AUnit& unit);

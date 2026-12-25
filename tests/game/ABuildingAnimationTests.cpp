@@ -1,82 +1,36 @@
 // What moves on buildings, with a building whose model has the animations. Each of them takes 2 seconds.
 
-#include "game/AAnimatableObject.h"
 #include "game/ABuildingAnimation.h"
 #include "game/ADoorAnimation.h"
 #include "game/ALiftAnimation.h"
 #include "game/ALinkedAnimation.h"
 #include "game/ALocator.h"
-#include "game/AModel.h"
 #include "game/ASeparateAnimation.h"
 #include "game/ASimpleAnimation.h"
-#include "game/AStationarySteer.h"
-#include "game/AUnitBuilding.h"
 #include "game/AUnitFactoryUnitType.h"
+#include "game/BuildingFixture.h"
 #include "game/SaveFixture.h"
-#include "game/TestParkManagers.h"
-#include "game/TestVisibleUnit.h"
-#include "toshi/render/DefineClass.h"
-#include "toshi/render/TGFXFileObject.h"
 
 #include <doctest/doctest.h>
 #include <memory>
 #include <string>
 
-using Toshi::TClass;
 using Toshi::TCString;
-using Toshi::TObject;
 using Toshi::TPCString;
 using Toshi::TVector3;
 
 namespace
 {
 
-class AnimatedBuilding : public AUnitBuilding
+struct Fixture : jpog::test::BuildingFixture
 {
-public:
-	TClass& GetClass() const override;
-	AFlock* GetFlock() const override { return nullptr; }
-	void SetFlock(AFlock*) override {}
-
-	static TClass m_sClass;
-
-protected:
-	TClass& GetSteerClass() const override { return AStationarySteer::m_sClass; }
-	void LoadINX() override {}
-
-private:
-	static TObject* TSTDCALL CreateObject();
-	static TObject* TSTDCALL CreateObjectInPlace(void* memory);
-	static void TSTDCALL InitialiseStatic();
-	static void TSTDCALL DeinitialiseStatic();
-};
-JPOG_DEFINE_CLASS(AnimatedBuilding, AUnitBuilding)
-
-struct Fixture : jpog::test::AnimationFixture
-{
-	Fixture() : AnimationFixture("jpog_building_animation_tests"), manager(std::make_unique<AUnitManager>())
-	{
-		jpog::test::UnitManagerAccess::CreateManagers(*manager);
-		jpog::test::SkeletonOptions options;
-		options.moreSequences = {"bld_Lift_up",  "bld_Lift_dn", "bld_door2_up", "bld_door2_dn",
-		                         "bld_wheel_lp", "bld_bell",    "bld_bell_end"};
-		folder.Write("Data/Models/tower.tmd", jpog::test::MakeModel(jpog::test::MakeSkeleton(options)));
-		folder.Write("Data/Models/flag.tmd", jpog::test::MakeModel(jpog::test::MakeSkeleton()));
-	}
-	~Fixture()
-	{
-		animation.reset();
-		manager->DestroyAllUnits();
-	}
+	Fixture() : BuildingFixture("jpog_building_animation_tests") {}
+	~Fixture() { animation.reset(); }
 
 	// Makes a building with the animation that `text` describes.
 	template <class T> T& Create(const std::string& text)
 	{
-		WriteUnit(folder, "tower.ini",
-		          "Unit { TClass = AnimatedBuilding; }\nAnimations { Model = tower; }\nAnimation { " + text + " }\n");
-		building = static_cast<AUnitBuilding*>(
-		    manager->CreateUnit("tower", TVector3(10.0f, 0.0f, 20.0f), TVector3(0.0f, 0.0f, 1.0f)));
-		REQUIRE(building != nullptr);
+		building = &CreateBuilding("Animation { " + text + " }\n");
 		animation.reset(ABuildingAnimation::CreateBuildingAnimation(
 		    *building, 0, manager->GetUnitType("tower")->GetSubSection("Animation")));
 		REQUIRE(animation != nullptr);
@@ -98,9 +52,6 @@ struct Fixture : jpog::test::AnimationFixture
 		animation->Update(time);
 	}
 
-	ASoundManager sounds;
-	jpog::test::ParkManagerAccess park;
-	std::unique_ptr<AUnitManager> manager;
 	AUnitBuilding* building = nullptr;
 	std::unique_ptr<ABuildingAnimation> animation;
 };
@@ -242,7 +193,8 @@ TEST_CASE_FIXTURE(Fixture, "ASeparateAnimation: a model of its own")
 		AAnimatableObject* object = flag.GetAnimatableObject();
 		REQUIRE(object != nullptr);
 		CHECK(object->GetModelInstance()->m_oPosition == TVector3(10.0f, 0.0f, 20.0f));
-		CHECK(object->GetModelInstance()->m_oDirection.x == doctest::Approx(-1.0f));
+		// The building is turned by a quarter already.
+		CHECK(object->GetModelInstance()->m_oDirection.z == doctest::Approx(-1.0f));
 		flag.Play();
 		flag.Update(0.1f);
 		flag.Stop();

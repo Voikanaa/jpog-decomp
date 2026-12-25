@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 4979 | 36.4% |
-| **Total** | **20452** | **38** | **11516** | **56.4%** |
+| SimJP | 13680 | 12 | 5423 | 39.7% |
+| **Total** | **20452** | **38** | **11960** | **58.6%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,10 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-25: the buildings (#116): `AUnitBuilding` (creation from the unit's file, exits, health, doors, trees, saving),
+  the paths inside them (`AInteriorNetwork`, `AInteriorPath` and its data, with queues and paths that wait for an
+  animation), `ABuildingSteer`, which moves units along those paths, `ACommonBuildingComponent` (money, dirt, hiding
+  visitors) and `AUnitAestheticBoostEffect`. Their particles and lens flares still need the particle system.
 - 2026-12-24: units with a model (#116): `AVisibleUnit` has the model, the collision shape, the components (which it
   saves), and the sounds and steps at certain times of its animations. Five functions with particles and the shaking
   camera are not written yet. `AFlock` and `AFlockManager` have the herds: who leads, where the herd is and goes, and

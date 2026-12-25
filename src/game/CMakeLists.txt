@@ -52,9 +52,15 @@ set(game_sources
   ABuildingAnimation.cpp
   ABuildingAnimation.h
   ABuildingCamState.h
+  ABuildingExit.cpp
   ABuildingExit.h
+  ABuildingParticles.h
+  ABuildingSteer.cpp
+  ABuildingSteer.h
   ACollider2D.cpp
   ACollider2D.h
+  ACommonBuildingComponent.cpp
+  ACommonBuildingComponent.h
   ACommonBuildingData.cpp
   ACommonBuildingData.h
   AConstantNames.inl
@@ -114,6 +120,7 @@ set(game_sources
   AFlock.h
   AFlockManager.cpp
   AFlockManager.h
+  AFollowState.h
   AFossilHuntDigSite.cpp
   AFossilHuntDigSite.h
   AFossilHuntGround.cpp
@@ -144,9 +151,23 @@ set(game_sources
   AHeadOfficePerformanceData.h
   AHQualities.cpp
   AHQualities.h
+  AInteriorNetwork.cpp
+  AInteriorNetwork.h
+  AInteriorNetworkData.cpp
+  AInteriorNetworkData.h
+  AInteriorNetworkNames.cpp
   AInteriorNetworkNames.h
+  AInteriorPath.cpp
+  AInteriorPath.h
+  AInteriorPathData.cpp
+  AInteriorPathData.h
+  AInteriorSpecialPath.cpp
+  AInteriorSpecialPath.h
+  AInteriorSpecialPathData.cpp
+  AInteriorSpecialPathData.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
+  ALensFlareParticles.h
   ALiftAnimation.cpp
   ALiftAnimation.h
   ALinkedAnimation.cpp
@@ -221,6 +242,7 @@ set(game_sources
   ARoadPoint.h
   ARoadSegment.cpp
   ARoadSegment.h
+  ASafariPoint.h
   ASaveData.cpp
   ASaveData.h
   ASecurityManager.cpp
@@ -245,6 +267,7 @@ set(game_sources
   ASteerKinematicsBuilding.h
   ASteerTraits.cpp
   ASteerTraits.h
+  AStructureSummaryDialog.h
   ATargetController.cpp
   ATargetController.h
   AToshiAnimationSystem.cpp
@@ -260,10 +283,16 @@ set(game_sources
   AUnit.h
   AUnitAesthetic.cpp
   AUnitAesthetic.h
+  AUnitAestheticBoostEffect.cpp
+  AUnitAestheticBoostEffect.h
   AUnitBehaviour.cpp
   AUnitBehaviour.h
   AUnitBehaviourMgr.cpp
   AUnitBehaviourMgr.h
+  AUnitBuilding.cpp
+  AUnitBuilding.h
+  AUnitBuildingCreation.cpp
+  AUnitBuildingInterior.cpp
   AUnitComponent.cpp
   AUnitComponent.h
   AUnitDinosaur.cpp
@@ -288,6 +317,7 @@ set(game_sources
   AUnitProxy.h
   AUnitSelection.cpp
   AUnitSelection.h
+  AUnitStaff.h
   AUnitStaticData.cpp
   AUnitStaticData.h
   AUnitTimer.cpp
@@ -397,6 +427,7 @@ add_executable(jpog WIN32
   Memory.cpp
   Unfinished.cpp
   UnfinishedPark.cpp
+  UnfinishedParticles.cpp
 )
 # Like SimJP.exe, jpog.exe links the engine modules it uses directly (our kernel DLL replaces the
 # original TKernelInterface.dll at run time) and imports their data explicitly.

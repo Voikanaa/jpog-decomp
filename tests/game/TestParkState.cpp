@@ -53,6 +53,10 @@ void jpog::PutOnGround(Toshi::TVector3& position)
 	position.y = -GetGroundHeight(position.x, position.z);
 }
 
+void jpog::LevelGround(const Toshi::TVector2&, unsigned int, unsigned int, float)
+{
+}
+
 void jpog::DestroyDecal(Toshi::TTerrainDecal*)
 {
 }

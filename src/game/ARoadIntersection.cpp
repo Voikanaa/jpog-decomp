@@ -110,7 +110,7 @@ void ARoadIntersection::GetDecisionTemptations(const ARoadPoint& point, AVisitor
 	{
 		AUnitBuilding* building = GetBuilding(i);
 		ABuildingExit* exit = building->GetBuildingExitForRoad(point);
-		if (exit && exit->m_iNumInteriorLinks > 0)
+		if (exit && exit->DoesHaveAnyInteriorLinks())
 			buildings[numBuildings++].AssignBuildingTemptation(&building->GetTemptation(), building);
 	}
 }

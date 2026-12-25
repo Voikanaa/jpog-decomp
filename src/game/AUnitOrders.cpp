@@ -2,9 +2,9 @@
 
 #include "game/AFeatureInfo.h"
 #include "game/AGUIMenuItem.h"
-#include "game/AGUISystem.h"
 #include "game/AUnit.h"
 #include "game/ParkState.h"
+#include "game/UnitLink.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/gui/TGUIWidget.h"
 #include "toshi/kernel/TSystem.h"
@@ -62,8 +62,8 @@ bool AUnitOrder::execute(AUnit* unit) const
 }
 
 AUnitOrders::AUnitOrders()
-    : m_pCommandMenu(new AGUIMenuItem(AGUISystem::GetGUISystem()->GetDiscMenuStyle(),
-                                      TGUIWidget::STATE_VISIBLE | TGUIWidget::STATE_ENABLED)),
+    : m_pCommandMenu(
+          new AGUIMenuItem(jpog::GetOrderMenuStyle(), TGUIWidget::STATE_VISIBLE | TGUIWidget::STATE_ENABLED)),
       m_pOrderMenu(nullptr)
 {
 }
@@ -81,7 +81,7 @@ AUnitOrders::~AUnitOrders() = default;
 void AUnitOrders::AddOrder(AUnitOrder::Type type, const TPCString& name, const TLString& label, const TLString& hint,
                            AUnitOrder::Hack& functions)
 {
-	Toshi::TGUITextureSection* picture = AGUISystem::GetGUISystem()->GetGUIInterface()->FindTextureSection(name);
+	Toshi::TGUITextureSection* picture = jpog::FindTextureSection(name);
 	m_oOrders.InsertTail(new AUnitOrder(type, name, label, functions));
 
 	auto* item =

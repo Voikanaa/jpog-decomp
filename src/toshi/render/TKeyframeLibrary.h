@@ -155,6 +155,7 @@ public:
 
 private:
 	TQList<TKeyframeLibrary> m_oLibraries;
+	int m_iNumLibraries = 0;
 };
 
 JPOG_ASSERT_SIZE(TKeyframeLibraryManager, 0xC);

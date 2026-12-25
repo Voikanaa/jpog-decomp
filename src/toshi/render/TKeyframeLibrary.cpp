@@ -356,6 +356,7 @@ TKeyframeLibrary* TKeyframeLibraryManager::LoadLibrary(const char* path)
 		                                   header.iQCount * sizeof(TAnimQuaternion) + header.iSCount * sizeof(float));
 		file->Read(library->GetKeyMemoryBase(), std::clamp(header.iKeyBytes, 0, bytes));
 		m_oLibraries.PushFront(library);
+		++m_iNumLibraries;
 	}
 	TFile::Destroy(file);
 	return library;
@@ -364,6 +365,7 @@ TKeyframeLibrary* TKeyframeLibraryManager::LoadLibrary(const char* path)
 void TKeyframeLibraryManager::UnloadLibrary(TKeyframeLibrary* library)
 {
 	m_oLibraries.Remove(library);
+	--m_iNumLibraries;
 	library->Delete();
 }
 
@@ -379,7 +381,7 @@ TKeyframeLibrary* TKeyframeLibraryManager::GetLibrary(const char* name)
 
 int TKeyframeLibraryManager::GetLibraryCount()
 {
-	return m_oLibraries.Count();
+	return m_iNumLibraries;
 }
 
 TQList<TKeyframeLibrary>& TKeyframeLibraryManager::GetLibraryList()

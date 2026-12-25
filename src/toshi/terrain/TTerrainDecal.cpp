@@ -195,7 +195,7 @@ void TTerrainDecal::Invalidate()
 
 unsigned int TTerrainDecal::GetNumPolys()
 {
-	return static_cast<unsigned int>(m_oPolys.Count());
+	return m_uiNumPolys;
 }
 
 TQList<TTerrainDecal::APoly>& TTerrainDecal::GetPolyList()
@@ -207,7 +207,7 @@ void TTerrainDecal::AddTriangeToPolyList(TVector2& position0, TVector2& position
                                          TVector2& uv1, TVector2& uv2, unsigned int value0, unsigned int value1,
                                          unsigned int value2)
 {
-	APoly* poly = m_oPolyFreeList.UnlinkHead();
+	APoly* poly = m_oPolyFreeList.PopFront();
 	if (poly == nullptr)
 	{
 		void* memory = tmalloc(sizeof(APoly), nullptr, -1);
@@ -223,6 +223,7 @@ void TTerrainDecal::AddTriangeToPolyList(TVector2& position0, TVector2& position
 	poly->m_auiValues[1] = value1;
 	poly->m_auiValues[2] = value2;
 	m_oPolys.PushFront(poly);
+	++m_uiNumPolys;
 	Invalidate();
 }
 
@@ -235,7 +236,8 @@ void TTerrainDecal::RemoveTrisWithMatchingPos2(TVector2& position)
 		if (poly->m_aPositions[1].IsEqual(position))
 		{
 			m_oPolys.Remove(poly);
-			m_oPolyFreeList.LinkHead(poly);
+			--m_uiNumPolys;
+			m_oPolyFreeList.PushFront(poly);
 		}
 	}
 	Invalidate();
@@ -243,14 +245,14 @@ void TTerrainDecal::RemoveTrisWithMatchingPos2(TVector2& position)
 
 void TTerrainDecal::ClearPolyList()
 {
-	while (APoly* poly = m_oPolys.UnlinkHead())
-		m_oPolyFreeList.LinkHead(poly);
-	m_oPolys.ResetCount();
+	while (APoly* poly = m_oPolys.PopFront())
+		m_oPolyFreeList.PushFront(poly);
+	m_uiNumPolys = 0;
 }
 
 void TSTDCALL TTerrainDecal::ClearPolyFreeList()
 {
-	while (APoly* poly = m_oPolyFreeList.UnlinkHead())
+	while (APoly* poly = m_oPolyFreeList.PopFront())
 		tfree(poly);
 }
 

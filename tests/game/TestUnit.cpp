@@ -3,8 +3,10 @@
 #include "game/AStationarySteer.h"
 #include "game/TestParkState.h"
 #include "game/UnitLink.h"
+#include "pguicore/PGUIMenuTreeItemStyle.h"
 #include "toshi/gui/TGUIColour.h"
 #include "toshi/gui/TGUIInterface.h"
+#include "toshi/gui/TGUIStyle.h"
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/render/DefineClass.h"
 
@@ -75,6 +77,19 @@ Toshi::TGUIScreen* jpog::GetGUIScreen()
 Toshi::TGUITextureSection* jpog::FindTextureSection(const Toshi::TPCString& name)
 {
 	return test::g_pGuiInterface ? test::g_pGuiInterface->FindTextureSection(name) : nullptr;
+}
+
+// Its items have a text and a picture.
+PGUIMenuTreeItemStyle* jpog::GetOrderMenuStyle()
+{
+	static PGUIMenuTreeItemStyle* s_pStyle = nullptr;
+	if (!s_pStyle)
+	{
+		auto* items = new Toshi::TGUIStyle;
+		items->SetParameterCount(2);
+		s_pStyle = new PGUIMenuTreeItemStyle(items, items, items, nullptr, nullptr, nullptr);
+	}
+	return s_pStyle;
 }
 
 bool jpog::AreUnitIconsShown()
