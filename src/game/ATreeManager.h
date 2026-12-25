@@ -1,17 +1,46 @@
 #pragma once
 
 #include "common/abi.h"
+#include "toshi/kernel/containers/TQList.h"
+#include "toshi/kernel/math/TQuaternion.h"
+#include "toshi/kernel/math/TVector3.h"
 
 namespace Toshi
 {
-class TVector3;
+class TCString;
 } // namespace Toshi
 
 // Has all trees (SimJP.exe). Not written yet: only what finished code uses.
 class ATreeManager
 {
 public:
+	enum TREEGROUP : int // our name
+	{
+		TREEGROUP_NONE = 4
+	};
+
+	class ATreeNode : public Toshi::TQList<ATreeNode>::TNode
+	{
+	public:
+		~ATreeNode() { Remove(); }
+
+		// Our names.
+		Toshi::TVector3 m_vPosition;
+		Toshi::TQuaternion m_oRotation;
+		int m_i24;
+		signed char m_iDirection; // 127 is half a turn
+		unsigned char m_uiType;
+	};
+
 	// A tree between the corners; false if there is none.
 	bool GetType1PointInRegion(int left, int top, int right, int bottom, Toshi::TVector3& position);
 	void ReduceDensity(unsigned int x, unsigned int z, unsigned int amount);
+
+	// These give trees that aren't in the park yet, or null.
+	TREEGROUP GetTreeGroupEnum(const Toshi::TCString& name);
+	ATreeNode* CreateTreeNodeFromGroup(TREEGROUP group, unsigned int seed, const Toshi::TVector3& position);
+	ATreeNode* CreateTreeNodeByTreeName(const Toshi::TCString& name, const Toshi::TVector3& position);
+
+	void AddBuildingTrees(Toshi::TQList<ATreeNode>& trees);
+	void RemoveBuildingTrees(Toshi::TQList<ATreeNode>& trees);
 };

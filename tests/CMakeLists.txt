@@ -12,6 +12,7 @@ add_executable(jpog_tests
   game/AAnimationStateTests.cpp
   game/AAutosaveManagerTests.cpp
   game/ABuildingAnimationTests.cpp
+  game/AUnitBuildingTests.cpp
   game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
   game/ADinoDataTests.cpp
@@ -73,12 +74,14 @@ add_executable(jpog_tests
   game/TestUnit.h
   game/TestVisibleUnit.cpp
   game/UnfinishedGame.cpp
+  game/BuildingFixture.cpp
   game/UnitFiles.h
   ../src/game/AMaterialLibraryFiles.cpp
   ../src/game/AParticleSystem.cpp
   ../src/game/ARootState.cpp
   ../src/game/ARootStateController.cpp
   ../src/game/Unfinished.cpp
+  ../src/game/UnfinishedParticles.cpp
   gui/GuiStandIns.h
   gui/PGUICoreTests.cpp
   gui/Player.h

@@ -98,6 +98,7 @@ private:
 	TMatrix44 m_oUVMatrix;             // rectangles: world x/z to texture coordinates
 	TTerrainDecalSection* m_pSections; // linked through TTerrainDecalSection::m_pNextInDecal
 	TQList<APoly> m_oPolys;
+	unsigned int m_uiNumPolys = 0;
 };
 
 JPOG_ASSERT_SIZE(TTerrainDecal::APoly, 0x44);

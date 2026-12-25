@@ -305,8 +305,8 @@ TEST_SUITE("AParkInfo")
 		jpog::test::g_fRoadDensity = 1.0f;
 		InPark<TestVisitor> first(park, 0.5f, 0.25f, 1.0f, 200u);
 		InPark<TestVisitor> second(park, 1.0f, 0.75f, 0.5f, 200u);
-		InPark<TestBuilding> half(park, 4, 8, 0.5f);
-		InPark<TestBuilding> open(park, 10, 0, 1.0f);
+		InPark<TestBuilding> half(park, park.units->GetUnitType("steg"), 4, 8, 0.5f);
+		InPark<TestBuilding> open(park, park.units->GetUnitType("steg"), 10, 0, 1.0f);
 		info.VisitorEnteredPark(*first);
 		info.VisitorEnteredPark(*second);
 		info.VisitorChangedThought(0, 3, *first); // the other thinks nothing
@@ -400,16 +400,13 @@ TEST_SUITE("AParkInfo")
 
 		// Every month: the park has no hatchery, and the second building is damaged.
 		g_aEvents.clear();
-		InPark<TestBuilding> good(park, 0, 0, 1.0f);
-		InPark<TestBuilding> damaged(park, 0, 0, 0.5f);
-		good->SetTypeInfo(park.units->GetUnitType("steg"));
-		damaged->SetTypeInfo(park.units->GetUnitType("steg"));
+		InPark<TestBuilding> good(park, park.units->GetUnitType("steg"), 0, 0, 1.0f);
+		InPark<TestBuilding> damaged(park, park.units->GetUnitType("steg"), 0, 0, 0.5f);
 		park.park.time.IncrementTime(AParkManager::GAMEMONTHS_TO_ACTUALSECONDS + 1.0f, false);
 		REQUIRE(park.park.time.IsNewMonth());
 		info.TimeUpdate(3.0f, AParkManager::PARK_CLOSED);
 		CHECK(std::count(g_aEvents.begin(), g_aEvents.end(), 1) == 1);
-		CHECK(good->m_iReminders == 0);
-		CHECK(damaged->m_iReminders == 1);
+		CHECK(std::count(g_aEvents.begin(), g_aEvents.end(), 0x18) == 1); // damaged
 
 		// The park's birthday.
 		g_aShown.clear();

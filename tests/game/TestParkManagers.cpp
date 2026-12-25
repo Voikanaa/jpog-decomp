@@ -31,6 +31,29 @@ void AParkEventSystem::AddEvent(int event, const PPropertyValue&, const PPropert
 	g_aEvents.push_back(event);
 }
 
+void AParkEventSystem::AddUnitEvent(int event, Toshi::TManagedPtr<AUnitProxy>)
+{
+	g_aEvents.push_back(event);
+}
+
+AParkEventInfo* AParkEventSystem::GetParkEventInfo(int)
+{
+	static AParkEventInfo s_oInfo{};
+	return &s_oInfo;
+}
+
+void AActualStaffControllerList::RemoveServiceTarget(AUnit* unit)
+{
+	std::erase(jpog::test::g_aToClean, unit);
+}
+
+AServiceTarget* AActualStaffControllerList::UpdateServiceTarget(AUnit* unit, AServiceTarget::TargetType)
+{
+	RemoveServiceTarget(unit);
+	jpog::test::g_aToClean.push_back(unit);
+	return nullptr;
+}
+
 bool AMissionController::IsWorldBuilderGame()
 {
 	return true;
@@ -82,6 +105,34 @@ AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
 	return jpog::test::g_eWeather;
 }
 
+// "palm" is a group, any other name a tree.
+ATreeManager::TREEGROUP ATreeManager::GetTreeGroupEnum(const Toshi::TCString& name)
+{
+	return name == "palm" ? static_cast<TREEGROUP>(0) : TREEGROUP_NONE;
+}
+
+ATreeManager::ATreeNode* ATreeManager::CreateTreeNodeFromGroup(TREEGROUP, unsigned int, const Toshi::TVector3&)
+{
+	jpog::test::g_aTrees.push_back("group");
+	return new ATreeNode;
+}
+
+ATreeManager::ATreeNode* ATreeManager::CreateTreeNodeByTreeName(const Toshi::TCString& name, const Toshi::TVector3&)
+{
+	jpog::test::g_aTrees.push_back(name.GetString(0));
+	return new ATreeNode;
+}
+
+void ATreeManager::AddBuildingTrees(Toshi::TQList<ATreeNode>&)
+{
+	++jpog::test::g_iBuildingsWithTrees;
+}
+
+void ATreeManager::RemoveBuildingTrees(Toshi::TQList<ATreeNode>&)
+{
+	--jpog::test::g_iBuildingsWithTrees;
+}
+
 const Toshi::TQuaternion& AWeatherManager::GetWindObjectFacing()
 {
 	return jpog::test::g_oWindFacing;
@@ -111,36 +162,6 @@ AUnitFactoryUnitType* ARoadAddonType::GetUnitFactoryType()
 void AHeadOfficeGameEventDialog::FadeInEvent(EventType type)
 {
 	jpog::test::g_aEventDialogs.push_back(type);
-}
-
-ACommonBuildingComponent* AUnitBuilding::GetCommonBuildingComponent()
-{
-	return &static_cast<TestBuilding*>(this)->m_oComponent;
-}
-
-float AUnitBuilding::GetHealthRatio()
-{
-	return static_cast<TestBuilding*>(this)->m_fHealth;
-}
-
-bool AUnitBuilding::IsPerfectHealth()
-{
-	return GetHealthRatio() == 1.0f;
-}
-
-void AUnitBuilding::SendDamageReminderEvent()
-{
-	++static_cast<TestBuilding*>(this)->m_iReminders;
-}
-
-int ACommonBuildingComponent::GetPopulation() const
-{
-	return static_cast<const TestBuilding::Component*>(this)->m_iPopulation;
-}
-
-int ACommonBuildingComponent::GetCapacity() const
-{
-	return static_cast<const TestBuilding::Component*>(this)->m_iCapacity;
 }
 
 void AParkEntranceComponent::UpdateParkState(AParkManager::ParkState state)

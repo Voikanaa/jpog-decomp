@@ -19,5 +19,7 @@ public:
 	bool IsPassable(int x, int z, unsigned int level);
 	bool GetRandomPoint(Toshi::TVector2& point, unsigned int level, bool);
 
+	void UpdatePathfinding(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom, bool);
+
 	bool OnUpdate(float time) override;
 };

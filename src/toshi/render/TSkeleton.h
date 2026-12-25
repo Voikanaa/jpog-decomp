@@ -10,8 +10,10 @@
 
 namespace Toshi
 {
+class TMatrix44;
 class TSkeleton;
-}
+class TSkeletonBone;
+} // namespace Toshi
 
 namespace jpog
 {
@@ -22,6 +24,9 @@ struct SkeletonLoader
 	// Null if it isn't valid; `numT` and `numQ` are the sizes of the model's range of the keyframe library.
 	static Toshi::TSkeleton* Load(const unsigned char* data, int size, unsigned int base, int numT, int numQ);
 };
+
+// Of the base pose, in the model.
+const Toshi::TMatrix44& GetBaseTransform(const Toshi::TSkeletonBone& bone);
 
 } // namespace jpog
 
@@ -121,6 +126,8 @@ JPOG_ASSERT_SIZE(TSkeletonSequence, 0x20);
 
 class TSkeletonBone
 {
+	friend const TMatrix44& ::jpog::GetBaseTransform(const TSkeletonBone& bone);
+
 	friend class TSkeleton;
 	friend class TSkeletonInstance;
 
@@ -218,3 +225,8 @@ private:
 JPOG_ASSERT_SIZE(TSkeleton, 0x40);
 
 } // namespace Toshi
+
+inline const Toshi::TMatrix44& jpog::GetBaseTransform(const Toshi::TSkeletonBone& bone)
+{
+	return bone.m_oTransform;
+}

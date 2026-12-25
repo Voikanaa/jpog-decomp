@@ -15,6 +15,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PINNED_VERSION = "20.1.8"
+BATCH_SIZE = 200
 PATTERNS = ["src/*.cpp", "src/*.h", "src/*.hpp", "src/*.inl", "tests/*.cpp", "tests/*.h"]
 
 
@@ -54,10 +55,14 @@ def main():
     if not files:
         return 0
     mode = ["--dry-run", "-Werror"] if args.check else ["-i"]
-    result = subprocess.run([exe, *mode, *files], cwd=ROOT)
-    if not args.check and result.returncode == 0:
+    # In batches: Windows limits the length of a command line.
+    batches = [files[i:i + BATCH_SIZE] for i in range(0, len(files), BATCH_SIZE)]
+    failed = [subprocess.run([exe, *mode, *batch], cwd=ROOT).returncode for batch in batches]
+    if any(failed):
+        return 1
+    if not args.check:
         print(f"formatted {len(files)} files")
-    return result.returncode
+    return 0
 
 
 if __name__ == "__main__":

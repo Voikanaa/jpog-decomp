@@ -47,6 +47,11 @@ struct UnitManagerAccess
 		manager.m_pFlockManager = new AFlockManager;
 		manager.m_pUnitIcons = new AUnitIcons;
 	}
+	// Without InitialiseUnit, for loading.
+	static AUnit* CreateEmptyUnit(AUnitManager& manager, const char* type)
+	{
+		return manager.CreateNonInitUnit(Pooled(type));
+	}
 	// Needs the park's managers.
 	static void CreateDiseaseManager(AUnitManager& manager) { manager.m_pDiseaseManager = new ADiseaseManager; }
 };

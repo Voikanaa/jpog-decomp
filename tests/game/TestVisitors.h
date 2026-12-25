@@ -7,9 +7,11 @@
 #include "game/AParkEntranceComponent.h"
 #include "game/AStationarySteer.h"
 #include "game/AUnitBuilding.h"
+#include "game/AUnitProxy.h"
 #include "game/AVisitorAllTypes.h"
 #include "game/AVisitorInterface.h"
 #include "game/SpeciesPark.h"
+#include "toshi/kernel/math/TMath.h"
 
 #include <string>
 #include <vector>
@@ -66,32 +68,43 @@ struct VisitorPark : jpog::test::SpeciesPark
 	AVisitorAllTypes types;
 };
 
-class TestBuilding : public AUnitBuilding
+// Has to outlive the unit in it.
+struct TestBuildingMap
+{
+	AUIDMap m_oMap;
+};
+
+// `health` is from 0 to 1. The type is any that has no buildings yet.
+class TestBuilding : private TestBuildingMap, public AUnitBuilding
 {
 public:
-	TestBuilding(int population, int capacity, float health) : m_fHealth(health)
+	TestBuilding(AUnitFactoryUnitType* type, int population, int capacity, float health)
 	{
 		m_uiFlags |= FLAG_BUILDING;
-		m_oComponent.m_iPopulation = population;
-		m_oComponent.m_iCapacity = capacity;
+		m_oMap.Store(*this, m_pProxy);
+		SetTypeInfo(type);
+		auto* component = new Component;
+		component->m_iPopulation = population;
+		component->m_iCapacity = capacity;
+		component->Initialise(*this, type->GetProperties());
+		component->SetHealth(Toshi::TMath::RoundToInt(static_cast<float>(component->GetMaxHealth()) * health));
+		AddComponent(*component);
 	}
+	~TestBuilding() override { DeleteComponents(); }
 
 	AFlock* GetFlock() const override { return nullptr; }
 	void SetFlock(AFlock*) override {}
-	bool IsUnitDead() const override { return m_fHealth <= 0.0f; }
 
+private:
 	class Component : public ACommonBuildingComponent
 	{
 	public:
+		int GetPopulation() const override { return m_iPopulation; }
+		int GetCapacity() const override { return m_iCapacity; }
+
 		int m_iPopulation = 0;
 		int m_iCapacity = 0;
 	};
-	Component m_oComponent;
-	float m_fHealth;
-	int m_iReminders = 0;
-
-protected:
-	Toshi::TClass& GetSteerClass() const override { return AStationarySteer::m_sClass; }
 };
 
 class TestEntrance : public AParkEntranceComponent

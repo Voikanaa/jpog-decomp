@@ -5,4 +5,5 @@ class AEnvironmentManager
 {
 public:
 	void RecomputeTerrainScore(unsigned int x, unsigned int z);
+	void AddToTerrainScore(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom, float score);
 };

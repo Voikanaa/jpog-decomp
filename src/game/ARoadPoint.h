@@ -8,6 +8,7 @@
 #include "toshi/kernel/math/TVector3.h"
 
 class ARoadIntersection;
+class AUnitBuilding;
 class AVisitorTemptation;
 class AVisitorTemptationRef;
 
@@ -40,6 +41,10 @@ public:
 	ARoadSegment* GetRandomNonFullSegment(const ARoadSegment* last, bool onlyDirty) const;
 	ARoadSegment* GetOtherSegment(const ARoadSegment& segment) const; // null for an intersection
 	ARoadIntersection* GetRoadIntersection() const;
+	void AddBuilding(AUnitBuilding* building, bool isNew);
+	void RemoveBuilding(AUnitBuilding& building);
+	void BuildDecals();
+	void SafeDirtyTemptation();
 	bool IsConnected(ARoadPoint* other) const;       // by a segment
 	const AVisitorTemptation* GetTemptation() const; // null without an intersection
 	void GetDecisionTemptations(AVisitorTemptationRef* const buildings, int& numBuildings,

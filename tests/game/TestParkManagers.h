@@ -14,6 +14,7 @@
 #include "game/APlayerInfo.h"
 #include "game/AResearchManager.h"
 #include "game/ARoadNetwork.h"
+#include "game/ATreeManager.h"
 #include "game/AWeatherManager.h"
 #include "toshi/kernel/math/TQuaternion.h"
 
@@ -33,6 +34,8 @@ inline float g_fRoadDensity = 0.0f;
 inline AWeatherManager::WEATHERTYPE g_eWeather = AWeatherManager::WEATHER_NORMAL;
 inline Toshi::TQuaternion g_oWindFacing;
 inline AUnitFactoryUnitType* g_pBinType = nullptr;
+inline std::vector<std::string> g_aTrees; // that buildings have asked for, "group" or a name
+inline int g_iBuildingsWithTrees = 0;
 
 template <class List> class TestControllers : public List
 {
@@ -45,6 +48,7 @@ public:
 };
 inline TestControllers<ARangerControllerList> g_oRangers;
 inline TestControllers<ACleanerControllerList> g_oCleaners;
+inline std::vector<AUnit*> g_aToClean; // the staff's targets
 
 // Sets the park's managers, and removes them again.
 struct ParkManagerAccess
@@ -54,6 +58,9 @@ struct ParkManagerAccess
 		g_aEvents.clear();
 		g_aEventDialogs.clear();
 		g_iParkToggles = 0;
+		g_aTrees.clear();
+		g_aToClean.clear();
+		g_iBuildingsWithTrees = 0;
 		g_fRoadDensity = 0.0f;
 		g_eWeather = AWeatherManager::WEATHER_NORMAL;
 		g_oRangers.Set(0, 0);
@@ -63,6 +70,7 @@ struct ParkManagerAccess
 		g_bMissionSiteB = false;
 		g_sUnlockedGround.clear();
 		AParkManager::m_pWeatherManager = &weather;
+		AParkManager::m_pTreeManager = &trees;
 		AParkManager::m_pParkTime = &time;
 		AParkManager::m_pParkStats = &statistics;
 		AParkManager::m_pParkEventSystem = &events;
@@ -77,6 +85,7 @@ struct ParkManagerAccess
 		AParkManager::s_pThisObject = nullptr;
 		AParkManager::m_pRoadNetwork = nullptr;
 		AParkManager::m_pWeatherManager = nullptr;
+		AParkManager::m_pTreeManager = nullptr;
 		AParkManager::m_pParkTime = nullptr;
 		AParkManager::m_pParkStats = nullptr;
 		AParkManager::m_pParkEventSystem = nullptr;
@@ -99,6 +108,7 @@ struct ParkManagerAccess
 	AParkManager manager;
 	ARoadNetwork roads;
 	AWeatherManager weather;
+	ATreeManager trees;
 	AParkTime time;
 	AParkStatistics statistics;
 	AParkEventSystem events;

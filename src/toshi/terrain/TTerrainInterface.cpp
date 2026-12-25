@@ -716,7 +716,7 @@ void TTerrainInterface::Destroy()
 
 void TTerrainInterface::DiscardSectionList(TQList<TTerrainSectionSetElem>& list)
 {
-	while (TTerrainSectionSetElem* elem = list.UnlinkHead())
+	while (TTerrainSectionSetElem* elem = list.PopFront())
 		m_oFreeSectionSetElems.InsertTail(new (elem) FreeSectionSetElem);
 }
 
@@ -777,7 +777,7 @@ void TTerrainInterface::GetSectionSetSphere(TVector3& centre, float radius, TVec
 			auto* elem = new (memory) TTerrainSectionSetElem;
 			elem->m_pSection = section;
 			elem->m_fWeight = 1.0f;
-			list.LinkTail(elem);
+			list.PushBack(elem);
 		}
 	}
 }

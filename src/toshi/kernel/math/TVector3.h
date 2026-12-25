@@ -88,10 +88,10 @@ public:
 	TIMPORT_DATA static const TVector3 VEC_NEGX;
 	TIMPORT_DATA static const TVector3 VEC_NEGY;
 	TIMPORT_DATA static const TVector3 VEC_NEGZ;
-	static const TVector3 VEC_POSXPOSZ;
-	static const TVector3 VEC_POSXNEGZ;
-	static const TVector3 VEC_NEGXPOSZ;
-	static const TVector3 VEC_NEGXNEGZ;
+	TIMPORT_DATA static const TVector3 VEC_POSXPOSZ;
+	TIMPORT_DATA static const TVector3 VEC_POSXNEGZ;
+	TIMPORT_DATA static const TVector3 VEC_NEGXPOSZ;
+	TIMPORT_DATA static const TVector3 VEC_NEGXNEGZ;
 
 	float x;
 	float y;

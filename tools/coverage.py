@@ -125,7 +125,9 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "AFlockUnit@@Q", "0AFlockUnit@@", "1AFlockUnit@@",
                        "?HasFlags@AActiveUnit@@", "?SetFlags@AActiveUnit@@", "?GetBehaviour@AUnitBehaviour@@",
                        "?RequestStateUpdate@AUnitSelection@@", "AGeneticMod@@Q", "AUnitIconNode@@Q",
-                       "AUnitAnimIconNode@@Q")
+                       "AUnitAnimIconNode@@Q",
+                       "ABuildingParticlesNode@@", "AInteriorLink@@", "ATreeNode@ATreeManager@@",
+                       "ALensFlareParticles@@")
 
 
 def original_exports(module):

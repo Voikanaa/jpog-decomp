@@ -88,11 +88,11 @@ TFreeList& TSTDCALL PProperties::PProperty::GetFreeList()
 
 // --- PProperties ----------------------------------------------------------------------------
 
-PProperties::PProperties() : m_pParent(nullptr)
+PProperties::PProperties() : m_pParent(nullptr), m_iNumProperties(0)
 {
 }
 
-PProperties::PProperties(PProperties* parent) : m_pParent(parent)
+PProperties::PProperties(PProperties* parent) : m_pParent(parent), m_iNumProperties(0)
 {
 }
 
@@ -130,7 +130,7 @@ const TQList<PProperties::PProperty>& PProperties::GetPropertySet() const
 
 int PProperties::GetPropertyCount() const
 {
-	return m_oProperties.Count();
+	return m_iNumProperties;
 }
 
 bool PProperties::IsEmpty() const
@@ -146,11 +146,13 @@ PProperties* PProperties::GetParentProperties() const
 void PProperties::PutProperty(const PPropertyName& name, const PPropertyValue& value)
 {
 	m_oProperties.PushBack(new PProperty(name, value));
+	++m_iNumProperties;
 }
 
 void PProperties::PutProperty(const PPropertyName& name, const PPropertyValue& value, const TPCString& comment)
 {
 	m_oProperties.PushBack(new PProperty(name, value, comment));
+	++m_iNumProperties;
 }
 
 void PProperties::PutProperty(const TPCString& name, const PPropertyValue& value)
@@ -183,11 +185,13 @@ void PProperties::PutPropertyUnique(const PPropertyName& name, const PPropertyVa
 			return;
 		}
 	m_oProperties.PushBack(new PProperty(name, value));
+	++m_iNumProperties;
 }
 
 void PProperties::PutPropertyUnique(const PPropertyName& name, const PPropertyValue& value, const TPCString& comment)
 {
 	m_oProperties.PushBack(new PProperty(name, value, comment));
+	++m_iNumProperties;
 }
 
 void PProperties::PutPropertyUnique(const TPCString& name, const PPropertyValue& value)
