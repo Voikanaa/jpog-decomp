@@ -90,7 +90,7 @@ AGUIRenderObject::AGUIRenderObject() : m_oLights(1, 1), m_oAnimatables(4, 4)
 }
 
 AGUIRenderObject::AGUIRenderObject(const AGUIRenderObject& other)
-    : TGUIWidget(other), TNode(), m_oLights(10, 0), m_oAnimatables(10, 0)
+    : TGUIWidget(other), Toshi::TGenericPriList::TNode(), m_oLights(10, 0), m_oAnimatables(10, 0)
 {
 	m_pWidgetInfo = ms_widget_info;
 }

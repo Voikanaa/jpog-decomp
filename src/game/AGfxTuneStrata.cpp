@@ -19,13 +19,13 @@ namespace
 {
 
 // Commands without a name.
-constexpr auto COMMAND_PRINT = static_cast<AGUICommands::eSimJPCommandEnum>(0x9F);
-constexpr auto COMMAND_PREVIOUS = static_cast<AGUICommands::eSimJPCommandEnum>(0xA0);
-constexpr auto COMMAND_NEXT = static_cast<AGUICommands::eSimJPCommandEnum>(0xA1);
-constexpr auto COMMAND_MUCH_MORE = static_cast<AGUICommands::eSimJPCommandEnum>(0xA2);
-constexpr auto COMMAND_MUCH_LESS = static_cast<AGUICommands::eSimJPCommandEnum>(0xA3);
-constexpr auto COMMAND_MORE = static_cast<AGUICommands::eSimJPCommandEnum>(0xA4);
-constexpr auto COMMAND_LESS = static_cast<AGUICommands::eSimJPCommandEnum>(0xA5);
+constexpr int COMMAND_PRINT = 0x9F;
+constexpr int COMMAND_PREVIOUS = 0xA0;
+constexpr int COMMAND_NEXT = 0xA1;
+constexpr int COMMAND_MUCH_MORE = 0xA2;
+constexpr int COMMAND_MUCH_LESS = 0xA3;
+constexpr int COMMAND_MORE = 0xA4;
+constexpr int COMMAND_LESS = 0xA5;
 
 struct Value
 {
@@ -76,7 +76,7 @@ AGfxTuneStrata::~AGfxTuneStrata()
 
 bool AGfxTuneStrata::ProcessCommand(AGUICommands::eSimJPCommandEnum command, Toshi::TGUIWidget* widget)
 {
-	switch (command)
+	switch (static_cast<int>(command))
 	{
 	case COMMAND_PRINT: // nothing is left of it
 		return true;
@@ -120,7 +120,9 @@ bool AGfxTuneStrata::OnUpdate(float deltaTime)
 void AGfxTuneStrata::OnActivate()
 {
 	AScrollingState::OnActivate();
-	GetHUDState().SetContextCommands(AGUICommands::COMMAND_CANCEL, COMMAND_PREVIOUS, COMMAND_PRINT, COMMAND_NEXT);
+	const auto toCommand = [](int command) { return static_cast<AGUICommands::eSimJPCommandEnum>(command); };
+	GetHUDState().SetContextCommands(AGUICommands::COMMAND_CANCEL, toCommand(COMMAND_PREVIOUS),
+	                                 toCommand(COMMAND_PRINT), toCommand(COMMAND_NEXT));
 	m_uiSelected = 0;
 }
 
