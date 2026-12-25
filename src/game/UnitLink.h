@@ -33,6 +33,10 @@ Toshi::TResource* GetSceneNode();
 Toshi::TResource* GetSceneNode(bool hasShadow, int kind);
 // The part for members of a herd.
 Toshi::TResource* GetFlockSceneNode();
+// The part for what the visitors carry.
+Toshi::TResource* GetAttachmentSceneNode();
+// Of the active camera.
+Toshi::TVector3 GetCameraPosition();
 
 // ASecurityCameraComponent::AlertBreakout: gives whether the camera saw the unit that broke out.
 bool AlertCameraOfBreakout(ASecurityCameraComponent& camera, const Toshi::TVector2& position,

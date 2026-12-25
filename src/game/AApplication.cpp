@@ -72,6 +72,10 @@ void jpog::PutOnGround(Toshi::TVector3& position)
 	position.y = 0.0f;
 }
 
+void jpog::DestroyDecal(Toshi::TTerrainDecal*)
+{
+}
+
 bool jpog::IsLineObstructed(const Toshi::TVector3&, const Toshi::TVector3&, float*)
 {
 	return false;
@@ -101,6 +105,16 @@ Toshi::TResource* jpog::GetSceneNode(bool, int)
 Toshi::TResource* jpog::GetFlockSceneNode()
 {
 	return nullptr;
+}
+
+Toshi::TResource* jpog::GetAttachmentSceneNode()
+{
+	return nullptr;
+}
+
+Toshi::TVector3 jpog::GetCameraPosition()
+{
+	return Toshi::TVector3::VEC_ZERO;
 }
 
 void jpog::StopOwnedParticles(AUnit&)

@@ -2,6 +2,7 @@
 
 namespace Toshi
 {
+class TTerrainDecal;
 class TVector3;
 } // namespace Toshi
 
@@ -17,4 +18,6 @@ void PutOnGround(Toshi::TVector3& position); // sets its y
 // how well one can see from one to the other.
 bool IsLineObstructed(const Toshi::TVector3& from, const Toshi::TVector3& to, float* visibility);
 
+// TTerrainInterface::DestroyDecal: a picture on the ground, or null.
+void DestroyDecal(Toshi::TTerrainDecal* decal);
 } // namespace jpog

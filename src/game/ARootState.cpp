@@ -67,6 +67,26 @@ void ARootState::RemoveSelf()
 	}
 }
 
+ARootState* ARootState::ReturnToState(const TClass& stateClass)
+{
+	ARootState* state = this;
+	while (!state->IsA(stateClass))
+		state = state->m_pParent;
+	state->RemoveChild();
+	return state;
+}
+
+bool ARootState::RemoveChild()
+{
+	if (m_pChild == nullptr)
+		return false;
+	ARootState* child = m_pChild;
+	m_pChild = nullptr;
+	child->ExplicitDelete();
+	OnActivate();
+	return true;
+}
+
 bool ARootState::ParentAllowed(ARootState&)
 {
 	return true;

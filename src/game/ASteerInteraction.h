@@ -1,15 +1,18 @@
 #pragma once
 
 #include "common/layout.h"
+#include "game/ANamedAnimation.h"
 #include "toshi/kernel/TObject.h"
+#include "toshi/kernel/TRefCounted.h"
 #include "toshi/kernel/containers/TNodeList.h"
+#include "toshi/kernel/math/TVector3.h"
 
 class ASteer;
 class ASteerInteractionNode;
 class PProperties;
 
 // Something that a unit does on its way, such as greeting another visitor (SimJP.exe). The unit's steer owns it.
-class ASteerInteraction : public Toshi::TObject
+class ASteerInteraction : public Toshi::TObject, public Toshi::TRefCounted
 {
 public:
 	ASteerInteraction(ASteerInteractionNode* node, ASteer* steer); // the node can be null
@@ -31,7 +34,6 @@ private:
 	static void TSTDCALL InitialiseStatic();
 	static void TSTDCALL DeinitialiseStatic();
 
-	int m_iUnknown; // 0, not used by this class
 	ASteerInteractionNode* m_pNode;
 };
 
@@ -125,3 +127,43 @@ private:
 };
 
 JPOG_ASSERT_SIZE(AManualInteraction, 0x10);
+
+// Turns to a direction and plays an animation once.
+class ASingleAnimInteraction : public ASteerInteraction
+{
+public:
+	// The unit first gets the speed, unless it is negative. The direction can be zero. The interaction isn't over
+	// until some time after the animation.
+	ASingleAnimInteraction(ASteerInteractionNode* node, ASteer* steer, ANamedAnimation animation, float speed,
+	                       Toshi::TVector3 direction, float endDelay);
+	~ASingleAnimInteraction() override;
+
+	Toshi::TClass& GetClass() const override;
+
+	void Update(float time, ASteer* steer) override;
+	bool IsFinished(ASteer* steer) override;
+	void CancelInteraction(ASteer* steer) override;
+
+	static Toshi::TClass m_sClass;
+
+private:
+	static Toshi::TObject* TSTDCALL CreateObject();
+	static Toshi::TObject* TSTDCALL CreateObjectInPlace(void* memory);
+	static void TSTDCALL InitialiseStatic();
+	static void TSTDCALL DeinitialiseStatic();
+
+	enum State : int // our names
+	{
+		STATE_TURNING,
+		STATE_PLAYING,
+		STATE_ENDING
+	};
+
+	ANamedAnimation m_oAnimation;
+	float m_fSpeed;
+	Toshi::TVector3 m_oDirection;
+	State m_eState;
+	float m_fEndDelay;
+};
+
+JPOG_ASSERT_SIZE(ASingleAnimInteraction, 0x30);

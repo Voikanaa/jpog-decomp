@@ -303,3 +303,8 @@ AParkManager::ParkState AParkManager::GetParkState() const
 {
 	return m_eParkState;
 }
+
+bool AParkManager::IsEmergencyMode()
+{
+	return m_eParkState == PARK_EMERGENCY;
+}

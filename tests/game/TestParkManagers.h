@@ -14,6 +14,7 @@
 #include "game/APlayerInfo.h"
 #include "game/AResearchManager.h"
 #include "game/ARoadNetwork.h"
+#include "game/AWeatherManager.h"
 
 #include <string>
 #include <vector>
@@ -28,7 +29,7 @@ inline std::string g_sUnlockedGround; // by the mission
 inline std::vector<int> g_aEventDialogs; // the messages of the head office
 inline int g_iParkToggles = 0;
 inline float g_fRoadDensity = 0.0f;
-inline const char* g_szThoughtWeights = ""; // the digits are the weights of the visitors' thoughts
+inline AWeatherManager::WEATHERTYPE g_eWeather = AWeatherManager::WEATHER_NORMAL;
 inline AUnitFactoryUnitType* g_pBinType = nullptr;
 
 template <class List> class TestControllers : public List
@@ -52,13 +53,14 @@ struct ParkManagerAccess
 		g_aEventDialogs.clear();
 		g_iParkToggles = 0;
 		g_fRoadDensity = 0.0f;
-		g_szThoughtWeights = "";
+		g_eWeather = AWeatherManager::WEATHER_NORMAL;
 		g_oRangers.Set(0, 0);
 		g_oCleaners.Set(0, 0);
 		AParkManager::s_pThisObject = &manager;
 		AParkManager::m_pRoadNetwork = &roads;
 		g_bMissionSiteB = false;
 		g_sUnlockedGround.clear();
+		AParkManager::m_pWeatherManager = &weather;
 		AParkManager::m_pParkTime = &time;
 		AParkManager::m_pParkStats = &statistics;
 		AParkManager::m_pParkEventSystem = &events;
@@ -72,6 +74,7 @@ struct ParkManagerAccess
 	{
 		AParkManager::s_pThisObject = nullptr;
 		AParkManager::m_pRoadNetwork = nullptr;
+		AParkManager::m_pWeatherManager = nullptr;
 		AParkManager::m_pParkTime = nullptr;
 		AParkManager::m_pParkStats = nullptr;
 		AParkManager::m_pParkEventSystem = nullptr;
@@ -93,6 +96,7 @@ struct ParkManagerAccess
 
 	AParkManager manager;
 	ARoadNetwork roads;
+	AWeatherManager weather;
 	AParkTime time;
 	AParkStatistics statistics;
 	AParkEventSystem events;

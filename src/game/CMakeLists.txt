@@ -38,6 +38,8 @@ set(game_sources
   AAnimBreakpoint.h
   AAttachedTransform.cpp
   AAttachedTransform.h
+  AAttachmentObject.cpp
+  AAttachmentObject.h
   AAttachmentObjectTypeData.h
   AAutosaveManager.cpp
   AAutosaveManager.h
@@ -47,6 +49,8 @@ set(game_sources
   AAwardManager.h
   ABehavoirSimLOD.cpp
   ABehavoirSimLOD.h
+  ABuildingCamState.h
+  ABuildingExit.h
   ACollider2D.cpp
   ACollider2D.h
   ACommonBuildingData.cpp
@@ -87,6 +91,9 @@ set(game_sources
   ADrivesEnumeration.h
   ADriveTypes.cpp
   ADriveTypes.h
+  AEnclosureAnalyser.h
+  AEQualities.cpp
+  AEQualities.h
   AExperienceModifiers.cpp
   AExperienceModifiers.h
   AFadeDist.cpp
@@ -123,6 +130,8 @@ set(game_sources
   AGUIMenuItem.h
   AHeadOfficePerformanceData.cpp
   AHeadOfficePerformanceData.h
+  AHQualities.cpp
+  AHQualities.h
   AInteriorNetworkNames.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
@@ -130,6 +139,8 @@ set(game_sources
   ALocale.h
   ALocator.cpp
   ALocator.h
+  ALODRoadSteer.h
+  AModalDialogState.h
   AModel.cpp
   AModel.h
   AModelRepos.cpp
@@ -146,6 +157,7 @@ set(game_sources
   AParam.h
   AParamNamedType.cpp
   AParamNamedType.h
+  AParkGuestbookDialog.h
   AParkInfo.cpp
   AParkInfo.h
   AParkManager.cpp
@@ -182,6 +194,11 @@ set(game_sources
   AResearchManager.h
   AResearchRequirement.cpp
   AResearchRequirement.h
+  ARoadIntersection.cpp
+  ARoadIntersection.h
+  ARoadPoint.h
+  ARoadSegment.cpp
+  ARoadSegment.h
   ASaveData.cpp
   ASaveData.h
   ASecurityManager.cpp
@@ -249,6 +266,8 @@ set(game_sources
   AUnitTypeList.h
   AVersion.cpp
   AVersion.h
+  AVisComponent.cpp
+  AVisComponent.h
   AVisData.cpp
   AVisData.h
   AVisFoodData.cpp
@@ -257,8 +276,14 @@ set(game_sources
   AVisibleUnit.h
   AVisitorAllTypes.cpp
   AVisitorAllTypes.h
+  AVisitorBehaviour.cpp
+  AVisitorBehaviour.h
+  AVisitorData.cpp
+  AVisitorData.h
   AVisitorInterface.cpp
   AVisitorInterface.h
+  AVisitorInterfaceDrives.cpp
+  AVisitorInterfaceState.cpp
   AVisitorNameInfo.h
   AVisitorTemptation.cpp
   AVisitorTemptation.h

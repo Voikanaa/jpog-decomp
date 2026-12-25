@@ -1,0 +1,73 @@
+#include "game/AVisitorData.h"
+
+AVisitorCommentData& AVisitorCommentData::operator=(const AVisitorCommentData& other) = default;
+
+AVisitorStateThoughtData& AVisitorStateThoughtData::operator=(const AVisitorStateThoughtData& other) = default;
+
+AVisitorData& AVisitorData::operator=(const AVisitorData& other) = default;
+
+// The name, the icon, the two sounds, the weight, the priority and the comments.
+// clang-format off
+const AVisitorStateThoughtData AVisitorData::sm_caVisitorStateData[] = {
+	{"VSTATE_NORMAL", 0, -1, -1, 1.0f, 100, {0x30C4, 9}},
+	{"VSTATE_PANIC", 9, 207, 186, 1.0f, 100, {0x30F1, 4}},
+	{"VSTATE_WAITINGTODIE", 0, -1, -1, 1.0f, 100, {0x30F1, 4}},
+	{"VSTATE_SINGULAR_ROADPOINT", 8, 195, 174, 1.0f, 100, {0x312C, 4}},
+	{"VSTATE_OFFROAD_WAITING", 8, -1, -1, 1.0f, 100, {0x312C, 4}},
+	{"VSTATE_OFFROAD_WAITRESCUE", 0, -1, -1, 1.0f, 100, {0x312C, 4}},
+	{"VSTATE_OFFROAD_BEINGRESCUED", 0, 191, 170, 1.0f, 100, {0x3135, 2}},
+	{"VSTATE_OFFROAD_RESCUED", 0, -1, -1, 1.0f, 100, {0x3135, 2}},
+	{"VSTATE_OFFROAD_PANIC", 8, 207, 186, 1.0f, 100, {0x30F1, 4}},
+	{"VSTATE_OFFROAD_LOST", 8, 195, 174, 1.0f, 100, {0x312C, 4}},
+	{"VSTATE_OFFROAD_SICK", 8, 195, 174, 1.0f, 100, {0x3130, 4}},
+	{"VSTATE_EMERGENCYMODE_PANIC", 0, 207, 186, 1.0f, 100, {0x30F1, 4}},
+	{"VSTATE_WANT_LEAVEPARK", 0, -1, -1, 0.01f, 100, {0x30F9, 4}},
+	{"VSTATE_WANT_LEAVEPARK_UNHAPPY", 8, 195, 174, 1.0f, 100, {0x30FD, 4}},
+	{"VSTATE_WANT_LEAVEPARK_DINOSLAUGHTER", 8, 195, 174, 1.0f, 100, {0x3137, 2}},
+	{"VSTATE_WANT_LEAVEPARK_LOWCASH", 0, -1, -1, 1.0f, 100, {0x3101, 4}},
+	{"VSTATE_CLOSING_LEAVEPARK", 0, -1, -1, 1.0f, 100, {0x30F9, 4}},
+	{"VSTATE_DEAD", 0, -1, -1, 1.0f, 100, {0x3134, 1}},
+	{"VSTATE_WANT_LEAVEPARK_SICK", 8, 195, 174, 1.0f, 100, {0x3130, 4}},
+};
+
+const AVisitorStateThoughtData AVisitorData::sm_caVisitorThoughtData[] = {
+	{"VTHOUGHTS_NONE", 0, -1, -1, 1.0f, 0, {0x30C4, 9}},
+	{"VTHOUGHTS_HIGH_HUNGER", 1, 195, 174, 1.0f, 12, {0x30E9, 4}},
+	{"VTHOUGHTS_HIGH_WASTE", 2, 195, 174, 1.0f, 11, {0x30E5, 4}},
+	{"VTHOUGHTS_HIGH_FATIGUE", 3, 195, 174, 1.0f, 10, {0x30ED, 4}},
+	{"VTHOUGHTS_HIGH_DINOEXP", 4, 203, 182, 1.0f, 3, {0x30CD, 9}},
+	{"VTHOUGHTS_HIGH_SAT", 5, 191, 170, 1.0f, 1, {0x30CD, 9}},
+	{"VTHOUGHTS_MEDHIGH_SAT", 6, 191, 170, 1.0f, 2, {0x30CD, 9}},
+	{"VTHOUGHTS_MEDLOW_SAT", 7, 191, 170, 1.0f, 4, {0x30DC, 9}},
+	{"VTHOUGHTS_LOW_SAT", 8, 191, 170, 1.0f, 5, {0x30DC, 9}},
+	{"VTHOUGHTS_LOW_SEC", 9, 191, 170, 1.0f, 50, {0x30F1, 4}},
+	{"VTHOUGHTS_LOW_DINOEXP", 0, 191, 170, 1.0f, 2, {0x30F5, 4}},
+	{"VTHOUGHTS_INC_DINOEXP", 4, 203, 182, 1.0f, 20, {0x310B, 4}},
+	{"VTHOUGHTS_INC_SEC", 5, 191, 170, 1.0f, 6, {0x30C4, 4}},
+	{"VTHOUGHTS_DEC_HUNGER", 5, 199, 178, 1.0f, 23, {0x310F, 4}},
+	{"VTHOUGHTS_DEC_WASTE", 5, 191, 170, 1.0f, 22, {0x310F, 4}},
+	{"VTHOUGHTS_DEC_FATIGUE", 5, 191, 170, 1.0f, 21, {0x310F, 4}},
+	{"VTHOUGHTS_DEC_SEC", 9, 195, 174, 1.0f, 30, {0x30F1, 4}},
+	{"VTHOUGHTS_ANGRY_TOOEXPENSIVE", 8, 195, 174, 1.0f, 45, {0x3113, 4}},
+	{"VTHOUGHTS_ANGRY_TOODIRTY", 8, 195, 174, 1.0f, 44, {0x3117, 4}},
+	{"VTHOUGHTS_ANGRY_TOOFULL", 8, 195, 174, 1.0f, 9, {0x311B, 4}},
+	{"VTHOUGHTS_ANGRY_BORED", 8, 195, 174, 1.0f, 42, {0x311F, 4}},
+	{"VTHOUGHTS_HAPPY_WORTHWHILE", 5, 191, 170, 1.0f, 41, {0x3123, 4}},
+	{"VTHOUGHTS_HAPPY_NEEDSATISFIED", 5, 191, 170, 1.0f, 40, {0x3123, 4}},
+	{"VTHOUGHTS_NOTENOUGHMONEY", 0, -1, -1, 1.0f, 46, {0x312B, 1}},
+	{"VTHOUGHTS_NODESIRE", 0, -1, -1, 1.0f, 3, {0x3127, 4}},
+	{"VTHOUGHTS_SEE_DINO_FRIENDLY", 4, 203, 182, 1.0f, 100, {0x310B, 4}},
+	{"VTHOUGHTS_SEE_DINO_SLAUGHTER", 8, 195, 174, 1.0f, 200, {0x3137, 4}},
+	{"VTHOUGHTS_DINOEXP_LOW_DINOS", 0, 195, 174, 1.0f, 8, {0x313B, 4}},
+	{"VTHOUGHTS_DINOEXP_HIGH_DINOS", 4, 191, 170, 1.0f, 8, {0x313F, 4}},
+	{"VTHOUGHTS_DINOEXP_LOW_QUALITIES", 0, 195, 174, 1.0f, 8, {0x3143, 3}},
+	{"VTHOUGHTS_DINOEXP_HIGH_QUALITIES", 4, 191, 170, 1.0f, 8, {0x3146, 3}},
+	{"VTHOUGHTS_DINOEXP_LOW_VIOLENT", 0, 195, 174, 1.0f, 8, {0x3149, 3}},
+	{"VTHOUGHTS_DINOEXP_LOW_NONVIOLENT", 0, 195, 174, 1.0f, 8, {0x314C, 3}},
+	{"VTHOUGHTS_DINOEXP_LOW_ENVIRONMENT", 0, 195, 174, 1.0f, 8, {0x314F, 3}},
+	{"VTHOUGHTS_DINOEXP_HIGH_VIOLENT", 4, 191, 170, 1.0f, 8, {0x3152, 3}},
+	{"VTHOUGHTS_DINOEXP_HIGH_NONVIOLENT", 4, 191, 170, 1.0f, 8, {0x3155, 3}},
+	{"VTHOUGHTS_DINOEXP_HIGH_ENVIRONMENT", 4, 191, 170, 1.0f, 8, {0x3158, 3}},
+	{"VTHOUGHTS_RAIN", 7, 195, 174, 1.0f, 7, {0x315B, 4}},
+};
+// clang-format on

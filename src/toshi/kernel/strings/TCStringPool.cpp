@@ -1,15 +1,22 @@
 #include "toshi/kernel/strings/TCStringPool.h"
 
+#include "common/abi.h"
 #include "toshi/kernel/TSystem.h"
 #include "toshi/kernel/file/TFile.h"
 #include "toshi/kernel/memory/TMemory.h"
+
+#if defined(_MSC_VER) && !defined(__clang__)
+#pragma warning(disable : 4073) // "initializers put in library initialization area"
+#pragma init_seg(lib)
+#endif
 
 namespace Toshi
 {
 
 using Entry = jpog::kernel::PoolEntry<char, TPooledCString>;
 
-TFreeList TPooledCString::ms_oFreelist(sizeof(TPooledCString), 0, 8, nullptr);
+// Static objects of the game hold names from the pool, and may be destroyed later than this file's.
+JPOG_DESTROYED_LAST TFreeList TPooledCString::ms_oFreelist(sizeof(TPooledCString), 0, 8, nullptr);
 const TCString TPCString::ms_sEmpty;
 
 using jpog::kernel::AllocEntries;

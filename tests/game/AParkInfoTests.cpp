@@ -219,7 +219,7 @@ TEST_SUITE("AParkInfo")
 
 	TEST_CASE("the rating follows the visitors that leave")
 	{
-		SpeciesPark park;
+		VisitorPark park;
 		AParkInfo& info = park.park.info;
 		ParkListener listener(info);
 		TestVisitor happy(0.8f, 0.9f, 1.0f, 200);
@@ -248,7 +248,7 @@ TEST_SUITE("AParkInfo")
 		TestVisitor bored(0.05f, 1.0f, 1.0f, 0);
 		info.VisitorLeavingPark(bored, 0);
 		TestVisitor early(1.0f, 1.0f, 1.0f, 0);
-		early.m_fShortTime = 0.5f;
+		early.SetTimeInPark(15.0f);
 		info.VisitorLeavingPark(early, 0);
 		TestVisitor rescued(0.0f, 0.0f, 0.0f, 0);
 		rescued.m_bIsRescued = true;
@@ -262,7 +262,7 @@ TEST_SUITE("AParkInfo")
 
 	TEST_CASE("dead visitors are expensive")
 	{
-		SpeciesPark park;
+		VisitorPark park;
 		AParkInfo& info = park.park.info;
 		APlayerInfo& player = park.park.player;
 		ParkListener listener(info);
@@ -298,20 +298,18 @@ TEST_SUITE("AParkInfo")
 
 	TEST_CASE("what visitors feel and think")
 	{
-		SpeciesPark park;
+		VisitorPark park;
 		AParkInfo& info = park.park.info;
 		info.Create();
 		jpog::test::g_oRangers.Set(1, 1);
 		jpog::test::g_fRoadDensity = 1.0f;
-		jpog::test::g_szThoughtWeights = "19222";
 		InPark<TestVisitor> first(park, 0.5f, 0.25f, 1.0f, 200u);
 		InPark<TestVisitor> second(park, 1.0f, 0.75f, 0.5f, 200u);
 		InPark<TestBuilding> half(park, 4, 8, 0.5f);
 		InPark<TestBuilding> open(park, 10, 0, 1.0f);
 		info.VisitorEnteredPark(*first);
 		info.VisitorEnteredPark(*second);
-		info.VisitorChangedThought(0, 3, *first);
-		info.VisitorChangedThought(0, 1, *second); // not shown
+		info.VisitorChangedThought(0, 3, *first); // the other thinks nothing
 
 		info.SetAverageSec(0.0f);
 		park.park.time.IncrementTime(1.0f, true);
@@ -328,7 +326,10 @@ TEST_SUITE("AParkInfo")
 		CHECK(Get(info, "ParkDensity").GetFloat() == info.GetParkDensity());
 
 		const auto isThought = [](const PPropertyValue& value, int thought)
-		{ return value.GetTLString() == Toshi::TSystem::GetLocale()->Get(0x1000 + thought); };
+		{
+			return value.GetTLString() ==
+			       Toshi::TSystem::GetLocale()->Get(AVisitorData::sm_caVisitorThoughtData[thought].m_oComment.m_iText);
+		};
 		CHECK(isThought(Get(info, "VisitorThoughtDesc0"), 3));
 		CHECK(isThought(Get(info, "VisitorViolentThoughtDesc"), 3));
 		CHECK(Get(info, "VisitorViolentPopulation").GetInteger() == 2);
@@ -354,7 +355,7 @@ TEST_SUITE("AParkInfo")
 
 	TEST_CASE("cleaners")
 	{
-		SpeciesPark park;
+		VisitorPark park;
 		AParkInfo& info = park.park.info;
 		jpog::test::g_pBinType = const_cast<AUnitFactoryUnitType*>(park.units->GetUnitType("steg"));
 		REQUIRE(jpog::test::g_pBinType);

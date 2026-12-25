@@ -53,6 +53,10 @@ void jpog::PutOnGround(Toshi::TVector3& position)
 	position.y = -GetGroundHeight(position.x, position.z);
 }
 
+void jpog::DestroyDecal(Toshi::TTerrainDecal*)
+{
+}
+
 bool jpog::IsLineObstructed(const Toshi::TVector3&, const Toshi::TVector3&, float* visibility)
 {
 	if (visibility)

@@ -11,6 +11,8 @@ public:
 	static int TSTDCALL GetNumSickDinosaurs(); // alive
 
 	virtual bool GetStuckFlag() const;
+	virtual int GetKillCount() const;
+	bool IsProperDinosaur() const; // not one of the small animals
 	bool IsCarnivore() const;
 	unsigned int GetKillCause() const;
 	const char* GetKillCauseString(unsigned int cause);

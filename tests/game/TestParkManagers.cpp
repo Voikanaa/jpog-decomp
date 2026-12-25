@@ -1,10 +1,7 @@
 #include "game/TestParkManagers.h"
 
 #include "game/AHeadOfficeGameEventDialog.h"
-#include "game/AVisitorCommentData.h"
 #include "game/TestVisitors.h"
-
-#include <cstring>
 
 using jpog::test::g_aEvents;
 
@@ -80,6 +77,11 @@ int AActualStaffControllerList::NumUnclaimedTargets() const
 	return m_iTotalNumStaff + 1;
 }
 
+AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
+{
+	return jpog::test::g_eWeather;
+}
+
 float ARoadNetwork::GetRoadDensityScore()
 {
 	return jpog::test::g_fRoadDensity;
@@ -104,34 +106,6 @@ AUnitFactoryUnitType* ARoadAddonType::GetUnitFactoryType()
 void AHeadOfficeGameEventDialog::FadeInEvent(EventType type)
 {
 	jpog::test::g_aEventDialogs.push_back(type);
-}
-
-AVisitorTypeInfo& AVisitorInterface::GetVisitorTypeInfo()
-{
-	return static_cast<TestVisitor*>(this)->m_oType;
-}
-
-float AVisitorInterface::GetShortTimeInParkModifier()
-{
-	return static_cast<TestVisitor*>(this)->m_fShortTime;
-}
-
-bool AVisitorInterface::IsInPanicState()
-{
-	return static_cast<TestVisitor*>(this)->m_bIsPanicking;
-}
-
-const AVisitorCommentData& AVisitorInterface::GetCommentDataForIndex(int index)
-{
-	static AVisitorCommentData s_oData;
-	s_oData.m_iText = index == 1 ? 0x30C4 : 0x1000 + index; // the second is not shown
-	return s_oData;
-}
-
-float AVisitorInterface::GetGuestbookWeightForIndex(int index)
-{
-	const char* weights = jpog::test::g_szThoughtWeights;
-	return index < static_cast<int>(std::strlen(weights)) ? static_cast<float>(weights[index] - '0') : 0.0f;
 }
 
 ACommonBuildingComponent* AUnitBuilding::GetCommonBuildingComponent()

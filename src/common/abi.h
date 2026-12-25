@@ -82,3 +82,13 @@
 #else
 #define TRENDERD3D_DATA TIMPORT_DATA
 #endif
+
+// A static object that others still use while the program ends: nobody runs its destructor, or (GCC) it runs last.
+// Visual C++ has "#pragma init_seg(lib)" instead, for a whole file.
+#if defined(__clang__)
+#define JPOG_DESTROYED_LAST [[clang::no_destroy]]
+#elif defined(__GNUC__)
+#define JPOG_DESTROYED_LAST __attribute__((init_priority(101)))
+#else
+#define JPOG_DESTROYED_LAST
+#endif

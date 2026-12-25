@@ -42,6 +42,11 @@ void ARootStateController::TransferControl(ARootState* state)
 	m_pBaseState->GetCurrent()->TransferControl(state);
 }
 
+void ARootStateController::ReturnToState(const TClass& stateClass)
+{
+	m_pBaseState->GetCurrent()->ReturnToState(stateClass);
+}
+
 ARootState& ARootStateController::GetCurrentGameState()
 {
 	return *m_pBaseState->GetCurrent();
