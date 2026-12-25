@@ -423,6 +423,8 @@ set(game_sources
   ARootState.h
   ARootStateController.cpp
   ARootStateController.h
+  ASafariLayingState.cpp
+  ASafariLayingState.h
   ASafariNetwork.cpp
   ASafariNetwork.h
   ASafariNetworkManager.cpp

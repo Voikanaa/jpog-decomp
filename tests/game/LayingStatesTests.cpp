@@ -1,11 +1,16 @@
 // The states that lay roads, plant trees and remove things.
 
 #include "game/ACommonBuildingComponent.h"
+#include "game/AConstants.h"
 #include "game/ADemolishState.h"
 #include "game/AFloraPlacementState.h"
 #include "game/APathLayingState.h"
 #include "game/ARoadNetwork.h"
 #include "game/ARoadPoint.h"
+#include "game/ASafariLayingState.h"
+#include "game/ASafariNetwork.h"
+#include "game/ASafariNetworkManager.h"
+#include "game/ASafariPoint.h"
 #include "game/AUnitSelection.h"
 #include "game/AWallLayingState.h"
 #include "game/AWallManager.h"
@@ -94,7 +99,110 @@ struct FencePark : DemolitionPark
 	Toshi::TListener<FencePark, APlayerInfo, APlayerInfo::MoneyPreviewEvent> listener;
 };
 
+// A garage at (48, 24), from where the cars drive towards larger z.
+struct SafariStatePark : PlacementPark
+{
+	explicit SafariStatePark(const char* folderName, int maxLength = 500) : PlacementPark(folderName)
+	{
+		folder.Write("Data/Models/arrow.tmd", jpog::test::MakeModel(jpog::test::MakeSkeleton()));
+		const std::string constants = "FloatConstants { JeepMaxAltitude = 8.5; JeepMinAltitude = 1.2; }\n"
+		                              "IntConstants { MaxSafariPathLength = " +
+		                              std::to_string(maxLength) + "; }\n";
+		folder.Write("Data/Constant.ini", jpog::test::Bytes(constants.begin(), constants.end()));
+		AConstants::Initialise();
+		network = AParkManager::GetSafariNetworkManager()->CreateNetwork();
+		Toshi::TVector2 garage(48.0f, 24.0f);
+		unsigned int direction = 0;
+		state = &Start(new ASafariLayingState(network, garage, garage, direction));
+	}
+	~SafariStatePark()
+	{
+		while (&m_oStates->GetCurrentGameState() != m_pState)
+			m_oStates->GetCurrentGameState().RemoveSelf();
+		AParkManager::GetSafariNetworkManager()->RemoveNetwork(network);
+	}
+	bool Place(float x, float z)
+	{
+		const int count = network->GetWaypointCount();
+		Point(*state, x, z);
+		Do(*state, Commands::COMMAND_PLACE);
+		return network->GetWaypointCount() > count;
+	}
+
+	ASafariNetwork* network;
+	ASafariLayingState* state;
+};
+
 } // namespace
+
+TEST_SUITE("ASafariLayingState")
+{
+	TEST_CASE("a round trip")
+	{
+		SafariStatePark park("jpog_safari_state");
+		CHECK(park.Place(80.0f, 64.0f));
+		CHECK(park.Place(48.0f, 96.0f));
+		CHECK(park.Place(24.0f, 64.0f));
+		CHECK(park.IsCurrent(*park.state));
+		CHECK(park.Place(56.0f, 30.0f)); // close to the garage is at the garage
+		CHECK(park.IsCurrent(*park.m_pState));
+		REQUIRE(park.network->GetWaypointCount() > 15);
+		const Toshi::TVector2 garage(48.0f, 24.0f);
+		CHECK(park.network->GetSafariPoint(0)->GetPosition().IsEqual(garage));
+		CHECK(park.network->GetSafariPoint(park.network->GetWaypointCount() - 1)->GetPosition().IsEqual(garage));
+		CHECK(park.network->GetLastKnownDir() == 4);
+		CHECK(park.park.player.GetPlayerMoney() == 1000); // only gates would cost anything
+		CHECK(park.terrain->Get().IsSafariPoint(80, 64));
+	}
+
+	TEST_CASE("undoing and leaving")
+	{
+		SafariStatePark park("jpog_safari_undo");
+		CHECK(park.Place(48.0f, 56.0f));
+		const int count = park.network->GetWaypointCount();
+		CHECK(count == 5);
+		CHECK(park.Place(72.0f, 80.0f));
+		CHECK(park.Do(*park.state, Commands::COMMAND_DELETE));
+		CHECK(park.network->GetWaypointCount() == count);
+		CHECK(park.Do(*park.state, Commands::COMMAND_DELETE));
+		CHECK(park.network->GetWaypointCount() == 0);
+		CHECK(park.Do(*park.state, Commands::COMMAND_DELETE)); // nothing is left
+
+		CHECK(park.Place(48.0f, 56.0f)); // from the exit again
+		CHECK(park.network->GetWaypointCount() == count);
+		CHECK(park.Do(*park.state, Commands::COMMAND_BACK));
+		CHECK(park.IsCurrent(*park.m_pState));
+		CHECK(park.network->GetWaypointCount() == 0); // it doesn't lead to the entry
+		CHECK_FALSE(park.terrain->Get().IsSafariPoint(48, 56));
+	}
+
+	TEST_CASE("where it can't go")
+	{
+		SafariStatePark park("jpog_safari_blocked", 60);
+		CHECK_FALSE(park.Place(48.0f, 0.0f));  // behind the garage
+		CHECK_FALSE(park.Place(48.0f, 24.0f)); // no way at all
+		CHECK_FALSE(park.Place(48.0f, 88.0f)); // 64 long
+		CHECK(park.Place(48.0f, 64.0f));       // 40 long
+		CHECK_FALSE(park.Place(48.0f, 88.0f)); // 24 more
+		CHECK(park.Place(48.0f, 72.0f));
+	}
+
+	TEST_CASE("shows the way")
+	{
+		SafariStatePark park("jpog_safari_shown");
+		auto& selection = park.park.selection;
+		const auto getNewPlaces = [&](float x, float z)
+		{
+			const std::size_t before = jpog::test::TerrainSelectionAccess::GetFootPrints(selection).size();
+			park.Point(*park.state, x, z);
+			const auto places = jpog::test::TerrainSelectionAccess::GetFootPrints(selection);
+			return places.size() - before;
+		};
+		CHECK(getNewPlaces(48.0f, 56.0f) == 4); // all but the start
+		CHECK(getNewPlaces(48.0f, 24.0f) == 1); // the start
+		CHECK(getNewPlaces(48.0f, 0.0f) == 2);  // a straight line without its ends
+	}
+}
 
 TEST_SUITE("AWallLayingState")
 {
