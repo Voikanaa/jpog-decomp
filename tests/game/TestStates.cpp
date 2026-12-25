@@ -1,6 +1,7 @@
 #include "game/TestStates.h"
 
 #include "game/AGUISystem.h"
+#include "game/AGameDialog.h"
 #include "game/StateLink.h"
 #include "game/TestParkState.h"
 #include "toshi/gui/TGUIWidget.h"
@@ -58,12 +59,14 @@ AGameDialog* jpog::GetCachedGameDialog(const Toshi::TClass* dialogClass)
 void jpog::ActivateDialog(AGameDialog* dialog)
 {
 	g_oStates.gameDialogs.push_back(dialog);
+	if (g_oStates.guiSystem)
+		g_oStates.guiSystem->ActivateDialog(dialog, dialog->GetLocation());
 }
 
 void jpog::DeactivateDialog(AGameDialog* dialog)
 {
 	std::erase(g_oStates.gameDialogs, dialog);
-	if (g_oStates.guiSystem) // a state may have shown it there
+	if (g_oStates.guiSystem)
 		g_oStates.guiSystem->DeactivateDialog(dialog);
 }
 
@@ -144,4 +147,24 @@ void jpog::UnloadGameController()
 bool jpog::HasGameController()
 {
 	return g_oStates.gameControllers != 0;
+}
+
+void jpog::SetMovieVisible(bool isVisible)
+{
+	test::g_oStates.isMovieVisible = isVisible;
+}
+
+void jpog::DeserialiseGraphicsOptions()
+{
+	test::g_oStates.graphicsOptions += "read ";
+}
+
+void jpog::SerialiseGraphicsOptions()
+{
+	test::g_oStates.graphicsOptions += "written ";
+}
+
+void jpog::ResetGraphicsOptions()
+{
+	test::g_oStates.graphicsOptions += "reset ";
 }

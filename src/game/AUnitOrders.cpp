@@ -134,3 +134,8 @@ AGUIMenuItem* AUnitOrders::GetOrderMenu()
 {
 	return m_pOrderMenu;
 }
+
+bool jpog::HasOrders(const AUnitOrders& orders)
+{
+	return !orders.m_oOrders.IsEmpty();
+}

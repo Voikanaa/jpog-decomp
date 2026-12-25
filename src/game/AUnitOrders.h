@@ -17,8 +17,13 @@ public:
 	{
 		TYPE_ORDERS = 0x10, // in the orders menu
 		// These four are in the command menu.
-		TYPE_COMMAND = 0x20,
-		TYPE_COMMAND_LAST = 0x23
+		TYPE_COMMAND = 0x20,      // also on the third button
+		TYPE_COMMAND_4 = 0x22,    // on the fourth
+		TYPE_COMMAND_LAST = 0x23, // on the second
+		// On the buttons while the unit's dialog is there.
+		TYPE_DIALOG_3 = 0x40,
+		TYPE_DIALOG_4 = 0x42,
+		TYPE_DIALOG_2 = 0x43
 	};
 
 	// The unit's functions. The name is the original's.
@@ -52,6 +57,13 @@ private:
 
 JPOG_ASSERT_SIZE(AUnitOrder, 0x28);
 
+class AUnitOrders;
+
+namespace jpog
+{
+bool HasOrders(const AUnitOrders& orders);
+}
+
 // The orders of a type of unit and the menus with them.
 class AUnitOrders
 {
@@ -73,6 +85,8 @@ public:
 	AGUIMenuItem* GetOrderMenu(); // null without a command to open it
 
 private:
+	friend bool jpog::HasOrders(const AUnitOrders& orders);
+
 	Toshi::TNodeList<AUnitOrder> m_oOrders;
 	AGUIMenuItem* m_pCommandMenu;
 	AGUIMenuItem* m_pOrderMenu;

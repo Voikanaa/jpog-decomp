@@ -29,9 +29,9 @@
 #include "game/AResearchDialog.h"
 #include "game/ASafariSteer.h"
 #include "game/ASaveData.h"
-#include "game/ASelectState.h"
 #include "game/AShootingUnitComponent.h"
 #include "game/AStructureSummaryDialog.h"
+#include "game/ATacMapState.h"
 #include "game/ATerritoryDecalUpdate.h"
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
@@ -39,7 +39,6 @@
 #include "game/AUnitDinosaur.h"
 #include "game/AUnitFactoryUnitType.h"
 #include "game/AUnitFood.h"
-#include "game/AUnitInfoState.h"
 #include "game/AUnitOrders.h"
 #include "game/AUnitProxy.h"
 #include "game/AUnitTerritory.h"
@@ -100,7 +99,6 @@ Toshi::TClass AStructureSummaryDialog::m_sClass("AStructureSummaryDialog", nullp
 Toshi::TClass AUnitDinosaur::m_sClass("AUnitDinosaur", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
 // ?m_sClass@AUnitInfoState@@2VTClass@Toshi@@A
-Toshi::TClass AUnitInfoState::m_sClass("AUnitInfoState", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
 // ?m_sClass@ADNAInventoryDialog@@2VTClass@Toshi@@A
 Toshi::TClass ADNAInventoryDialog::m_sClass("ADNAInventoryDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
@@ -121,8 +119,6 @@ Toshi::TClass AHeadOfficeObjectivesDialog::m_sClass("AHeadOfficeObjectivesDialog
 Toshi::TClass AResearchDialog::m_sClass("AResearchDialog", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
 // ?m_sClass@AWindowsOptionsDialog@@2VTClass@Toshi@@A
-Toshi::TClass AWindowsOptionsDialog::m_sClass("AWindowsOptionsDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                              0x10000);
 
 // ?s_pInstance@AMissionController@@2PAV1@A
 AMissionController* AMissionController::s_pInstance = nullptr;
@@ -298,10 +294,6 @@ void ASafariSteer::StopSteer()
 }
 
 // ??0ASelectState@@QAE@V?$TManagedPtr@VAUnitProxy@@@Toshi@@@Z
-ASelectState::ASelectState(Toshi::TManagedPtr<AUnitProxy>)
-{
-	NotWritten("ASelectState::ASelectState");
-}
 
 // ?SelectStructure@AStructureSummaryDialog@@QAEXPBVAUnit@@@Z
 void AStructureSummaryDialog::SelectStructure(const AUnit*)
@@ -430,10 +422,6 @@ void AUnitDinosaur::MusterUnit(const Toshi::TVector3&, const AUnit&, AUnitDinosa
 }
 
 // ??0AUnitInfoState@@QAE@V?$TManagedPtr@VAUnitProxy@@@Toshi@@@Z
-AUnitInfoState::AUnitInfoState(Toshi::TManagedPtr<AUnitProxy>)
-{
-	NotWritten("AUnitInfoState::AUnitInfoState");
-}
 
 // ?RefreshObject@AUnitArtifact@@QAEXXZ
 void AUnitArtifact::RefreshObject()
@@ -535,4 +523,10 @@ void AVisibleUnit::SparkCallback(const AAnimBreakpoint*)
 void AVisibleUnit::SplashCallback(const AAnimBreakpoint*)
 {
 	NotWritten("AVisibleUnit::SplashCallback");
+}
+
+// ??0ATacMapState@@QAE@XZ
+ATacMapState::ATacMapState()
+{
+	NotWritten("ATacMapState::ATacMapState");
 }

@@ -95,6 +95,8 @@ set(game_sources
   ACreatureSteer.cpp
   ACreatureSteer.h
   ACreatureSteerAvoidance.cpp
+  ACreditsState.cpp
+  ACreditsState.h
   ActiveUnitInfo.h
   ADebugCamera.cpp
   ADebugCamera.h
@@ -188,6 +190,8 @@ set(game_sources
   AFrontEndController.h
   AFrontEndDialogState.cpp
   AFrontEndDialogState.h
+  AFrontEndOptionsState.cpp
+  AFrontEndOptionsState.h
   AFrontEndState.cpp
   AFrontEndState.h
   AFSM.cpp
@@ -317,6 +321,8 @@ set(game_sources
   AMoveAnimationSet.h
   AMoviePlayer.cpp
   AMoviePlayer.h
+  AMusicManager.cpp
+  AMusicManager.h
   ANamedAnimation.cpp
   ANamedAnimation.h
   ANeuralNet.cpp
@@ -357,6 +363,8 @@ set(game_sources
   APlayerInfo.h
   APopupHudElement.cpp
   APopupHudElement.h
+  APositionArrow.cpp
+  APositionArrow.h
   APriceTagHudElement.cpp
   APriceTagHudElement.h
   APrim.cpp
@@ -420,6 +428,8 @@ set(game_sources
   AScrollingState.h
   ASecurityManager.cpp
   ASecurityManager.h
+  ASelectState.cpp
+  ASelectState.h
   ASeparateAnimation.cpp
   ASeparateAnimation.h
   AServiceTarget.cpp
@@ -452,6 +462,7 @@ set(game_sources
   AStructureSummaryDialog.h
   ATacMapCamera.cpp
   ATacMapCamera.h
+  ATacMapState.h
   ATarget.cpp
   ATarget.h
   ATargetController.cpp
@@ -509,6 +520,8 @@ set(game_sources
   AUnitHelicopterCommon.h
   AUnitIcons.cpp
   AUnitIcons.h
+  AUnitInfoState.cpp
+  AUnitInfoState.h
   AUnitManager.cpp
   AUnitManager.h
   AUnitNNManager.cpp
@@ -597,13 +610,23 @@ set(game_sources
   AWallUnitNode.h
   AWeatherHudElement.cpp
   AWeatherHudElement.h
+  AWindowsControlsOptionsDialog.cpp
+  AWindowsControlsOptionsDialog.h
+  AWindowsOptionsDialog.cpp
   AWindowsOptionsDialog.h
+  AWindowsScreenResDialog.cpp
+  AWindowsScreenResDialog.h
+  AWindowsSoundOptionsDialog.cpp
+  AWindowsSoundOptionsDialog.h
+  AWindowsVideoOptionsDialog.cpp
+  AWindowsVideoOptionsDialog.h
   AWorldCamera.cpp
   AWorldCamera.h
   ColourCorrection.h
   DeclareClass.h
   DeclareWidget.h
   FlightControl.h
+  FmodApi.h
   GameKernel.h
   Ground.cpp
   Ground.h
@@ -645,8 +668,6 @@ add_executable(jpog WIN32
   AInputHandler.h
   AMaterialLibraryFiles.cpp
   AMaterialLibraryFiles.h
-  AMusicManager.cpp
-  AMusicManager.h
   AParticleSystem.cpp
   AParticleSystem.h
   ARenderer.cpp
@@ -662,7 +683,6 @@ add_executable(jpog WIN32
   BinkApi.h
   CrashHandler.cpp
   CrashHandler.h
-  FmodApi.h
   main.cpp
   Memory.cpp
   Unfinished.cpp

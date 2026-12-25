@@ -33,6 +33,8 @@ struct TestStates
 	AGUISystem* guiSystem = nullptr;
 	Toshi::TRenderInterface* renderer = nullptr;
 	int movieRenders = 0;
+	bool isMovieVisible = false;
+	std::string graphicsOptions; // what happened to them
 	int repeatStops = 0;
 	int frontEndControllers = 0;
 	int gameControllers = 0;

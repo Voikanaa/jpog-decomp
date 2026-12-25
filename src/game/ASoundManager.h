@@ -64,7 +64,18 @@ public:
 	static void TSTDCALL Pause(bool isSmooth);
 	static void TSTDCALL UnPause(bool isSmooth);
 	void StopAllSounds();
-	static bool IsPaused() { return s_iPauseCount > 0; }
+	static bool TSTDCALL IsPaused() { return s_iPauseCount > 0; }
+	// Not used yet, except for the GUI's sounds.
+	static float TSTDCALL GetSFXVolume();
+	static void TSTDCALL SetSFXVolume(float volume);
+	static float TSTDCALL GetVoiceVolume();
+	static void TSTDCALL SetVoiceVolume(float volume);
+	static float TSTDCALL GetAmbientVolume();
+	static void TSTDCALL SetAmbientVolume(float volume);
+	static bool TSTDCALL IsHardwareMode();
+	static bool TSTDCALL SetHardwareMode(bool isUsed); // from the next start on
+	bool SerialiseOptions(AOptions& options);
+	bool DeserialiseOptions(AOptions& options);
 
 	static Toshi::TClass m_sClass;
 
@@ -84,7 +95,6 @@ private:
 	};
 
 	static bool TSTDCALL OnOptionLoad(ASoundManager* manager, AOptions* options, AOptionLoadEvent* event);
-	void DeserialiseOptions(AOptions& options);
 	bool LoadConfig(const char* file);
 
 	static Toshi::TObject* TSTDCALL CreateObject();
@@ -94,10 +104,12 @@ private:
 
 	static ASoundManager* s_pInstance;
 	static int s_iPauseCount;
+	static bool s_bUseHardware;
+	static float s_fSFXVolume;
+	static float s_fVoiceVolume;
+	static float s_fAmbientVolume;
 
 	Toshi::TListener<ASoundManager, AOptions, AOptionLoadEvent> m_oOptionLoadListener;
 	std::vector<Sound> m_aSounds;
-	float m_fSFXVolume = 1.0f;
-	bool m_bUseHardware = true;
 	bool m_bInitialised = false; // whether FMOD runs
 };

@@ -142,7 +142,9 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
 NOT_EXPORTED_CLASSES = ("@AHudElement@@", "@AWidgetHudElement@@", "@AHelpMessageHudElement@@", "??0AHudElement@@",
                         "??0AWidgetHudElement@@", "??0AHelpMessageHudElement@@", "??1AHudElement@@",
                         "??1AWidgetHudElement@@", "??1AHelpMessageHudElement@@", "??_7AHudElement@@",
-                        "??_7AWidgetHudElement@@", "??_7AHelpMessageHudElement@@")
+                        "??_7AWidgetHudElement@@", "??_7AHelpMessageHudElement@@",
+                        "ParamData@AWindowsVideoOptionsDialog@@", "RowData@AWindowsControlsOptionsDialog@@",
+                        "AMusicAttrib@AMusicManager@@")
 
 
 def original_exports(module):
