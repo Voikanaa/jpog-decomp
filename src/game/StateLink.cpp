@@ -99,3 +99,24 @@ void jpog::RenderMovie()
 	if (Toshi::AMoviePlayer* player = g_oTheApp.GetRootTask()->GetMoviePlayer())
 		player->Render();
 }
+
+void jpog::SetMovieVisible(bool isVisible)
+{
+	if (Toshi::AMoviePlayer* player = g_oTheApp.GetRootTask()->GetMoviePlayer())
+		player->RenderMovie(isVisible);
+}
+
+void jpog::DeserialiseGraphicsOptions()
+{
+	ARootTask::DeserialiseOptions();
+}
+
+void jpog::SerialiseGraphicsOptions()
+{
+	ARootTask::SerialiseOptions();
+}
+
+void jpog::ResetGraphicsOptions()
+{
+	ARootTask::ResetOptions();
+}

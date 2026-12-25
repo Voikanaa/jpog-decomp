@@ -23,6 +23,11 @@ namespace
 
 constexpr auto HUD_COMPONENTS = static_cast<AGUIGameHUD::HUDComponents>(0x59F4B);
 
+bool Execute(const AUnitOrder* order, AUnit* unit)
+{
+	return order && order->is_allowed(unit) && order->execute(unit);
+}
+
 } // namespace
 
 const float ASelectState::sm_cfUpdateTime = 0.1f;
@@ -75,17 +80,17 @@ bool ASelectState::ProcessCommand(AGUICommands::eSimJPCommandEnum command, Toshi
 	case AGUICommands::COMMAND_MENU:
 	{
 		Toshi::TGUIScreen* screen = gui->GetScreen();
-		if (screen->GetWidgetUnderPointer() != screen || unit->GetOrders()->IsEmpty())
+		if (screen->GetWidgetUnderPointer() != screen || !jpog::HasOrders(*unit->GetOrders()))
 			break;
 		TransferControl(new AUnitOrdersState(m_pUnit, AUnitOrder::TYPE_COMMAND));
 		return true;
 	}
 	case AGUICommands::COMMAND_CONTEXT2:
-		return ExecuteContextButtonOrder(AGUIGameHUD::CONTEXT_BUTTON_2);
+		return Execute(GetContextButtonOrder(AGUIGameHUD::CONTEXT_BUTTON_2), m_pUnit->GetUnit());
 	case AGUICommands::COMMAND_CONTEXT3:
-		return ExecuteContextButtonOrder(AGUIGameHUD::CONTEXT_BUTTON_3);
+		return Execute(GetContextButtonOrder(AGUIGameHUD::CONTEXT_BUTTON_3), m_pUnit->GetUnit());
 	case AGUICommands::COMMAND_CONTEXT4:
-		return ExecuteContextButtonOrder(AGUIGameHUD::CONTEXT_BUTTON_4);
+		return Execute(GetContextButtonOrder(AGUIGameHUD::CONTEXT_BUTTON_4), m_pUnit->GetUnit());
 	case AGUICommands::COMMAND_TOGGLE_HUD:
 		gui->SetHUDVisible(!gui->IsHUDVisible());
 		gui->UpdateHUDComponents();
@@ -98,13 +103,6 @@ bool ASelectState::ProcessCommand(AGUICommands::eSimJPCommandEnum command, Toshi
 		break;
 	}
 	return AGameState::ProcessCommand(command, widget);
-}
-
-bool ASelectState::ExecuteContextButtonOrder(AGUIGameHUD::ContextButton button)
-{
-	const AUnitOrder* order = GetContextButtonOrder(button);
-	AUnit* unit = m_pUnit->GetUnit();
-	return order && order->is_allowed(unit) && order->execute(unit);
 }
 
 bool ASelectState::OnUpdate(float deltaTime)

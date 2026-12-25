@@ -40,6 +40,10 @@ TClass ASoundManager::m_sClass("ASoundManager", &TTask::m_sClass, CreateObject, 
 
 ASoundManager* ASoundManager::s_pInstance;
 int ASoundManager::s_iPauseCount;
+bool ASoundManager::s_bUseHardware = true;
+float ASoundManager::s_fSFXVolume = 1.0f;
+float ASoundManager::s_fVoiceVolume = 0.5f;
+float ASoundManager::s_fAmbientVolume = 1.0f;
 
 ASoundManager::ASoundManager()
 {
@@ -59,7 +63,7 @@ bool ASoundManager::OnCreate()
 
 	auto* renderer = static_cast<TRenderD3DInterface*>(TRenderInterface::GetInterface());
 	// FMOD wants its settings before FSOUND_Init. The original makes some of these calls after it.
-	if (!m_bUseHardware)
+	if (!s_bUseHardware)
 		FSOUND_SetMaxHardwareChannels(0);
 	FSOUND_SetBufferSize(kMixBuffer);
 	FSOUND_SetHWND(renderer->GetMSWindow()->GetHWND());
@@ -98,10 +102,22 @@ bool TSTDCALL ASoundManager::OnOptionLoad(ASoundManager* manager, AOptions* opti
 	return true;
 }
 
-void ASoundManager::DeserialiseOptions(AOptions& options)
+bool ASoundManager::SerialiseOptions(AOptions& options)
 {
-	options.GetOption("SFXVolume", m_fSFXVolume);
-	options.GetOption("Hardware", m_bUseHardware);
+	options.PutOption("SFXVolume", s_fSFXVolume);
+	options.PutOption("AmbientVolume", s_fAmbientVolume);
+	options.PutOption("VoiceVolume", s_fVoiceVolume);
+	options.PutOption("Hardware", s_bUseHardware);
+	return true;
+}
+
+bool ASoundManager::DeserialiseOptions(AOptions& options)
+{
+	options.GetOption("SFXVolume", s_fSFXVolume);
+	options.GetOption("AmbientVolume", s_fAmbientVolume);
+	options.GetOption("VoiceVolume", s_fVoiceVolume);
+	options.GetOption("Hardware", s_bUseHardware);
+	return true;
 }
 
 bool ASoundManager::LoadConfig(const char* file)
@@ -154,7 +170,7 @@ int ASoundManager::PlaySound(int sound)
 	const int channel = FSOUND_PlaySoundEx(FSOUND_FREE, entry.pSample, nullptr, 1);
 	if (channel == -1)
 		return -1;
-	FSOUND_SetVolume(channel, static_cast<int>(static_cast<float>(entry.iVolume) * m_fSFXVolume));
+	FSOUND_SetVolume(channel, static_cast<int>(static_cast<float>(entry.iVolume) * s_fSFXVolume));
 	FSOUND_SetPaused(channel, 0);
 	return channel;
 }
@@ -271,4 +287,45 @@ void TSTDCALL ASoundManager::InitialiseStatic()
 
 void TSTDCALL ASoundManager::DeinitialiseStatic()
 {
+}
+
+float TSTDCALL ASoundManager::GetSFXVolume()
+{
+	return s_fSFXVolume;
+}
+
+void TSTDCALL ASoundManager::SetSFXVolume(float volume)
+{
+	s_fSFXVolume = volume;
+}
+
+float TSTDCALL ASoundManager::GetVoiceVolume()
+{
+	return s_fVoiceVolume;
+}
+
+void TSTDCALL ASoundManager::SetVoiceVolume(float volume)
+{
+	s_fVoiceVolume = volume;
+}
+
+float TSTDCALL ASoundManager::GetAmbientVolume()
+{
+	return s_fAmbientVolume;
+}
+
+void TSTDCALL ASoundManager::SetAmbientVolume(float volume)
+{
+	s_fAmbientVolume = volume;
+}
+
+bool TSTDCALL ASoundManager::IsHardwareMode()
+{
+	return s_bUseHardware;
+}
+
+bool TSTDCALL ASoundManager::SetHardwareMode(bool isUsed)
+{
+	s_bUseHardware = isUsed;
+	return true;
 }

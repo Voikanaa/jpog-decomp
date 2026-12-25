@@ -57,6 +57,13 @@ private:
 
 JPOG_ASSERT_SIZE(AUnitOrder, 0x28);
 
+class AUnitOrders;
+
+namespace jpog
+{
+bool HasOrders(const AUnitOrders& orders);
+}
+
 // The orders of a type of unit and the menus with them.
 class AUnitOrders
 {
@@ -74,12 +81,12 @@ public:
 	const AUnitOrder* FindOrder(AUnitOrder::Type type, const AUnitOrder* previous) const;
 	const AUnitOrder* FindOrder(const Toshi::TPCString& name, const AUnitOrder* previous) const;
 
-	bool IsEmpty() const { return m_oOrders.IsEmpty(); } // our name
-
 	AGUIMenuItem* GetCommandMenu();
 	AGUIMenuItem* GetOrderMenu(); // null without a command to open it
 
 private:
+	friend bool jpog::HasOrders(const AUnitOrders& orders);
+
 	Toshi::TNodeList<AUnitOrder> m_oOrders;
 	AGUIMenuItem* m_pCommandMenu;
 	AGUIMenuItem* m_pOrderMenu;

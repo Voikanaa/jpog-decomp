@@ -1,5 +1,6 @@
 #include "game/TestSoundManager.h"
 
+#include "game/AOptions.h"
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/kernel/strings/TCStringPool.h"
 
@@ -11,6 +12,10 @@ Toshi::TClass ASoundManager::m_sClass("ASoundManager", &Toshi::TTask::m_sClass, 
                                       0x10000);
 ASoundManager* ASoundManager::s_pInstance;
 int ASoundManager::s_iPauseCount;
+bool ASoundManager::s_bUseHardware = true;
+float ASoundManager::s_fSFXVolume = 1.0f;
+float ASoundManager::s_fVoiceVolume = 0.5f;
+float ASoundManager::s_fAmbientVolume = 1.0f;
 
 ASoundManager::ASoundManager()
 {
@@ -124,10 +129,12 @@ bool TSTDCALL ASoundManager::IsLoopingSample(int sound)
 
 void TSTDCALL ASoundManager::Pause(bool)
 {
+	++s_iPauseCount;
 }
 
 void TSTDCALL ASoundManager::UnPause(bool)
 {
+	--s_iPauseCount;
 }
 
 void ASoundManager::StopAllSounds()
@@ -145,4 +152,51 @@ int TSTDCALL ASoundManager::FindSampleByEnumName(const TPCString& name)
 	if (name.GetCString() == "SFX_ONCE")
 		return 1;
 	return name.GetCString() == "SFX_LOOP" ? jpog::test::LOOPING_SOUND : -1;
+}
+
+float TSTDCALL ASoundManager::GetSFXVolume()
+{
+	return s_fSFXVolume;
+}
+
+void TSTDCALL ASoundManager::SetSFXVolume(float volume)
+{
+	s_fSFXVolume = volume;
+}
+
+float TSTDCALL ASoundManager::GetVoiceVolume()
+{
+	return s_fVoiceVolume;
+}
+
+void TSTDCALL ASoundManager::SetVoiceVolume(float volume)
+{
+	s_fVoiceVolume = volume;
+}
+
+float TSTDCALL ASoundManager::GetAmbientVolume()
+{
+	return s_fAmbientVolume;
+}
+
+void TSTDCALL ASoundManager::SetAmbientVolume(float volume)
+{
+	s_fAmbientVolume = volume;
+}
+
+bool TSTDCALL ASoundManager::IsHardwareMode()
+{
+	return s_bUseHardware;
+}
+
+bool TSTDCALL ASoundManager::SetHardwareMode(bool isUsed)
+{
+	s_bUseHardware = isUsed;
+	return true;
+}
+
+bool ASoundManager::SerialiseOptions(AOptions& options)
+{
+	options.PutOption("SFXVolume", s_fSFXVolume);
+	return true;
 }

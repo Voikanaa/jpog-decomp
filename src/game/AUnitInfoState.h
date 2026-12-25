@@ -25,7 +25,7 @@ public:
 	AUnitDialog* GetActiveDialog(); // or null
 
 protected:
-	virtual bool ProcessMoreInfo(Toshi::TInputInterface::EventType type); // does nothing
+	bool ProcessMoreInfo(Toshi::TInputInterface::EventType type) override; // does nothing
 	void UpdateSelection() override;
 
 private:

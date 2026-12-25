@@ -30,7 +30,6 @@ protected:
 private:
 	void ClearContextButtonOrder(AGUIGameHUD::ContextButton button);
 	void TargetNextNearestUnit(); // does nothing
-	bool ExecuteContextButtonOrder(AGUIGameHUD::ContextButton button);
 
 	static const float sm_cfUpdateTime; // seconds between updates of the buttons
 

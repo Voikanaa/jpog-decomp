@@ -18,6 +18,7 @@ add_executable(jpog_tests
   game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
   game/ACreatureSteerTests.cpp
+  game/ACreditsStateTests.cpp
   game/ADinoDataTests.cpp
   game/ADiseaseManagerTests.cpp
   game/ADNAManagerTests.cpp
@@ -103,6 +104,8 @@ add_executable(jpog_tests
   game/CameraTests.cpp
   game/GuiSystem.h
   game/HudElementTests.cpp
+  game/OptionsDialogs.h
+  game/OptionsDialogTests.cpp
   game/SafariTests.cpp
   game/SaveFixture.h
   game/SpeciesPark.h

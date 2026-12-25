@@ -10,6 +10,11 @@ class AOptionLoadEvent;
 class AOptions;
 struct FSOUND_STREAM;
 
+namespace jpog
+{
+struct MusicTracks; // our parts of AMusicManager
+}
+
 struct AMusic
 {
 	// The place in `Music.ini`, whose names are these.
@@ -61,6 +66,8 @@ public:
 	bool DeserialiseOptions(AOptions& options);
 
 private:
+	friend struct jpog::MusicTracks;
+
 	// Bits, some of which stay set together with others.
 	enum MUSICMODE : unsigned int // our names
 	{
@@ -111,9 +118,6 @@ private:
 	void ModeFadeOut(float deltaTime);
 	void ModeFadeIn(float deltaTime);
 
-	void StartStream(); // our name; tries again in the next update if FMOD isn't ready
-	int GetNextTrack(); // our name; takes the one that comes next
-	int GetFullVolume() const;
 	void SetSurroundLevels(int volume); // 0 to 255
 
 	static AMusicManager* s_pInstance;

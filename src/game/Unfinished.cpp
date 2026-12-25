@@ -119,8 +119,6 @@ Toshi::TClass AHeadOfficeObjectivesDialog::m_sClass("AHeadOfficeObjectivesDialog
 Toshi::TClass AResearchDialog::m_sClass("AResearchDialog", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
 // ?m_sClass@AWindowsOptionsDialog@@2VTClass@Toshi@@A
-Toshi::TClass AWindowsOptionsDialog::m_sClass("AWindowsOptionsDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                              0x10000);
 
 // ?s_pInstance@AMissionController@@2PAV1@A
 AMissionController* AMissionController::s_pInstance = nullptr;

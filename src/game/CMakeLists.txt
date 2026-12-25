@@ -95,6 +95,8 @@ set(game_sources
   ACreatureSteer.cpp
   ACreatureSteer.h
   ACreatureSteerAvoidance.cpp
+  ACreditsState.cpp
+  ACreditsState.h
   ActiveUnitInfo.h
   ADebugCamera.cpp
   ADebugCamera.h
@@ -188,6 +190,8 @@ set(game_sources
   AFrontEndController.h
   AFrontEndDialogState.cpp
   AFrontEndDialogState.h
+  AFrontEndOptionsState.cpp
+  AFrontEndOptionsState.h
   AFrontEndState.cpp
   AFrontEndState.h
   AFSM.cpp
@@ -606,7 +610,16 @@ set(game_sources
   AWallUnitNode.h
   AWeatherHudElement.cpp
   AWeatherHudElement.h
+  AWindowsControlsOptionsDialog.cpp
+  AWindowsControlsOptionsDialog.h
+  AWindowsOptionsDialog.cpp
   AWindowsOptionsDialog.h
+  AWindowsScreenResDialog.cpp
+  AWindowsScreenResDialog.h
+  AWindowsSoundOptionsDialog.cpp
+  AWindowsSoundOptionsDialog.h
+  AWindowsVideoOptionsDialog.cpp
+  AWindowsVideoOptionsDialog.h
   AWorldCamera.cpp
   AWorldCamera.h
   ColourCorrection.h

@@ -38,6 +38,13 @@ unsigned char ToByte(float value)
 
 } // namespace
 
+struct jpog::MusicTracks
+{
+	static void Start(AMusicManager& music); // tries again in the next update if FMOD isn't ready
+	static int TakeNext(AMusicManager& music);
+	static int GetFullVolume(const AMusicManager& music); // of the current one
+};
+
 AMusicManager* AMusicManager::s_pInstance;
 AMusicManager::AMusicAttrib AMusicManager::s_aMusicAttribs[TRACK_COUNT];
 const char* const AMusicManager::s_sDefMusicDir = "Data\\Music\\";
@@ -238,21 +245,36 @@ void AMusicManager::CloseStream(FSOUND_STREAM*)
 	--m_iStreamCount;
 }
 
-void AMusicManager::StartStream()
+void jpog::MusicTracks::Start(AMusicManager& music)
 {
-	m_iChannel = FSOUND_Stream_PlayEx(FSOUND_FREE, m_pStream, nullptr, ASoundManager::IsPaused() ? 1 : 0);
-	if (m_iChannel == NO_CHANNEL)
+	music.m_iChannel = FSOUND_Stream_PlayEx(FSOUND_FREE, music.m_pStream, nullptr, ASoundManager::IsPaused() ? 1 : 0);
+	if (music.m_iChannel == NO_CHANNEL)
 		return;
-	SetSurroundLevels(0);
-	if ((m_uiFlags & MODE_AMBIENT) == 0)
+	music.SetSurroundLevels(0);
+	if ((music.m_uiFlags & AMusicManager::MODE_AMBIENT) == 0)
 		return;
-	if (m_iAmbientResume == NO_TRACK)
+	if (music.m_iAmbientResume == NO_TRACK)
 	{
-		m_iNext = SelectNextAmbient();
+		music.m_iNext = music.SelectNextAmbient();
 		return;
 	}
-	m_iNext = m_iAmbientResume;
-	m_iAmbientResume = NO_TRACK;
+	music.m_iNext = music.m_iAmbientResume;
+	music.m_iAmbientResume = NO_TRACK;
+}
+
+int jpog::MusicTracks::GetFullVolume(const AMusicManager& music)
+{
+	return ToByte(static_cast<float>(AMusicManager::s_aMusicAttribs[music.m_iCurrent].m_ucVolume) *
+	              music.m_fMasterVolume);
+}
+
+int jpog::MusicTracks::TakeNext(AMusicManager& music)
+{
+	int next = music.m_iNext;
+	if (next == NO_TRACK && (music.m_uiFlags & AMusicManager::MODE_AMBIENT) != 0)
+		next = music.SelectNextAmbient();
+	music.m_iNext = NO_TRACK;
+	return next;
 }
 
 bool AMusicManager::OnUpdate(float deltaTime)
@@ -269,7 +291,7 @@ bool AMusicManager::OnUpdate(float deltaTime)
 	}
 	if (m_pStream && m_iChannel == NO_CHANNEL)
 	{
-		StartStream();
+		jpog::MusicTracks::Start(*this);
 		return TTask::OnUpdate(deltaTime);
 	}
 
@@ -376,27 +398,13 @@ void AMusicManager::SetMasterVolume(float volume)
 {
 	m_fMasterVolume = volume;
 	if (m_iCurrent != NO_TRACK && m_iChannel != NO_CHANNEL)
-		SetSurroundLevels(GetFullVolume());
-}
-
-int AMusicManager::GetFullVolume() const
-{
-	return ToByte(static_cast<float>(s_aMusicAttribs[m_iCurrent].m_ucVolume) * m_fMasterVolume);
+		SetSurroundLevels(jpog::MusicTracks::GetFullVolume(*this));
 }
 
 void AMusicManager::SetSurroundLevels(int volume)
 {
 	if (m_iChannel != NO_CHANNEL)
 		FSOUND_SetVolume(m_iChannel, volume);
-}
-
-int AMusicManager::GetNextTrack()
-{
-	int next = m_iNext;
-	if (next == NO_TRACK && (m_uiFlags & MODE_AMBIENT) != 0)
-		next = SelectNextAmbient();
-	m_iNext = NO_TRACK;
-	return next;
 }
 
 void AMusicManager::SetMode(MUSICMODE mode, float length)
@@ -446,7 +454,7 @@ void AMusicManager::SetMode(MUSICMODE mode, float length)
 			if (m_iCurrent != NO_TRACK)
 				m_pStream = OpenStream(m_iCurrent, (m_uiFlags & FLAG_LOOP) != 0, true);
 			if (m_pStream)
-				StartStream();
+				jpog::MusicTracks::Start(*this);
 			else
 				SetMode(MODE_SILENT, s_cfFadeLength);
 		}
@@ -478,7 +486,7 @@ void AMusicManager::ModeSilent(float deltaTime)
 		m_fSilence = m_fSilence + -deltaTime;
 		return;
 	}
-	m_iCurrent = GetNextTrack();
+	m_iCurrent = jpog::MusicTracks::TakeNext(*this);
 	m_uiFlags &= ~static_cast<unsigned int>(MODE_SILENT);
 	SetMode(MODE_FADE_IN, s_cfFadeLength);
 }
@@ -509,13 +517,14 @@ void AMusicManager::ModeFadeOut(float deltaTime)
 		m_uiFlags &= ~static_cast<unsigned int>(MODE_FADE_OUT);
 		if ((m_uiFlags & MODE_PAUSED) != 0)
 			return;
-		m_iCurrent = GetNextTrack();
+		m_iCurrent = jpog::MusicTracks::TakeNext(*this);
 		SetMode(m_iCurrent == NO_TRACK ? MODE_STOPPED : MODE_FADE_IN, s_cfFadeLength);
 		return;
 	}
 	if (m_fTime > 0.0f)
 	{
-		SetSurroundLevels(static_cast<int>(m_fTime * static_cast<float>(GetFullVolume()) * m_fFadeRate));
+		SetSurroundLevels(
+		    static_cast<int>(m_fTime * static_cast<float>(jpog::MusicTracks::GetFullVolume(*this)) * m_fFadeRate));
 		return;
 	}
 
@@ -533,7 +542,7 @@ void AMusicManager::ModeFadeOut(float deltaTime)
 		SetMode(MODE_SILENT, s_cfFadeLength);
 		return;
 	}
-	m_iCurrent = GetNextTrack();
+	m_iCurrent = jpog::MusicTracks::TakeNext(*this);
 	SetMode(MODE_FADE_IN, s_cfFadeLength);
 }
 
@@ -546,7 +555,7 @@ void AMusicManager::ModeFadeIn(float deltaTime)
 		SetMode(MODE_STOPPED, s_cfFadeLength);
 		return;
 	}
-	const int volume = GetFullVolume();
+	const int volume = jpog::MusicTracks::GetFullVolume(*this);
 	if (m_fTime <= m_fFadeLength)
 	{
 		SetSurroundLevels(static_cast<int>(m_fTime * m_fFadeRate * static_cast<float>(volume)));

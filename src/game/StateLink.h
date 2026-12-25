@@ -42,7 +42,13 @@ void RemoveDialog(Toshi::TGUIWidget* dialog);
 
 AGUISystem* GetGameGUISystem(); // of the root task
 Toshi::TRenderInterface* GetRenderInterface();
-void RenderMovie(); // if there is one
+void RenderMovie();                   // if there is one
+void SetMovieVisible(bool isVisible); // whether RenderMovie draws it
+
+// The settings of AOptionLogic: from the options, back to them, and what they change in the game (ARootTask).
+void DeserialiseGraphicsOptions();
+void SerialiseGraphicsOptions();
+void ResetGraphicsOptions();
 
 void StopKeyRepeats(); // of all input devices
 void UseController(Toshi::TInputDevice* controller);
