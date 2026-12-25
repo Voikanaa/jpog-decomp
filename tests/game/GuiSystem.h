@@ -63,6 +63,14 @@ struct GuiSystemAccess
 		delete &m_oSystem;
 	}
 
+	// The system's own textures, with materials of the renderer's shader "SHSPRITE". The renderer must outlive the
+	// system.
+	void CreateTextures(Toshi::TRenderInterface& renderer)
+	{
+		m_oSystem.m_pTextureFactory = new AGUITextureFactory();
+		m_oSystem.m_pDisplayContext->Create(Toshi::TManagedPtr<Toshi::TRenderInterface>(&renderer),
+		                                    m_oSystem.m_pTextureFactory, new PGUITRFontFactory());
+	}
 	Toshi::TGUIWidget& GetStatusDialog() { return *m_oSystem.m_pStatusDialog; }
 	int CountDialogs() { return m_oSystem.m_oDialogs.Count(); }
 

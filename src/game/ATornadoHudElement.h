@@ -15,3 +15,5 @@ public:
 
 	JPOG_DECLARE_GAME_CLASS()
 };
+
+JPOG_ASSERT_SIZE(ATornadoHudElement, 0x28);

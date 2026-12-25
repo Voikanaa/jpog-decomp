@@ -36,3 +36,5 @@ protected:
 	Toshi::TGUITextureSection* m_apPictures[STATE_COUNT] = {};
 	Toshi::TListener<AParkStatusHudElement, AParkManager, AParkManager::ParkStateEvent> m_oStateChangeListener;
 };
+
+JPOG_ASSERT_SIZE(AParkStatusHudElement, 0x48);

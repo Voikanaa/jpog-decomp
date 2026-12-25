@@ -27,3 +27,5 @@ public:
 
 	Toshi::TGUIWidget* m_apLabels[BUTTON_COUNT] = {};
 };
+
+JPOG_ASSERT_SIZE(AMiniGameMouseHudElement, 0x24);

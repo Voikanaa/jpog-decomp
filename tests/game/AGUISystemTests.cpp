@@ -63,7 +63,6 @@ protected:
 	void Imp_Update(float) override { ++m_iUpdates; }
 	void Imp_UpdateAesthetics(float) override { ++m_iAestheticUpdates; }
 	void OnChangeVisibility(bool isShown) override { m_aShown.push_back(isShown); }
-	void EnableInput(bool) override {}
 
 private:
 	TGUIRectangle m_oPlace;

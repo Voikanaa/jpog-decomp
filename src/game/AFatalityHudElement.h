@@ -31,3 +31,5 @@ protected:
 	int m_iCount = 0;
 	Toshi::TListener<AFatalityHudElement, AParkInfo, AParkInfo::HumanFatalityEvent> m_oFatalityListener;
 };
+
+JPOG_ASSERT_SIZE(AFatalityHudElement, 0x4C);

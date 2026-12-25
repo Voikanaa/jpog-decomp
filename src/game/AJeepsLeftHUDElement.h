@@ -29,3 +29,5 @@ protected:
 	Toshi::TGUIWidget* m_apEmpty[PICTURE_COUNT] = {}; // hidden, always
 	Toshi::TGUIWidget* m_apFull[PICTURE_COUNT] = {};
 };
+
+JPOG_ASSERT_SIZE(AJeepsLeftHUDElement, 0x50);

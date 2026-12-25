@@ -28,6 +28,7 @@ add_executable(jpog_tests
   game/AGameDialogTests.cpp
   game/AGeomTemplateTests.cpp
   game/AGeomTests.cpp
+  game/AGraphHudElementTests.cpp
   game/AGraphicsDetailTests.cpp
   game/AGUIInputContextTests.cpp
   game/AGUIMatLibPictureTests.cpp

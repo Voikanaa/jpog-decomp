@@ -31,3 +31,5 @@ protected:
 	int m_iUnused24 = 0;
 	Toshi::TListener<APriceTagHudElement, APlayerInfo, APlayerInfo::MoneyPreviewEvent> m_oMoneyPreviewListener;
 };
+
+JPOG_ASSERT_SIZE(APriceTagHudElement, 0x3C);

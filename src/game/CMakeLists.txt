@@ -200,6 +200,8 @@ set(game_sources
   AGeomTemplate.h
   AGeomTemplateInstance.cpp
   AGeomTemplateInstance.h
+  AGraphHudElement.cpp
+  AGraphHudElement.h
   AGUICommandList.inl
   AGUICommands.cpp
   AGUICommands.h

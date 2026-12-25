@@ -30,3 +30,5 @@ protected:
 	Toshi::TGUIWidget* m_pForecast = nullptr;
 	Toshi::TListener<AWeatherHudElement, Toshi::TGUIWidget, Toshi::TGUIWidgetPaintEvent> m_oPaintListener;
 };
+
+JPOG_ASSERT_SIZE(AWeatherHudElement, 0x4C);

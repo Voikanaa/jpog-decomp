@@ -252,8 +252,20 @@ public:
 	bool Create(const char*, unsigned int) override { return true; }
 	bool Create(void*, unsigned int, unsigned int, unsigned int, unsigned int) override { return true; }
 
+	// The pixels, if a test gives it some.
+	bool Lock(LOCKSTATE& state) override
+	{
+		state = {m_iPitch, m_aPixels.data()};
+		m_iLocks += !m_aPixels.empty();
+		return !m_aPixels.empty();
+	}
+	void Unlock() override { --m_iLocks; }
+
 	int m_iWidth = 0;
 	int m_iHeight = 0;
+	int m_iPitch = 0;
+	int m_iLocks = 0;
+	std::vector<unsigned char> m_aPixels;
 };
 
 inline FakeClass<FakeTexture> s_oTextureClass("TFakeTexture", Toshi::TTextureResource::m_sClass);

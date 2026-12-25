@@ -44,7 +44,6 @@ protected:
 	virtual void Imp_Update(float deltaTime);
 	virtual void Imp_UpdateAesthetics(float deltaTime); // only while it is shown
 	virtual void OnChangeVisibility(bool isShown) = 0;
-	virtual void EnableInput(bool isEnabled) = 0;
 
 private:
 	bool m_bVisible = false;
@@ -72,7 +71,7 @@ public:
 
 protected:
 	void OnChangeVisibility(bool isShown) override;
-	void EnableInput(bool isEnabled) override;
+	virtual void EnableInput(bool isEnabled);
 
 	// Shows a copy of a dialog, invisible at first.
 	void LoadWidget(const Toshi::TCString& name);

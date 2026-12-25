@@ -35,3 +35,5 @@ protected:
 	Toshi::TGUIWidget* m_apLines[LINE_COUNT] = {};
 	float m_fHideDelay = -1.0f; // or not
 };
+
+JPOG_ASSERT_SIZE(AMiniGameMsgHudElement, 0x34);
