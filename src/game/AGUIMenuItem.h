@@ -17,9 +17,11 @@ public:
 	};
 	enum ItemType : int
 	{
-		ITEM_MENU, // only has the items below it
-		ITEM_1,
-		ITEM_ORDER // of a unit
+		ITEM_MENU,    // only has the items below it
+		ITEM_DIALOG,  // opens it
+		ITEM_COMMAND, // a command, or an order for a unit
+		ITEM_UNIT,    // builds it
+		ITEM_LABEL    // a text
 	};
 
 	AGUIMenuItem(PGUIMenuTreeItemStyle* style, unsigned int state); // with empty values, as many as the style has

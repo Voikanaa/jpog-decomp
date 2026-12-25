@@ -29,6 +29,7 @@ add_executable(jpog_tests
   game/AGeomTemplateTests.cpp
   game/AGeomTests.cpp
   game/AGraphicsDetailTests.cpp
+  game/AGUIMenuTests.cpp
   game/AHelicopterSteerTests.cpp
   game/AHelipadEntranceComponentTests.cpp
   game/AInputMapTests.cpp

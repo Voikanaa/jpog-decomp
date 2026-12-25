@@ -199,6 +199,8 @@ set(game_sources
   AGUICommands.h
   AGUIGameHUD.cpp
   AGUIGameHUD.h
+  AGUIMenu.cpp
+  AGUIMenu.h
   AGUIMenuItem.cpp
   AGUIMenuItem.h
   AHeadOfficeObjectivesDialog.h

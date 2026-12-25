@@ -86,7 +86,7 @@ void AUnitOrders::AddOrder(AUnitOrder::Type type, const TPCString& name, const T
 
 	auto* item =
 	    new AGUIMenuItem(m_pCommandMenu->GetStyle(), name, hint, PPropertyValue(label), PPropertyValue(picture),
-	                     AGUIMenuItem::ITEM_ORDER, TGUIWidget::STATE_VISIBLE | TGUIWidget::STATE_ENABLED);
+	                     AGUIMenuItem::ITEM_COMMAND, TGUIWidget::STATE_VISIBLE | TGUIWidget::STATE_ENABLED);
 	if (type == AUnitOrder::TYPE_ORDERS)
 	{
 		m_pOrderMenu->AddItem(item);

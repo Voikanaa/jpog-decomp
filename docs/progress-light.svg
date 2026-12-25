@@ -5,10 +5,10 @@
 <rect x="0.5" y="0.5" width="879" height="543" rx="12" fill="#f6f8fa" stroke="#d1d9e0"/>
 <text x="28" y="46" class="label">REIMPLEMENTATION PROGRESS</text>
 <text x="28" y="100" class="big">71.3%</text>
-<text x="852" y="74" class="stat" text-anchor="end">14,551 / 20,414</text>
+<text x="852" y="74" class="stat" text-anchor="end">14,565 / 20,414</text>
 <text x="852" y="96" class="muted" text-anchor="end">original functions reimplemented</text>
 <text x="852" y="116" class="muted" text-anchor="end">16 of 19 modules complete</text>
-<rect x="28" y="134" width="824" height="12" rx="6" fill="#e1e6eb"/><rect x="28" y="134" width="587.3" height="12" rx="6" fill="url(#green)"/>
+<rect x="28" y="134" width="824" height="12" rx="6" fill="#e1e6eb"/><rect x="28" y="134" width="587.9" height="12" rx="6" fill="url(#green)"/>
 <text x="28" y="186" class="label">TOSHI ENGINE</text>
 <g><title>TKernelInterface: 1,604 of 1,604 functions</title><text x="28" y="214" class="name">TKernelInterface<tspan class="check" dx="6">✓</tspan></text><text x="420" y="214" class="num" text-anchor="end">1,604 / 1,604<tspan class="pct" dx="10">100%</tspan></text><rect x="28" y="222" width="392" height="6" rx="3" fill="#e1e6eb"/><rect x="28" y="222" width="392.0" height="6" rx="3" fill="url(#green)"/></g>
 <g><title>TApplication: 16 of 16 functions</title><text x="28" y="252" class="name">TApplication<tspan class="check" dx="6">✓</tspan></text><text x="420" y="252" class="num" text-anchor="end">16 / 16<tspan class="pct" dx="10">100%</tspan></text><rect x="28" y="260" width="392" height="6" rx="3" fill="#e1e6eb"/><rect x="28" y="260" width="392.0" height="6" rx="3" fill="url(#green)"/></g>
@@ -27,5 +27,5 @@
 <text x="460" y="410" class="label">SHADER PLUGINS</text>
 <g><title>Shaders/D3D (5 DLLs): 553 of 553 functions</title><text x="460" y="438" class="name">Shaders/D3D (5 DLLs)<tspan class="check" dx="6">✓</tspan></text><text x="852" y="438" class="num" text-anchor="end">553 / 553<tspan class="pct" dx="10">100%</tspan></text><rect x="460" y="446" width="392" height="6" rx="3" fill="#e1e6eb"/><rect x="460" y="446" width="392.0" height="6" rx="3" fill="url(#green)"/></g>
 <text x="460" y="482" class="label">GAME</text>
-<g><title>SimJP.exe: 8,014 of 13,668 functions</title><text x="460" y="510" class="name">SimJP.exe</text><text x="852" y="510" class="num" text-anchor="end">8,014 / 13,668<tspan class="pct" dx="10">59%</tspan></text><rect x="460" y="518" width="392" height="6" rx="3" fill="#e1e6eb"/><rect x="460" y="518" width="229.8" height="6" rx="3" fill="#d29922"/></g>
+<g><title>SimJP.exe: 8,028 of 13,668 functions</title><text x="460" y="510" class="name">SimJP.exe</text><text x="852" y="510" class="num" text-anchor="end">8,028 / 13,668<tspan class="pct" dx="10">59%</tspan></text><rect x="460" y="518" width="392" height="6" rx="3" fill="#e1e6eb"/><rect x="460" y="518" width="230.2" height="6" rx="3" fill="#d29922"/></g>
 </svg>
