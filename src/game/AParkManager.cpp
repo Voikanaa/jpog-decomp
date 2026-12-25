@@ -308,3 +308,9 @@ bool AParkManager::IsEmergencyMode()
 {
 	return m_eParkState == PARK_EMERGENCY;
 }
+
+void TSTDCALL AParkManager::SafePause(bool isSet)
+{
+	if (AParkManager* park = GetParkManager())
+		park->Pause(isSet);
+}
