@@ -44,13 +44,14 @@ paths:
 - `tests/game/TestTerrain.h`: a flat terrain for tests of what stands on it. It has no vtable (#66), so nothing virtual works, and
   the sanitizers of GCC and Clang skip those tests (`JPOG_TEST_TERRAIN`); MSVC's address sanitizer runs them.
 - **States:** `ARootStateController` runs a stack of `ARootState`s (test with `tests/game/StateFixture.h`; what they need of the GUI is in `StateLink.h`), those of the park being `AGameState`s, and `AScrollingState`s if the player can move the camera. The last one is current:
-  `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState`. Each names the
+  `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState`. `ACreditsState` shows the slides of `Credits.ini`. Each names the
   picture behind the GUI in its `AGUIGameHUD` (also the hints, the parts of the HUD and its buttons); `AGUISystem::OnScreenPaint` draws it, then the movie.
 - **Dialogs:** an `AGameDialog` is a dialog of the `.gui` files with `ADialogField`s: widgets that show a value of the game by the name in
   its `AAccessorCollection`, and that let the player change it. `AModalDialogState` shows one (test with `AGameDialogTests.cpp`), `AMessagePopupState` a question with buttons
   (`AMessagePopup`; test with `tests/game/PopupGui.h`). `AUnitDialog` and `AUnitBuildingDialog` show a unit's values.
-  A dialog's `Create` runs only once. `AParkManagerDialogState` goes through the park manager's dialogs.
-- **States with the camera:** `AFollowState` (a unit), `ADriveVehicleState` (the player steers it), `ADemoState` (tutorials). Test with
+  `AFrontEndOptionsState` shows the options (`AWindows*Dialog`: sound, video, screen size, keys; test with `tests/game/OptionsDialogs.h`). A table or list of
+  `src/pguicore/` shows nothing new until `RefreshItemList`. A dialog's `Create` runs only once. `AParkManagerDialogState` goes through the park manager's dialogs.
+- **States with the camera:** `AFollowState` (a unit), `ADriveVehicleState` (the player steers it), `ADemoState` (tutorials), `ASelectState` (a unit is selected) and `AUnitInfoState` (its dialog). Test with
   `tests/game/ScrollingFixture.h`, whose cameras write down how they are moved.
 - **GUI system:** `AGUISystem` owns the screen, the menus, the dialogs on it and the HUD: a list of `AHudElement`s (`AWidgetHudElement` with a
   widget, `APopupHudElement` for some seconds, `AToolbarHudElement`, small ones in `HudElementTests.cpp`, `AGraphHudElement`). Test with `tests/game/GuiSystem.h`, which has small dialogs in
@@ -60,7 +61,7 @@ paths:
 - **Menus:** `AMenuState` shows one (`AStartMenuState`, `AUnitOrdersState`). `AGUIMenu` loads the `*Menu.ini` files into `AGUIMenuItem`s (test with `AGUIMenuTests.cpp`); `AGUIInputContext` gives the screen's buttons and a pop-up menu
   the commands of the current state.
 - **Video and sound:** `ABINKMoviePlayer` (binkw32; its base `AMoviePlayer` is in `jpog_game`), `ASoundManager` (GUI sounds only) and
-  `AMusicManager` (fmod), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's
+  `AMusicManager` (fmod; in `jpog_game`, test with the fake FMOD of `tests/game/TestFmod.h`), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's
   flags, so sounds and music are **silent while the window is not in front**; movies are not.
 - Without input the main menu shows about 2 min 45 s after the start (the intro is 2.5 min).
 - **Input:** `AInputHandler` (mouse and keyboard; no controllers yet, #82; `AInputMap` has the keys of `controls.ini` and `AGUICommands` the commands they give) →
