@@ -145,6 +145,8 @@ NOT_EXPORTED_CLASSES = ("@AHudElement@@", "@AWidgetHudElement@@", "@AHelpMessage
                         "??_7AWidgetHudElement@@", "??_7AHelpMessageHudElement@@",
                         "PlacementInfo@ABuildPlacementState@@",
                         "ParamData@AWindowsVideoOptionsDialog@@", "RowData@AWindowsControlsOptionsDialog@@",
+    "ItemListData@ADNAInventoryDialog@@",
+    "ItemListData@AFossilMarketDialog@@",
                         "AMusicAttrib@AMusicManager@@", "ADinoNotes@ADinopediaSpeciesListDialog@@QAE")
 
 

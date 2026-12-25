@@ -4,8 +4,7 @@
 #include "game/ADinopediaSpeciesDialogs.h"
 #include "game/ADinopediaState.h"
 #include "game/ADinopediaTextDialogs.h"
-#include "game/GuiSystem.h"
-#include "game/SpeciesPark.h"
+#include "game/SpeciesGui.h"
 #include "pguicore/PGUIListBox.h"
 #include "pguicore/PGUIListItem.h"
 
@@ -23,168 +22,145 @@ constexpr int SPECIES_COUNT = 25;
 constexpr int LIBRARY_GAME = 2;
 constexpr int LIBRARY_DINOPEDIA = 4;
 
-// All dialogs of the Dinopedia, with the widgets that the classes look for.
-struct DinopediaPark : jpog::test::SpeciesPark
+constexpr const char* TEXTS[] = {"ErasH",
+                                 "Eras1H",
+                                 "Eras1",
+                                 "Eras2",
+                                 "Eras3",
+                                 "Eras4H",
+                                 "DNAH",
+                                 "DNAIntro1",
+                                 "MappingInfo2",
+                                 "DigsChenini2",
+                                 "CompanionsH",
+                                 "CompanionsIntro1",
+                                 "CompanionsIntro6",
+                                 "DietH",
+                                 "DietBasicInfo",
+                                 "DietSHInfo",
+                                 "DiseasesH",
+                                 "DiseasesIntro1",
+                                 "DiseasesTreatOutro",
+                                 "EnvironH",
+                                 "EnvironIntro1",
+                                 "EnvironTerraIntro2",
+                                 "ExperH",
+                                 "ExperIntro",
+                                 "ExperCruelty2",
+                                 "MeasuresH",
+                                 "MeasuresIntro1",
+                                 "MeasuresDisater3",
+                                 "VisitorH",
+                                 "VisitorIntro1",
+                                 "VisitorEnviron",
+                                 "SecurityH",
+                                 "VisionH",
+                                 "VisionDesc",
+                                 "Vision1",
+                                 "Vision4",
+                                 "Popularity1Star",
+                                 "Popularity2Star",
+                                 "Popularity5Star",
+                                 "Friends",
+                                 "Prey",
+                                 "Herbivore",
+                                 "Carnivore"};
+
+std::string GetDialogs()
 {
-	DinopediaPark() : m_oGui(folder)
+	for (const Toshi::TClass* used : {&PGUIListBox::m_sClass, &PGUIListItem::m_sClass})
+		REQUIRE(Toshi::TClass::Find(used->GetName(), nullptr) == used);
+	const auto labels = [](std::initializer_list<const char*> names)
 	{
-		for (const Toshi::TClass* used : {&PGUIListBox::m_sClass, &PGUIListItem::m_sClass})
-			REQUIRE(Toshi::TClass::Find(used->GetName(), nullptr) == used);
-		const auto labels = [](std::initializer_list<const char*> names)
-		{
-			std::string text;
-			for (const char* name : names)
-				text += GuiSystem::Widget("PGUIDialog", name, "Label");
-			return text;
-		};
-		const auto buttons = [](std::initializer_list<const char*> names)
-		{
-			std::string text;
-			for (const char* name : names)
-				text += GuiSystem::Widget("PGUIPushButton", name, "CurrentItem");
-			return text;
-		};
-		GuiSystem::LoadFiles(
-		    m_oGui, folder, "",
-		    GuiSystem::Style("List", "PGUIListBox") + GuiSystem::Style("Item", "PGUIListItem") +
-		        GuiSystem::Dialog("ADinopediaDialog") + buttons({"Basics", "Species", "Diseases", "Management"}) +
-		        labels({"PlayerCashTotal"}) + GuiSystem::Dialog("ADinopediaBasicsDialog") +
-		        buttons({"Popularity", "Eras", "Size", "Diet", "DNA", "Companions"}) +
-		        GuiSystem::Dialog("ADinopediaManagementDialog") +
-		        buttons({"Vision", "Visitor", "Experience", "Environment", "Security"}) +
-		        GuiSystem::Dialog("ADinopediaTextDialog") + labels({"Heading", "Heading1", "Text1", "Icon1", "Icon2"}) +
-		        buttons({"ScrollUp", "ScrollDown"}) + GuiSystem::Dialog("ADinopediaPointsDialog") +
-		        labels({"Heading", "IntroText", "Point1", "Point2", "Point3", "Point4", "Point1Text", "Point2Text",
-		                "Point3Text", "Point4Text"}) +
-		        GuiSystem::Dialog("ADinopediaPopularityDialog") +
-		        labels({"Carn1",
-		                "Carn2",
-		                "Carn3",
-		                "Herb1",
-		                "Herb2",
-		                "Herb3",
-		                "Herb4",
-		                "Herb5",
-		                "Herb6",
-		                "Herb7",
-		                "Description",
-		                "Star1",
-		                "Star2",
-		                "Star3",
-		                "Star4",
-		                "Star5",
-		                "CarnivoreHeading",
-		                "HerbivoreHeading",
-		                "Icon1",
-		                "Icon2"}) +
-		        buttons({"ScrollUp", "ScrollDown"}) + GuiSystem::Dialog("ADinopediaSizeDialog") +
-		        labels({"DinoSizeIcon"}) + GuiSystem::Dialog("ADinopediaSpeciesListDialog") +
-		        buttons({"DinoView1", "DinoView2", "DinoView3", "DinoView4", "DinoButton1", "DinoButton2",
-		                 "DinoButton3", "DinoButton4", "ScrollLeft", "ScrollRight", "More"}) +
-		        labels({"Dino1", "Dino2", "Dino3", "Dino4", "DinoPanel", "DinoName", "DinoPop", "DinoDNA", "Digs1",
-		                "Digs2"}) +
-		        "widget {\ntype = PGUIListBox;\nname = DinoTypeList;\nstyle = List;\nEnabled = true;\n"
-		        "Visible = true;\nlistitemstyle = Item;\n}\n" +
-		        GuiSystem::Dialog("ADinopediaSpeciesDialog") +
-		        labels({"Heading", "Pop2", "Pop3", "Pop4", "Pop5", "Length", "Era", "Diet", "Prey", "Security", "Facts",
-		                "Icon1", "PreyTitle"}));
-		LoadTexts();
+		std::string text;
+		for (const char* name : names)
+			text += GuiSystem::Widget("PGUIDialog", name, "Label");
+		return text;
+	};
+	const auto buttons = [](std::initializer_list<const char*> names)
+	{
+		std::string text;
+		for (const char* name : names)
+			text += GuiSystem::Widget("PGUIPushButton", name, "CurrentItem");
+		return text;
+	};
+	return GuiSystem::Style("List", "PGUIListBox") + GuiSystem::Style("Item", "PGUIListItem") +
+	       GuiSystem::Dialog("ADinopediaDialog") + buttons({"Basics", "Species", "Diseases", "Management"}) +
+	       labels({"PlayerCashTotal"}) + GuiSystem::Dialog("ADinopediaBasicsDialog") +
+	       buttons({"Popularity", "Eras", "Size", "Diet", "DNA", "Companions"}) +
+	       GuiSystem::Dialog("ADinopediaManagementDialog") +
+	       buttons({"Vision", "Visitor", "Experience", "Environment", "Security"}) +
+	       GuiSystem::Dialog("ADinopediaTextDialog") + labels({"Heading", "Heading1", "Text1", "Icon1", "Icon2"}) +
+	       buttons({"ScrollUp", "ScrollDown"}) + GuiSystem::Dialog("ADinopediaPointsDialog") +
+	       labels({"Heading", "IntroText", "Point1", "Point2", "Point3", "Point4", "Point1Text", "Point2Text",
+	               "Point3Text", "Point4Text"}) +
+	       GuiSystem::Dialog("ADinopediaPopularityDialog") +
+	       labels({"Carn1",
+	               "Carn2",
+	               "Carn3",
+	               "Herb1",
+	               "Herb2",
+	               "Herb3",
+	               "Herb4",
+	               "Herb5",
+	               "Herb6",
+	               "Herb7",
+	               "Description",
+	               "Star1",
+	               "Star2",
+	               "Star3",
+	               "Star4",
+	               "Star5",
+	               "CarnivoreHeading",
+	               "HerbivoreHeading",
+	               "Icon1",
+	               "Icon2"}) +
+	       buttons({"ScrollUp", "ScrollDown"}) + GuiSystem::Dialog("ADinopediaSizeDialog") + labels({"DinoSizeIcon"}) +
+	       GuiSystem::Dialog("ADinopediaSpeciesListDialog") +
+	       buttons({"DinoView1", "DinoView2", "DinoView3", "DinoView4", "DinoButton1", "DinoButton2", "DinoButton3",
+	                "DinoButton4", "ScrollLeft", "ScrollRight", "More"}) +
+	       labels(
+	           {"Dino1", "Dino2", "Dino3", "Dino4", "DinoPanel", "DinoName", "DinoPop", "DinoDNA", "Digs1", "Digs2"}) +
+	       "widget {\ntype = PGUIListBox;\nname = DinoTypeList;\nstyle = List;\nEnabled = true;\n"
+	       "Visible = true;\nlistitemstyle = Item;\n}\n" +
+	       GuiSystem::Dialog("ADinopediaSpeciesDialog") +
+	       labels({"Heading", "Pop2", "Pop3", "Pop4", "Pop5", "Length", "Era", "Diet", "Prey", "Security", "Facts",
+	               "Icon1", "PreyTitle"});
+}
+
+// Texts that are the same as their names; those that no test looks at are empty.
+jpog::test::SpeciesGui::Texts GetTexts()
+{
+	jpog::test::SpeciesGui::Texts texts;
+	const auto add = [&](const std::string& name) { texts[name] = name; };
+	for (const char* name : {"Unit_acro", "Unit_allo", "FossilHunt_Chenini_Title"})
+		add(name);
+	for (const char* name : TEXTS)
+		add(std::string("Dinopedia_") + name);
+	for (int i = 0; i < SPECIES_COUNT; ++i)
+	{
+		for (const char* name : {"Era", "Digs", "Prey", "Security", "Facts"})
+			add(name + std::to_string(i));
+	}
+	return texts;
+}
+
+// All dialogs of the Dinopedia, with the widgets that the classes look for.
+struct DinopediaPark : jpog::test::SpeciesGui
+{
+	DinopediaPark() : SpeciesGui(GetDialogs(), GetTexts())
+	{
 		WriteNotes();
-		jpog::test::g_pGuiInterface = m_oGui.m_pInterface;
-		jpog::test::g_pGuiScreen = m_oGui.m_pScreen;
 		g_oLoadedLibraries = {LIBRARY_GAME};
 		jpog::test::g_bParkVisible = true;
-		m_pAccess = std::make_unique<jpog::test::GuiSystemAccess>(m_oGui);
-		m_pStates = std::make_unique<jpog::test::StateStack>();
-		g_oStates.guiSystem = &GetSystem();
-		g_oStates.getDialog = [this](const char* name) { return GetSystem().GetSkuDialog(name); };
-		g_oStates.getGameDialog = [this](const Toshi::TClass* dialogClass)
-		{ return GetSystem().GetCachedGameDialog(dialogClass); };
-		GetSystem().SetupGUIMenus();
-		m_pState = new jpog::test::HudState();
-		(*m_pStates)->TransferControl(m_pState);
 	}
 	~DinopediaPark()
 	{
 		while (&GetState() != m_pState)
 			GetState().RemoveSelf();
-		AGUISystem* system = g_oStates.guiSystem;
-		system->FlushDialogCaches();
-		m_pStates.reset();
-		g_oStates.guiSystem = system;
-		m_pAccess.reset();
-		g_oStates = {};
 		g_oLoadedLibraries.clear();
-		jpog::test::g_pGuiInterface = nullptr;
-		jpog::test::g_pGuiScreen = nullptr;
 	}
 
-	// Texts that are the same as their names; those that no test looks at are empty.
-	void LoadTexts()
-	{
-		std::ofstream file(folder.Get() / "english.txt", std::ios::binary);
-		file << "\xFF\xFE";
-		const auto write = [&](const std::string& name)
-		{
-			for (const char letter : name + " \"" + name + "\";\n")
-				file << letter << '\0';
-		};
-		for (const char* name :
-		     {"Menu_Start", "Menu_ParkManager", "Menu_ParkManager_Toolbar", "Menu_Fences", "Unit_steg", "Unit_brach",
-		      "Unit_raptor", "Unit_trex", "Unit_acro", "Unit_allo", "FossilHunt_Chenini_Title"})
-			write(name);
-		for (const char* name : {"ErasH",
-		                         "Eras1H",
-		                         "Eras1",
-		                         "Eras2",
-		                         "Eras3",
-		                         "Eras4H",
-		                         "DNAH",
-		                         "DNAIntro1",
-		                         "MappingInfo2",
-		                         "DigsChenini2",
-		                         "CompanionsH",
-		                         "CompanionsIntro1",
-		                         "CompanionsIntro6",
-		                         "DietH",
-		                         "DietBasicInfo",
-		                         "DietSHInfo",
-		                         "DiseasesH",
-		                         "DiseasesIntro1",
-		                         "DiseasesTreatOutro",
-		                         "EnvironH",
-		                         "EnvironIntro1",
-		                         "EnvironTerraIntro2",
-		                         "ExperH",
-		                         "ExperIntro",
-		                         "ExperCruelty2",
-		                         "MeasuresH",
-		                         "MeasuresIntro1",
-		                         "MeasuresDisater3",
-		                         "VisitorH",
-		                         "VisitorIntro1",
-		                         "VisitorEnviron",
-		                         "SecurityH",
-		                         "VisionH",
-		                         "VisionDesc",
-		                         "Vision1",
-		                         "Vision4",
-		                         "Popularity1Star",
-		                         "Popularity2Star",
-		                         "Popularity5Star",
-		                         "Friends",
-		                         "Prey",
-		                         "Herbivore",
-		                         "Carnivore"})
-			write(std::string("Dinopedia_") + name);
-		for (int i = 0; i < SPECIES_COUNT; ++i)
-		{
-			for (const char* name : {"Era", "Digs", "Prey", "Security", "Facts"})
-				write(name + std::to_string(i));
-		}
-		file.close();
-		Toshi::TSystem::GetLocale()->ChangeLocale("English");
-	}
 	// The game has 25 species, this park four of them.
 	void WriteNotes()
 	{
@@ -197,41 +173,15 @@ struct DinopediaPark : jpog::test::SpeciesPark
 			     << ";\nsecurity = $Security" << i << ";\nfacts = $Facts" << i << ";\n}\n";
 	}
 
-	AGUISystem& GetSystem() const { return m_pAccess->m_oSystem; }
-	ARootState& GetState() const { return (*m_pStates)->GetCurrentGameState(); }
 	void Open(const Toshi::TClass& dialog) const { GetState().TransferControl(new ADinopediaState(&dialog)); }
-	template <class Dialog> Dialog& GetDialog() const
-	{
-		return static_cast<Dialog&>(*GetSystem().GetCachedGameDialog(&Dialog::m_sClass));
-	}
 	template <class Dialog> bool IsOpen() const
 	{
-		return GetState().IsA(ADinopediaState::m_sClass) &&
-		       g_oStates.gameDialogs.back() == GetSystem().GetCachedGameDialog(&Dialog::m_sClass);
-	}
-	TGUIWidget& Find(const char* dialog, const char* widget) const
-	{
-		TGUIWidget* found = GetSystem().GetSkuDialog(dialog)->FindNamedChild(widget);
-		REQUIRE(found != nullptr);
-		return *found;
+		return GetState().IsA(ADinopediaState::m_sClass) && IsShown<Dialog>();
 	}
 	std::string GetName(const char* dialog, const char* widget) const // of the text
 	{
-		return GuiSystem::GetText(Find(dialog, widget));
+		return SpeciesGui::GetText(dialog, widget);
 	}
-	bool IsVisible(const char* dialog, const char* widget) const { return GuiSystem::IsVisible(Find(dialog, widget)); }
-	void Press(const char* dialog, const char* button) const
-	{
-		Toshi::TGUIActionEvent event = {};
-		static_cast<PGUIButton&>(Find(dialog, button)).GetActionEmitter()->Throw(&event);
-	}
-	void Do(Commands::eSimJPCommandEnum command) const { GetState().ProcessCommand(command, nullptr); }
-	int GetButton(int button) const { return jpog::HudView{GetState().GetHUDState()}.GetCommand(button); }
-
-	jpog::test::TestGui m_oGui;
-	std::unique_ptr<jpog::test::GuiSystemAccess> m_pAccess;
-	std::unique_ptr<jpog::test::StateStack> m_pStates;
-	jpog::test::HudState* m_pState = nullptr;
 };
 
 } // namespace

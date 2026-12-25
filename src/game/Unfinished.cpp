@@ -4,14 +4,12 @@
 #include "game/AActiveUnit.h"
 #include "game/AAnimBreakpoint.h"
 #include "game/ABuildingCamState.h"
-#include "game/ADNAInventoryDialog.h"
 #include "game/ADefaultState.h"
 #include "game/ADinoBehaviourLOD.h"
 #include "game/ADrivesEnumeration.h"
 #include "game/AEnclosureAnalyser.h"
 #include "game/AEnvironmentManager.h"
 #include "game/AFossilHuntDialog.h"
-#include "game/AFossilMarketDialog.h"
 #include "game/AGUICommands.h"
 #include "game/AGameDialog.h"
 #include "game/ALoadSaveState.h"
@@ -89,16 +87,8 @@ Toshi::TClass AUnitDinosaur::m_sClass("AUnitDinosaur", nullptr, nullptr, nullptr
 
 // ?m_sClass@AUnitInfoState@@2VTClass@Toshi@@A
 
-// ?m_sClass@ADNAInventoryDialog@@2VTClass@Toshi@@A
-Toshi::TClass ADNAInventoryDialog::m_sClass("ADNAInventoryDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                            0x10000);
-
 // ?m_sClass@AFossilHuntDialog@@2VTClass@Toshi@@A
 Toshi::TClass AFossilHuntDialog::m_sClass("AFossilHuntDialog", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
-
-// ?m_sClass@AFossilMarketDialog@@2VTClass@Toshi@@A
-Toshi::TClass AFossilMarketDialog::m_sClass("AFossilMarketDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                            0x10000);
 
 // ?m_sClass@AResearchDialog@@2VTClass@Toshi@@A
 Toshi::TClass AResearchDialog::m_sClass("AResearchDialog", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);

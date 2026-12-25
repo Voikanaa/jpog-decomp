@@ -148,6 +148,8 @@ set(game_sources
   ADinopediaTextDialogs.h
   ADinoRampageHudElement.cpp
   ADinoRampageHudElement.h
+  ADinoSummaryDialog.cpp
+  ADinoSummaryDialog.h
   ADinoVetControllerList.cpp
   ADinoVetControllerList.h
   ADirectivesList.cpp
@@ -156,6 +158,7 @@ set(game_sources
   ADiseaseManager.h
   ADissolveState.cpp
   ADissolveState.h
+  ADNAInventoryDialog.cpp
   ADNAInventoryDialog.h
   ADNAItem.cpp
   ADNAItem.h
@@ -210,6 +213,7 @@ set(game_sources
   AFossilHuntManager.h
   AFossilHuntRegion.cpp
   AFossilHuntRegion.h
+  AFossilMarketDialog.cpp
   AFossilMarketDialog.h
   AFreeCamera.cpp
   AFreeCamera.h
@@ -680,6 +684,8 @@ set(game_sources
   ColourCorrection.h
   DeclareClass.h
   DeclareWidget.h
+  DNAItemPanel.cpp
+  DNAItemPanel.h
   FeatureLock.cpp
   FeatureLock.h
   FlightControl.h
