@@ -204,17 +204,24 @@ set(game_sources
   AFollowCamera.h
   AFollowState.cpp
   AFollowState.h
+  AFossilHuntDialog.cpp
   AFossilHuntDialog.h
   AFossilHuntDigSite.cpp
   AFossilHuntDigSite.h
   AFossilHuntGround.cpp
   AFossilHuntGround.h
+  AFossilHuntGroundMap.cpp
+  AFossilHuntGroundMap.h
   AFossilHuntGroundSet.cpp
   AFossilHuntGroundSet.h
   AFossilHuntManager.cpp
   AFossilHuntManager.h
   AFossilHuntRegion.cpp
   AFossilHuntRegion.h
+  AFossilHuntRegionMap.cpp
+  AFossilHuntRegionMap.h
+  AFossilHuntWorldMap.cpp
+  AFossilHuntWorldMap.h
   AFossilMarketDialog.cpp
   AFossilMarketDialog.h
   AFreeCamera.cpp

@@ -107,6 +107,7 @@ add_executable(jpog_tests
   game/CameraTests.cpp
   game/DinopediaTests.cpp
   game/FossilDialogTests.cpp
+  game/FossilHuntDialogTests.cpp
   game/GuiSystem.h
   game/HeadOfficeTests.cpp
   game/HudElementTests.cpp
