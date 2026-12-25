@@ -165,6 +165,7 @@ bool AWindowsControlsOptionsDialog::OnActivate()
 		}
 		m_pBindingTable->AddItem(row);
 	}
+	m_pBindingTable->RefreshItemList();
 	m_pEdgeScroll->SetToggled(map.IsFlagSet(AInputMap::FLAG_EDGE_SCROLL));
 	m_pInvertMouse->SetToggled(map.IsFlagSet(AInputMap::FLAG_INVERT_MOUSE_FP));
 	m_pMouseSensitivity->SetCurrentValue(map.GetProperty(AInputMap::PROPERTY_MOUSE_SENSITIVITY_FP).GetFloat());

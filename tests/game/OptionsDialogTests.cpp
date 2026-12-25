@@ -227,6 +227,7 @@ TEST_SUITE("options dialogs")
 		Open(AWindowsControlsOptionsDialog::m_sClass);
 		auto& table = Find<PGUITableBox>(CONTROLS, "BindingTable");
 		CHECK(table.GetItemData()->Count() == 35);
+		CHECK(table.IsState(PGUITableBox::STATE_SCROLLABLE_FORWARD)); // it has placed the rows
 		PGUIRowData* up = table.GetItemData()->Begin()->Next()->Next();
 		PGUIRowData* down = up->Next();
 
