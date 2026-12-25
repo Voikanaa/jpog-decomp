@@ -7,14 +7,22 @@
 #include "game/AParkEntranceComponent.h"
 #include "game/AStationarySteer.h"
 #include "game/AUnitBuilding.h"
+#include "game/AVisitorAllTypes.h"
 #include "game/AVisitorInterface.h"
+#include "game/SpeciesPark.h"
 
+#include <string>
 #include <vector>
 
 class TestVisitor : public AVisitorInterface
 {
 public:
-	TestVisitor() { m_uiFlags |= FLAG_VISITOR; }
+	TestVisitor()
+	{
+		m_uiFlags |= FLAG_VISITOR;
+		m_uiType = 1; // see VisitorPark
+		SetTimeInPark(1000.0f);
+	}
 	TestVisitor(float dinoExperience, float satisfaction, float security, unsigned int entryFee) : TestVisitor()
 	{
 		m_afDrives[DRIVE_DINO_EXPERIENCE] = dinoExperience;
@@ -22,20 +30,40 @@ public:
 		m_afDrives[DRIVE_SECURITY] = security;
 		m_uiEntryFee = entryFee;
 	}
+	void SetTimeInPark(float time) { m_fEntryTime = AParkManager::GetParkTime()->GetTotalParkTime() - time; }
+	static void SetTypes(AVisitorAllTypes* types) { sm_poAllTypes = types; }
 
 	AFlock* GetFlock() const override { return nullptr; }
 	void SetFlock(AFlock*) override {}
 	bool IsUnitDead() const override { return m_bIsDead; }
 	bool HasBeenRescued() override { return m_bIsRescued; }
 
-	AVisitorTypeInfo m_oType; // violent
-	float m_fShortTime = 1.0f;
-	bool m_bIsPanicking = false;
 	bool m_bIsDead = false;
 	bool m_bIsRescued = false;
 
 protected:
 	Toshi::TClass& GetSteerClass() const override { return AStationarySteer::m_sClass; }
+};
+
+// With a file of types: 0 has no special interest, 1 comes to see violent dinosaurs.
+struct VisitorPark : jpog::test::SpeciesPark
+{
+	VisitorPark()
+	{
+		const std::string text =
+		    "VisitorNames { NumMaleFirstNames=2; NumFemaleFirstNames=1; NumLastNames=3; NumLocations=6; "
+		    "BaseNumLocations=2; }\n"
+		    "NeutralTypes { NumTypes=1; Type[0] { TypeName=brach; } }\n"
+		    "ViolentTypes { NumTypes=1; Type[0] { TypeName=steg; IsMale=1; } }\n"
+		    "NonViolentTypes { NumTypes=0; }\nEnvironmentalTypes { NumTypes=0; }\n"
+		    "Attachments { NumAttachments=0; }\n";
+		folder.Write("Data/VTypes.ini", jpog::test::Bytes(text.begin(), text.end()));
+		types.CreateIfNeeded();
+		TestVisitor::SetTypes(&types);
+	}
+	~VisitorPark() { TestVisitor::SetTypes(nullptr); }
+
+	AVisitorAllTypes types;
 };
 
 class TestBuilding : public AUnitBuilding

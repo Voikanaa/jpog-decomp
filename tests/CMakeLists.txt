@@ -55,6 +55,7 @@ add_executable(jpog_tests
   game/AVisibleUnitTests.cpp
   game/AVisitorAllTypesTests.cpp
   game/AVisitorDataTests.cpp
+  game/AVisitorInterfaceTests.cpp
   game/SaveFixture.h
   game/SpeciesPark.h
   game/TestActiveUnit.cpp

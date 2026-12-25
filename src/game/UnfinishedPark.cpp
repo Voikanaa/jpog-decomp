@@ -10,9 +10,7 @@
 #include "game/ARoadNetwork.h"
 #include "game/AUnitBuilding.h"
 #include "game/AUnitFactoryUnitType.h"
-#include "game/AVisitorCommentData.h"
-#include "game/AVisitorInterface.h"
-#include "game/AVisitorTypeInfo.h"
+#include "game/AWeatherManager.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/strings/TCStringPool.h"
 
@@ -179,32 +177,8 @@ void AUnitBuilding::SendDamageReminderEvent()
 	NotWritten("AUnitBuilding::SendDamageReminderEvent");
 }
 
-// ?GetVisitorTypeInfo@AVisitorInterface@@QAEAAVAVisitorTypeInfo@@XZ
-AVisitorTypeInfo& AVisitorInterface::GetVisitorTypeInfo()
+// ?GetCurrentWeather@AWeatherManager@@QAE?AW4WEATHERTYPE@1@XZ
+AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
 {
-	NotWritten("AVisitorInterface::GetVisitorTypeInfo");
-}
-
-// ?IsInPanicState@AVisitorInterface@@QAE_NXZ
-bool AVisitorInterface::IsInPanicState()
-{
-	NotWritten("AVisitorInterface::IsInPanicState");
-}
-
-// ?GetCommentDataForIndex@AVisitorInterface@@SGABUAVisitorCommentData@@H@Z
-const AVisitorCommentData& AVisitorInterface::GetCommentDataForIndex(int)
-{
-	NotWritten("AVisitorInterface::GetCommentDataForIndex");
-}
-
-// ?GetGuestbookWeightForIndex@AVisitorInterface@@SGMH@Z
-float AVisitorInterface::GetGuestbookWeightForIndex(int)
-{
-	NotWritten("AVisitorInterface::GetGuestbookWeightForIndex");
-}
-
-// ?GetShortTimeInParkModifier@AVisitorInterface@@QAEMXZ
-float AVisitorInterface::GetShortTimeInParkModifier()
-{
-	NotWritten("AVisitorInterface::GetShortTimeInParkModifier");
+	NotWritten("AWeatherManager::GetCurrentWeather");
 }

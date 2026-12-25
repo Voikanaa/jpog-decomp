@@ -1,0 +1,101 @@
+#pragma once
+
+#include "common/abi.h"
+#include "common/layout.h"
+#include "game/AVisitorCommentData.h"
+
+// How a visitor in a state or with a thought looks and sounds, and what they say (SimJP.exe).
+struct AVisitorStateThoughtData
+{
+	AVisitorStateThoughtData& operator=(const AVisitorStateThoughtData& other);
+
+	const char* m_szName; // our names
+	int m_iIcon;          // an index in AUnitIcons::sm_szIconNames
+	int m_iMaleSound;     // in Sound.ini; -1 for none
+	int m_iFemaleSound;
+	float m_fGuestbookWeight;
+	int m_iPriority;
+	AVisitorCommentData m_oComment;
+};
+
+JPOG_ASSERT_SIZE(AVisitorStateThoughtData, 0x20);
+
+// What visitors do and think (SimJP.exe).
+class AVisitorData
+{
+public:
+	AVisitorData() = default;
+	AVisitorData(const AVisitorData& other) = default;
+	AVisitorData& operator=(const AVisitorData& other);
+
+	// The names are the original's, from the tables.
+	enum VisitorStates : int
+	{
+		VSTATE_NORMAL,
+		VSTATE_PANIC,
+		VSTATE_WAITINGTODIE,
+		VSTATE_SINGULAR_ROADPOINT,
+		VSTATE_OFFROAD_WAITING,
+		VSTATE_OFFROAD_WAITRESCUE,
+		VSTATE_OFFROAD_BEINGRESCUED,
+		VSTATE_OFFROAD_RESCUED,
+		VSTATE_OFFROAD_PANIC,
+		VSTATE_OFFROAD_LOST,
+		VSTATE_OFFROAD_SICK,
+		VSTATE_EMERGENCYMODE_PANIC,
+		VSTATE_WANT_LEAVEPARK,
+		VSTATE_WANT_LEAVEPARK_UNHAPPY,
+		VSTATE_WANT_LEAVEPARK_DINOSLAUGHTER,
+		VSTATE_WANT_LEAVEPARK_LOWCASH,
+		VSTATE_CLOSING_LEAVEPARK,
+		VSTATE_DEAD,
+		VSTATE_WANT_LEAVEPARK_SICK,
+		VSTATE_COUNT
+	};
+
+	enum VisitorThoughts : int
+	{
+		VTHOUGHTS_NONE,
+		VTHOUGHTS_HIGH_HUNGER,
+		VTHOUGHTS_HIGH_WASTE,
+		VTHOUGHTS_HIGH_FATIGUE,
+		VTHOUGHTS_HIGH_DINOEXP,
+		VTHOUGHTS_HIGH_SAT,
+		VTHOUGHTS_MEDHIGH_SAT,
+		VTHOUGHTS_MEDLOW_SAT,
+		VTHOUGHTS_LOW_SAT,
+		VTHOUGHTS_LOW_SEC,
+		VTHOUGHTS_LOW_DINOEXP,
+		VTHOUGHTS_INC_DINOEXP,
+		VTHOUGHTS_INC_SEC,
+		VTHOUGHTS_DEC_HUNGER,
+		VTHOUGHTS_DEC_WASTE,
+		VTHOUGHTS_DEC_FATIGUE,
+		VTHOUGHTS_DEC_SEC,
+		VTHOUGHTS_ANGRY_TOOEXPENSIVE,
+		VTHOUGHTS_ANGRY_TOODIRTY,
+		VTHOUGHTS_ANGRY_TOOFULL,
+		VTHOUGHTS_ANGRY_BORED,
+		VTHOUGHTS_HAPPY_WORTHWHILE,
+		VTHOUGHTS_HAPPY_NEEDSATISFIED,
+		VTHOUGHTS_NOTENOUGHMONEY,
+		VTHOUGHTS_NODESIRE,
+		VTHOUGHTS_SEE_DINO_FRIENDLY,
+		VTHOUGHTS_SEE_DINO_SLAUGHTER,
+		VTHOUGHTS_DINOEXP_LOW_DINOS,
+		VTHOUGHTS_DINOEXP_HIGH_DINOS,
+		VTHOUGHTS_DINOEXP_LOW_QUALITIES,
+		VTHOUGHTS_DINOEXP_HIGH_QUALITIES,
+		VTHOUGHTS_DINOEXP_LOW_VIOLENT,
+		VTHOUGHTS_DINOEXP_LOW_NONVIOLENT,
+		VTHOUGHTS_DINOEXP_LOW_ENVIRONMENT,
+		VTHOUGHTS_DINOEXP_HIGH_VIOLENT,
+		VTHOUGHTS_DINOEXP_HIGH_NONVIOLENT,
+		VTHOUGHTS_DINOEXP_HIGH_ENVIRONMENT,
+		VTHOUGHTS_RAIN,
+		VTHOUGHTS_COUNT
+	};
+
+	static const AVisitorStateThoughtData sm_caVisitorStateData[VSTATE_COUNT];
+	static const AVisitorStateThoughtData sm_caVisitorThoughtData[VTHOUGHTS_COUNT];
+};

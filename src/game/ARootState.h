@@ -25,9 +25,12 @@ public:
 	virtual void TransferControl(ARootState* state);
 	// Deletes this state and those on top of it; its parent becomes the current state.
 	virtual void RemoveSelf();
+	// Deletes the states on top of the last one of a class, which there must be, and returns that one.
+	virtual ARootState* ReturnToState(const Toshi::TClass& stateClass);
 	// Whether this state may be on top of `parent`; if not, it goes further down the stack.
 	virtual bool ParentAllowed(ARootState& parent);
 
+	bool RemoveChild(); // with those on top of it; false if there is none
 	// The last state of the stack.
 	ARootState* GetCurrent();
 	ARootState* GetParent() const { return m_pParent; }

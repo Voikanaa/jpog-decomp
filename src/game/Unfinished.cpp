@@ -2,31 +2,46 @@
 // file, the library jpog_game does not, so nothing here counts as done. Remove a function when the real one exists.
 
 #include "game/AActiveUnit.h"
+#include "game/AActualStaffControllerList.h"
 #include "game/AAnimBreakpoint.h"
+#include "game/ABuildingCamState.h"
+#include "game/ABuildingExit.h"
 #include "game/ABuildingSteer.h"
+#include "game/ACommonBuildingComponent.h"
 #include "game/ACreatureSteer.h"
 #include "game/ADefaultState.h"
 #include "game/ADinoBehaviourLOD.h"
 #include "game/ADrivesEnumeration.h"
+#include "game/AEnclosureAnalyser.h"
 #include "game/AEnvironmentManager.h"
 #include "game/AGUICommands.h"
 #include "game/AGUISystem.h"
 #include "game/AGameDialog.h"
 #include "game/AInteriorNetworkNames.h"
+#include "game/AKinematicsObstruction.h"
+#include "game/ALODRoadSteer.h"
 #include "game/AMessagePopupState.h"
 #include "game/AMissionController.h"
+#include "game/AModalDialogState.h"
+#include "game/AParkEntranceComponent.h"
 #include "game/AParkEventSystem.h"
+#include "game/AParkGuestbookDialog.h"
 #include "game/AParkManager.h"
+#include "game/ARoadIntersection.h"
+#include "game/ARoadNetwork.h"
+#include "game/ARoadPoint.h"
 #include "game/ARoadSegment.h"
 #include "game/ASafariSteer.h"
 #include "game/ASaveData.h"
 #include "game/ASelectState.h"
+#include "game/AServiceTarget.h"
 #include "game/ASteerManager.h"
 #include "game/ATerritoryDecalUpdate.h"
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
 #include "game/AUnitBuilding.h"
 #include "game/AUnitBuildingDialog.h"
+#include "game/AUnitComponent.h"
 #include "game/AUnitDinosaur.h"
 #include "game/AUnitFactoryUnitType.h"
 #include "game/AUnitHelicopter.h"
@@ -36,15 +51,18 @@
 #include "game/AUnitProxy.h"
 #include "game/AUnitSelection.h"
 #include "game/AUnitTerritory.h"
+#include "game/AVisComponent.h"
 #include "game/AVisShelterComponent.h"
 #include "game/AVisibleUnit.h"
 #include "game/AVisitorInterface.h"
+#include "game/AVisitorTemptation.h"
 #include "game/AWallManager.h"
 #include "pguicore/PGUIMenuTreeItemStyle.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/TLocale.h"
 #include "toshi/kernel/TObject.h"
 #include "toshi/kernel/containers/TManagedPtr.h"
+#include "toshi/kernel/containers/TNodeList.h"
 #include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/kernel/strings/TCString.h"
@@ -79,6 +97,17 @@ Toshi::TClass ADefaultState::m_sClass("ADefaultState", nullptr, nullptr, nullptr
 // ?m_sClass@AGameDialog@@2VTClass@Toshi@@A
 Toshi::TClass AGameDialog::m_sClass("AGameDialog", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
+// ?m_sClass@ALODRoadSteer@@2VTClass@Toshi@@A
+Toshi::TClass ALODRoadSteer::m_sClass("ALODRoadSteer", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
+
+// ?m_sClass@AParkEntranceComponent@@2VTClass@Toshi@@A
+Toshi::TClass AParkEntranceComponent::m_sClass("AParkEntranceComponent", nullptr, nullptr, nullptr, nullptr, nullptr,
+                                               0x10000);
+
+// ?m_sClass@AParkGuestbookDialog@@2VTClass@Toshi@@A
+Toshi::TClass AParkGuestbookDialog::m_sClass("AParkGuestbookDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
+                                             0x10000);
+
 // ?m_sClass@AUnitBuilding@@2VTClass@Toshi@@A
 Toshi::TClass AUnitBuilding::m_sClass("AUnitBuilding", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
@@ -101,6 +130,72 @@ Toshi::TClass AVisShelterComponent::m_sClass("AVisShelterComponent", nullptr, nu
 
 // ?s_pInstance@AMissionController@@2PAV1@A
 AMissionController* AMissionController::s_pInstance = nullptr;
+
+// ?AddServiceTarget@AActualStaffControllerList@@QAEXPAVAServiceTarget@@@Z
+void AActualStaffControllerList::AddServiceTarget(AServiceTarget*)
+{
+	NotWritten("AActualStaffControllerList::AddServiceTarget");
+}
+
+// ?RemoveServiceTarget@AActualStaffControllerList@@QAEXPAVAUnit@@@Z
+void AActualStaffControllerList::RemoveServiceTarget(AUnit*)
+{
+	NotWritten("AActualStaffControllerList::RemoveServiceTarget");
+}
+
+// ??0ABuildingCamState@@QAE@PAVAUnit@@@Z
+ABuildingCamState::ABuildingCamState(AUnit*)
+{
+	NotWritten("ABuildingCamState::ABuildingCamState");
+}
+
+// ?GetInteriorLinkForNetwork@ABuildingExit@@QAEPAVAInteriorLink@@AAVAUnitBuilding@@W4NetworkTypes@AInteriorNetworkNames@@H@Z
+AInteriorLink* ABuildingExit::GetInteriorLinkForNetwork(AUnitBuilding&, AInteriorNetworkNames::NetworkTypes, int)
+{
+	NotWritten("ABuildingExit::GetInteriorLinkForNetwork");
+}
+
+// ?CanHaveNormalVisitors@ACommonBuildingComponent@@QAE_NXZ
+bool ACommonBuildingComponent::CanHaveNormalVisitors()
+{
+	NotWritten("ACommonBuildingComponent::CanHaveNormalVisitors");
+}
+
+// ?CanHaveScaredVisitors@ACommonBuildingComponent@@QAE_NXZ
+bool ACommonBuildingComponent::CanHaveScaredVisitors()
+{
+	NotWritten("ACommonBuildingComponent::CanHaveScaredVisitors");
+}
+
+// ?GetCleanliness@ACommonBuildingComponent@@QBEMXZ
+float ACommonBuildingComponent::GetCleanliness() const
+{
+	NotWritten("ACommonBuildingComponent::GetCleanliness");
+}
+
+// ?GetHealthRatio@ACommonBuildingComponent@@QBEMXZ
+float ACommonBuildingComponent::GetHealthRatio() const
+{
+	NotWritten("ACommonBuildingComponent::GetHealthRatio");
+}
+
+// ?AddDirtiness@ACommonBuildingComponent@@QAEXM@Z
+void ACommonBuildingComponent::AddDirtiness(float)
+{
+	NotWritten("ACommonBuildingComponent::AddDirtiness");
+}
+
+// ?LockScaredVisitors@ACommonBuildingComponent@@QAEXXZ
+void ACommonBuildingComponent::LockScaredVisitors()
+{
+	NotWritten("ACommonBuildingComponent::LockScaredVisitors");
+}
+
+// ?ObtainProfitFromVisitor@ACommonBuildingComponent@@QAEXHHAAVAVisitorInterface@@@Z
+void ACommonBuildingComponent::ObtainProfitFromVisitor(int, int, AVisitorInterface&)
+{
+	NotWritten("ACommonBuildingComponent::ObtainProfitFromVisitor");
+}
 
 // ?GetSteerStuck@ACreatureSteer@@QBE_NXZ
 bool ACreatureSteer::GetSteerStuck() const
@@ -174,6 +269,12 @@ void ADinoBehaviourLOD::UpdateBehaviour(AActiveUnit*, ADrivesEnumeration::DRIVES
 	NotWritten("ADinoBehaviourLOD::UpdateBehaviour");
 }
 
+// ?GetExperienceScore@AEnclosureAnalyser@@QAEMXZ
+float AEnclosureAnalyser::GetExperienceScore()
+{
+	NotWritten("AEnclosureAnalyser::GetExperienceScore");
+}
+
 // ?RecomputeTerrainScore@AEnvironmentManager@@QAEXII@Z
 void AEnvironmentManager::RecomputeTerrainScore(unsigned int, unsigned int)
 {
@@ -204,6 +305,24 @@ AMessagePopupState::AMessagePopupState(const Toshi::TLString&, const Toshi::TLSt
                                        AGUICommands::eSimJPCommandEnum, AGUICommands::eSimJPCommandEnum, bool, float)
 {
 	NotWritten("AMessagePopupState::AMessagePopupState");
+}
+
+// ??0AModalDialogState@@QAE@PBVTClass@Toshi@@@Z
+AModalDialogState::AModalDialogState(const Toshi::TClass*)
+{
+	NotWritten("AModalDialogState::AModalDialogState");
+}
+
+// ?AddLocationEvent@AParkEventSystem@@QAEXHABVTVector3@Toshi@@@Z
+void AParkEventSystem::AddLocationEvent(int, const Toshi::TVector3&)
+{
+	NotWritten("AParkEventSystem::AddLocationEvent");
+}
+
+// ?AddLocationEvent@AParkEventSystem@@QAEXHABVTVector3@Toshi@@ABVPPropertyValue@@@Z
+void AParkEventSystem::AddLocationEvent(int, const Toshi::TVector3&, const PPropertyValue&)
+{
+	NotWritten("AParkEventSystem::AddLocationEvent");
 }
 
 // ?AddLocationEvent@AParkEventSystem@@QAEXHABVTVector3@Toshi@@ABVPPropertyValue@@1@Z
@@ -266,10 +385,70 @@ void AParkManager::TriggerFenceBreakPopup()
 	NotWritten("AParkManager::TriggerFenceBreakPopup");
 }
 
-// ?GetUserCount@ARoadSegment@@QBEHXZ
-int ARoadSegment::GetUserCount() const
+// ?GetRoadNetwork@ARoadNetwork@@SGPAV1@XZ
+ARoadNetwork* ARoadNetwork::GetRoadNetwork()
 {
-	NotWritten("ARoadSegment::GetUserCount");
+	NotWritten("ARoadNetwork::GetRoadNetwork");
+}
+
+// ?GetClosestRoadPoint@ARoadNetwork@@QBEPAVARoadPoint@@ABVTVector3@Toshi@@M@Z
+ARoadPoint* ARoadNetwork::GetClosestRoadPoint(const Toshi::TVector3&, float) const
+{
+	NotWritten("ARoadNetwork::GetClosestRoadPoint");
+}
+
+// ?GetRoadIntersection@ARoadPoint@@QBEPAVARoadIntersection@@XZ
+ARoadIntersection* ARoadPoint::GetRoadIntersection() const
+{
+	NotWritten("ARoadPoint::GetRoadIntersection");
+}
+
+// ?GetOtherSegment@ARoadPoint@@QBEPAVARoadSegment@@ABV2@@Z
+ARoadSegment* ARoadPoint::GetOtherSegment(const ARoadSegment&) const
+{
+	NotWritten("ARoadPoint::GetOtherSegment");
+}
+
+// ?IsConnected@ARoadPoint@@QBE_NPAV1@@Z
+bool ARoadPoint::IsConnected(ARoadPoint*) const
+{
+	NotWritten("ARoadPoint::IsConnected");
+}
+
+// ?IsIntersection@ARoadPoint@@QBE_NXZ
+bool ARoadPoint::IsIntersection() const
+{
+	NotWritten("ARoadPoint::IsIntersection");
+}
+
+// ?GetPosition@ARoadPoint@@QBEABURoadPosition@1@XZ
+const ARoadPoint::RoadPosition& ARoadPoint::GetPosition() const
+{
+	NotWritten("ARoadPoint::GetPosition");
+}
+
+// ?GetTemptation@ARoadPoint@@QBEPBVAVisitorTemptation@@XZ
+const AVisitorTemptation* ARoadPoint::GetTemptation() const
+{
+	NotWritten("ARoadPoint::GetTemptation");
+}
+
+// ?GetSegments@ARoadPoint@@QBEABV?$TNodeList@VARoadSegmentRefNode@@@Toshi@@XZ
+const Toshi::TNodeList<ARoadSegmentRefNode>& ARoadPoint::GetSegments() const
+{
+	NotWritten("ARoadPoint::GetSegments");
+}
+
+// ?GetNumSegments@ARoadPoint@@QBEHXZ
+int ARoadPoint::GetNumSegments() const
+{
+	NotWritten("ARoadPoint::GetNumSegments");
+}
+
+// ?GetDecisionTemptations@ARoadPoint@@QBEXQAVAVisitorTemptationRef@@AAH01@Z
+void ARoadPoint::GetDecisionTemptations(AVisitorTemptationRef* const, int&, AVisitorTemptationRef* const, int&) const
+{
+	NotWritten("ARoadPoint::GetDecisionTemptations");
 }
 
 // ?StartSteer@ASafariSteer@@QAEXXZ
@@ -350,6 +529,24 @@ void ATreeManager::ReduceDensity(unsigned int, unsigned int, unsigned int)
 	NotWritten("ATreeManager::ReduceDensity");
 }
 
+// ?GetBuildingExitForRoad@AUnitBuilding@@QAEPAVABuildingExit@@ABVARoadPoint@@@Z
+ABuildingExit* AUnitBuilding::GetBuildingExitForRoad(const ARoadPoint&)
+{
+	NotWritten("AUnitBuilding::GetBuildingExitForRoad");
+}
+
+// ?GetKinematicsObstructionArray@AUnitBuilding@@UAEPAVAKinematicsObstructionArray@@XZ
+AKinematicsObstructionArray* AUnitBuilding::GetKinematicsObstructionArray()
+{
+	NotWritten("AUnitBuilding::GetKinematicsObstructionArray");
+}
+
+// ?GetMasterBuilding@AUnitBuilding@@QAEPAV1@XZ
+AUnitBuilding* AUnitBuilding::GetMasterBuilding()
+{
+	NotWritten("AUnitBuilding::GetMasterBuilding");
+}
+
 // ?GetPathStartOrientation@AUnitBuilding@@QAE_NW4NetworkTypes@AInteriorNetworkNames@@HAAVTVector3@Toshi@@1@Z
 bool AUnitBuilding::GetPathStartOrientation(AInteriorNetworkNames::NetworkTypes, int, Toshi::TVector3&,
                                             Toshi::TVector3&)
@@ -357,10 +554,58 @@ bool AUnitBuilding::GetPathStartOrientation(AInteriorNetworkNames::NetworkTypes,
 	NotWritten("AUnitBuilding::GetPathStartOrientation");
 }
 
+// ?IsBuildingClosed@AUnitBuilding@@QAE_NXZ
+bool AUnitBuilding::IsBuildingClosed()
+{
+	NotWritten("AUnitBuilding::IsBuildingClosed");
+}
+
+// ?IsBuildingComponentFull@AUnitBuilding@@UBE_NAAVAUnitComponent@@@Z
+bool AUnitBuilding::IsBuildingComponentFull(AUnitComponent&) const
+{
+	NotWritten("AUnitBuilding::IsBuildingComponentFull");
+}
+
+// ?MatchIsNotBuilding@AUnitBuilding@@SG_NPAVAUnit@@@Z
+bool AUnitBuilding::MatchIsNotBuilding(AUnit*)
+{
+	NotWritten("AUnitBuilding::MatchIsNotBuilding");
+}
+
+// ?UnitEnterBuildingFromRoad@AUnitBuilding@@QAE_NAAVAUnit@@W4NetworkTypes@AInteriorNetworkNames@@@Z
+bool AUnitBuilding::UnitEnterBuildingFromRoad(AUnit&, AInteriorNetworkNames::NetworkTypes)
+{
+	NotWritten("AUnitBuilding::UnitEnterBuildingFromRoad");
+}
+
 // ?UnitEnterBuildingNetwork@AUnitBuilding@@QAE_NAAVAUnit@@W4NetworkTypes@AInteriorNetworkNames@@H@Z
 bool AUnitBuilding::UnitEnterBuildingNetwork(AUnit&, AInteriorNetworkNames::NetworkTypes, int)
 {
 	NotWritten("AUnitBuilding::UnitEnterBuildingNetwork");
+}
+
+// ?ConsiderEnteringBuilding@AUnitBuilding@@QAEMAAVAVisitorInterface@@AAPAVAVisComponent@@@Z
+float AUnitBuilding::ConsiderEnteringBuilding(AVisitorInterface&, AVisComponent*&)
+{
+	NotWritten("AUnitBuilding::ConsiderEnteringBuilding");
+}
+
+// ?GetBuildingComponentPopulationRatio@AUnitBuilding@@UBEMAAVAUnitComponent@@@Z
+float AUnitBuilding::GetBuildingComponentPopulationRatio(AUnitComponent&) const
+{
+	NotWritten("AUnitBuilding::GetBuildingComponentPopulationRatio");
+}
+
+// ?ApplyVisitorAtBuildingEffect@AUnitBuilding@@UAEXPAVAVisitorInterface@@@Z
+void AUnitBuilding::ApplyVisitorAtBuildingEffect(AVisitorInterface*)
+{
+	NotWritten("AUnitBuilding::ApplyVisitorAtBuildingEffect");
+}
+
+// ?VisitorRejectsBuilding@AUnitBuilding@@QAEXAAVAVisitorInterface@@PAVAVisComponent@@@Z
+void AUnitBuilding::VisitorRejectsBuilding(AVisitorInterface&, AVisComponent*)
+{
+	NotWritten("AUnitBuilding::VisitorRejectsBuilding");
 }
 
 // ?ShowMaintenancePopup@AUnitBuildingDialog@@QAEX_N@Z
@@ -391,6 +636,12 @@ bool AUnitDinosaur::IsCarnivore() const
 bool AUnitDinosaur::IsComatose() const
 {
 	NotWritten("AUnitDinosaur::IsComatose");
+}
+
+// ?IsProperDinosaur@AUnitDinosaur@@QBE_NXZ
+bool AUnitDinosaur::IsProperDinosaur() const
+{
+	NotWritten("AUnitDinosaur::IsProperDinosaur");
 }
 
 // ?SetHealthFlash@AUnitDinosaur@@QAE_NXZ
@@ -553,18 +804,6 @@ void AVisibleUnit::SparkCallback(const AAnimBreakpoint*)
 void AVisibleUnit::SplashCallback(const AAnimBreakpoint*)
 {
 	NotWritten("AVisibleUnit::SplashCallback");
-}
-
-// ?DinoSlaughtered@AVisitorInterface@@SGXPAVAUnitDinosaur@@@Z
-void AVisitorInterface::DinoSlaughtered(AUnitDinosaur*)
-{
-	NotWritten("AVisitorInterface::DinoSlaughtered");
-}
-
-// ?StaticUpdate@AVisitorInterface@@SGXM@Z
-void AVisitorInterface::StaticUpdate(float)
-{
-	NotWritten("AVisitorInterface::StaticUpdate");
 }
 
 // ?GetClosestDinoBreakWall@AWallManager@@QAEPAVAWallUnitNode@@ABVTVector3@Toshi@@H@Z

@@ -1,7 +1,10 @@
 #pragma once
 
-// What a visitor writes in the guestbook (SimJP.exe). Not written yet: only what finished code uses.
+// What a visitor says about something, for the guestbook (SimJP.exe).
 struct AVisitorCommentData
 {
-	int m_iText;
+	AVisitorCommentData& operator=(const AVisitorCommentData& other);
+
+	int m_iText; // our names: the first one
+	int m_iNumTexts;
 };

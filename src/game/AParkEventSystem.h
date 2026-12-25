@@ -23,6 +23,8 @@ public:
 	              bool, unsigned int, float);
 	void AddUnitEvent(int event, Toshi::TManagedPtr<AUnitProxy> unit);
 	void AddUnitEvent(int event, Toshi::TManagedPtr<AUnitProxy> unit, const PPropertyValue& value);
+	void AddLocationEvent(int event, const Toshi::TVector3& position);
+	void AddLocationEvent(int event, const Toshi::TVector3& position, const PPropertyValue& value);
 	void AddLocationEvent(int event, const Toshi::TVector3& position, const PPropertyValue& value,
 	                      const PPropertyValue& value2);
 };

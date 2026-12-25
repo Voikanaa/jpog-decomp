@@ -52,6 +52,16 @@ Toshi::TResource* jpog::GetFlockSceneNode()
 	return nullptr;
 }
 
+Toshi::TResource* jpog::GetAttachmentSceneNode()
+{
+	return nullptr;
+}
+
+Toshi::TVector3 jpog::GetCameraPosition()
+{
+	return jpog::test::g_oCameraPosition;
+}
+
 float jpog::GetWaterHeight()
 {
 	return 0.0f;

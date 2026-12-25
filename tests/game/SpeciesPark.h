@@ -52,7 +52,8 @@ public:
 		    "ParkVDistNoiseLevel = 0; ParkVDistChangeRate = .001; ParkVDistStartViolent = 1; "
 		    "ParkVDistStartNonViolent = 1; ParkVDistStartEnvironmental = 1; ParkVDistStartNeutral = 3; "
 		    "ParkVDistBaseViolent = 1; ParkVDistBaseNonViolent = 1; ParkVDistBaseEnvironmental = 1; "
-		    "ParkVDistBaseNeutral = 1; BinCleanerWeight = .2; RoadDirtVisitorToCleanerRatio = 8; }\n"
+		    "ParkVDistBaseNeutral = 1; BinCleanerWeight = .2; RoadDirtVisitorToCleanerRatio = 8; VisMinDurationInPark "
+		    "= 10; }\n"
 		    "IntConstants { DinoCompleteGenomeCRP = 20; DinoMinimumHatchableDNA = 50; DinoGiveInitialDNA = 70; "
 		    "DinoGive2ndInitialDNA = 50; DinoGiveRestInitialDNA = 10; DinoCostRoundTo = 15; "
 		    "FossilStorageMaxItems = 2; FossilMarketMaxItems = 3; FossilHuntMinFossilCRP = 1; "
@@ -106,6 +107,15 @@ public:
 		const std::size_t start = text.find(" " + name + " = ") + name.size() + 4;
 		REQUIRE(start > name.size() + 4);
 		SetConstants(text.replace(start, text.find(';', start) - start, value));
+	}
+
+	// Adds others: "Name = value; ".
+	void AddConstants(const std::string& floats, const std::string& integers)
+	{
+		std::string text = constants;
+		text.insert(text.find("IntConstants { ") + 15, integers);
+		text.insert(text.find("FloatConstants { ") + 17, floats);
+		SetConstants(text);
 	}
 
 	ADinoList& Dinos() { return *dna->GetDinoList(); }

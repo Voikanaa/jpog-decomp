@@ -2,6 +2,9 @@
 
 #include "toshi/kernel/TObject.h"
 
+class AServiceTarget;
+class AUnit;
+
 // The staff of one kind and what they have to do (SimJP.exe). Not written yet: only what finished code uses.
 class AActualStaffControllerList : public Toshi::TObject
 {
@@ -9,6 +12,8 @@ public:
 	int GetNumControllers() { return m_iNumControllers; }
 	int GetTotalNumStaff() { return m_iTotalNumStaff; }
 	int NumUnclaimedTargets() const;
+	void AddServiceTarget(AServiceTarget* target); // takes it over
+	void RemoveServiceTarget(AUnit* unit);
 
 protected:
 	int m_iNumControllers = 0;
@@ -17,6 +22,8 @@ protected:
 
 class ARangerControllerList : public AActualStaffControllerList
 {
+public:
+	bool m_bCanRescue = false; // our name: an upgrade
 };
 
 class ACleanerControllerList : public AActualStaffControllerList

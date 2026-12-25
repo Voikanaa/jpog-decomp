@@ -13,4 +13,6 @@ public:
 	void InitiateArrival(unsigned int visitors, unsigned int entryFee);
 	bool IsArrivalInProgress() const;
 	bool FreeForArrival() const;
+
+	static Toshi::TClass m_sClass;
 };
