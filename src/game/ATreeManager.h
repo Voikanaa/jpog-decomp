@@ -19,6 +19,11 @@ public:
 		TREEGROUP_NONE = 4
 	};
 
+	enum TREEANIMATIONTYPE : int // our names
+	{
+		TREEANIMATION_UNIT = 3 // something large walks past
+	};
+
 	class ATreeNode : public Toshi::TQList<ATreeNode>::TNode
 	{
 	public:
@@ -34,6 +39,10 @@ public:
 
 	// A tree between the corners; false if there is none.
 	bool GetType1PointInRegion(int left, int top, int right, int bottom, Toshi::TVector3& position);
+	bool GetNextType1PointInRegion(Toshi::TVector3& position);
+	// Moves the trees at a place; `from` and `direction` are those of what does it.
+	void ApplyAnimation(unsigned int x, unsigned int z, TREEANIMATIONTYPE type, float strength,
+	                    const Toshi::TVector3& from, const Toshi::TVector3& direction, float);
 	void ResetCacheRegion(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom, bool);
 	void ReduceDensity(unsigned int x, unsigned int z, unsigned int amount);
 

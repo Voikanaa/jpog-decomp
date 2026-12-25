@@ -15,6 +15,7 @@ add_executable(jpog_tests
   game/ABuildingAnimationTests.cpp
   game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
+  game/ACreatureSteerTests.cpp
   game/ADinoDataTests.cpp
   game/ADiseaseManagerTests.cpp
   game/ADNAManagerTests.cpp
@@ -29,6 +30,7 @@ add_executable(jpog_tests
   game/AKinematicsObstructionTests.cpp
   game/ALocaleTests.cpp
   game/ALocatorTests.cpp
+  game/ALODRoadSteerTests.cpp
   game/AMaterialLibraryFilesTests.cpp
   game/AModelReposTests.cpp
   game/ANeuralNetTests.cpp
@@ -45,6 +47,7 @@ add_executable(jpog_tests
   game/ASaveDataTests.cpp
   game/AServiceTargetTests.cpp
   game/ASteerKinematics2DTests.cpp
+  game/ASteerManagerTests.cpp
   game/ASteerTests.cpp
   game/AToshiAnimationSystemTests.cpp
   game/ATreeDistributionTests.cpp

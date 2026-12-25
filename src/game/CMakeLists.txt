@@ -74,6 +74,9 @@ set(game_sources
   AConstants.h
   ACorporateInfo.cpp
   ACorporateInfo.h
+  ACreatureSteer.cpp
+  ACreatureSteer.h
+  ACreatureSteerAvoidance.cpp
   ActiveUnitInfo.h
   ADebugMemUsage.cpp
   ADebugMemUsage.h
@@ -185,6 +188,7 @@ set(game_sources
   ALocale.h
   ALocator.cpp
   ALocator.h
+  ALODRoadSteer.cpp
   ALODRoadSteer.h
   AMainTask.cpp
   AMainTask.h
@@ -282,6 +286,10 @@ set(game_sources
   ASteerKinematics2D.h
   ASteerKinematicsBuilding.cpp
   ASteerKinematicsBuilding.h
+  ASteerLines.cpp
+  ASteerLines.h
+  ASteerManager.cpp
+  ASteerManager.h
   ASteerTraits.cpp
   ASteerTraits.h
   AStructureSummaryDialog.h

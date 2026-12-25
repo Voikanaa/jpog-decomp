@@ -24,7 +24,12 @@ inline ParkSummary g_oPark;
 inline AVisitorTypeInfo::VisitorExperienceType g_eNextVisitor = AVisitorTypeInfo::EXPERIENCE_NEUTRAL;
 inline std::function<void(ASaveData&)> g_fnRootTask;
 
-inline Toshi::TRandom g_oRandom;
+// The game's random numbers: the same ones in every run, so that a failure can be repeated.
+struct SeededRandom : Toshi::TRandom
+{
+	SeededRandom() { SetSeed(1); }
+};
+inline SeededRandom g_oRandom;
 
 // The park's terrain; flat without it.
 inline std::function<float(float x, float z)> g_fnGroundHeight;

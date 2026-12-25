@@ -15,6 +15,7 @@
 #include "game/AResearchManager.h"
 #include "game/ARoadNetwork.h"
 #include "game/ASafariNetworkManager.h"
+#include "game/ASteerInteraction.h"
 #include "game/ATerrainSelection.h"
 #include "game/ATreeManager.h"
 #include "game/AWeatherManager.h"
@@ -34,7 +35,9 @@ inline std::vector<int> g_aEventDialogs; // the messages of the head office
 inline int g_iParkToggles = 0;
 inline AWeatherManager::WEATHERTYPE g_eWeather = AWeatherManager::WEATHER_NORMAL;
 inline Toshi::TQuaternion g_oWindFacing;
-inline std::vector<std::string> g_aTrees; // that buildings have asked for, "group" or a name
+inline std::vector<std::string> g_aTrees;          // that buildings have asked for, "group" or a name
+inline std::vector<Toshi::TVector3> g_aGrownTrees; // those that stand in the park
+inline std::vector<float> g_aShakenTrees;          // how strongly units have moved trees
 inline int g_iBuildingsWithTrees = 0;
 
 template <class List> class TestControllers : public List
@@ -69,6 +72,7 @@ struct ParkManagerAccess
 		g_bMissionSiteB = false;
 		g_sUnlockedGround.clear();
 		AParkManager::m_pSafariNetworkManager = &safaris;
+		AParkManager::m_pSteerInteractionManager = &interactions;
 		AParkManager::m_pTerrainSelection = &selection;
 		AParkManager::m_pWeatherManager = &weather;
 		AParkManager::m_pTreeManager = &trees;
@@ -86,6 +90,7 @@ struct ParkManagerAccess
 		AParkManager::s_pThisObject = nullptr;
 		AParkManager::m_pRoadNetwork = nullptr;
 		AParkManager::m_pSafariNetworkManager = nullptr;
+		AParkManager::m_pSteerInteractionManager = nullptr;
 		AParkManager::m_pTerrainSelection = nullptr;
 		AParkManager::m_pWeatherManager = nullptr;
 		AParkManager::m_pTreeManager = nullptr;
@@ -107,6 +112,7 @@ struct ParkManagerAccess
 	static void SetFossilHuntManager(AFossilHuntManager* manager) { AParkManager::m_pFossilHuntManager = manager; }
 
 	static void SetRoadNetwork(ARoadNetwork* network) { AParkManager::m_pRoadNetwork = network; }
+	static void SetSteerManager(ASteerManager* manager) { AParkManager::m_pSteerManager = manager; }
 	static void SetTerrain(ASimJPTerrain* terrain) { AParkManager::m_pSimJPTerrain = terrain; }
 
 	void SetParkState(AParkManager::ParkState state) { manager.m_eParkState = state; }
@@ -114,6 +120,7 @@ struct ParkManagerAccess
 	AParkManager manager;
 	ARoadNetwork roads;
 	ASafariNetworkManager safaris;
+	ASteerInteractionManager interactions;
 	ATerrainSelection selection;
 	AWeatherManager weather;
 	ATreeManager trees;
