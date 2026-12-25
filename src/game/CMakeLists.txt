@@ -164,6 +164,8 @@ set(game_sources
   ADNAItem.h
   ADNAManager.cpp
   ADNAManager.h
+  ADNAModificationDialog.cpp
+  ADNAModificationDialog.h
   ADoorAnimation.cpp
   ADoorAnimation.h
   ADrive.cpp
@@ -426,6 +428,7 @@ set(game_sources
   ARandomAnimations.h
   ARangerControllerList.cpp
   ARangerControllerList.h
+  AResearchDialog.cpp
   AResearchDialog.h
   AResearchEffect.cpp
   AResearchEffect.h

@@ -114,6 +114,7 @@ add_executable(jpog_tests
   game/OptionsDialogs.h
   game/OptionsDialogTests.cpp
   game/PlacementStatesTests.cpp
+  game/ResearchDialogTests.cpp
   game/SafariTests.cpp
   game/SaveFixture.h
   game/SpeciesPark.h

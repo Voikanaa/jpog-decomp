@@ -112,6 +112,8 @@ public:
 	bool DeserialiseResearchList(ASaveData& data, const char* name, Toshi::TNodeList<AResearchItem>& items);
 
 private:
+	friend class AResearchDialog; // listens to the emitters
+
 	static Toshi::TObject* TSTDCALL CreateObject();
 	static Toshi::TObject* TSTDCALL CreateObjectInPlace(void* memory);
 	static void TSTDCALL InitialiseStatic();
