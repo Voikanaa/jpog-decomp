@@ -286,12 +286,13 @@ bool jpog::IsCheatActive(int)
 
 void jpog::PlayMusic(int music, float fadeLength)
 {
-	AMusicManager::GetInstance()->PlayTrack(music, fadeLength);
+	AMusicManager::GetInstance()->PlayTrack(static_cast<AMusic::MUSICID>(music), AMusicManager::FLAG_AMBIENT_AFTER,
+	                                        fadeLength, true);
 }
 
 bool jpog::IsMusicPlaying()
 {
-	return AMusicManager::GetInstance()->GetCurrentTrack() != AMusicManager::NO_TRACK;
+	return AMusicManager::GetInstance()->GetCurrentTrack() != AMusic::MUSICID_NONE;
 }
 
 void jpog::CreateFootstepSplash(const Toshi::TVector3&, const Toshi::TVector3&)

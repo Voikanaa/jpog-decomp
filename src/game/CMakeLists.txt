@@ -317,6 +317,8 @@ set(game_sources
   AMoveAnimationSet.h
   AMoviePlayer.cpp
   AMoviePlayer.h
+  AMusicManager.cpp
+  AMusicManager.h
   ANamedAnimation.cpp
   ANamedAnimation.h
   ANeuralNet.cpp
@@ -611,6 +613,7 @@ set(game_sources
   DeclareClass.h
   DeclareWidget.h
   FlightControl.h
+  FmodApi.h
   GameKernel.h
   Ground.cpp
   Ground.h
@@ -652,8 +655,6 @@ add_executable(jpog WIN32
   AInputHandler.h
   AMaterialLibraryFiles.cpp
   AMaterialLibraryFiles.h
-  AMusicManager.cpp
-  AMusicManager.h
   AParticleSystem.cpp
   AParticleSystem.h
   ARenderer.cpp
@@ -669,7 +670,6 @@ add_executable(jpog WIN32
   BinkApi.h
   CrashHandler.cpp
   CrashHandler.h
-  FmodApi.h
   main.cpp
   Memory.cpp
   Unfinished.cpp

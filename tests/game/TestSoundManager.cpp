@@ -10,6 +10,7 @@ using Toshi::TPCString;
 Toshi::TClass ASoundManager::m_sClass("ASoundManager", &Toshi::TTask::m_sClass, nullptr, nullptr, nullptr, nullptr,
                                       0x10000);
 ASoundManager* ASoundManager::s_pInstance;
+int ASoundManager::s_iPauseCount;
 
 ASoundManager::ASoundManager()
 {

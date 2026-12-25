@@ -50,6 +50,7 @@ add_executable(jpog_tests
   game/AMenuStateTests.cpp
   game/AMessagePopupTests.cpp
   game/AModelReposTests.cpp
+  game/AMusicManagerTests.cpp
   game/ANeuralNetTests.cpp
   game/AnimationFixture.h
   game/AOptionLogicTests.cpp
@@ -109,6 +110,8 @@ add_executable(jpog_tests
   game/TargetTests.cpp
   game/TestActiveUnit.cpp
   game/TestActiveUnit.h
+  game/TestFmod.cpp
+  game/TestFmod.h
   game/TestGameKernel.cpp
   game/TestGameKernel.h
   game/TestParkManagers.cpp

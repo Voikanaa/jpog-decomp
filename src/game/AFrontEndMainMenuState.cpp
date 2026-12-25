@@ -20,7 +20,6 @@ namespace
 
 constexpr int kText = 0;                 // the parameter of labels and buttons with their text
 constexpr int kMenuTop = 152;            // on a screen of 480 lines
-constexpr int kMenuMusic = 28;           // the number of "Flyby" in Music.ini
 constexpr float kIdleLimit = 120.0f;     // seconds
 constexpr const char* kVersion = "v 24"; // of the original game
 
@@ -66,8 +65,8 @@ void AFrontEndMainMenuState::OnActivate()
 {
 	ASoundManager::Pause(true);
 	AMusicManager* music = AMusicManager::GetInstance();
-	if (music->GetCurrentTrack() != kMenuMusic)
-		music->PlayTrack(kMenuMusic, AMusicManager::FADE_LENGTH);
+	if (music->GetCurrentTrack() != AMusic::MUSICID_FLYBY)
+		music->PlayTrack(AMusic::MUSICID_FLYBY, 0, 0.25f, true);
 	TGUIScreen* screen = AGUISystem::GetGUISystem()->GetScreen();
 	m_oFocusListener.Connect(screen->GetFocusChangeEmitter(), this, OnFocusChange, 0);
 	m_oRolloverListener.Connect(screen->GetRolloverEmitter(), this, OnRollover, 0);
@@ -111,7 +110,7 @@ bool AFrontEndMainMenuState::OnUpdate(float deltaTime)
 	m_fIdleTime += deltaTime;
 	if (m_fIdleTime > kIdleLimit)
 	{
-		AMusicManager::GetInstance()->StopAllMusic();
+		AMusicManager::GetInstance()->StopAllMusic(0.25f);
 		// Deletes this state.
 		GetParent()->TransferControl(new AFrontEndSplashState(AFrontEndSplashState::Step::Intro));
 		return true;
