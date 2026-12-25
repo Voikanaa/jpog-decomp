@@ -211,6 +211,8 @@ set(game_sources
   AGameMenuState.h
   AGameState.cpp
   AGameState.h
+  AGatePlacementState.cpp
+  AGatePlacementState.h
   AGeom.cpp
   AGeom.h
   AGeomResults.cpp
@@ -655,6 +657,8 @@ set(game_sources
   UnitLink.h
   WallNodes.cpp
   WallNodes.h
+  WallSearch.cpp
+  WallSearch.h
   WeightedChoice.h
   WidgetText.h
 )

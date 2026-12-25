@@ -1,7 +1,9 @@
 // The states that place things other than buildings on free land.
 
 #include "game/AArtifactPlacementState.h"
+#include "game/AConstants.h"
 #include "game/ADeployArtifactServiceTarget.h"
+#include "game/AGatePlacementState.h"
 #include "game/ARoadAddonPlacementState.h"
 #include "game/ARoadNetwork.h"
 #include "game/ARoadPoint.h"
@@ -9,6 +11,11 @@
 #include "game/PlacementPark.h"
 #include "game/RoadStatePark.h"
 #include "simjpterrain/ASimJPTerrain.h"
+
+#include <cmath>
+#include <string>
+#include <utility>
+#include <vector>
 
 using jpog::test::g_aDecals;
 using jpog::test::PlacementPark;
@@ -60,6 +67,27 @@ struct RoadAddonPark : jpog::test::RoadStatePark
 	}
 	int money;
 };
+
+std::vector<jpog::test::TestDecal> g_aLastDecals;
+
+// The middles of the pictures since the last call, whose colours HasColour tells.
+std::string GetMiddles()
+{
+	std::string text;
+	g_aLastDecals = std::exchange(g_aDecals, {});
+	for (const jpog::test::TestDecal& decal : g_aLastDecals)
+	{
+		const auto getMiddle = [](float min, float max) { return std::to_string(std::lround((min + max) * 0.5f)); };
+		text += (text.empty() ? "" : ", ") + getMiddle(decal.min.x, decal.max.x) + " " +
+		        getMiddle(decal.min.y, decal.max.y);
+	}
+	return text;
+}
+bool HasColour(std::size_t index, AConstantTypes::eVector3Constants colour)
+{
+	const auto& decals = g_aDecals.empty() ? g_aLastDecals : g_aDecals;
+	return decals.at(index).colour.IsEqual(AConstants::GetVector3Constant(colour));
+}
 
 } // namespace
 
@@ -143,6 +171,100 @@ TEST_SUITE("ARoadAddonPlacementState")
 		park.Start(new TestRoadAddon("Tree"));
 		CHECK_FALSE((*park.states)->GetCurrentGameState().IsExactly(ARoadAddonPlacementState::m_sClass));
 		CHECK((*park.states)->GetCurrentGameState().IsExactly(AScrollingState::m_sClass));
+	}
+}
+
+TEST_SUITE("AGatePlacementState")
+{
+	TEST_CASE("a gate")
+	{
+		PlacementPark park("jpog_gate_state");
+		park.Write("gate", 0, 0, 150, "");
+		REQUIRE(park.Build(28.0f, 28.0f, 76.0f, 28.0f));
+		auto& state = park.Start(new AGatePlacementState(AWallManager::WALLADDON_GATE));
+		g_aDecals.clear();
+		park.Point(state, 100.0f, 100.0f); // no fence is near
+		CHECK(g_aDecals.empty());
+		CHECK(park.Do(state, AGUICommands::COMMAND_PLACE));
+		CHECK(park.IsCurrent(state));
+
+		park.Point(state, 57.0f, 30.0f); // the middle of the block is at 64
+		park.Point(state, 58.0f, 31.0f); // the same cell
+		CHECK(GetMiddles() == "68 28, 60 28");
+		CHECK(HasColour(0, AConstantTypes::DecalColourBuildingSquareValid));
+		CHECK(HasColour(1, AConstantTypes::DecalColourBuildingSquareValid));
+		CHECK(park.Do(state, AGUICommands::COMMAND_FACING_ROTATE)); // through the same cells
+		CHECK(GetMiddles() == "60 28, 68 28");
+		CHECK(park.Do(state, AGUICommands::COMMAND_PLACE));
+		CHECK(park.IsCurrent(*park.m_pState));
+		CHECK(park.walls->GetAddonAtPos(64, 28) != nullptr);
+		CHECK(park.park.player.GetPlayerMoney() == 850);
+
+		// There is a gate already.
+		auto& second = park.Start(new AGatePlacementState(AWallManager::WALLADDON_GATE));
+		g_aDecals.clear();
+		park.Point(second, 57.0f, 30.0f);
+		CHECK(HasColour(0, AConstantTypes::DecalColourBuildingSquareInvalid));
+		CHECK(park.Do(second, AGUICommands::COMMAND_PLACE));
+		CHECK(park.IsCurrent(second));
+
+		park.park.player.SetInitialMoney(149);
+		park.Point(second, 33.0f, 30.0f);
+		CHECK(park.Do(second, AGUICommands::COMMAND_PLACE)); // ends without a word
+		CHECK(park.IsCurrent(*park.m_pState));
+		CHECK(park.walls->GetAddonAtPos(40, 28) == nullptr);
+		CHECK(park.park.player.GetPlayerMoney() == 149);
+	}
+
+	TEST_CASE("the cells of a viewing vent")
+	{
+		PlacementPark park("jpog_vent_state");
+		REQUIRE(park.Build(28.0f, 52.0f, 76.0f, 52.0f));
+		auto& state = park.Start(new AGatePlacementState(AWallManager::WALLADDON_VENT));
+		g_aDecals.clear();
+		park.Point(state, 57.0f, 52.0f);
+		// Its cells, and those for its two roads.
+		CHECK(GetMiddles() == "68 52, 60 52, 60 60, 68 60, 60 68, 68 68");
+		CHECK(HasColour(5, AConstantTypes::DecalColourRoadPointValid));
+
+		park.terrain->Get().SetUIFlags(68, 44, ASimJPTerrain::s_uiBuilding);
+		park.terrain->Get().SetUIFlags(60, 36, ASimJPTerrain::s_uiBuilding);
+		CHECK(park.Do(state, AGUICommands::COMMAND_FACING_ROTATE)); // to the other side
+		CHECK(GetMiddles() == "60 36, 68 36, 60 52, 68 52, 60 44, 68 44");
+		CHECK(HasColour(0, AConstantTypes::DecalColourRoadPointInvalid));
+		CHECK(HasColour(1, AConstantTypes::DecalColourRoadPointValid));
+		CHECK(HasColour(4, AConstantTypes::DecalColourBuildingSquareValid));
+		CHECK(HasColour(5, AConstantTypes::DecalColourBuildingSquareInvalid));
+		CHECK(park.Do(state, AGUICommands::COMMAND_PLACE));
+		CHECK(park.IsCurrent(state)); // a building is in the way
+	}
+
+	TEST_CASE("the cells of the others")
+	{
+		PlacementPark park("jpog_other_gate_states");
+		REQUIRE(park.Build(28.0f, 52.0f, 76.0f, 52.0f));
+		auto& hatchery = park.Start(new AGatePlacementState(AWallManager::WALLADDON_HATCHERY));
+		g_aDecals.clear();
+		park.Point(hatchery, 57.0f, 52.0f);
+		CHECK(GetMiddles() == "60 60, 68 60, 52 60, 76 60, 60 68, 68 68, 52 68, 76 68, 60 76, 68 76, 52 76, 76 76, "
+		                      "60 84, 68 84, 52 84, 76 84");
+		auto& safari = park.Start(new AGatePlacementState(AWallManager::WALLADDON_SAFARI));
+		park.Point(safari, 57.0f, 52.0f);
+		CHECK(GetMiddles() == "68 52, 60 52, 60 60, 68 60, 60 68, 68 68, 60 44, 68 44, 68 76");
+	}
+
+	TEST_CASE("posts beside a gate")
+	{
+		PlacementPark park("jpog_gate_posts");
+		REQUIRE(park.Build(28.0f, 28.0f, 76.0f, 28.0f));
+		REQUIRE(park.Build(76.0f, 28.0f, 76.0f, 76.0f));
+		AGatePlacementState state(AWallManager::WALLADDON_GATE);
+		CHECK(state.CanGateBePlacedBesideThisPost(&park.PostAt(60, 28)));
+		CHECK_FALSE(state.CanGateBePlacedBesideThisPost(&park.PostAt(28, 28))); // the end
+		CHECK_FALSE(state.CanGateBePlacedBesideThisPost(&park.PostAt(76, 28))); // the corner
+		REQUIRE(park.walls->ChangeWallIntoAddon(&park.WallAt(64, 28), AWallManager::WALLADDON_GATE, false, nullptr));
+		CHECK_FALSE(state.CanGateBePlacedBesideThisPost(&park.PostAt(60, 28)));
+		CHECK(state.CanGateBePlacedBesideThisPost(&park.PostAt(52, 28)));
 	}
 }
 
