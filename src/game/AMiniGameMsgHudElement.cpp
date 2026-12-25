@@ -4,12 +4,20 @@
 #include "game/WidgetText.h"
 #include "toshi/render/DefineClass.h"
 
+#include <cstddef>
+
 using namespace Toshi;
 
 namespace
 {
 
 constexpr unsigned int COMPONENT_MINI_GAME = 0x20000;
+
+template <std::size_t Count> void HideAll(TGUIWidget* const (&widgets)[Count])
+{
+	for (TGUIWidget* widget : widgets)
+		widget->SetState(TGUIWidget::STATE_VISIBLE, false);
+}
 
 } // namespace
 
@@ -60,7 +68,7 @@ void AMiniGameMsgHudElement::SetLocalisedMessage(const TLString& text, int line)
 
 void AMiniGameMsgHudElement::ClearMessage()
 {
-	HideLines();
+	HideAll(m_apLines);
 	m_bChanged = true;
 }
 
@@ -76,17 +84,11 @@ void AMiniGameMsgHudElement::Imp_UpdateAesthetics(float deltaTime)
 	{
 		m_fHideDelay -= deltaTime;
 		if (m_fHideDelay < 0.0f)
-			HideLines();
+			HideAll(m_apLines);
 	}
 	TGUIWidget* widget = GetWidget();
 	if (!m_bChanged || widget == nullptr)
 		return;
 	widget->Pack();
 	widget->Layout(-1, -1);
-}
-
-void AMiniGameMsgHudElement::HideLines()
-{
-	for (TGUIWidget* line : m_apLines)
-		line->SetState(TGUIWidget::STATE_VISIBLE, false);
 }

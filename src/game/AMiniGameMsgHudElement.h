@@ -29,8 +29,6 @@ protected:
 
 	static constexpr int LINE_COUNT = 4;
 
-	void HideLines();
-
 	bool m_bChanged = true;
 	Toshi::TGUIWidget* m_apLines[LINE_COUNT] = {};
 	float m_fHideDelay = -1.0f; // or not
