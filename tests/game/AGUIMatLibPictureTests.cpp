@@ -7,6 +7,7 @@
 #include "render/GameFiles.h"
 #include "toshi/gui/TGUIScreen.h"
 
+#include <cstdint>
 #include <doctest/doctest.h>
 #include <filesystem>
 #include <fstream>
@@ -47,7 +48,7 @@ public:
 	bool Supports32BitTextures() override { return true; }
 };
 
-void Add(std::string& data, unsigned int value, int bytes)
+void Add(std::string& data, std::uint64_t value, int bytes)
 {
 	for (int i = 0; i < bytes; ++i)
 		data.push_back(static_cast<char>(value >> (8 * i) & 0xFF));
