@@ -21,6 +21,7 @@
 #include "game/ASoundManager.h"
 #include "game/ASystemTasks.h"
 #include "game/AToshiAnimationSystem.h"
+#include "game/AVibrationManager.h"
 #include "game/AWeatherManager.h"
 #include "game/StateLink.h"
 #include "pguirenderer/PGUITRDisplayContext.h"
@@ -623,13 +624,6 @@ void ARootTask::CreateGameStateController()
 	m_pRootStateController->Create();
 }
 
-bool ARootTask::SetVibrationActive(bool isActive)
-{
-	const bool wasActive = m_pVibrationManager->IsActive();
-	m_pVibrationManager->Activate(isActive);
-	return wasActive;
-}
-
 void ARootTask::CreateMissionController()
 {
 	m_pMissionController->Create();
@@ -643,7 +637,7 @@ void ARootTask::CreateSoundSystem()
 void ARootTask::CreateCameraManager()
 {
 	m_pCameraManager->Create();
-	m_pCameraManager->Activate(false); // until cameras can tell the AVibrationManager where they are
+	m_pCameraManager->Activate(false); // until there is a park for the cameras
 }
 
 TObject* TSTDCALL ARootTask::CreateObject()

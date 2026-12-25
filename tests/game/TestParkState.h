@@ -63,7 +63,6 @@ inline bool g_bMissionTutorial = false;
 inline int g_iMaterialLibrary = -1; // the last one loaded
 inline std::set<int> g_oLoadedLibraries;
 inline bool g_bParkVisible = true;
-inline bool g_bVibrationActive = true;
 inline bool g_bCheatMode = false;
 inline bool g_bMoneyIgnored = false;
 inline std::vector<std::string> g_aShown; // the messages and movies

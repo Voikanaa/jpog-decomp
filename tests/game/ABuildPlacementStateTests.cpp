@@ -69,7 +69,7 @@ TEST_SUITE("ABuildPlacementState")
 		hut = static_cast<AUnitBuilding*>(units[0].m_pUnit);
 		CHECK(hut->GetSteer().GetPosition().x == 64.0f); // cells 7 and 8
 		CHECK(hut->GetSteer().GetPosition().z == 60.0f); // cell 7
-		CHECK(jpog::test::g_afVibrations == std::vector<float>{hut->GetHalfFootPrint().x * 4.0f});
+		CHECK(park.park.vibrations.GetInnerRadii() == std::vector<float>{hut->GetHalfFootPrint().x * 4.0f});
 		CHECK(park.IsCurrent(state)); // for the next one
 		// It is in the way itself now.
 		CHECK(park.Do(state, AGUICommands::COMMAND_PLACE));

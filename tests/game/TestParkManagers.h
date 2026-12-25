@@ -26,6 +26,7 @@
 #include "game/AVisSafariComponent.h"
 #include "game/AWallManager.h"
 #include "game/AWeatherManager.h"
+#include "game/TestVibrations.h"
 #include "toshi/kernel/math/TQuaternion.h"
 #include "toshi/kernel/math/TVector4.h"
 
@@ -94,8 +95,6 @@ struct TerrainSelectionAccess
 };
 inline std::vector<const AVisSafariComponent*> g_apSwitchedOff;
 inline AUnit* g_pSafariJeep = nullptr;
-inline Toshi::TVector4 g_oFeelerPosition; // of the vibrations
-inline std::vector<float> g_afVibrations; // how large what shakes is
 
 template <class List> class TestControllers : public List
 {
@@ -228,6 +227,7 @@ struct ParkManagerAccess
 	AResearchManager research;
 	AParkInfo info;
 	AMissionController missions;
+	TestVibrationManager vibrations;
 };
 
 } // namespace jpog::test

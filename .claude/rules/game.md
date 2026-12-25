@@ -68,7 +68,7 @@ paths:
   `AMusicManager` (fmod; in `jpog_game`, test with the fake FMOD of `tests/game/TestFmod.h`), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's
   flags, so sounds and music are **silent while the window is not in front**; movies are not.
 - Without input the main menu shows about 2 min 45 s after the start (the intro is 2.5 min).
-- **Input:** `AInputHandler` (mouse and keyboard; no controllers yet, #82; `AInputMap` has the keys of `controls.ini` and `AGUICommands` the commands they give) →
+- **Input:** `AInputHandler` (mouse, keyboard and one controller, which `AVibrationManager` shakes, test with `tests/game/TestVibrations.h`; not tried with a real controller yet, #82; `AInputMap` has the keys of `controls.ini` and `AGUICommands` the commands they give) →
   `AGUISystem::NotifyInputEvent` → the current state's `ProcessInput`, then the screen. The devices
   work only while the window is in front. To test, throw events into
   `TInputInterface::GetInputEventEmitter()` in a temporary build: the mouse sends relative

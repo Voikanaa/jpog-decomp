@@ -1,6 +1,7 @@
 #pragma once
 
 #include "game/AGUICommands.h"
+#include "game/AInputHandler.h"
 
 class ADialogFieldManager;
 class AGUIRenderObject;
@@ -56,6 +57,7 @@ void ResetGraphicsOptions();
 
 void StopKeyRepeats(); // of all input devices
 void UseController(Toshi::TInputDevice* controller);
+Toshi::TEmitter<AInputHandler, AInputHandler::ControllerChangeEvent>* GetControllerChangeEmitter();
 bool IsCommandDown(AGUICommands::eSimJPCommandEnum command); // one of its keys on any device
 
 // The toolbar at the edge of the screen; can be null.

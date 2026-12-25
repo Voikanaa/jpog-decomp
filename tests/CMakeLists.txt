@@ -95,6 +95,7 @@ add_executable(jpog_tests
   game/AUnitPopupTests.cpp
   game/AUnitSelectionTests.cpp
   game/AUnitTimerTests.cpp
+  game/AVibrationManagerTests.cpp
   game/AVisComponentTests.cpp
   game/AVisibleUnitTests.cpp
   game/AVisitorAllTypesTests.cpp

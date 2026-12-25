@@ -14,7 +14,6 @@
 #include "toshi/kernel/strings/TWString.h"
 
 #include <cstdlib>
-#include <utility>
 
 jpog::ParkSummary jpog::GetParkSummary()
 {
@@ -195,11 +194,6 @@ bool jpog::IsLoadedMaterialLibrary(int library)
 void jpog::SetParkVisible(bool isVisible)
 {
 	test::g_bParkVisible = isVisible;
-}
-
-bool jpog::SetVibrationActive(bool isActive)
-{
-	return std::exchange(test::g_bVibrationActive, isActive);
 }
 
 bool jpog::IsNewPark()

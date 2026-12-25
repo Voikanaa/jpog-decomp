@@ -599,6 +599,7 @@ set(game_sources
   AVaccinateServiceTarget.h
   AVersion.cpp
   AVersion.h
+  AVibrationManager.cpp
   AVibrationManager.h
   AVisComponent.cpp
   AVisComponent.h

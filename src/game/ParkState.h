@@ -64,8 +64,6 @@ bool IsLoadedMaterialLibrary(int library);
 
 // Whether the park is drawn, if there is one (AGameController::SetParkVisible).
 void SetParkVisible(bool isVisible);
-// Whether the AVibrationManager shakes the controllers; returns whether it did before.
-bool SetVibrationActive(bool isActive);
 
 bool IsNewPark(); // rather than a saved one (AGameController::sm_bInitializePark)
 

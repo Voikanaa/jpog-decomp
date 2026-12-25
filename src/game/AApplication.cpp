@@ -252,11 +252,6 @@ void jpog::SetParkVisible(bool)
 {
 }
 
-bool jpog::SetVibrationActive(bool isActive)
-{
-	return g_oTheApp.GetRootTask()->SetVibrationActive(isActive);
-}
-
 bool jpog::IsNewPark()
 {
 	return true;

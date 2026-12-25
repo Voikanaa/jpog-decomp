@@ -94,7 +94,6 @@ struct DinopediaPark : jpog::test::SpeciesPark
 		jpog::test::g_pGuiScreen = m_oGui.m_pScreen;
 		g_oLoadedLibraries = {LIBRARY_GAME};
 		jpog::test::g_bParkVisible = true;
-		jpog::test::g_bVibrationActive = true;
 		m_pAccess = std::make_unique<jpog::test::GuiSystemAccess>(m_oGui);
 		m_pStates = std::make_unique<jpog::test::StateStack>();
 		g_oStates.guiSystem = &GetSystem();
@@ -242,10 +241,11 @@ TEST_SUITE("Dinopedia")
 	TEST_CASE("The Dinopedia hides the park and leads from page to page")
 	{
 		DinopediaPark park;
+		park.park.vibrations.Activate(true);
 		park.GetState().TransferControl(new ADinopediaState());
 		CHECK(park.IsOpen<ADinopediaMainDialog>());
 		CHECK_FALSE(jpog::test::g_bParkVisible);
-		CHECK_FALSE(jpog::test::g_bVibrationActive);
+		CHECK_FALSE(park.park.vibrations.IsActive());
 		CHECK(g_oLoadedLibraries == std::set<int>{LIBRARY_DINOPEDIA});
 		CHECK(std::string(jpog::HudView{park.GetState().GetHUDState()}.GetBackgroundMatLib().GetString(0)) ==
 		      "Data/Matlibs/bkg_dinoped.tml");
@@ -271,6 +271,7 @@ TEST_SUITE("Dinopedia")
 		park.GetState().RemoveSelf();
 		CHECK(&park.GetState() == park.m_pState);
 		CHECK(jpog::test::g_bParkVisible);
+		CHECK(park.park.vibrations.IsActive());
 		CHECK(g_oLoadedLibraries == std::set<int>{LIBRARY_GAME});
 	}
 

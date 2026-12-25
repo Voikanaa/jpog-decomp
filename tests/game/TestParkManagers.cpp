@@ -3,7 +3,6 @@
 #include "game/AHeadOfficeGameEventDialog.h"
 #include "game/ASteer.h"
 #include "game/AUnit.h"
-#include "game/AVibrationManager.h"
 #include "game/TestVisitors.h"
 #include "game/UnitLink.h"
 #include "simjpterrain/ASimJPTerrain.h"
@@ -275,22 +274,6 @@ void AMinimap::Refresh(unsigned int left, unsigned int top, unsigned int right, 
 void ATreeManager::CalcSteepness(unsigned int, unsigned int)
 {
 	++jpog::test::g_iSteepnessUpdates;
-}
-
-AVibrationManager* AVibrationManager::GetVibrationManager()
-{
-	static AVibrationManager s_oManager;
-	return &s_oManager;
-}
-
-void AVibrationManager::AddVibration(const Toshi::TVector4&, float, float, float innerRadius, float, int)
-{
-	jpog::test::g_afVibrations.push_back(innerRadius);
-}
-
-void AVibrationManager::SetFeelerPosition(const Toshi::TVector4& position)
-{
-	jpog::test::g_oFeelerPosition = position;
 }
 
 void AWeatherManager::SetAestheticsPaused(bool)

@@ -13,7 +13,6 @@
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
 #include "game/AUnitProxy.h"
-#include "game/AVibrationManager.h"
 #include "game/AVisSafariComponent.h"
 #include "game/AWeatherManager.h"
 #include "game/UnitLink.h"
@@ -228,24 +227,6 @@ void ATreeManager::RemoveBuildingTrees(Toshi::TQList<ATreeManager::ATreeNode>&)
 void ATreeManager::ResetCacheRegion(unsigned int, unsigned int, unsigned int, unsigned int, bool)
 {
 	NotWritten("ATreeManager::ResetCacheRegion");
-}
-
-// ?GetVibrationManager@AVibrationManager@@SGPAV1@XZ
-AVibrationManager* AVibrationManager::GetVibrationManager()
-{
-	NotWritten("AVibrationManager::GetVibrationManager");
-}
-
-// ?AddVibration@AVibrationManager@@QAEXABVTVector4@Toshi@@MMMMH@Z
-void AVibrationManager::AddVibration(const Toshi::TVector4&, float, float, float, float, int)
-{
-	NotWritten("AVibrationManager::AddVibration");
-}
-
-// ?SetFeelerPosition@AVibrationManager@@QAEXABVTVector4@Toshi@@@Z
-void AVibrationManager::SetFeelerPosition(const Toshi::TVector4&)
-{
-	NotWritten("AVibrationManager::SetFeelerPosition");
 }
 
 // ?SwitchOffUserControlledState@AVisSafariComponent@@QAEXXZ

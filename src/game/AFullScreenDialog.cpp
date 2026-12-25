@@ -2,6 +2,7 @@
 
 #include "game/ADialogFields.h"
 #include "game/AMissionController.h"
+#include "game/AVibrationManager.h"
 #include "game/ParkState.h"
 #include "game/StateLink.h"
 #include "pguicore/PGUIDialog.h"
@@ -48,13 +49,14 @@ bool AFullScreenDialog::OnActivate()
 	jpog::SetParkVisible(false);
 	if (TGUIWidget* cash = m_pGUIDialog->FindNamedChild(CASH_LABEL)) // there is no money on Site B
 		cash->SetState(TGUIWidget::STATE_VISIBLE, !AMissionController::s_pInstance->IsMissionSiteB(-1));
-	m_bWasVibrating = jpog::SetVibrationActive(false);
+	m_bWasVibrating = AVibrationManager::GetVibrationManager()->IsActive();
+	AVibrationManager::GetVibrationManager()->Activate(false);
 	return result;
 }
 
 bool AFullScreenDialog::OnDeactivate()
 {
 	jpog::SetParkVisible(true);
-	jpog::SetVibrationActive(m_bWasVibrating);
+	AVibrationManager::GetVibrationManager()->Activate(m_bWasVibrating);
 	return AGameDialog::OnDeactivate();
 }
