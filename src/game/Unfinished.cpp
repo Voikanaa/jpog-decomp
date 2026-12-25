@@ -15,7 +15,6 @@
 #include "game/AGUICommands.h"
 #include "game/AGUISystem.h"
 #include "game/AGameDialog.h"
-#include "game/ALODRoadSteer.h"
 #include "game/AMessagePopupState.h"
 #include "game/AMissionController.h"
 #include "game/AModalDialogState.h"
@@ -82,9 +81,6 @@ Toshi::TClass AFollowState::m_sClass("AFollowState", nullptr, nullptr, nullptr, 
 
 // ?m_sClass@AGameDialog@@2VTClass@Toshi@@A
 Toshi::TClass AGameDialog::m_sClass("AGameDialog", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
-
-// ?m_sClass@ALODRoadSteer@@2VTClass@Toshi@@A
-Toshi::TClass ALODRoadSteer::m_sClass("ALODRoadSteer", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
 // ?m_sClass@AParkGuestbookDialog@@2VTClass@Toshi@@A
 Toshi::TClass AParkGuestbookDialog::m_sClass("AParkGuestbookDialog", nullptr, nullptr, nullptr, nullptr, nullptr,

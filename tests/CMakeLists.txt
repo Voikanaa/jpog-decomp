@@ -29,6 +29,7 @@ add_executable(jpog_tests
   game/AKinematicsObstructionTests.cpp
   game/ALocaleTests.cpp
   game/ALocatorTests.cpp
+  game/ALODRoadSteerTests.cpp
   game/AMaterialLibraryFilesTests.cpp
   game/AModelReposTests.cpp
   game/ANeuralNetTests.cpp

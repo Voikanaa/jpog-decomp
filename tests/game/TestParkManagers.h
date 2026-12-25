@@ -15,6 +15,7 @@
 #include "game/AResearchManager.h"
 #include "game/ARoadNetwork.h"
 #include "game/ASafariNetworkManager.h"
+#include "game/ASteerInteraction.h"
 #include "game/ATerrainSelection.h"
 #include "game/ATreeManager.h"
 #include "game/AWeatherManager.h"
@@ -69,6 +70,7 @@ struct ParkManagerAccess
 		g_bMissionSiteB = false;
 		g_sUnlockedGround.clear();
 		AParkManager::m_pSafariNetworkManager = &safaris;
+		AParkManager::m_pSteerInteractionManager = &interactions;
 		AParkManager::m_pTerrainSelection = &selection;
 		AParkManager::m_pWeatherManager = &weather;
 		AParkManager::m_pTreeManager = &trees;
@@ -86,6 +88,7 @@ struct ParkManagerAccess
 		AParkManager::s_pThisObject = nullptr;
 		AParkManager::m_pRoadNetwork = nullptr;
 		AParkManager::m_pSafariNetworkManager = nullptr;
+		AParkManager::m_pSteerInteractionManager = nullptr;
 		AParkManager::m_pTerrainSelection = nullptr;
 		AParkManager::m_pWeatherManager = nullptr;
 		AParkManager::m_pTreeManager = nullptr;
@@ -114,6 +117,7 @@ struct ParkManagerAccess
 	AParkManager manager;
 	ARoadNetwork roads;
 	ASafariNetworkManager safaris;
+	ASteerInteractionManager interactions;
 	ATerrainSelection selection;
 	AWeatherManager weather;
 	ATreeManager trees;

@@ -185,6 +185,7 @@ set(game_sources
   ALocale.h
   ALocator.cpp
   ALocator.h
+  ALODRoadSteer.cpp
   ALODRoadSteer.h
   AMainTask.cpp
   AMainTask.h
