@@ -763,7 +763,7 @@ void AUnitBuilding::SendBuildingEvent(int event)
 {
 	AParkEventSystem& events = *AParkManager::GetParkEventSystem();
 	events.AddUnitEvent(EVENT_CLEAR, m_pProxy);
-	if (events.GetParkEventInfo(event)->m_iNumValues == 0)
+	if (events.GetParkEventInfo(event)->m_aValues.GetNumElements() == 0)
 	{
 		events.AddUnitEvent(event, m_pProxy);
 		return;

@@ -80,11 +80,13 @@ inline bool HasCurrentVersions(const std::vector<std::string>& lines, const std:
 // Loads the first object of a class from each of the saves with `load` and expects that `save` writes the same.
 // Lines that match `ignored` can differ; saves with a line that matches `outdated` are only loaded. Gives the number of
 // saves that were compared; none if the game isn't there. `firstLine` is that of GetSection. Lines after that with the
-// value `lastValue` belong to a derived class and are left out.
+// value `lastValue` belong to a derived class and are left out. `versionedClass` is the class whose version counts, if
+// the section has another name.
 inline int CheckOriginalSaves(const std::string& className, const std::function<void(ASaveData&)>& load,
                               const std::function<void(ASaveData&)>& save, const std::string& ignored = "$^",
                               const std::string& outdated = "$^", const std::string& firstLine = std::string(),
-                              const std::string& lastValue = std::string())
+                              const std::string& lastValue = std::string(),
+                              const std::string& versionedClass = std::string())
 {
 	const std::filesystem::path saves = std::filesystem::path(JPOG_ORIGINAL_DIR) / "Data/Missions/Islands";
 	if (!std::filesystem::exists(saves))
@@ -132,7 +134,7 @@ inline int CheckOriginalSaves(const std::string& className, const std::function<
 		const std::vector<std::string> saved = GetSection(SplitLines(SaveText(folder, save)), "ARootTask");
 
 		INFO(entry.path().filename().string());
-		if (!HasCurrentVersions(lines, section, className) ||
+		if (!HasCurrentVersions(lines, section, versionedClass.empty() ? className : versionedClass) ||
 		    std::any_of(section.begin(), section.end(),
 		                [&](const std::string& line) { return std::regex_search(line, outdatedLine); }))
 			continue;

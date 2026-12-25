@@ -1,6 +1,7 @@
 #pragma once
 
 #include "game/AFeatureInfo.h"
+#include "game/ColourCorrection.h"
 #include "game/ParkState.h"
 #include "toshi/kernel/math/TRandom.h"
 #include "toshi/kernel/math/TVector2.h"
@@ -20,8 +21,41 @@ class TGUIScreen;
 class TLightingNode;
 } // namespace Toshi
 
+class AUnitProxy;
+
+// Stands in for the camera, which isn't reimplemented yet.
+class ASecurityCameraComponent
+{
+public:
+	bool m_bSees = false;
+	int m_iAlerts = 0;
+	AUnitProxy* m_pUnit = nullptr;
+};
+
 namespace jpog::test
 {
+
+class FakeColours : public jpog::ColourCorrection
+{
+public:
+	bool IsCapable() override { return m_bCapable; }
+	bool IsEnabled() override { return m_bEnabled; }
+	void Enable(bool enable) override { m_bEnabled = enable && m_bCapable; }
+	float GetBrightness() const override { return m_fBrightness; }
+	void SetBrightness(float brightness) override { m_fBrightness = brightness; }
+	float GetContrast() const override { return m_fContrast; }
+	void SetContrast(float contrast) override { m_fContrast = contrast; }
+	float GetGamma() const override { return m_fGamma; }
+	void SetGamma(float gamma) override { m_fGamma = gamma; }
+
+	bool m_bCapable = true;
+	bool m_bEnabled = false;
+	float m_fBrightness = 0.5f;
+	float m_fContrast = 0.5f;
+	float m_fGamma = 0.5f;
+};
+
+inline FakeColours g_oColours;
 
 // The park that ASaveData writes about, and what it saves or loads as the root task.
 inline ParkSummary g_oPark;
@@ -76,6 +110,7 @@ inline bool g_bUnitIconsShown = true;
 
 // Loading a saved game.
 inline bool g_bIsLoading = false;
+inline bool g_bNoParkEvents = false;
 inline float g_fLoadingProgress = 0.0f;
 
 } // namespace jpog::test

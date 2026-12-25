@@ -15,7 +15,6 @@
 #include "game/AMailReadingState.h"
 #include "game/AMissionController.h"
 #include "game/AModalDialogState.h"
-#include "game/AParkEventSystem.h"
 #include "game/AParkGuestbookDialog.h"
 #include "game/AParkManager.h"
 #include "game/APathLayingState.h"
@@ -112,12 +111,6 @@ AMailReadingState::AMailReadingState()
 
 // ??0APathLayingState@@QAE@PAVARoadPoint@@@Z
 
-// ?IsFolderSetEmpty@AParkEventSystem@@QBE_NXZ
-bool AParkEventSystem::IsFolderSetEmpty() const
-{
-	NotWritten("AParkEventSystem::IsFolderSetEmpty");
-}
-
 // ?UpdateBehaviour@ADinoBehaviourLOD@@UAEXPAVAActiveUnit@@W4DRIVES_ENUMERATION@ADrivesEnumeration@@M@Z
 void ADinoBehaviourLOD::UpdateBehaviour(AActiveUnit*, ADrivesEnumeration::DRIVES_ENUMERATION, float)
 {
@@ -152,36 +145,6 @@ void AEnvironmentManager::AddToTerrainScore(unsigned int, unsigned int, unsigned
 void AEnvironmentManager::RecomputeTerrainScore(unsigned int, unsigned int)
 {
 	NotWritten("AEnvironmentManager::RecomputeTerrainScore");
-}
-
-// ?AddLocationEvent@AParkEventSystem@@QAEXHABVTVector3@Toshi@@@Z
-void AParkEventSystem::AddLocationEvent(int, const Toshi::TVector3&)
-{
-	NotWritten("AParkEventSystem::AddLocationEvent");
-}
-
-// ?AddLocationEvent@AParkEventSystem@@QAEXHABVTVector3@Toshi@@ABVPPropertyValue@@@Z
-void AParkEventSystem::AddLocationEvent(int, const Toshi::TVector3&, const PPropertyValue&)
-{
-	NotWritten("AParkEventSystem::AddLocationEvent");
-}
-
-// ?AddLocationEvent@AParkEventSystem@@QAEXHABVTVector3@Toshi@@ABVPPropertyValue@@1@Z
-void AParkEventSystem::AddLocationEvent(int, const Toshi::TVector3&, const PPropertyValue&, const PPropertyValue&)
-{
-	NotWritten("AParkEventSystem::AddLocationEvent");
-}
-
-// ?AddUnitEvent@AParkEventSystem@@QAEXHV?$TManagedPtr@VAUnitProxy@@@Toshi@@ABVPPropertyValue@@@Z
-void AParkEventSystem::AddUnitEvent(int, Toshi::TManagedPtr<AUnitProxy>, const PPropertyValue&)
-{
-	NotWritten("AParkEventSystem::AddUnitEvent");
-}
-
-// ?AddUnitEvent@AParkEventSystem@@QAEXHV?$TManagedPtr@VAUnitProxy@@@Toshi@@ABVPPropertyValue@@1@Z
-void AParkEventSystem::AddUnitEvent(int, Toshi::TManagedPtr<AUnitProxy>, const PPropertyValue&, const PPropertyValue&)
-{
-	NotWritten("AParkEventSystem::AddUnitEvent");
 }
 
 // ?GetClass@AParkManager@@UBEAAVTClass@Toshi@@XZ

@@ -5,6 +5,10 @@ class AGameController
 {
 public:
 	enum SCENEGRAPHMODELGROUPS : int; // see jpog::SceneLights
+	enum MOVIE : int
+	{
+		MOVIE_NONE = 11 // our name
+	};
 
 	class MovieFinishedEvent;
 };

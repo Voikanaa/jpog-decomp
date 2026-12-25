@@ -5,6 +5,7 @@
 #include "game/ADebugCamera.h"
 #include "game/AFollowCamera.h"
 #include "game/AGeom.h"
+#include "game/AParkEvent.h"
 #include "game/APrimShapes.h"
 #include "game/ATarget.h"
 #include "game/AWorldCamera.h"
@@ -235,6 +236,20 @@ TEST_SUITE("ACameraManager")
 		target.SetTargetPoint(TVector3::VEC_ZERO);
 		target.OnUpdate(0.1f);
 		CHECK(target.GetTargetType() == ATarget::TARGET_POINT);
+	}
+
+	TEST_CASE("goes to the place of a message")
+	{
+		CameraManagerFixture fixture("jpog_cameras_message");
+		AParkEventInfo info;
+		AParkEventLocation event(&info, Toshi::TLString(), 0.0f, nullptr, 0, TVector3(5.0f, 0.0f, 6.0f));
+		AParkEvent::ActionType action = AParkEvent::ACTION_NONE;
+		CHECK(event.CanDoAction(action));
+		CHECK(action == AParkEvent::ACTION_GO_TO);
+		event.DoAction();
+		const TVector3 focus = fixture.cameras->GetActiveCamera()->GetFocalPoint();
+		CHECK(focus.x == Approx(5.0f));
+		CHECK(focus.z == Approx(6.0f));
 	}
 
 	TEST_CASE("loads and saves the original's cameras")

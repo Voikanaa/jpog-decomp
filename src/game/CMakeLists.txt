@@ -390,6 +390,10 @@ set(game_sources
   AParamNamedType.h
   AParkEntranceComponent.cpp
   AParkEntranceComponent.h
+  AParkEvent.cpp
+  AParkEvent.h
+  AParkEventSystem.cpp
+  AParkEventSystem.h
   AParkGuestbookDialog.h
   AParkInfo.cpp
   AParkInfo.h

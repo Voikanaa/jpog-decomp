@@ -55,6 +55,8 @@ paths:
   pages, points, popularity and the species of `Data/GUI/Dinoped.ini` (test with `DinopediaPark` in `DinopediaTests.cpp`). `PushButtonListener.h` connects buttons.
 - **Head office:** `AHeadOfficeDialogState` shows its dialogs (report, objectives) and the messages that fill the screen (`AHeadOfficeGameEventDialog`; finished code
   asks for one with `jpog::FadeInHeadOfficeEvent`, which the tests replace). `ADissolveState` makes the screen black between two states. Test with `HeadOfficeTests.cpp`.
+- **Messages:** `AParkEventSystem` keeps `AParkEvent`s (about a unit, a place) in a folder for each sender, as `Data/GUI/Events.ini` describes them. Finished code only gives their
+  numbers. `park_event_tests` tests the real one; for the other tests `TestParkEventSystem.cpp` writes the numbers into `g_aEvents`.
 - **Fossils:** `ADNAInventoryDialog` (sell, get the DNA) and `AFossilMarketDialog` (buy) share `DNAItemPanel.h`; `ADinoSummaryDialog` lists the park's species. Test with
   `tests/game/SpeciesGui.h` (four species and the GUI system), as in `FossilDialogTests.cpp`. `AResearchDialog` and `ADNAModificationDialog` (genes; nothing opens it) are in `ResearchDialogTests.cpp`,
   `AFossilHuntDialog` with its maps (`AFossilHuntWorldMap`, `AFossilHuntGroundMap`) in `FossilHuntDialogTests.cpp`.

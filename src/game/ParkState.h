@@ -51,6 +51,9 @@ ARootStateController& GetRootStateController();
 ACameraManager* GetCameraManager(); // of the root task
 ATarget* GetTarget();               // what the mouse points at; of the AGameController
 
+// Whether the player gets no messages now (AGameController::DisableGameSystems with 0x80).
+bool AreParkEventsDisabled();
+
 // Loading a saved game (ARootTask::IsDeserialising and IncrementLoadingProgress).
 bool IsLoadingGame();
 void IncrementLoadingProgress(float amount);

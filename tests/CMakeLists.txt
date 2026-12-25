@@ -1,3 +1,30 @@
+# What stands in for the unfinished parts of the game, for all programs that test it.
+add_library(jpog_test_support OBJECT
+  game/TestActiveUnit.cpp
+  game/TestActiveUnit.h
+  game/TestFmod.cpp
+  game/TestFmod.h
+  game/TestGameKernel.cpp
+  game/TestGameKernel.h
+  game/TestParkManagers.cpp
+  game/TestParkManagers.h
+  game/TestParkState.cpp
+  game/TestParkState.h
+  game/TestSoundManager.cpp
+  game/TestStates.cpp
+  game/TestStates.h
+  game/TestUnit.cpp
+  game/TestUnit.h
+  game/TestVisibleUnit.cpp
+  ../src/game/AMaterialLibraryFiles.cpp
+  ../src/game/AParticleSystem.cpp
+  ../src/game/Unfinished.cpp
+  ../src/game/UnfinishedParticles.cpp
+)
+target_include_directories(jpog_test_support PRIVATE .)
+target_link_libraries(jpog_test_support PRIVATE jpog_game doctest)
+target_compile_definitions(jpog_test_support PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
+
 add_executable(jpog_tests
   main.cpp
   support/Differential.h
@@ -122,27 +149,8 @@ add_executable(jpog_tests
   game/StateFixture.h
   game/TargetTests.cpp
   game/TerraformPresetTests.cpp
-  game/TestActiveUnit.cpp
-  game/TestActiveUnit.h
-  game/TestFmod.cpp
-  game/TestFmod.h
-  game/TestGameKernel.cpp
-  game/TestGameKernel.h
-  game/TestParkManagers.cpp
-  game/TestParkManagers.h
-  game/TestParkState.cpp
-  game/TestParkState.h
-  game/TestSoundManager.cpp
-  game/TestStates.cpp
-  game/TestStates.h
-  game/TestUnit.cpp
-  game/TestUnit.h
-  game/TestVisibleUnit.cpp
+  game/TestParkEventSystem.cpp
   game/UnitFiles.h
-  ../src/game/AMaterialLibraryFiles.cpp
-  ../src/game/AParticleSystem.cpp
-  ../src/game/Unfinished.cpp
-  ../src/game/UnfinishedParticles.cpp
   gui/GuiStandIns.h
   gui/PGUICoreTests.cpp
   gui/Player.h
@@ -216,7 +224,7 @@ else()
   target_sources(jpog_tests PRIVATE shell/GameDataTests.cpp ../src/shell/GameData.cpp)
 endif()
 target_include_directories(jpog_tests PRIVATE .)
-target_link_libraries(jpog_tests PRIVATE jpog_game toshi_kernel toshi_application toshi_input toshi_render toshi_lineshader pguicore simjpterrain toshi_terrain toshi_gui ppropertyparser doctest)
+target_link_libraries(jpog_tests PRIVATE jpog_test_support jpog_game toshi_kernel toshi_application toshi_input toshi_render toshi_lineshader pguicore simjpterrain toshi_terrain toshi_gui ppropertyparser doctest)
 target_compile_definitions(jpog_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
 if(NOT JPOG_X86 AND NOT MSVC)
   # Helpers that only the x86 differential tests use are unused in portable builds.
@@ -244,17 +252,25 @@ foreach(source ${test_sources})
   endif()
 endforeach()
 
-# The real ASoundManager, which the tests above replace.
+# The tests above replace these two classes, so the real ones have programs of their own.
 add_executable(sound_tests main.cpp game/FakeFmod.cpp game/FakeFmod.h game/SoundManagerTests.cpp
                            game/TestGameKernel.cpp game/TestGameKernel.h render/GameFiles.h)
-target_include_directories(sound_tests PRIVATE .)
-target_link_libraries(sound_tests PRIVATE jpog_game doctest)
-if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  target_compile_options(sound_tests PRIVATE "-Wno-#warnings")
-endif()
+add_executable(park_event_tests main.cpp game/ParkEventTests.cpp)
+target_link_libraries(park_event_tests PRIVATE jpog_test_support)
+target_compile_definitions(park_event_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
 add_test(NAME game/SoundManagerTests.cpp COMMAND sound_tests)
-set_tests_properties(game/SoundManagerTests.cpp PROPERTIES ENVIRONMENT
+add_test(NAME game/ParkEventTests.cpp COMMAND park_event_tests)
+foreach(program sound_tests park_event_tests)
+  target_include_directories(${program} PRIVATE .)
+  target_link_libraries(${program} PRIVATE jpog_game doctest)
+endforeach()
+set_tests_properties(game/SoundManagerTests.cpp game/ParkEventTests.cpp PROPERTIES ENVIRONMENT
   "TMP=${test_temp};TEMP=${test_temp};TMPDIR=${test_temp};LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/lsan.supp")
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  foreach(program jpog_test_support sound_tests park_event_tests)
+    target_compile_options(${program} PRIVATE "-Wno-#warnings")
+  endforeach()
+endif()
 
 # Every dialog of the game, with the original TGuiInterface.dll and PGUICore.dll and with ours.
 if(JPOG_X86)
