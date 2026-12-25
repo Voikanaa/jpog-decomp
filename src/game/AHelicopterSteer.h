@@ -2,6 +2,11 @@
 
 #include "game/AAirSteer.h"
 
+namespace jpog
+{
+struct FlightControl;
+} // namespace jpog
+
 // Flies a helicopter (SimJP.exe): it takes off, flies above the terrain to a place, circles around a unit or lands on a
 // building. Heights are negative y; the functions with "Height" in their names turn them around.
 class AHelicopterSteer : public AAirSteer
@@ -69,6 +74,7 @@ public:
 	void ResetOrientationAesthetics();
 
 protected:
+	friend struct jpog::FlightControl;
 	friend struct jpog::test::AirSteerAccess;
 
 	enum CommandMode // our names

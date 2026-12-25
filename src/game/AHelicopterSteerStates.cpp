@@ -2,6 +2,7 @@
 
 #include "game/AConstants.h"
 #include "game/AHelicopterSteer.h"
+#include "game/FlightControl.h"
 #include "toshi/kernel/math/TMath.h"
 
 #include <algorithm>
@@ -261,16 +262,16 @@ bool AHelicopterSteer::DoState_Takeoff(float)
 	return m_bArrivalComplete;
 }
 
-bool AHelicopterSteer::DoState_Flying(float)
+float jpog::FlightControl::FlyToWaypoint(AHelicopterSteer& steer)
 {
-	const TVector3 way = m_oWaypoint - m_oPosition;
+	const TVector3 way = steer.m_oWaypoint - steer.m_oPosition;
 	TVector2 direction(way.x, way.z);
 	const float distance = direction.Magnitude();
 	TVector3 control = TVector3::VEC_ZERO;
 	if (distance > TMath::FLOATEPSILON)
 	{
 		direction.Divide(distance);
-		const TVector2 velocity(m_oVelocity.x, m_oVelocity.z);
+		const TVector2 velocity(steer.m_oVelocity.x, steer.m_oVelocity.z);
 		if (velocity.Magnitude() > TMath::FLOATEPSILON)
 		{
 			// Against what moves it off the way.
@@ -284,17 +285,22 @@ bool AHelicopterSteer::DoState_Flying(float)
 	control.y = way.y;
 	if (distance > MAX_DIRECT_CLIMB_DIST)
 	{
-		TVector3 next = GetPosition();
-		next.Add(GetVelocity() * LOOK_AHEAD);
-		ClipCoordsToMap(next.x, next.z);
-		control.y = -(GetFlyingHeight(next) + next.y) / 5.0f;
+		TVector3 next = steer.GetPosition();
+		next.Add(steer.GetVelocity() * LOOK_AHEAD);
+		steer.ClipCoordsToMap(next.x, next.z);
+		control.y = -(steer.GetFlyingHeight(next) + next.y) / 5.0f;
 	}
 	ClipControl(control.x);
 	ClipControl(control.y);
 	ClipControl(control.z);
-	Command_Elevate(-control.y);
-	Command_TranslateWorld(TVector2(control.x, control.z));
+	steer.Command_Elevate(-control.y);
+	steer.Command_TranslateWorld(TVector2(control.x, control.z));
+	return distance;
+}
 
+bool AHelicopterSteer::DoState_Flying(float)
+{
+	const float distance = jpog::FlightControl::FlyToWaypoint(*this);
 	const TVector2 toTarget(-m_oPosition.x + m_oTargetPos.x, -m_oPosition.z + m_oTargetPos.z);
 	const bool isFar = toTarget.MagnitudeSq() > m_cfNoLoopDist * m_cfNoLoopDist;
 	if (m_oVelocity.Magnitude() > MIN_TURN_SPEED && distance > m_cfNoLoopDist && isFar)

@@ -1,3 +1,4 @@
+#include "game/ABalloonSteer.h"
 #include "game/AConstants.h"
 #include "game/AHelicopterSteer.h"
 #include "game/AStationarySteer.h"
@@ -31,8 +32,9 @@ public:
 	AFlock* GetFlock() const override { return nullptr; }
 	void SetFlock(AFlock*) override {}
 	bool UserHasControl() const override { return m_bUserControl; }
-	void OrdersBroken() override {}
-	void HaveCleanedBuilding(AUnitBuilding*, float) override {}
+	bool AssignTask(const AServiceTarget*) override { return false; }
+	bool IsIdle() const override { return false; }
+	void CmdReturnToDepot(bool) override {}
 
 	static TClass m_sClass;
 	bool m_bUserControl = false;
@@ -48,7 +50,25 @@ private:
 	static void TSTDCALL DeinitialiseStatic();
 };
 
-JPOG_DEFINE_CLASS(TestHelicopter, AVisibleUnit)
+JPOG_DEFINE_CLASS(TestHelicopter, AUnitStaff)
+
+class TestBalloon : public TestHelicopter
+{
+public:
+	TClass& GetClass() const override;
+	static TClass m_sClass;
+
+protected:
+	TClass& GetSteerClass() const override { return ABalloonSteer::m_sClass; }
+
+private:
+	static TObject* TSTDCALL CreateObject();
+	static TObject* TSTDCALL CreateObjectInPlace(void* memory);
+	static void TSTDCALL InitialiseStatic();
+	static void TSTDCALL DeinitialiseStatic();
+};
+
+JPOG_DEFINE_CLASS(TestBalloon, TestHelicopter)
 
 struct jpog::test::AirSteerAccess
 {
@@ -102,16 +122,18 @@ struct Airfield : jpog::test::BuildingFixture
 		    "FloatConstants { HelicopterTimeLandToIdle = 4; HelicopterTimeIdleToTakeoff = 2; }\n";
 		folder.Write("Data/Constant.ini", jpog::test::Bytes(constants.begin(), constants.end()));
 		AConstants::Initialise();
-		for (const char* name : {"rgrcopt.ini", "viscopt.ini", "other.ini"})
+		for (const std::string name : {"rgrcopt.ini", "viscopt.ini", "other.ini", "balloon.ini"})
 			jpog::test::WriteUnit(
-			    folder, name,
-			    "Unit { TClass = TestHelicopter; }\nAnimations { Model = tower; }\n"
-			    "Traits { Mass = 6000.0; Radius = 12.0; Speed = 30.0; NHRate = 1.5; Arrival = 32.0; }\n"
-			    "UnitSpecific { UnitsAllowed = 20; MaxForceForwards = 300000; MaxForceRight = 300000; "
-			    "MaxForceUp = 50000; MaxForceDown = 50000; MaxAccelPosRot = 5; MaxAccelNegRot = 5; "
-			    "RotationalDamping = 5; ElevateArrivalDistUp = 5; ElevateArrivalDistDown = 6; MaxSpeedUp = 15; "
-			    "MaxSpeedDown = 15; CrossSectionalArea_Side = 800; CrossSectionalArea_Front = 150; "
-			    "CrossSectionalArea_Top = 500; DragCoeff_Side = 1.2; DragCoeff_Front = 0.2; DragCoeff_Top = 0.9; }\n");
+			    folder, name.c_str(),
+			    std::string("Unit { TClass = ") + (name == "balloon.ini" ? "TestBalloon" : "TestHelicopter") +
+			        "; }\nAnimations { Model = tower; }\n"
+			        "Traits { Mass = 6000.0; Radius = 12.0; Speed = 30.0; NHRate = 1.5; Arrival = 32.0; }\n"
+			        "UnitSpecific { UnitsAllowed = 20; MaxForceForwards = 300000; MaxForceRight = 300000; "
+			        "MaxForceUp = 50000; MaxForceDown = 50000; MaxAccelPosRot = 5; MaxAccelNegRot = 5; "
+			        "RotationalDamping = 5; ElevateArrivalDistUp = 5; ElevateArrivalDistDown = 6; MaxSpeedUp = 15; "
+			        "MaxSpeedDown = 15; CrossSectionalArea_Side = 800; CrossSectionalArea_Front = 150; "
+			        "CrossSectionalArea_Top = 500; DragCoeff_Side = 1.2; DragCoeff_Front = 0.2; DragCoeff_Top = 0.9; "
+			        "}\n");
 	}
 	~Airfield()
 	{
@@ -511,5 +533,58 @@ TEST_SUITE("AHelicopterSteer" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 			          steer.Serialise(data, unit, 0);
 		          },
 		          "UnitPtr", "$^", "Type = AHelicopterSteer;") > 0);
+	}
+}
+
+TEST_SUITE("ABalloonSteer")
+{
+	TEST_CASE("up, away and down again")
+	{
+		Airfield field;
+		TestHelicopter& unit = field.Create(TVector3(20.0f, -1.0f, 64.0f), "balloon");
+		auto& steer = static_cast<ABalloonSteer&>(unit.GetSteer());
+		CHECK(steer.GetSteerState() == AHelicopterSteer::STATE_NO_TARGET);
+		CHECK(steer.GetSwayModifier() == 0.0f);
+		CHECK_FALSE(steer.HasArrived());
+
+		steer.Command_Takeoff(TVector3(20.0f, -20.0f, 64.0f));
+		CHECK(steer.GetSteerState() == AHelicopterSteer::STATE_TAKEOFF);
+		steer.Update(STEP);
+		CHECK(steer.GetSwayModifier() == 0.0f); // the wind moves it only when it is high enough
+		CHECK(Fly(steer, 60.0f) < 60.0f);
+		CHECK(steer.GetPosition().y == doctest::Approx(-28.0f)); // 24 and half of the band of 8, not the target
+		CHECK(steer.GetSwayModifier() > 0.9f);
+
+		steer.Command_FlyTo(TVector3(90.0f, -22.0f, 40.0f), 8.0f);
+		CHECK_FALSE(steer.HasArrived());
+		CHECK(Fly(steer, 120.0f) < 120.0f);
+		CHECK(steer.GetSwayModifier() == 1.0f);
+		CHECK(std::hypot(steer.GetPosition().x - 90.0f, steer.GetPosition().z - 40.0f) < 8.5f);
+
+		TVector3 ground = steer.GetPosition();
+		ground.y = -1.0f;
+		steer.Command_Land(ground);
+		CHECK(steer.IsLanding());
+		CHECK(Fly(steer, 120.0f) < 120.0f);
+		CHECK(steer.GetSteerState() == AHelicopterSteer::STATE_LANDED);
+		CHECK(steer.GetSwayModifier() < 0.1f);
+	}
+
+	TEST_CASE("standing still and saving")
+	{
+		Airfield field;
+		TestHelicopter& unit = field.Create(TVector3(20.0f, -20.0f, 64.0f), "balloon");
+		auto& steer = static_cast<ABalloonSteer&>(unit.GetSteer());
+		steer.Command_FlyTo(TVector3(90.0f, -22.0f, 40.0f), 0.0f);
+		const std::string text =
+		    SaveText(field.folder, [&](ASaveData& data) { CHECK(steer.Serialise(data, unit, 0)); });
+		CHECK(text.find("ArrivalDist = 0.05") != std::string::npos); // at least that
+		ABalloonSteer loaded;
+		LoadText(field.folder, [&](ASaveData& data) { CHECK(loaded.Deserialise(data, unit, 0)); });
+		CHECK(SaveText(field.folder, [&](ASaveData& data) { CHECK(loaded.Serialise(data, unit, 0)); }) == text);
+
+		CHECK(steer.Command_StandStill());
+		CHECK(static_cast<ASteer&>(steer).SetPosition(TVector3(30.0f, -10.0f, 30.0f)));
+		CHECK(steer.GetPosition() == TVector3(30.0f, -10.0f, 30.0f));
 	}
 }

@@ -1,6 +1,5 @@
 #include "game/AHeadOfficePerformanceData.h"
 
-#include "game/AActualStaffControllerList.h"
 #include "game/AConstants.h"
 #include "game/ADNAManager.h"
 #include "game/AFossilHuntManager.h"
@@ -8,6 +7,7 @@
 #include "game/AParkManager.h"
 #include "game/AParkStatistics.h"
 #include "game/APlayerInfo.h"
+#include "game/ARangerControllerList.h"
 #include "game/AResearchItem.h"
 #include "game/AResearchManager.h"
 #include "game/ASaveData.h"

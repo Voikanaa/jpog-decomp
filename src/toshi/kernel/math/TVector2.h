@@ -82,8 +82,8 @@ public:
 
 	TIMPORT_DATA static const TVector2 VEC_ZERO;
 	TIMPORT_DATA static const TVector2 VEC_POSX;
-	static const TVector2 VEC_POSY;
-	static const TVector2 VEC_NEGX;
+	TIMPORT_DATA static const TVector2 VEC_POSY;
+	TIMPORT_DATA static const TVector2 VEC_NEGX;
 	TIMPORT_DATA static const TVector2 VEC_NEGY;
 
 	float x;

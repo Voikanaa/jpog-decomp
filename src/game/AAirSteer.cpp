@@ -4,8 +4,8 @@
 #include "game/AParkManager.h"
 #include "game/ASaveData.h"
 #include "game/AUnitFactoryUnitType.h"
-#include "game/AUnitHelicopter.h"
 #include "game/AUnitManager.h"
+#include "game/AUnitStaff.h"
 #include "simjpterrain/ASimJPTerrain.h"
 #include "toshi/kernel/TSystem.h"
 #include "toshi/kernel/math/TMath.h"
@@ -771,7 +771,7 @@ int AAirSteer::GetCollisionPriority(AUnit* unit)
 		return TORNADO;
 	if (!unit->IsHelicopter())
 		return OTHER;
-	if (static_cast<AUnitHelicopterCommon*>(unit)->UserHasControl())
+	if (static_cast<AUnitStaff*>(unit)->UserHasControl())
 		return CONTROLLED;
 	const TPCString& type = unit->GetTypeInfo()->GetTypeName();
 	if (type == TSystem::GetCStringPool()->Get("rgrcopt"))

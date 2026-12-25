@@ -1,6 +1,6 @@
 #include "game/AParkInfo.h"
 
-#include "game/AActualStaffControllerList.h"
+#include "game/ACleanerControllerList.h"
 #include "game/ACommonBuildingComponent.h"
 #include "game/AConstants.h"
 #include "game/ADNAManager.h"
@@ -16,6 +16,7 @@
 #include "game/AParkStatistics.h"
 #include "game/AParkTime.h"
 #include "game/APlayerInfo.h"
+#include "game/ARangerControllerList.h"
 #include "game/AResearchItem.h"
 #include "game/AResearchManager.h"
 #include "game/ARoadNetwork.h"

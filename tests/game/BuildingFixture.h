@@ -60,7 +60,11 @@ struct BuildingFixture : AnimationFixture
 		folder.Write("Data/Models/tower.tmd", MakeModel(MakeSkeleton(options)));
 		folder.Write("Data/Models/flag.tmd", MakeModel(MakeSkeleton()));
 	}
-	~BuildingFixture() { manager->DestroyAllUnits(); }
+	~BuildingFixture()
+	{
+		manager->DestroyAllUnits();
+		ParkManagerAccess::ClearStaffLists();
+	}
 
 	// `sections` is what else its file has.
 	AnimatedBuilding& CreateBuilding(const std::string& sections,
