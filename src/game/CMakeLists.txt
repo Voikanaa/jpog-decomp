@@ -480,6 +480,8 @@ set(game_sources
   ATarget.h
   ATargetController.cpp
   ATargetController.h
+  ATerraformPreset.cpp
+  ATerraformPreset.h
   ATerrainAnalyserComponent.cpp
   ATerrainAnalyserComponent.h
   ATerrainSelection.cpp

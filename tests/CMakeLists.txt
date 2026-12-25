@@ -114,6 +114,7 @@ add_executable(jpog_tests
   game/SpeciesPark.h
   game/StateFixture.h
   game/TargetTests.cpp
+  game/TerraformPresetTests.cpp
   game/TestActiveUnit.cpp
   game/TestActiveUnit.h
   game/TestFmod.cpp

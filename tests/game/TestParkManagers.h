@@ -206,6 +206,11 @@ struct ParkManagerAccess
 	static void SetTerrain(ASimJPTerrain* terrain) { AParkManager::m_pSimJPTerrain = terrain; }
 
 	void SetParkState(AParkManager::ParkState state) { manager.m_eParkState = state; }
+	void SetFlattenHeight(float height) { manager.m_fBuildingFlattenHeight = height; }
+	static void SetTerrainSelection(ATerrainSelection* terrainSelection)
+	{
+		AParkManager::m_pTerrainSelection = terrainSelection;
+	}
 
 	AParkManager manager;
 	ARoadNetwork roads;

@@ -62,4 +62,7 @@ enum SceneLights
 };
 Toshi::TLightingNode* GetSceneLights(SceneLights lights);
 
+// The splash of a new lake, or the earth that new terrain throws up (AParticleSystem::CreateSplashParticles).
+void ShowTerraformParticles(const Toshi::TVector3& position, float size, bool isLake);
+
 } // namespace jpog
