@@ -194,6 +194,11 @@ bool jpog::IsMissionRunning()
 	return test::g_bMissionRunning;
 }
 
+bool jpog::IsMissionPaused()
+{
+	return test::g_bMissionPaused;
+}
+
 bool jpog::IsCheatMode()
 {
 	return test::g_bCheatMode;

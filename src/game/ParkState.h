@@ -89,6 +89,7 @@ void PlayMusic(int music, float fadeLength);
 bool IsMusicPlaying();
 
 bool IsMissionRunning(); // of the AMissionController
+bool IsMissionPaused();  // while it shows a message
 bool IsCheatMode();      // of the ARootTask
 bool IsMoneyIgnored();   // everything is free (AGameController::DisableGameSystems with 2)
 // Whether the player turned a cheat on (ACheatActivator).

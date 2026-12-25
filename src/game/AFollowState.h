@@ -1,15 +1,36 @@
 #pragma once
 
-#include "game/ARootState.h"
+#include "common/layout.h"
+#include "game/AScrollingState.h"
+#include "game/AUnitProxy.h"
+#include "game/DeclareClass.h"
+#include "toshi/kernel/containers/TManagedPtr.h"
 
 class AUnit;
 
-// The camera follows a unit (SimJP.exe). Not written yet: only what finished code uses.
-class AFollowState : public ARootState
+// The camera follows a unit (SimJP.exe). It ends when the unit is gone.
+class AFollowState : public AScrollingState
 {
-public:
-	virtual void SetSelectedUnit(AUnit* unit) = 0; // these two aren't pure in the original
-	virtual AUnit* GetSelectedUnit() = 0;
+	JPOG_DECLARE_GAME_CLASS()
 
-	static Toshi::TClass m_sClass;
+public:
+	explicit AFollowState(Toshi::TManagedPtr<AUnitProxy> unit);
+	~AFollowState() override;
+
+	bool OnUpdate(float deltaTime) override;
+	void OnInsertion() override;
+	void OnRemoval() override;
+	void OnActivate() override; // goes on with the unit that is selected by now
+	void OnDeactivate() override;
+	void FlushUnitProxy() override;
+
+	virtual void SetSelectedUnit(AUnit* unit); // not one that is about to go
+	virtual AUnit* GetSelectedUnit();          // or null
+
+protected:
+	virtual void UpdateSelection(); // after another unit is selected
+
+	Toshi::TManagedPtr<AUnitProxy> m_pUnit;
 };
+
+JPOG_ASSERT_SIZE(AFollowState, 0x68);

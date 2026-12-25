@@ -57,6 +57,7 @@ inline std::map<int, std::string> g_oKeyLabels;
 
 inline AFeatureInfo g_oFeatures;
 inline bool g_bMissionRunning = false;
+inline bool g_bMissionPaused = false;
 inline bool g_bMissionTutorial = false;
 inline int g_iMaterialLibrary = -1; // the last one loaded
 inline bool g_bCheatMode = false;

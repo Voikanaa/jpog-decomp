@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/abi.h"
+#include "common/layout.h"
 #include "game/AGameState.h"
 #include "toshi/kernel/math/TVector3.h"
 
@@ -42,4 +43,7 @@ private:
 	Toshi::TVector3 m_vCenter;
 	float m_fRadius;
 	bool m_bLockedToCenter = false;
+	int m_iUnused = 0; // our name; the original never sets it
 };
+
+JPOG_ASSERT_SIZE(AScrollingState, 0x64);

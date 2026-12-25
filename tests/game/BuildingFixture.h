@@ -25,11 +25,20 @@ public:
 	Toshi::TClass& GetClass() const override;
 	AFlock* GetFlock() const override { return nullptr; }
 	void SetFlock(AFlock*) override {}
+	AUnitOrders* GetOrders() override { return m_pOrders ? m_pOrders : AUnitBuilding::GetOrders(); }
+	bool CountOrder() // can be an order's function
+	{
+		++m_iOrderCount;
+		return true;
+	}
 
 	using AUnitBuilding::AttachSafariPaths;
 	using AUnitBuilding::DetermineRelativeRoadPosition;
 
 	static Toshi::TClass m_sClass;
+
+	AUnitOrders* m_pOrders = nullptr; // instead of those of all buildings
+	int m_iOrderCount = 0;
 
 protected:
 	Toshi::TClass& GetSteerClass() const override { return AStationarySteer::m_sClass; }

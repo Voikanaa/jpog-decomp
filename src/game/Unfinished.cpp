@@ -10,7 +10,6 @@
 #include "game/ADrivesEnumeration.h"
 #include "game/AEnclosureAnalyser.h"
 #include "game/AEnvironmentManager.h"
-#include "game/AFollowState.h"
 #include "game/AFossilHuntDialog.h"
 #include "game/AFossilMarketDialog.h"
 #include "game/AGUICommands.h"
@@ -76,9 +75,6 @@ namespace
 // ?m_sClass@ADefaultState@@2VTClass@Toshi@@A
 Toshi::TClass ADefaultState::m_sClass("ADefaultState", &AGameState::m_sClass, nullptr, nullptr, nullptr, nullptr,
                                       0x10000);
-
-// ?m_sClass@AFollowState@@2VTClass@Toshi@@A
-Toshi::TClass AFollowState::m_sClass("AFollowState", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
 // ?m_sClass@AHeadOfficeGameEventDialog@@2VTClass@Toshi@@A
 Toshi::TClass AHeadOfficeGameEventDialog::m_sClass("AHeadOfficeGameEventDialog", &AGameDialog::m_sClass, nullptr,

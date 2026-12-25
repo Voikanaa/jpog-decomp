@@ -23,6 +23,7 @@ add_executable(jpog_tests
   game/ADriveTests.cpp
   game/AFeatureTests.cpp
   game/AFlockTests.cpp
+  game/AFollowStateTests.cpp
   game/AFossilHuntTests.cpp
   game/AFSMParserTests.cpp
   game/AGameDialogTests.cpp
@@ -53,6 +54,7 @@ add_executable(jpog_tests
   game/AOptionsTests.cpp
   game/AParamTests.cpp
   game/AParkInfoTests.cpp
+  game/AParkManagerDialogStateTests.cpp
   game/AParkTimeTests.cpp
   game/AParserTests.cpp
   game/APlayerInfoTests.cpp
@@ -82,6 +84,7 @@ add_executable(jpog_tests
   game/AUnitIconsTests.cpp
   game/AUnitManagerTests.cpp
   game/AUnitNNPerceptionTests.cpp
+  game/AUnitPopupTests.cpp
   game/AUnitSelectionTests.cpp
   game/AUnitTimerTests.cpp
   game/AVisComponentTests.cpp

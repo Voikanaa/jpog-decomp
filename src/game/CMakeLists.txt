@@ -100,6 +100,8 @@ set(game_sources
   ADebugMemUsage.h
   ADebugProfile.cpp
   ADebugProfile.h
+  ADemoState.cpp
+  ADemoState.h
   ADeployArtifactServiceTarget.cpp
   ADeployArtifactServiceTarget.h
   ADialogField.cpp
@@ -162,6 +164,7 @@ set(game_sources
   AFlockManager.h
   AFollowCamera.cpp
   AFollowCamera.h
+  AFollowState.cpp
   AFollowState.h
   AFossilHuntDialog.h
   AFossilHuntDigSite.cpp
@@ -325,6 +328,8 @@ set(game_sources
   AParkInfo.h
   AParkManager.cpp
   AParkManager.h
+  AParkManagerDialogState.cpp
+  AParkManagerDialogState.h
   AParkStatistics.cpp
   AParkStatistics.h
   AParkStatusHudElement.cpp
@@ -504,16 +509,24 @@ set(game_sources
   AUnitNNPerception.h
   AUnitOrders.cpp
   AUnitOrders.h
+  AUnitOrdersPopup.cpp
+  AUnitOrdersPopup.h
   AUnitOrdersState.cpp
   AUnitOrdersState.h
   AUnitProxy.cpp
   AUnitProxy.h
+  AUnitRangerDepotVaccineDialog.cpp
+  AUnitRangerDepotVaccineDialog.h
+  AUnitRepairPopup.cpp
+  AUnitRepairPopup.h
   AUnitRoadBuilding.cpp
   AUnitRoadBuilding.h
   AUnitSelection.cpp
   AUnitSelection.h
   AUnitStaff.cpp
   AUnitStaff.h
+  AUnitStaffDialog.cpp
+  AUnitStaffDialog.h
   AUnitStaticData.cpp
   AUnitStaticData.h
   AUnitTimer.cpp
