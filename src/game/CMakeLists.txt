@@ -397,6 +397,9 @@ set(game_sources
   AParkEventHudElement.h
   AParkEventSystem.cpp
   AParkEventSystem.h
+  AParkFinanceDialog.cpp
+  AParkFinanceDialog.h
+  AParkGuestbookDialog.cpp
   AParkGuestbookDialog.h
   AParkInfo.cpp
   AParkInfo.h
@@ -404,6 +407,8 @@ set(game_sources
   AParkManager.h
   AParkManagerDialogState.cpp
   AParkManagerDialogState.h
+  AParkSafetyDialog.cpp
+  AParkSafetyDialog.h
   AParkStatistics.cpp
   AParkStatistics.h
   AParkStatusHudElement.cpp
@@ -529,6 +534,7 @@ set(game_sources
   ASteerManager.h
   ASteerTraits.cpp
   ASteerTraits.h
+  AStructureSummaryDialog.cpp
   AStructureSummaryDialog.h
   ATacMapCamera.cpp
   ATacMapCamera.h

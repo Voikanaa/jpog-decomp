@@ -1,10 +1,17 @@
 #pragma once
 
-#include "toshi/kernel/TObject.h"
+#include "game/AGameDialog.h"
+#include "game/DeclareClass.h"
 
-// What the visitors say about the park (SimJP.exe). Not written yet: only what finished code uses.
-class AParkGuestbookDialog
+// What each kind of visitors thinks of the park (SimJP.exe).
+class AParkGuestbookDialog : public AGameDialog
 {
+	JPOG_DECLARE_GAME_CLASS()
+
 public:
-	static Toshi::TClass m_sClass;
+	AParkGuestbookDialog();
+	~AParkGuestbookDialog() override;
+
+	bool OnActivate() override;
+	bool OnDeactivate() override;
 };

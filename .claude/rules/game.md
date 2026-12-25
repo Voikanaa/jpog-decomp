@@ -58,6 +58,7 @@ paths:
 - **Messages:** `AParkEventSystem` keeps `AParkEvent`s (about a unit, a place) in a folder for each sender, as `Data/GUI/Events.ini` describes them. Finished code only gives their
   numbers. `park_event_tests` tests the real one; for the other tests `TestParkEventSystem.cpp` writes the numbers into `g_aEvents`.
   `AParkEventHudElement` shows the senders in the HUD, `AMailReadingState` the messages (`MailTests.cpp`, in the same program).
+- **Dialogs about the park:** `AStructureSummaryDialog` (buildings), `AParkFinanceDialog`, `AParkGuestbookDialog` and `AParkSafetyDialog`. Test with `ParkGui<Park>` (`tests/game/ParkGui.h`: the GUI system in any park), as in `ParkDialogTests.cpp`.
 - **Fossils:** `ADNAInventoryDialog` (sell, get the DNA) and `AFossilMarketDialog` (buy) share `DNAItemPanel.h`; `ADinoSummaryDialog` lists the park's species. Test with
   `tests/game/SpeciesGui.h` (four species and the GUI system), as in `FossilDialogTests.cpp`. `AResearchDialog` and `ADNAModificationDialog` (genes; nothing opens it) are in `ResearchDialogTests.cpp`,
   `AFossilHuntDialog` with its maps (`AFossilHuntWorldMap`, `AFossilHuntGroundMap`) in `FossilHuntDialogTests.cpp`.
