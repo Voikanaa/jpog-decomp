@@ -26,7 +26,6 @@
 #include "game/ASaveData.h"
 #include "game/ASelectState.h"
 #include "game/AServiceTarget.h"
-#include "game/ASteerManager.h"
 #include "game/AStructureSummaryDialog.h"
 #include "game/ATerritoryDecalUpdate.h"
 #include "game/ATreeManager.h"
@@ -128,6 +127,12 @@ bool ACreatureSteer::GetSteerStuck() const
 unsigned int ACreatureSteer::GetLevel() const
 {
 	NotWritten("ACreatureSteer::GetLevel");
+}
+
+// ?ClearCreaturePaths@ACreatureSteer@@SGXABVTVector3@Toshi@@M@Z
+void ACreatureSteer::ClearCreaturePaths(const Toshi::TVector3&, float)
+{
+	NotWritten("ACreatureSteer::ClearCreaturePaths");
 }
 
 // ?ClearSteerStuck@ACreatureSteer@@QAEXXZ
@@ -364,30 +369,6 @@ void ASafariSteer::StopSteer()
 ASelectState::ASelectState(Toshi::TManagedPtr<AUnitProxy>)
 {
 	NotWritten("ASelectState::ASelectState");
-}
-
-// ?GetSteerManager@ASteerManager@@SGPAV1@XZ
-ASteerManager* ASteerManager::GetSteerManager()
-{
-	NotWritten("ASteerManager::GetSteerManager");
-}
-
-// ?GetRandomPoint@ASteerManager@@QAE_NAAVTVector2@Toshi@@I_N@Z
-bool ASteerManager::GetRandomPoint(Toshi::TVector2&, unsigned int, bool)
-{
-	NotWritten("ASteerManager::GetRandomPoint");
-}
-
-// ?IsPassable@ASteerManager@@QAE_NAAVTVector2@Toshi@@I@Z
-bool ASteerManager::IsPassable(Toshi::TVector2&, unsigned int)
-{
-	NotWritten("ASteerManager::IsPassable");
-}
-
-// ?UpdatePathfinding@ASteerManager@@QAEXIIII_N@Z
-void ASteerManager::UpdatePathfinding(unsigned int, unsigned int, unsigned int, unsigned int, bool)
-{
-	NotWritten("ASteerManager::UpdatePathfinding");
 }
 
 // ?SelectStructure@AStructureSummaryDialog@@QAEXPBVAUnit@@@Z

@@ -9,6 +9,7 @@
 #include "game/ASteerManager.h"
 #include "game/ATerritoryDecalUpdate.h"
 #include "game/AUnitBehaviourMgr.h"
+#include "game/AUnitBuilding.h"
 #include "game/AUnitFactoryUnitType.h"
 #include "game/AUnitIcons.h"
 #include "game/AUnitNNManager.h"
@@ -27,6 +28,7 @@ using Toshi::TObject;
 using Toshi::TPCString;
 using Toshi::TSystem;
 using Toshi::TTask;
+using Toshi::TVector2;
 using Toshi::TVector3;
 
 JPOG_DEFINE_CLASS_WITH_VERSION(AUnitManager, TTask, 0x40000)
@@ -440,6 +442,32 @@ AProxUnit* AUnitManager::UnitHashCompare(AUnit& unit, unsigned int& count, bool 
                                          AUnitHash::Filter filter)
 {
 	return m_oHash.UnitHashCompare(unit, count, is3D, max, filter);
+}
+
+AUnitBuilding* AUnitManager::GetBuildingAtPosition(unsigned int x, unsigned int z)
+{
+	const auto isAt = [&](AUnit& building)
+	{
+		const TVector2& halfSize = static_cast<AUnitBuilding&>(building).GetHalfFootPrint();
+		const TVector3 centre = building.GetSteer().GetPosition();
+		const auto positionX = static_cast<float>(x);
+		const auto positionZ = static_cast<float>(z);
+		return positionX >= centre.x - halfSize.x && positionX <= centre.x + halfSize.x &&
+		       positionZ >= centre.z - halfSize.y && positionZ <= centre.z + halfSize.y;
+	};
+	// Often the same one again.
+	AUnit* last = AUnit::GetUnitFromProxy(m_pLastBuilding);
+	if (last && !last->IsDying() && isAt(*last))
+		return static_cast<AUnitBuilding*>(last);
+	for (AUnit* unit = m_oUnits.Begin(); unit != m_oUnits.End(); unit = unit->Next())
+	{
+		if (!unit->IsDying() && unit->IsBuilding() && isAt(*unit))
+		{
+			m_pLastBuilding = unit->m_pProxy;
+			return static_cast<AUnitBuilding*>(unit);
+		}
+	}
+	return nullptr;
 }
 
 bool AUnitManager::UnitTypeProximityCheck(const TVector3& position, float radius, const TClass& unitClass,

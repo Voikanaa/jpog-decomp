@@ -16,6 +16,7 @@ class AFlockManager;
 class ARoadSegment;
 class ATerritoryDecalUpdate;
 class AUnitBehaviourMgr;
+class AUnitBuilding;
 class AUnitIcons;
 class AUnitNNManager;
 class AUnitTerritory;
@@ -134,6 +135,7 @@ public:
 	AProxUnit* VicinityHashCompare(const Toshi::TVector3& position, float radius, unsigned int& count, bool is3D,
 	                               unsigned int max, bool isExplicit, AUnitHash::Filter filter);
 	AProxUnit* UnitHashCompare(AUnit& unit, unsigned int& count, bool is3D, unsigned int max, AUnitHash::Filter filter);
+	AUnitBuilding* GetBuildingAtPosition(unsigned int x, unsigned int z); // or null
 	// Calls the function for the units of a class within the radius and three times their own, until it returns true.
 	// Always returns false.
 	bool UnitTypeProximityCheck(const Toshi::TVector3& position, float radius, const Toshi::TClass& unitClass,

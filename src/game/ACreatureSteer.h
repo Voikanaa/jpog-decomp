@@ -24,6 +24,9 @@ public:
 	bool GetSteerStuck() const;
 	void ClearSteerStuck();
 
+	// Units in the range look for another way.
+	static void TSTDCALL ClearCreaturePaths(const Toshi::TVector3& centre, float range);
+
 	static Toshi::TClass m_sClass;
 
 protected:

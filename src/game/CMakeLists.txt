@@ -283,6 +283,10 @@ set(game_sources
   ASteerKinematics2D.h
   ASteerKinematicsBuilding.cpp
   ASteerKinematicsBuilding.h
+  ASteerLines.cpp
+  ASteerLines.h
+  ASteerManager.cpp
+  ASteerManager.h
   ASteerTraits.cpp
   ASteerTraits.h
   AStructureSummaryDialog.h

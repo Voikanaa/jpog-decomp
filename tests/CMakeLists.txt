@@ -46,6 +46,7 @@ add_executable(jpog_tests
   game/ASaveDataTests.cpp
   game/AServiceTargetTests.cpp
   game/ASteerKinematics2DTests.cpp
+  game/ASteerManagerTests.cpp
   game/ASteerTests.cpp
   game/AToshiAnimationSystemTests.cpp
   game/ATreeDistributionTests.cpp
