@@ -15,13 +15,11 @@
 #include "game/AMailReadingState.h"
 #include "game/AMissionController.h"
 #include "game/AModalDialogState.h"
-#include "game/AParkGuestbookDialog.h"
 #include "game/AParkManager.h"
 #include "game/APathLayingState.h"
 #include "game/ASafariSteer.h"
 #include "game/ASaveData.h"
 #include "game/AShootingUnitComponent.h"
-#include "game/AStructureSummaryDialog.h"
 #include "game/ATacMapState.h"
 #include "game/ATerritoryDecalUpdate.h"
 #include "game/ATreeManager.h"
@@ -67,17 +65,9 @@ namespace
 Toshi::TClass ADefaultState::m_sClass("ADefaultState", &AGameState::m_sClass, nullptr, nullptr, nullptr, nullptr,
                                       0x10000);
 
-// ?m_sClass@AParkGuestbookDialog@@2VTClass@Toshi@@A
-Toshi::TClass AParkGuestbookDialog::m_sClass("AParkGuestbookDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                             0x10000);
-
 // ?m_sClass@AShootingUnitComponent@@2VTClass@Toshi@@A
 Toshi::TClass AShootingUnitComponent::m_sClass("AShootingUnitComponent", nullptr, nullptr, nullptr, nullptr, nullptr,
                                                0x10000);
-
-// ?m_sClass@AStructureSummaryDialog@@2VTClass@Toshi@@A
-Toshi::TClass AStructureSummaryDialog::m_sClass("AStructureSummaryDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                                0x10000);
 
 // ?m_sClass@AUnitDinosaur@@2VTClass@Toshi@@A
 Toshi::TClass AUnitDinosaur::m_sClass("AUnitDinosaur", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
@@ -210,12 +200,6 @@ void ASafariSteer::StopSteer()
 }
 
 // ??0ASelectState@@QAE@V?$TManagedPtr@VAUnitProxy@@@Toshi@@@Z
-
-// ?SelectStructure@AStructureSummaryDialog@@QAEXPBVAUnit@@@Z
-void AStructureSummaryDialog::SelectStructure(const AUnit*)
-{
-	NotWritten("AStructureSummaryDialog::SelectStructure");
-}
 
 // ??0ATerritoryDecalUpdate@@QAE@XZ
 ATerritoryDecalUpdate::ATerritoryDecalUpdate()

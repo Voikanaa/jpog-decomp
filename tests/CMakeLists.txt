@@ -141,6 +141,8 @@ add_executable(jpog_tests
   game/LayingStatesTests.cpp
   game/OptionsDialogs.h
   game/OptionsDialogTests.cpp
+  game/ParkDialogTests.cpp
+  game/ParkGui.h
   game/PlacementStatesTests.cpp
   game/ResearchDialogTests.cpp
   game/SafariTests.cpp

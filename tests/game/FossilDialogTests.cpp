@@ -100,11 +100,6 @@ struct FossilPark : jpog::test::SpeciesGui
 		dna->GetMarketItems().InsertTail(item);
 		return item;
 	}
-	template <class Dialog> Dialog& Open() const
-	{
-		GetState().TransferControl(new AModalDialogState(&Dialog::m_sClass));
-		return GetDialog<Dialog>();
-	}
 	PGUIListBox& GetList(const char* dialog) const { return static_cast<PGUIListBox&>(Find(dialog, "ItemList")); }
 	void Select(const char* dialog, const ADNAItem* item) const
 	{

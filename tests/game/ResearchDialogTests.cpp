@@ -80,11 +80,6 @@ struct ResearchGui : jpog::test::SpeciesGui
 		research.SetTeamSize(1); // with the constant above
 	}
 
-	template <class Dialog> Dialog& Open() const
-	{
-		GetState().TransferControl(new AModalDialogState(&Dialog::m_sClass));
-		return GetDialog<Dialog>();
-	}
 	PGUIListBox& GetList() const { return static_cast<PGUIListBox&>(Find(RESEARCH, "ItemList")); }
 	std::vector<std::string> GetItems() const
 	{
