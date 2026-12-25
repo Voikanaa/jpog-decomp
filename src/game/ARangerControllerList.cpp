@@ -8,7 +8,7 @@
 #include "game/ASoundManager.h"
 #include "game/ASteer.h"
 #include "game/AUnitBuilding.h"
-#include "game/AUnitHelicopter.h"
+#include "game/AUnitHelicopterCommon.h"
 #include "game/AUnitManager.h"
 #include "game/AWeatherManager.h"
 #include "game/ParkState.h"
@@ -127,13 +127,13 @@ bool ARangerControllerList::IsBadWeather() const
 {
 	const AWeatherManager::WEATHERTYPE weather = AParkManager::GetWeatherManager()->GetCurrentWeather();
 	return (weather == AWeatherManager::WEATHER_HEAVY_RAIN && !HaveUpgrade(UPGRADE_GYRO_STABILISER)) ||
-	       weather == AWeatherManager::WEATHER_3;
+	       weather == AWeatherManager::WEATHER_TORNADO;
 }
 
 void ARangerControllerList::ShowBadWeatherDialog(
     Toshi::TEmitter<AMessagePopupState, AMessagePopupState::ResponseEvent>** emitter)
 {
-	const bool isWorst = AParkManager::GetWeatherManager()->GetCurrentWeather() == AWeatherManager::WEATHER_3;
+	const bool isWorst = AParkManager::GetWeatherManager()->GetCurrentWeather() == AWeatherManager::WEATHER_TORNADO;
 	Toshi::TLocale& locale = *TSystem::GetLocale();
 	const auto command = [](int value) { return static_cast<AGUICommands::eSimJPCommandEnum>(value); };
 	auto* popup = new AMessagePopupState(locale.Get(0x2C48), locale.Get(isWorst ? 0x2C49 : 0x2C4A), emitter == nullptr,

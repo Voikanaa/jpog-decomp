@@ -39,8 +39,12 @@ public:
 		SAMPLES_UNITS = 2
 	};
 	bool LoadSection(int sampleClass, const char* name); // a directory of them, such as a species'
+	// With an odd priority it starts paused.
 	int PlaySound3D(int sound, const Toshi::TVector3& position);
-	int PlaySound3D(int sound, const Toshi::TVector3& position, unsigned int priority, float volume); // starts paused
+	int PlaySound3D(int sound, const Toshi::TVector3& position, unsigned int priority, float volume);
+	int PlaySound(int sound, unsigned int priority, float volume);
+	bool SetPosition(int channel, const Toshi::TVector3& position);
+	bool SetVelocity(int channel, const Toshi::TVector3& velocity);
 	bool SetVolume(int channel, float volume);
 	bool SetPitch(int channel, float pitch);
 	bool SetPaused(int channel, bool isPaused);

@@ -3,6 +3,7 @@
 // A sound manager without FMOD that remembers what plays. jpog.exe has the real one (ASoundManager.cpp).
 
 #include "game/ASoundManager.h"
+#include "toshi/kernel/math/TVector3.h"
 
 #include <map>
 #include <string>
@@ -17,6 +18,7 @@ struct TestSound
 	float volume = 0.0f;
 	float pitch = 0.0f;
 	bool isPaused = true;
+	Toshi::TVector3 position = Toshi::TVector3(0.0f, 0.0f, 0.0f);
 };
 
 inline std::map<int, TestSound> g_aChannels; // what plays, by its channel

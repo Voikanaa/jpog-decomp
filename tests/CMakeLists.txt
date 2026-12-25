@@ -28,6 +28,7 @@ add_executable(jpog_tests
   game/AGeomTests.cpp
   game/AGraphicsDetailTests.cpp
   game/AHelicopterSteerTests.cpp
+  game/AUnitHelicopterTests.cpp
   game/AKinematicsObstructionTests.cpp
   game/ALocaleTests.cpp
   game/ALocatorTests.cpp
@@ -67,6 +68,7 @@ add_executable(jpog_tests
   game/AVisitorAllTypesTests.cpp
   game/AVisitorDataTests.cpp
   game/AVisitorInterfaceTests.cpp
+  game/Airfield.cpp
   game/BuildingFixture.cpp
   game/SaveFixture.h
   game/SpeciesPark.h

@@ -3,6 +3,7 @@
 #include "game/AMaterialLibraryFiles.h"
 #include "game/AParkManager.h"
 #include "game/Ground.h"
+#include "simjpterrain/APerlinNoise.h"
 #include "simjpterrain/ASimJPTerrain.h"
 #include "toshi/kernel/TLocale.h"
 #include "toshi/kernel/TSystem.h"
@@ -73,6 +74,17 @@ Toshi::TMaterial* jpog::GetRoadMaterial(RoadMaterial)
 Toshi::TLightingNode* jpog::GetSceneLights(SceneLights lights)
 {
 	return test::g_apSceneLights[lights];
+}
+
+APerlinNoise& jpog::GetNoiseTexture()
+{
+	static APerlinNoise noise = []
+	{
+		APerlinNoise result;
+		result.InitializeTexture(1, 4, 2.0f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 16.0f, 16.0f);
+		return result;
+	}();
+	return noise;
 }
 
 bool jpog::IsLineObstructed(const Toshi::TVector3&, const Toshi::TVector3&, float* visibility)

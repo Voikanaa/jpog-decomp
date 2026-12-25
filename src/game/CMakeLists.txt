@@ -348,6 +348,10 @@ set(game_sources
   AUnitFactoryUnitType.h
   AUnitHash.cpp
   AUnitHash.h
+  AUnitHelicopter.cpp
+  AUnitHelicopter.h
+  AUnitHelicopterCommon.cpp
+  AUnitHelicopterCommon.h
   AUnitIcons.cpp
   AUnitIcons.h
   AUnitManager.cpp

@@ -80,6 +80,11 @@ ALensFlareParticles* jpog::CreateLensFlares()
 	return nullptr;
 }
 
+ALensFlareLocatorParticles* jpog::CreateLocatorLensFlares()
+{
+	return nullptr;
+}
+
 void jpog::StopLensFlares(ALensFlareParticles*)
 {
 	NotWritten("AParticleSystem::StopParticles");

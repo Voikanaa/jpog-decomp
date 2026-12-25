@@ -67,7 +67,7 @@ bool IsRainy()
 {
 	const AWeatherManager::WEATHERTYPE weather = AParkManager::GetWeatherManager()->GetCurrentWeather();
 	return weather == AWeatherManager::WEATHER_LIGHT_RAIN || weather == AWeatherManager::WEATHER_HEAVY_RAIN ||
-	       weather == AWeatherManager::WEATHER_3;
+	       weather == AWeatherManager::WEATHER_TORNADO;
 }
 
 TVector2 GetFlatPosition(const ARoadPoint& point)

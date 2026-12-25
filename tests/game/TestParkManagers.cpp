@@ -95,6 +95,22 @@ AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
 	return jpog::test::g_eWeather;
 }
 
+float AWeatherManager::GetCurrentTemperature()
+{
+	return 20.0f;
+}
+
+float AWeatherManager::GetWindMagAtPos(float, float)
+{
+	return jpog::test::g_fWind;
+}
+
+Toshi::TEmitter<AWeatherManager, AWeatherManager::AWeatherChangedEvent>& AWeatherManager::GetWeatherChangeEmitter()
+{
+	static Toshi::TEmitter<AWeatherManager, AWeatherChangedEvent> emitter(nullptr);
+	return emitter;
+}
+
 // "palm" is a group, any other name a tree.
 ATreeManager::TREEGROUP ATreeManager::GetTreeGroupEnum(const Toshi::TCString& name)
 {

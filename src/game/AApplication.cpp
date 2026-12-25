@@ -16,6 +16,7 @@
 #include "game/ParkState.h"
 #include "game/UnitLink.h"
 #include "ppropertyparser/PProperties.h"
+#include "simjpterrain/ASimJPTerrain.h"
 #include "toshi/gui/TGUIWidgetAction.h"
 #include "toshi/kernel/TKernelInterface.h"
 #include "toshi/kernel/TLocale.h"
@@ -88,6 +89,11 @@ Toshi::TMaterial* jpog::GetRoadMaterial(RoadMaterial)
 Toshi::TLightingNode* jpog::GetSceneLights(SceneLights)
 {
 	return nullptr;
+}
+
+APerlinNoise& jpog::GetNoiseTexture()
+{
+	return AParkManager::GetTerrain()->GetNoiseTexture();
 }
 
 bool jpog::IsLineObstructed(const Toshi::TVector3&, const Toshi::TVector3&, float*)

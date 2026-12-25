@@ -76,10 +76,12 @@ inline bool HasCurrentVersions(const std::vector<std::string>& lines, const std:
 
 // Loads the first object of a class from each of the saves with `load` and expects that `save` writes the same.
 // Lines that match `ignored` can differ; saves with a line that matches `outdated` are only loaded. Gives the number of
-// saves that were compared; none if the game isn't there. `firstLine` is that of GetSection.
+// saves that were compared; none if the game isn't there. `firstLine` is that of GetSection. Lines after that with the
+// value `lastValue` belong to a derived class and are left out.
 inline int CheckOriginalSaves(const std::string& className, const std::function<void(ASaveData&)>& load,
                               const std::function<void(ASaveData&)>& save, const std::string& ignored = "$^",
-                              const std::string& outdated = "$^", const std::string& firstLine = std::string())
+                              const std::string& outdated = "$^", const std::string& firstLine = std::string(),
+                              const std::string& lastValue = std::string())
 {
 	const std::filesystem::path saves = std::filesystem::path(JPOG_ORIGINAL_DIR) / "Data/Missions/Islands";
 	if (!std::filesystem::exists(saves))
@@ -96,7 +98,12 @@ inline int CheckOriginalSaves(const std::string& className, const std::function<
 		std::stringstream content;
 		content << file.rdbuf();
 		const std::vector<std::string> lines = SplitLines(content.str());
-		const std::vector<std::string> section = GetSection(lines, className, firstLine);
+		std::vector<std::string> section = GetSection(lines, className, firstLine);
+		if (!lastValue.empty())
+			section.erase(std::find_if(section.rbegin(), section.rend(),
+			                           [&](const std::string& line) { return line.rfind(lastValue + " = ", 0) == 0; })
+			                  .base(),
+			              section.end());
 		if (section.empty())
 			continue;
 		// A save with only this object.
