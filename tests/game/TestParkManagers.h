@@ -29,6 +29,7 @@
 #include "toshi/kernel/math/TQuaternion.h"
 #include "toshi/kernel/math/TVector4.h"
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -37,6 +38,7 @@ namespace jpog::test
 
 inline std::vector<int> g_aEvents; // the numbers of the park's messages
 inline int g_iPauses = 0;          // how often the park was paused and not continued yet
+inline std::function<void(AAccessorCollection&)> g_fillParkAccessors; // the values that dialogs show
 inline bool g_bMissionSiteB = false;
 inline std::string g_sUnlockedGround; // by the mission
 

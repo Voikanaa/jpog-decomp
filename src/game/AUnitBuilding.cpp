@@ -244,7 +244,7 @@ void AUnitBuilding::GetStats(Statistic* statistics, float* values, unsigned int*
 	if (state.IsA(AUnitInfoState::m_sClass))
 	{
 		if (AGameDialog* dialog = static_cast<AUnitInfoState&>(state).m_pDialog)
-			dialog->UpdateFields();
+			dialog->ForceUpdateFields();
 	}
 }
 

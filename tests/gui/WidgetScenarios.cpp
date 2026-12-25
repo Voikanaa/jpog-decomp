@@ -296,7 +296,7 @@ void UseTable(Player& player, PGUITableBox& table)
 	player.Paint();
 }
 
-bool TSTDCALL OnSliderValue(void*, PGUISliderBar*, PPropertyValue* value)
+bool TSTDCALL OnSliderValue(void*, PGUISliderBar*, TGUIValueChangeEvent* value)
 {
 	Log("slider value %a\n", value->GetFloat());
 	return true;
@@ -306,7 +306,7 @@ void UseSlider(Player& player, PGUISliderBar& slider)
 {
 	Log("slider '%s' %a to %a step %a at %a\n", GetName(slider), slider.GetMinimumValue(), slider.GetMaximumValue(),
 	    slider.GetStepValue(), slider.GetCurrentValue());
-	TListener<void, PGUISliderBar, PPropertyValue> listener;
+	TListener<void, PGUISliderBar, TGUIValueChangeEvent> listener;
 	listener.Connect(slider.GetValueEmitter(), nullptr, OnSliderValue, 0);
 	slider.RequestFocus();
 	for (const int doodad : {RIGHT, DOWN, LEFT, UP, UP, WHEEL_UP, WHEEL_DOWN})

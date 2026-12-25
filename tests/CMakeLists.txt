@@ -25,6 +25,7 @@ add_executable(jpog_tests
   game/AFlockTests.cpp
   game/AFossilHuntTests.cpp
   game/AFSMParserTests.cpp
+  game/AGameDialogTests.cpp
   game/AGeomTemplateTests.cpp
   game/AGeomTests.cpp
   game/AGraphicsDetailTests.cpp
@@ -80,10 +81,12 @@ add_executable(jpog_tests
   game/AVisitorInterfaceTests.cpp
   game/AWallManagerTests.cpp
   game/BuildingFixture.cpp
+  game/CameraFixture.h
   game/CameraTests.cpp
   game/SafariTests.cpp
   game/SaveFixture.h
   game/SpeciesPark.h
+  game/StateFixture.h
   game/TargetTests.cpp
   game/TestActiveUnit.cpp
   game/TestActiveUnit.h
@@ -95,8 +98,6 @@ add_executable(jpog_tests
   game/TestParkState.h
   game/TestSoundManager.cpp
   game/TestStates.cpp
-  game/CameraFixture.h
-  game/StateFixture.h
   game/TestStates.h
   game/TestUnit.cpp
   game/TestUnit.h

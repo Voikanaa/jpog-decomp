@@ -1,6 +1,7 @@
 #include "game/TestStates.h"
 
 #include "game/StateLink.h"
+#include "game/TestParkState.h"
 #include "toshi/gui/TGUIWidget.h"
 
 #include <algorithm>
@@ -46,6 +47,31 @@ void jpog::RemoveDialog(Toshi::TGUIWidget* dialog)
 		g_oStates.dialogs.erase(place);
 	if (g_oStates.screen)
 		g_oStates.screen->RemoveWidget(dialog);
+}
+
+AGameDialog* jpog::GetCachedGameDialog(const Toshi::TClass* dialogClass)
+{
+	return g_oStates.getGameDialog(dialogClass);
+}
+
+void jpog::ActivateDialog(AGameDialog* dialog)
+{
+	g_oStates.gameDialogs.push_back(dialog);
+}
+
+void jpog::DeactivateDialog(AGameDialog* dialog)
+{
+	std::erase(g_oStates.gameDialogs, dialog);
+}
+
+ADialogFieldManager* jpog::GetDialogFieldManager()
+{
+	return g_oStates.fieldManager;
+}
+
+Toshi::TGUIInterface* jpog::GetGUIInterface()
+{
+	return test::g_pGuiInterface;
 }
 
 void jpog::StopKeyRepeats()

@@ -5,6 +5,7 @@
 #include "game/AGUITempAudioContext.h"
 #include "game/AGUITempSoundFactory.h"
 #include "game/AGUITextureFactory.h"
+#include "game/AGameDialog.h"
 #include "game/AMoviePlayer.h"
 #include "game/ARootState.h"
 #include "game/ARootStateController.h"
@@ -72,6 +73,31 @@ void jpog::SetPointerVisible(bool isVisible)
 PGUIDialog* jpog::GetSkuDialog(const char* name)
 {
 	return AGUISystem::GetGUISystem()->GetSkuDialog(name);
+}
+
+AGameDialog* jpog::GetCachedGameDialog(const TClass* dialogClass)
+{
+	return AGUISystem::GetGUISystem()->GetCachedGameDialog(dialogClass);
+}
+
+void jpog::ActivateDialog(AGameDialog* dialog)
+{
+	AGUISystem::GetGUISystem()->ActivateDialog(dialog, dialog->GetLocation());
+}
+
+void jpog::DeactivateDialog(AGameDialog* dialog)
+{
+	AGUISystem::GetGUISystem()->DeactivateDialog(dialog);
+}
+
+ADialogFieldManager* jpog::GetDialogFieldManager()
+{
+	return AGUISystem::GetGUISystem()->GetDialogFieldManager();
+}
+
+TGUIInterface* jpog::GetGUIInterface()
+{
+	return AGUISystem::GetGUISystem()->GetGUIInterface().Get();
 }
 
 void jpog::AddDialog(TGUIWidget* dialog)

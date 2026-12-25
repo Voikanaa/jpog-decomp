@@ -430,7 +430,7 @@ void PGUISliderBar::LayoutComponents(int& width, int& height)
 
 void PGUISliderBar::ThrowValueChange()
 {
-	PPropertyValue value(m_fValue);
+	TGUIValueChangeEvent value(m_fValue);
 	m_oValueEmitter.Throw(&value);
 }
 

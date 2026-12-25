@@ -2,12 +2,16 @@
 
 #include "game/AGUICommands.h"
 
+class ADialogFieldManager;
+class AGameDialog;
 class ARootState;
 class AToolbarHudElement;
 class PGUIDialog;
 
 namespace Toshi
 {
+class TClass;
+class TGUIInterface;
 class TGUIWidget;
 class TInputDevice;
 } // namespace Toshi
@@ -25,6 +29,12 @@ void UpdateContextButtonLabels();
 void SetPointerVisible(bool isVisible);
 // A dialog of `main.gui`, showing it and hiding it again (AGUISystem).
 PGUIDialog* GetSkuDialog(const char* name);
+// A game dialog, which is created the first time and then kept; null if it can't be. Showing it where it belongs.
+AGameDialog* GetCachedGameDialog(const Toshi::TClass* dialogClass);
+void ActivateDialog(AGameDialog* dialog);
+void DeactivateDialog(AGameDialog* dialog);
+ADialogFieldManager* GetDialogFieldManager();
+Toshi::TGUIInterface* GetGUIInterface();
 void AddDialog(Toshi::TGUIWidget* dialog);
 void RemoveDialog(Toshi::TGUIWidget* dialog);
 

@@ -5,6 +5,18 @@
 #include "toshi/gui/TGUIWidget.h"
 #include "toshi/kernel/TEvent.h"
 
+namespace Toshi
+{
+
+// Thrown when the player moves a slider: its value.
+class TGUIValueChangeEvent : public PPropertyValue
+{
+public:
+	using PPropertyValue::PPropertyValue;
+};
+
+} // namespace Toshi
+
 // Sets a number, with a knob on a track and a button at either end (PGUICore.dll).
 class PGUISliderBar : public Toshi::TGUIWidget
 {
@@ -58,7 +70,7 @@ public:
 	bool IsDragging() const;
 
 	// Throws the new value when the player changes it. The original has it inline only.
-	Toshi::TEmitter<PGUISliderBar, PPropertyValue>* GetValueEmitter() { return &m_oValueEmitter; }
+	Toshi::TEmitter<PGUISliderBar, Toshi::TGUIValueChangeEvent>* GetValueEmitter() { return &m_oValueEmitter; }
 
 	PGUI_DECLARE_PROPERTY(valuemin)
 	PGUI_DECLARE_PROPERTY(valuemax)
@@ -73,7 +85,7 @@ protected:
 	void ThrowValueChange();
 
 private:
-	Toshi::TEmitter<PGUISliderBar, PPropertyValue> m_oValueEmitter;
+	Toshi::TEmitter<PGUISliderBar, Toshi::TGUIValueChangeEvent> m_oValueEmitter;
 	int m_iDragX = 0; // where the pointer holds the knob, from its middle
 	int m_iDragY = 0;
 	float m_fMinimum = 0.0f;

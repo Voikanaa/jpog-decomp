@@ -90,6 +90,12 @@ AActualStaffControllerList* AParkManager::GetStaffControllerList(int index)
 	return lists[index];
 }
 
+void AParkManager::FillAccessorCollection(AAccessorCollection& collection)
+{
+	if (jpog::test::g_fillParkAccessors)
+		jpog::test::g_fillParkAccessors(collection);
+}
+
 void AParkManager::Pause(bool isSet)
 {
 	jpog::test::g_iPauses += isSet ? 1 : -1;
