@@ -71,6 +71,8 @@ set(game_sources
   ABuildingParticles.h
   ABuildingSteer.cpp
   ABuildingSteer.h
+  ACamera.cpp
+  ACamera.h
   ACleanerControllerList.cpp
   ACleanerControllerList.h
   ACollider2D.cpp
@@ -88,6 +90,8 @@ set(game_sources
   ACreatureSteer.h
   ACreatureSteerAvoidance.cpp
   ActiveUnitInfo.h
+  ADebugCamera.cpp
+  ADebugCamera.h
   ADebugMemUsage.cpp
   ADebugMemUsage.h
   ADebugProfile.cpp
@@ -141,6 +145,8 @@ set(game_sources
   AFlock.h
   AFlockManager.cpp
   AFlockManager.h
+  AFollowCamera.cpp
+  AFollowCamera.h
   AFollowState.h
   AFossilHuntDigSite.cpp
   AFossilHuntDigSite.h
@@ -152,6 +158,8 @@ set(game_sources
   AFossilHuntManager.h
   AFossilHuntRegion.cpp
   AFossilHuntRegion.h
+  AFreeCamera.cpp
+  AFreeCamera.h
   AFrontEndController.cpp
   AFrontEndController.h
   AFSM.cpp
@@ -209,6 +217,8 @@ set(game_sources
   ALODRoadSteer.h
   AMainTask.cpp
   AMainTask.h
+  AMiniGameFollowCamera.cpp
+  AMiniGameFollowCamera.h
   AModalDialogState.h
   AModel.cpp
   AModel.h
@@ -316,6 +326,8 @@ set(game_sources
   ASteerTraits.cpp
   ASteerTraits.h
   AStructureSummaryDialog.h
+  ATacMapCamera.cpp
+  ATacMapCamera.h
   ATargetController.cpp
   ATargetController.h
   ATerrainAnalyserComponent.cpp
@@ -390,6 +402,7 @@ set(game_sources
   AVaccinateServiceTarget.h
   AVersion.cpp
   AVersion.h
+  AVibrationManager.h
   AVisComponent.cpp
   AVisComponent.h
   AVisData.cpp
@@ -423,6 +436,8 @@ set(game_sources
   AVisShopComponent.h
   AVisWasteComponent.cpp
   AVisWasteComponent.h
+  AWorldCamera.cpp
+  AWorldCamera.h
   FlightControl.h
   GameKernel.h
   ParkState.h

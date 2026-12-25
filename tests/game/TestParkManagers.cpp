@@ -1,6 +1,9 @@
 #include "game/TestParkManagers.h"
 
 #include "game/AHeadOfficeGameEventDialog.h"
+#include "game/ASteer.h"
+#include "game/AUnit.h"
+#include "game/AVibrationManager.h"
 #include "game/TestVisitors.h"
 
 using jpog::test::g_aEvents;
@@ -192,4 +195,30 @@ void ASafariNetworkManager::RemoveRoadDecal(unsigned int, unsigned int)
 
 void ATerrainSelection::RefreshTerrainObjects()
 {
+}
+
+AUnit* AUnitSelection::GetSelectedUnit()
+{
+	return jpog::test::g_pSelectedUnit;
+}
+
+void AUnitSelection::GetExactUnitPosition(AUnit* unit, Toshi::TVector3& position)
+{
+	position = unit->GetSteer().GetPosition();
+}
+
+const AGeom* AWallManager::GetCollisionGeom() const
+{
+	return jpog::test::g_pFenceGeom;
+}
+
+AVibrationManager* AVibrationManager::GetVibrationManager()
+{
+	static AVibrationManager s_oManager;
+	return &s_oManager;
+}
+
+void AVibrationManager::SetFeelerPosition(const Toshi::TVector4& position)
+{
+	jpog::test::g_oFeelerPosition = position;
 }

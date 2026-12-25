@@ -109,6 +109,16 @@ void jpog::IncrementLoadingProgress(float amount)
 	test::g_fLoadingProgress += amount;
 }
 
+Toshi::TVector2 jpog::GetGUIScreenSize()
+{
+	return Toshi::TVector2(800.0f, 600.0f);
+}
+
+Toshi::TVector2 jpog::GetRenderScreenSize()
+{
+	return Toshi::TVector2(1600.0f, 1200.0f);
+}
+
 void jpog::StopSound(int)
 {
 }

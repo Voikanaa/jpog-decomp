@@ -432,12 +432,6 @@ AUnitOrdersState::AUnitOrdersState(Toshi::TManagedPtr<AUnitProxy>, AUnitOrder::T
 	NotWritten("AUnitOrdersState::AUnitOrdersState");
 }
 
-// ?GetSelectedUnit@AUnitSelection@@QAEPAVAUnit@@XZ
-AUnit* AUnitSelection::GetSelectedUnit()
-{
-	NotWritten("AUnitSelection::GetSelectedUnit");
-}
-
 // ?SetSelectedUnit@AUnitSelection@@QAEXPBVAUnit@@@Z
 void AUnitSelection::SetSelectedUnit(const AUnit*)
 {

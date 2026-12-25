@@ -23,6 +23,14 @@ struct TestSound
 
 inline std::map<int, TestSound> g_aChannels; // what plays, by its channel
 inline std::vector<std::string> g_aSections; // of the units whose sounds were loaded
-constexpr int LOOPING_SOUND = 2;             // SFX_LOOP. SFX_ONCE is 1.
+// Where the player hears the sounds from.
+struct TestListener
+{
+	Toshi::TVector3 position = Toshi::TVector3(0.0f, 0.0f, 0.0f);
+	Toshi::TVector3 forward = Toshi::TVector3(0.0f, 0.0f, 0.0f);
+	Toshi::TVector3 up = Toshi::TVector3(0.0f, 0.0f, 0.0f);
+};
+inline TestListener g_oListener;
+constexpr int LOOPING_SOUND = 2; // SFX_LOOP. SFX_ONCE is 1.
 
 } // namespace jpog::test

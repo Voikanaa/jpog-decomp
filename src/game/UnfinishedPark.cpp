@@ -2,6 +2,7 @@
 
 #include "game/AActualStaffControllerList.h"
 #include "game/ACleanerControllerList.h"
+#include "game/AGeom.h"
 #include "game/AHeadOfficeGameEventDialog.h"
 #include "game/AMissionController.h"
 #include "game/AParkEventSystem.h"
@@ -10,7 +11,11 @@
 #include "game/ASafariNetworkManager.h"
 #include "game/ATerrainSelection.h"
 #include "game/ATreeManager.h"
+#include "game/AUnit.h"
 #include "game/AUnitProxy.h"
+#include "game/AUnitSelection.h"
+#include "game/AVibrationManager.h"
+#include "game/AWallManager.h"
 #include "game/AWeatherManager.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/TEvent.h"
@@ -18,6 +23,7 @@
 #include "toshi/kernel/containers/TQList.h"
 #include "toshi/kernel/math/TQuaternion.h"
 #include "toshi/kernel/math/TVector3.h"
+#include "toshi/kernel/math/TVector4.h"
 #include "toshi/kernel/strings/TCString.h"
 #include "toshi/kernel/strings/TCStringPool.h"
 
@@ -196,6 +202,36 @@ void ATreeManager::RemoveBuildingTrees(Toshi::TQList<ATreeManager::ATreeNode>&)
 void ATreeManager::ResetCacheRegion(unsigned int, unsigned int, unsigned int, unsigned int, bool)
 {
 	NotWritten("ATreeManager::ResetCacheRegion");
+}
+
+// ?GetSelectedUnit@AUnitSelection@@QAEPAVAUnit@@XZ
+AUnit* AUnitSelection::GetSelectedUnit()
+{
+	NotWritten("AUnitSelection::GetSelectedUnit");
+}
+
+// ?GetExactUnitPosition@AUnitSelection@@SGXPAVAUnit@@AAVTVector3@Toshi@@@Z
+void AUnitSelection::GetExactUnitPosition(AUnit*, Toshi::TVector3&)
+{
+	NotWritten("AUnitSelection::GetExactUnitPosition");
+}
+
+// ?GetVibrationManager@AVibrationManager@@SGPAV1@XZ
+AVibrationManager* AVibrationManager::GetVibrationManager()
+{
+	NotWritten("AVibrationManager::GetVibrationManager");
+}
+
+// ?SetFeelerPosition@AVibrationManager@@QAEXABVTVector4@Toshi@@@Z
+void AVibrationManager::SetFeelerPosition(const Toshi::TVector4&)
+{
+	NotWritten("AVibrationManager::SetFeelerPosition");
+}
+
+// ?GetCollisionGeom@AWallManager@@QBEPBVAGeom@@XZ
+const AGeom* AWallManager::GetCollisionGeom() const
+{
+	NotWritten("AWallManager::GetCollisionGeom");
 }
 
 // ?GetCurrentWeather@AWeatherManager@@QAE?AW4WEATHERTYPE@1@XZ

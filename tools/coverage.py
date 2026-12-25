@@ -96,6 +96,7 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "TTransformData@Toshi@@", "TLineShader@Toshi@@",
                        "TVertexFactoryResource@Toshi@@", "TIndexFactoryResource@Toshi@@",
                        "TD3DAdapter@Toshi@@", "0APathElement@@", "ASteerLine@@QAE", "0ASteerRandomPoints@@",
+                       "AShakeData@ACamera@@",
                        "TSkinMaterial@Toshi@@", "TSkinMesh@Toshi@@", "TSkinShader@Toshi@@",
                        "TSysMaterial@Toshi@@", "TSysMesh@Toshi@@", "TSysShader@Toshi@@",
                        "TSpriteMaterial@Toshi@@", "TSpriteMesh@Toshi@@", "TSpriteShader@Toshi@@",
@@ -155,16 +156,14 @@ def original_name(symbol):
     array as `2QB...B`, so look for the unchanged symbol too."""
     if symbol.startswith("?VicinityHashCompare@"):
         return symbol.replace("AAI_NI2P6G", REPEATED_BOOL)
-    return symbol.replace("@@2QB", "@@2PB")
+    return re.sub("@@([0-2])QB", r"@@\1PB", symbol)  # private, protected or public
 
 
 def our_name(name):
     """Our compiler's mangling of an original (VC6) export name; the inverse of original_name."""
     if name.startswith("?VicinityHashCompare@"):
         return name.replace(REPEATED_BOOL, "AAI_NI2P6G")
-    if "@@2PB" in name and name.endswith("B"):
-        return name.replace("@@2PB", "@@2QB")
-    return name
+    return re.sub("@@([0-2])PB(.*B)$", r"@@\1QB\2", name)
 
 
 def other_exports(module):

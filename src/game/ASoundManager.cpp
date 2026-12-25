@@ -185,6 +185,14 @@ bool ASoundManager::SetPosition(int, const TVector3&)
 	return true;
 }
 
+void ASoundManager::SetListenerPosition(const TVector3&)
+{
+}
+
+void ASoundManager::SetListenerOrientation(const TVector3&, const TVector3&)
+{
+}
+
 bool ASoundManager::SetVelocity(int, const TVector3&)
 {
 	return true;

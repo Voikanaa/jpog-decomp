@@ -7,6 +7,7 @@ namespace Toshi
 class TVector3;
 } // namespace Toshi
 
+class AGeom;
 class AUnit;
 
 enum eWallDirEnum : int;
@@ -42,5 +43,6 @@ public:
 	void BreakWall(AUnit& wall, AUnit* breaker);
 	void BreakWallSection(const Toshi::TVector3& position, AUnit* breaker);
 	void SetFenceExclusionZone(AUnit& wall, bool isSet);
+	const AGeom* GetCollisionGeom() const; // of all fences, or null
 	void SetRenderBufDirty(unsigned int x, unsigned int z);
 };
