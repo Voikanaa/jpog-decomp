@@ -15,6 +15,7 @@
 #include "game/TestTerrain.h"
 #include "game/TestUnit.h"
 #include "game/UnitFiles.h"
+#include "game/WallPark.h"
 #include "toshi/kernel/math/TMath.h"
 
 #include <cmath>
@@ -72,9 +73,14 @@ struct CameraPark
 		unit = manager->CreateUnit("jeep", TVector3(60.0f, 0.0f, 60.0f), TVector3(1.0f, 0.0f, 0.0f));
 		REQUIRE(unit != nullptr);
 		jpog::test::g_pSelectedUnit = unit;
+		jpog::test::WriteWallUnits(folder);
+		walls = std::make_unique<AWallManager>();
+		jpog::test::ParkManagerAccess::SetWallManager(walls.get());
 	}
 	~CameraPark()
 	{
+		jpog::test::ParkManagerAccess::SetWallManager(nullptr);
+		walls.reset();
 		manager->DestroyAllUnits();
 		jpog::test::ParkManagerAccess::SetTerrain(nullptr);
 	}
@@ -85,6 +91,7 @@ struct CameraPark
 	jpog::test::ParkManagerAccess managers;
 	std::unique_ptr<AUnitManager> manager;
 	jpog::test::TestTerrain terrain;
+	std::unique_ptr<AWallManager> walls;
 	AUnit* unit;
 };
 
@@ -329,16 +336,16 @@ TEST_CASE("AWorldCamera: over the park" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 	{
 		APrim::InitialiseAllPrimStatics();
 		const APrimSphere sphere(2.0f);
-		AGeom fence(&sphere, ATransform(Toshi::TMatrix44::IDENTITY));
+		auto fence = std::make_unique<AGeom>(&sphere, ATransform(Toshi::TMatrix44::IDENTITY));
 		// The camera's own sphere is as large, so they overlap by 1.
 		TVector3 position = camera.GetPosition();
 		position.y += -7.0f - camera.GetFocalPoint().y; // where it looks for them
-		fence.SetTranslate(TVector3(position.x + 3.0f, position.y, position.z));
-		fence.UpdateGeom();
-		jpog::test::g_pFenceGeom = &fence;
+		fence->SetTranslate(TVector3(position.x + 3.0f, position.y, position.z));
+		fence->UpdateGeom();
+		jpog::test::WallManagerAccess::SetCollisionGeom(*park.walls, std::move(fence));
 		camera.OnUpdate(0.01f);
 		CHECK(camera.GetFocalPoint().x == Approx(63.0f));
-		jpog::test::g_pFenceGeom = nullptr;
+		jpog::test::WallManagerAccess::SetCollisionGeom(*park.walls, nullptr);
 	}
 }
 

@@ -72,7 +72,7 @@ public:
 	void DecrHealth(float amount);
 
 	WALLTYPE GetType();
-	void SetType(WALLTYPE type);     // repairs it
+	void SetType(WALLTYPE type);      // repairs it
 	void UpgradeNode(bool toLargest); // else to the next size
 
 	// The directions in which the fence goes on: a bit for each eWallDirEnum.

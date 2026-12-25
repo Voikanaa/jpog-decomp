@@ -6,6 +6,7 @@
 #include "game/ACorporateInfo.h"
 #include "game/ADinoVetControllerList.h"
 #include "game/AFossilHuntManager.h"
+#include "game/ALensFlareGroupParticles.h"
 #include "game/AMissionController.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkInfo.h"
@@ -46,8 +47,17 @@ inline std::vector<Toshi::TVector3> g_aGrownTrees; // those that stand in the pa
 inline std::vector<float> g_aShakenTrees;          // how strongly units have moved trees
 inline int g_iBuildingsWithTrees = 0;
 inline AUnit* g_pSelectedUnit = nullptr;
-inline const AGeom* g_pFenceGeom = nullptr;
-inline Toshi::TVector4 g_oFeelerPosition; // of the vibrations
+struct Flare
+{
+	int iType;
+	Toshi::TVector3 vPosition;
+	float fAngle;
+	bool bIsRemoved;
+};
+inline std::vector<Flare> g_aFlares;                // of ALensFlareGroupParticles, by number
+inline int g_iElectricFences = 0;                   // those that have sparks
+inline std::vector<Toshi::TVector2> g_aSafariGates; // where a fence is over the way of a safari
+inline Toshi::TVector4 g_oFeelerPosition;           // of the vibrations
 
 template <class List> class TestControllers : public List
 {
@@ -90,8 +100,10 @@ struct ParkManagerAccess
 		AParkManager::m_pTreeManager = &trees;
 		g_pSelectedUnit = nullptr;
 		AParkManager::m_pUnitSelection = &unitSelection;
-		g_pFenceGeom = nullptr;
-		AParkManager::m_pWallManager = &walls;
+		g_aSafariGates.clear();
+		g_aFlares.clear();
+		g_iElectricFences = 0;
+		AParkManager::m_pGroupLensFlares = &flares;
 		AParkManager::m_pParkTime = &time;
 		AParkManager::m_pParkStats = &statistics;
 		AParkManager::m_pParkEventSystem = &events;
@@ -120,6 +132,7 @@ struct ParkManagerAccess
 		AParkManager::m_pTreeManager = nullptr;
 		AParkManager::m_pUnitSelection = nullptr;
 		AParkManager::m_pWallManager = nullptr;
+		AParkManager::m_pGroupLensFlares = nullptr;
 		AParkManager::m_pParkTime = nullptr;
 		AParkManager::m_pParkStats = nullptr;
 		AParkManager::m_pParkEventSystem = nullptr;
@@ -139,6 +152,7 @@ struct ParkManagerAccess
 
 	static void SetRoadNetwork(ARoadNetwork* network) { AParkManager::m_pRoadNetwork = network; }
 	static void SetSteerManager(ASteerManager* manager) { AParkManager::m_pSteerManager = manager; }
+	static void SetWallManager(AWallManager* walls) { AParkManager::m_pWallManager = walls; }
 	static void SetTerrain(ASimJPTerrain* terrain) { AParkManager::m_pSimJPTerrain = terrain; }
 
 	void SetParkState(AParkManager::ParkState state) { manager.m_eParkState = state; }
@@ -146,12 +160,12 @@ struct ParkManagerAccess
 	AParkManager manager;
 	ARoadNetwork roads;
 	ASafariNetworkManager safaris;
+	ALensFlareGroupParticles flares;
 	ASteerInteractionManager interactions;
 	ATerrainSelection selection;
 	AWeatherManager weather;
 	ATreeManager trees;
 	AUnitSelection unitSelection;
-	AWallManager walls;
 	AParkTime time;
 	AParkStatistics statistics;
 	AParkEventSystem events;

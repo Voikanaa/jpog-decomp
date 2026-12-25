@@ -266,6 +266,8 @@ set(game_sources
   APrimIntersectResult.h
   APrimShapes.cpp
   APrimShapes.h
+  APrimWallManagerPlugin.cpp
+  APrimWallManagerPlugin.h
   AQualities.cpp
   AQualities.h
   ARandomAnimations.cpp
@@ -441,6 +443,18 @@ set(game_sources
   AVisShopComponent.h
   AVisWasteComponent.cpp
   AVisWasteComponent.h
+  AWallBlockPath.cpp
+  AWallBlockPath.h
+  AWallBuilding.cpp
+  AWallFence.cpp
+  AWallManager.cpp
+  AWallManager.h
+  AWallRendering.cpp
+  AWallSaving.cpp
+  AWallSceneNode.cpp
+  AWallSceneNode.h
+  AWallUnitNode.cpp
+  AWallUnitNode.h
   AWorldCamera.cpp
   AWorldCamera.h
   FlightControl.h
@@ -451,6 +465,8 @@ set(game_sources
   SaveLists.h
   SaveSection.h
   UnitLink.h
+  WallNodes.cpp
+  WallNodes.h
   WeightedChoice.h
 )
 add_library(jpog_game STATIC ${game_sources})

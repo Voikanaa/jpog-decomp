@@ -40,8 +40,9 @@ A pattern documents the layout; the C++ parser stays the reference and reads fie
 | `.ini` | 188 | Game, GUI and unit settings | INI text ([PPropertyParser](../../src/ppropertyparser/)) | SimJP, TRenderD3D | ours | — | #25 |
 | `.mis` | 21 | Mission scripts: `mission`, `.info`, `.systemactive`, `state … action/transition` | Text, `/* */` and `;` comments | SimJP | partial | Jurassic Mods | #38 |
 | `.sav` | 19 | Island/save header (`[Header]`, `Name=`…) | INI-style text | SimJP | ours (`src/game/ASaveData`) | — | #17 |
-| `.s00` | 19 | Island/save main data (~1 MB) | Binary | SimJP | partial | equinox- (reader) | #17 |
-| `.s01`, `.s02` | 19 each | Island/save extra layers (small, run-length-like) | Binary | SimJP | unknown | — | #17 |
+| `.s00` | 19 | Heights of an island or a saved park | Binary, see below | SimJP | ours (`THeightField`) | equinox- (reader) | #17 |
+| `.s01` | 19 | What stands on the terrain's cells of 8x8 | Binary, see below | SimJP | ours (tests only) | — | #17 |
+| `.s02` | 19 | Fences | Binary, see below | SimJP | ours (`src/game/AWallSaving.cpp`) | — | #17 |
 | `.ppm` | 55 | Images from Blue Tongue's Photoshop plugin | `P7` + comment + `w h` + `255`, then raw pixels; *not* standard PAM | SimJPTerrain, TRenderD3D, SimJP | external | HENDRIX-ZT2 (convert-ppm) | #38 |
 | `.hm` | 1 | Island heightmap (`Terrain/islanub.hm`) | Headerless; 4 064 256 B = 1008² × 4 (f32?, unverified) | SimJPTerrain | partial | — | #38 |
 | `.raw` | 16 | Terrain base textures (`gbase_N_128.raw`) | Headerless; 65 536 B = 128² × 4 | TTerrainShaderD3D | partial | — | #38 |
@@ -122,3 +123,17 @@ with repeated indices are degenerate. equinox-'s reader also covers animation bl
 **Later Toshi games** (Barnyard, de Blob, Nicktoons) pack assets in TRB/TTL containers with
 BTEC-compressed textures (AdventureT's tools, OpenBarnyard). JPOG has no TRB files: its formats
 come from an earlier engine generation.
+
+**`.s00`** (`THeightField.cpp`): u32 sections in x and z (63 each on the islands), u32 unknown; a float base
+height for each section; then a signed byte for each unit of the terrain (16 to a section in each direction), its
+height above the base in steps of 1/8.
+
+**`.s01`**: 4 bits for each cell of 8x8, with the values of `ASimJPTerrain::s_ui...` (3 is a fence). Each section has two
+bytes: first the two cells with the larger z, the one with the smaller x in the low bits. A row of 63 sections is filled
+up to 128 bytes.
+
+**`.s02`** (`AWallSaving.cpp`): a byte for each cell with a fence in the `.s01`, by z, then x: bits 0-1 the size (1 to 3), then the
+directions in which it goes on (8: larger z, 0x10: larger x, 0x20: smaller z, 0x40: smaller x), 0x80: a section is
+missing beside it. Then the health of each section, sorted by x, then z: 2 bits in thirds of the full health, low bits
+first. The original loads them as quarters, so damaged fences get weaker with each save. The older version (4 of the
+islands) has no health and stores the shape and its direction in bits 2-7.

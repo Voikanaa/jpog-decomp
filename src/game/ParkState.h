@@ -55,6 +55,7 @@ void IncrementLoadingProgress(float amount);
 int FindMaterialLibrary(const char* name);
 const char* GetMaterialLibraryName(int library);
 void LoadMaterialLibrary(int library);
+void UnloadMaterialLibrary(int library);
 
 bool IsNewPark(); // rather than a saved one (AGameController::sm_bInitializePark)
 

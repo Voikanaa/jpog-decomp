@@ -67,6 +67,9 @@ protected:
 	static const float ms_fRootTwo;
 	static unsigned int sm_uiBlockSize;
 
+	Toshi::TVector2 m_oStart;
+	Toshi::TVector2 m_oEnd;
+
 private:
 	static Toshi::TObject* TSTDCALL CreateObject();
 	static Toshi::TObject* TSTDCALL CreateObjectInPlace(void* memory);
@@ -75,8 +78,6 @@ private:
 
 	static const float sm_SteepnessMultiplier;
 
-	Toshi::TVector2 m_oStart;
-	Toshi::TVector2 m_oEnd;
 	Toshi::TNodeList<ABlockPathNode> m_oOpen; // the most promising first
 	Toshi::TNodeList<ABlockPathNode> m_oClosed;
 	ABlockPathNode* m_pCurrent;

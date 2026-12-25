@@ -38,7 +38,6 @@
 #include "game/AUnitSelection.h"
 #include "game/AUnitTerritory.h"
 #include "game/AVisibleUnit.h"
-#include "game/AWallManager.h"
 #include "pguicore/PGUIMenuTreeItemStyle.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/TLocale.h"
@@ -520,94 +519,4 @@ void AVisibleUnit::SparkCallback(const AAnimBreakpoint*)
 void AVisibleUnit::SplashCallback(const AAnimBreakpoint*)
 {
 	NotWritten("AVisibleUnit::SplashCallback");
-}
-
-// ?ChangeWallIntoAddon@AWallManager@@QAEPAVAWallUnitNode@@PAV2@W4WALLADDON_TYPE@1@_NPAVAUnit@@@Z
-AWallUnitNode* AWallManager::ChangeWallIntoAddon(AWallUnitNode*, AWallManager::WALLADDON_TYPE, bool, AUnit*)
-{
-	NotWritten("AWallManager::ChangeWallIntoAddon");
-}
-
-// ?GetClosestDinoBreakWall@AWallManager@@QAEPAVAWallUnitNode@@ABVTVector3@Toshi@@H@Z
-AWallUnitNode* AWallManager::GetClosestDinoBreakWall(const Toshi::TVector3&, int)
-{
-	NotWritten("AWallManager::GetClosestDinoBreakWall");
-}
-
-// ?GetWall@AWallManager@@QAEPAVAWallUnitNode@@PAVAUnit@@@Z
-AWallUnitNode* AWallManager::GetWall(AUnit*)
-{
-	NotWritten("AWallManager::GetWall");
-}
-
-// ?GetWall@AWallManager@@QBEPAVAWallUnitNode@@HHW4eWallDirEnum@@_N@Z
-AWallUnitNode* AWallManager::GetWall(int, int, eWallDirEnum, bool) const
-{
-	NotWritten("AWallManager::GetWall");
-}
-
-// ?BreakWall@AWallManager@@QAEXAAVAUnit@@PAV2@@Z
-void AWallManager::BreakWall(AUnit&, AUnit*)
-{
-	NotWritten("AWallManager::BreakWall");
-}
-
-// ?BreakWallSection@AWallManager@@QAEXABVTVector3@Toshi@@PAVAUnit@@@Z
-void AWallManager::BreakWallSection(const Toshi::TVector3&, AUnit*)
-{
-	NotWritten("AWallManager::BreakWallSection");
-}
-
-// ?SetFenceExclusionZone@AWallManager@@QAEXAAVAUnit@@_N@Z
-void AWallManager::SetFenceExclusionZone(AUnit&, bool)
-{
-	NotWritten("AWallManager::SetFenceExclusionZone");
-}
-
-// ?SetRenderBufDirty@AWallManager@@QAEXII@Z
-void AWallManager::SetRenderBufDirty(unsigned int, unsigned int)
-{
-	NotWritten("AWallManager::SetRenderBufDirty");
-}
-
-// ?GetWallUnit@AWallUnitNode@@QAEPAVAUnit@@XZ
-AUnit* AWallUnitNode::GetWallUnit()
-{
-	NotWritten("AWallUnitNode::GetWallUnit");
-}
-
-// ?IsElectric@AWallUnitNode@@QAE_NXZ
-bool AWallUnitNode::IsElectric()
-{
-	NotWritten("AWallUnitNode::IsElectric");
-}
-
-// ?GetFacing@AWallUnitNode@@QBEABVTVector3@Toshi@@XZ
-const Toshi::TVector3& AWallUnitNode::GetFacing() const
-{
-	NotWritten("AWallUnitNode::GetFacing");
-}
-
-// ?GetPosition@AWallUnitNode@@QBEABVTVector3@Toshi@@XZ
-const Toshi::TVector3& AWallUnitNode::GetPosition() const
-{
-	NotWritten("AWallUnitNode::GetPosition");
-}
-
-// ?GetHealth@AWallUnitNode@@QBEMXZ
-float AWallUnitNode::GetHealth() const
-{
-	NotWritten("AWallUnitNode::GetHealth");
-}
-
-// ?DecrHealth@AWallUnitNode@@QAEXM@Z
-void AWallUnitNode::DecrHealth(float)
-{
-	NotWritten("AWallUnitNode::DecrHealth");
-}
-
-// ?SetElectric@AWallUnitNode@@QAEX_N@Z
-void AWallUnitNode::SetElectric(bool)
-{
-	NotWritten("AWallUnitNode::SetElectric");
 }
