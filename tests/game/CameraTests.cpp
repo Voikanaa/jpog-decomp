@@ -40,11 +40,13 @@ void CheckVector(const TVector3& vector, float x, float y, float z)
 
 struct TestWorldCamera : AWorldCamera
 {
+	using AWorldCamera::operator=;
 	using ACamera::SetLockDefaultPitch;
 };
 
 struct TestDebugCamera : ADebugCamera
 {
+	using ADebugCamera::operator=;
 	using ACamera::GetPitchToPosition;
 	using ACamera::m_aShakes;
 	using ACamera::m_iNumShakes;
@@ -78,6 +80,7 @@ struct CameraPark
 	}
 
 	TestGameKernel kernel;
+	ASoundManager sounds;
 	jpog::test::TemporaryFolder folder;
 	jpog::test::ParkManagerAccess managers;
 	std::unique_ptr<AUnitManager> manager;
@@ -89,6 +92,7 @@ struct CameraPark
 
 TEST_CASE("ACamera: looks at the focal point from a distance")
 {
+	ASoundManager sounds;
 	ADebugCamera camera;
 	CHECK(camera.GetDistance() == 50.0f);
 	CHECK(camera.GetFieldOfView() == Approx(TMath::PI / 4.0f));
@@ -171,6 +175,7 @@ TEST_CASE("ACamera: looks at the focal point from a distance")
 
 TEST_CASE("ACamera: the player hears and feels from there")
 {
+	ASoundManager sounds;
 	ADebugCamera camera;
 	camera.OnUpdate(0.1f);
 	CheckVector(jpog::test::g_oListener.position, 500.0f, -32.0f, 456.69873f);
