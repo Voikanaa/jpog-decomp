@@ -10,9 +10,11 @@ class TRandom;
 class TVector2;
 } // namespace Toshi
 
+class ACameraManager;
 class AFeatureInfo;
 class ARootStateController;
 class ASaveData;
+class ATarget;
 
 // What the portable game code needs from the running game. The original asks its globals; here each program
 // that uses the code (jpog.exe, the tests) defines these functions.
@@ -46,6 +48,8 @@ Toshi::TRandom& GetGameRandom();
 AFeatureInfo& GetFeatureInfo();
 
 ARootStateController& GetRootStateController();
+ACameraManager* GetCameraManager(); // of the root task
+ATarget* GetTarget();               // what the mouse points at; of the AGameController
 
 // Loading a saved game (ARootTask::IsDeserialising and IncrementLoadingProgress).
 bool IsLoadingGame();

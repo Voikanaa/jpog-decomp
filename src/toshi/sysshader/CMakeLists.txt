@@ -7,5 +7,5 @@ add_library(toshi_sysshader STATIC ${toshi_sysshader_sources})
 target_link_libraries(toshi_sysshader PUBLIC toshi_renderd3d)
 
 jpog_drop_in_dll(TSysShaderD3D toshi_sysshader_dll FOLDER Shaders/D3D
-  SOURCES ${toshi_sysshader_sources} ../render/ShaderAssembler.cpp
+  SOURCES ${toshi_sysshader_sources} ../render/ShaderAssembler.cpp ../render/TSysMesh.cpp
   LIBRARIES toshi_renderd3d_dll toshi_render_dll)

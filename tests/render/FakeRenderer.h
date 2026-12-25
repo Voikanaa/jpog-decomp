@@ -10,6 +10,7 @@
 #include "toshi/render/TRenderInterface.h"
 #include "toshi/render/TResource.h"
 #include "toshi/render/TSpriteShader.h"
+#include "toshi/render/TSysMesh.h"
 #include "toshi/render/TTextureResource.h"
 #include "toshi/render/TVertexPoolResource.h"
 
@@ -68,6 +69,65 @@ public:
 	}
 };
 
+class FakeSysMaterial : public Toshi::TSysMaterial
+{
+public:
+	void OnDestroy() override
+	{
+		TSysMaterial::OnDestroy();
+		s_aLog.push_back("Destroy TSysMaterial");
+	}
+};
+
+struct SysVertex
+{
+	float x, y, z;
+	unsigned int uiColour;
+	float u, v;
+};
+static_assert(sizeof(SysVertex) == Toshi::TSysMesh::VERTEX_SIZE);
+
+// Keeps what the game writes to it.
+class FakeSysMesh : public Toshi::TSysMesh
+{
+public:
+	using TSysMesh::Create;
+	bool Create(unsigned int, unsigned short maxVertices, unsigned short maxIndices) override
+	{
+		m_aVertices.resize(maxVertices);
+		m_aIndices.resize(maxIndices);
+		return true;
+	}
+	bool Lock(LockBuffer* buffer) override
+	{
+		buffer->oVertices.apStreams[0] = m_aVertices.data();
+		buffer->oIndices.pIndices = m_aIndices.data();
+		return true;
+	}
+	void Unlock(unsigned short numVertices, unsigned short numIndices) override
+	{
+		m_uiNumVertices = numVertices;
+		m_uiNumIndices = numIndices;
+	}
+	bool Validate() override { return true; }
+	void Invalidate() override {}
+	bool Render() override
+	{
+		s_apRendered.push_back(this);
+		return true;
+	}
+	void SetZBias(int) override {}
+
+	static inline std::vector<FakeSysMesh*> s_apRendered;
+
+	std::vector<SysVertex> m_aVertices;
+	std::vector<unsigned short> m_aIndices;
+	unsigned int m_uiNumVertices = 0;
+	unsigned int m_uiNumIndices = 0;
+};
+
+inline FakeClass<FakeSysMaterial> s_oSysMaterialClass("TFakeSysMaterial", Toshi::TMaterial::m_sClass);
+inline FakeClass<FakeSysMesh> s_oSysMeshClass("TFakeSysMesh", Toshi::TMesh::m_sClass);
 inline FakeClass<FakeSkinMaterial> s_oSkinMaterialClass("TFakeSkinMaterial", Toshi::TMaterial::m_sClass);
 inline FakeClass<FakeSpriteMaterial> s_oSpriteMaterialClass("TFakeSpriteMaterial", Toshi::TMaterial::m_sClass);
 
@@ -147,8 +207,14 @@ class FakeSysShader : public FakeShaderOf<Toshi::TSysShader, Toshi::TSysMaterial
 public:
 	bool IsLightScattering() override { return {}; }
 	void SetLightScattering(bool) override {}
-	Toshi::TSysMaterial* CreateMaterial(const char*) override { return {}; }
-	Toshi::TSysMesh* CreateMesh(const char*) override { return {}; }
+	Toshi::TSysMaterial* CreateMaterial(const char* name) override
+	{
+		return CreateFakeMaterial(s_oSysMaterialClass, name);
+	}
+	Toshi::TSysMesh* CreateMesh(const char* name) override
+	{
+		return static_cast<Toshi::TSysMesh*>(GetRenderer()->CreateResource(&s_oSysMeshClass, name, this));
+	}
 };
 
 class FakeSpriteShader : public FakeShaderOf<Toshi::TSpriteShader, Toshi::TSpriteMaterial>

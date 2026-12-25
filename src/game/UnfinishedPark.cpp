@@ -5,15 +5,14 @@
 #include "game/AGeom.h"
 #include "game/AHeadOfficeGameEventDialog.h"
 #include "game/ALensFlareGroupParticles.h"
+#include "game/AMinimap.h"
 #include "game/AMissionController.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkManager.h"
 #include "game/ARangerControllerList.h"
-#include "game/ATerrainSelection.h"
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
 #include "game/AUnitProxy.h"
-#include "game/AUnitSelection.h"
 #include "game/AVibrationManager.h"
 #include "game/AVisSafariComponent.h"
 #include "game/AWeatherManager.h"
@@ -45,6 +44,18 @@ namespace
 }
 
 } // namespace
+
+// ?Refresh@AMinimap@@QAEXIIII@Z
+void AMinimap::Refresh(unsigned int, unsigned int, unsigned int, unsigned int)
+{
+	NotWritten("AMinimap::Refresh");
+}
+
+// ?CalcSteepness@ATreeManager@@QAEXII@Z
+void ATreeManager::CalcSteepness(unsigned int, unsigned int)
+{
+	NotWritten("ATreeManager::CalcSteepness");
+}
 
 // ?FadeInEvent@AHeadOfficeGameEventDialog@@SGXW4EventType@1@@Z
 void AHeadOfficeGameEventDialog::FadeInEvent(AHeadOfficeGameEventDialog::EventType)
@@ -137,19 +148,6 @@ bool AParkManager::ToggleParkOpenClosed()
 	NotWritten("AParkManager::ToggleParkOpenClosed");
 }
 
-// ?AddUIFootPrint@ATerrainSelection@@QAEXIIW4eUIRot@1@MABVTVector3@Toshi@@PAVTMaterial@4@@Z
-void ATerrainSelection::AddUIFootPrint(unsigned int, unsigned int, ATerrainSelection::eUIRot, float,
-                                       const Toshi::TVector3&, Toshi::TMaterial*)
-{
-	NotWritten("ATerrainSelection::AddUIFootPrint");
-}
-
-// ?RefreshTerrainObjects@ATerrainSelection@@QAEXXZ
-void ATerrainSelection::RefreshTerrainObjects()
-{
-	NotWritten("ATerrainSelection::RefreshTerrainObjects");
-}
-
 // ?CreateTreeNodeByTreeName@ATreeManager@@QAEPAVATreeNode@1@ABVTCString@Toshi@@ABVTVector3@4@@Z
 ATreeManager::ATreeNode* ATreeManager::CreateTreeNodeByTreeName(const Toshi::TCString&, const Toshi::TVector3&)
 {
@@ -204,18 +202,6 @@ void ATreeManager::RemoveBuildingTrees(Toshi::TQList<ATreeManager::ATreeNode>&)
 void ATreeManager::ResetCacheRegion(unsigned int, unsigned int, unsigned int, unsigned int, bool)
 {
 	NotWritten("ATreeManager::ResetCacheRegion");
-}
-
-// ?GetSelectedUnit@AUnitSelection@@QAEPAVAUnit@@XZ
-AUnit* AUnitSelection::GetSelectedUnit()
-{
-	NotWritten("AUnitSelection::GetSelectedUnit");
-}
-
-// ?GetExactUnitPosition@AUnitSelection@@SGXPAVAUnit@@AAVTVector3@Toshi@@@Z
-void AUnitSelection::GetExactUnitPosition(AUnit*, Toshi::TVector3&)
-{
-	NotWritten("AUnitSelection::GetExactUnitPosition");
 }
 
 // ?GetVibrationManager@AVibrationManager@@SGPAV1@XZ

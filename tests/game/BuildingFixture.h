@@ -63,7 +63,7 @@ struct BuildingFixture : AnimationFixture
 	~BuildingFixture()
 	{
 		manager->DestroyAllUnits();
-		ParkManagerAccess::ClearStaffLists();
+		ParkManagerAccess::ForgetUnits();
 	}
 
 	// `sections` is what else its file has.

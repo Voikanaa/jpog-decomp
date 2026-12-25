@@ -3,10 +3,12 @@
 // The park's terrain for the tests: flat, with what stands on it and its roads. TTerrainInterface can't be constructed
 // yet (#66), so only call functions of it that aren't virtual (CreateDecal does call one).
 
+#include "simjpterrain/ASimJPHeightField.h"
 #include "simjpterrain/ASimJPTerrain.h"
 #include "terrain/TerrainTestSupport.h"
 #include "toshi/terrain/THeightField.h"
 #include "toshi/terrain/TTerrainInterface.h"
+#include "toshi/terrain/TTerrainQuadTree.h"
 #include "toshi/terrain/TTerrainSection.h"
 
 #include <cstddef>
@@ -32,10 +34,15 @@ namespace jpog::test
 
 struct TerrainAccess
 {
-	static void Set(Toshi::TTerrainInterface& terrain, Toshi::THeightField* field, Toshi::TTerrainSection* sections)
+	static void Set(Toshi::TTerrainInterface& terrain, ASimJPHeightField* field, Toshi::TTerrainSection* sections,
+	                std::unique_ptr<TerrainQuadTree>& tree)
 	{
 		terrain.m_pHeightField = field;
 		terrain.m_pSections = sections;
+		field->m_pTerrain = static_cast<ASimJPTerrain*>(&terrain);
+		if (field->GetFieldSectionsX() > 2 && field->GetFieldSectionsZ() > 2)
+			tree = std::make_unique<TerrainQuadTree>(&terrain);
+		terrain.m_pQuadTree = tree.get();
 	}
 };
 
@@ -55,7 +62,7 @@ public:
 		REQUIRE(m_oField.Deserialise(&file));
 		for (unsigned int i = 0; i < size * size; ++i)
 			m_pSections[i].SetPos(i % size, i / size);
-		TerrainAccess::Set(Get(), &m_oField, m_pSections.get());
+		Initialise();
 	}
 
 	// As the game saves it.
@@ -68,8 +75,12 @@ public:
 		for (unsigned int z = 0; z < m_oField.GetFieldSectionsZ(); ++z)
 			for (unsigned int x = 0; x < m_oField.GetFieldSectionsX(); ++x)
 				m_pSections[x + z * m_oField.GetFieldSectionsX()].SetPos(x, z);
-		TerrainAccess::Set(Get(), &m_oField, m_pSections.get());
+		Initialise();
 	}
+
+	~TestTerrain() { std::destroy_at(&Get().GetNoiseTexture()); }
+	TestTerrain(const TestTerrain&) = delete;
+	TestTerrain& operator=(const TestTerrain&) = delete;
 
 	ASimJPTerrain& Get() { return m_oMemory.As<ASimJPTerrain>(); }
 
@@ -89,9 +100,17 @@ public:
 	}
 
 private:
+	void Initialise()
+	{
+		TerrainAccess::Set(Get(), &m_oField, m_pSections.get(), m_pQuadTree);
+		std::construct_at(&Get().GetNoiseTexture())
+		    ->InitializeTexture(1, 4, 2.0f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 16.0f, 16.0f);
+	}
+
 	Memory m_oMemory;
-	Toshi::THeightField m_oField;
+	ASimJPHeightField m_oField;
 	std::unique_ptr<Toshi::TTerrainSection[]> m_pSections;
+	std::unique_ptr<TerrainQuadTree> m_pQuadTree; // only for more than 2x2 sections, as it needs that
 };
 
 } // namespace jpog::test

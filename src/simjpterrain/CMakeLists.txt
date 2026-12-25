@@ -3,6 +3,7 @@ set(simjpterrain_sources
   APerlinNoise.cpp
   APerlinNoise.h
   ASimJPTerrain.h
+  ASimJPHeightField.cpp
   ASimJPHeightField.h
   ASimJPHeightFieldGeneration.cpp
   ASimJPHeightFieldGeneration.h
@@ -17,18 +18,17 @@ set(simjpterrain_sources
   IslandDefaults.cpp
   IslandGeneration.cpp
   MountainGeneration.cpp
+  Slope.h
   TerrainCells.cpp
+  TerrainSafety.cpp
 )
-# The terrain itself needs the original TTerrainInterface.dll; the island generator and what stands on the terrain work
-# everywhere.
+# The terrain's class needs the original TTerrainInterface.dll; its heights, the island generator and what stands on it
+# work everywhere.
 if(JPOG_X86)
   list(APPEND simjpterrain_sources
-    ASimJPHeightField.cpp
     ASimJPPrevTerrain.cpp
     ASimJPPrevTerrain.h
     ASimJPTerrain.cpp
-    Slope.h
-    TerrainSafety.cpp
   )
 endif()
 add_library(simjpterrain STATIC ${simjpterrain_sources})

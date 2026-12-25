@@ -753,7 +753,7 @@ AParam AActiveUnit::SetTransfromFromLocator(const AParams& params)
 	object.SetTranslateDirect(position);
 	const AUnit* selected = AParkManager::GetUnitSelection()->GetSelectedUnit();
 	if (selected && selected->GetUID() == GetUID())
-		AUnitSelection::RequestStateUpdate();
+		AParkManager::GetUnitSelection()->SetStateUpdatedNeeded();
 	return true;
 }
 

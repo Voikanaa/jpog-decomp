@@ -56,14 +56,35 @@ void jpog::PutOnGround(Toshi::TVector3& position)
 	position.y = -GetGroundHeight(position.x, position.z);
 }
 
-void jpog::LevelGround(const Toshi::TVector2&, unsigned int, unsigned int, float)
+// The ground is flat for this.
+float jpog::GetDistanceToGround(const Toshi::TVector3& origin, const Toshi::TVector3& direction, float maxDistance)
 {
+	const float distance = (-GetGroundHeight(origin.x, origin.z) - origin.y) / direction.y;
+	return direction.y > 0.0f && distance >= 0.0f && distance <= maxDistance ? distance : -1.0f;
+}
+
+// A real one needs the terrain's virtual functions.
+Toshi::TTerrainDecal* jpog::CreateDecal(Toshi::TVector2 (&corners)[4], Toshi::TVector2 (&)[4], Toshi::TMaterial*,
+                                        const Toshi::TVector3& colour, int, float alpha)
+{
+	test::g_aDecals.push_back({corners[0], corners[2], colour, alpha});
+	return nullptr;
 }
 
 void jpog::DestroyDecal(Toshi::TTerrainDecal* decal)
 {
 	if (decal)
 		AParkManager::GetTerrain()->DestroyDecal(decal);
+}
+
+Toshi::TMaterial* jpog::GetGameMaterial(unsigned int)
+{
+	return nullptr;
+}
+
+Toshi::TTextureResource* jpog::GetGameTexture(unsigned int)
+{
+	return nullptr;
 }
 
 Toshi::TMaterial* jpog::GetRoadMaterial(RoadMaterial)
@@ -196,6 +217,16 @@ void jpog::PlayMusic(int music, float)
 bool jpog::IsMusicPlaying()
 {
 	return test::g_iMusic != -1;
+}
+
+ATarget* jpog::GetTarget()
+{
+	return test::g_pTarget;
+}
+
+ACameraManager* jpog::GetCameraManager()
+{
+	return test::g_pCameraManager;
 }
 
 ARootStateController& jpog::GetRootStateController()

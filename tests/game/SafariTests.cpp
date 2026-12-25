@@ -222,7 +222,7 @@ TEST_SUITE("Safari")
 		CHECK_FALSE(terrain.IsSafariPoint(64, 64));
 		CHECK(terrain.IsSafariPoint(40, 32));
 		network->RenderNetwork();
-		CheckPlaces(jpog::test::g_aFootPrints,
+		CheckPlaces(jpog::test::TerrainSelectionAccess::GetFootPrints(park.park.selection),
 		            {{32.0f, 32.0f}, {40.0f, 32.0f}, {48.0f, 32.0f}, {56.0f, 32.0f}, {64.0f, 32.0f}});
 		CHECK(network->UndoLastSegment(place, direction));
 		CHECK(place.IsEqual(start));

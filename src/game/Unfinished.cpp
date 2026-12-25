@@ -27,14 +27,15 @@
 #include "game/ATerritoryDecalUpdate.h"
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
+#include "game/AUnitArtifact.h"
 #include "game/AUnitBuildingDialog.h"
 #include "game/AUnitDinosaur.h"
 #include "game/AUnitFactoryUnitType.h"
+#include "game/AUnitFood.h"
 #include "game/AUnitInfoState.h"
 #include "game/AUnitOrders.h"
 #include "game/AUnitOrdersState.h"
 #include "game/AUnitProxy.h"
-#include "game/AUnitSelection.h"
 #include "game/AUnitTerritory.h"
 #include "game/AVisibleUnit.h"
 #include "pguicore/PGUIMenuTreeItemStyle.h"
@@ -408,10 +409,22 @@ AUnitOrdersState::AUnitOrdersState(Toshi::TManagedPtr<AUnitProxy>, AUnitOrder::T
 	NotWritten("AUnitOrdersState::AUnitOrdersState");
 }
 
-// ?SetSelectedUnit@AUnitSelection@@QAEXPBVAUnit@@@Z
-void AUnitSelection::SetSelectedUnit(const AUnit*)
+// ?RefreshObject@AUnitArtifact@@QAEXXZ
+void AUnitArtifact::RefreshObject()
 {
-	NotWritten("AUnitSelection::SetSelectedUnit");
+	NotWritten("AUnitArtifact::RefreshObject");
+}
+
+// ?RefreshObject@AUnitFood@@QAEXXZ
+void AUnitFood::RefreshObject()
+{
+	NotWritten("AUnitFood::RefreshObject");
+}
+
+// ?EnableDecal@AUnitTerritory@@QAEX_N@Z
+void AUnitTerritory::EnableDecal(bool)
+{
+	NotWritten("AUnitTerritory::EnableDecal");
 }
 
 // ?AddTerritoryFactor@AUnitTerritory@@QAE_NW4TERRITORY_FACTORS@1@ABVTVector3@Toshi@@MABVAUnit@@@Z

@@ -73,12 +73,29 @@ void jpog::PutOnGround(Toshi::TVector3& position)
 	position.y = 0.0f;
 }
 
-void jpog::LevelGround(const Toshi::TVector2&, unsigned int, unsigned int, float)
+float jpog::GetDistanceToGround(const Toshi::TVector3&, const Toshi::TVector3&, float)
 {
+	return -1.0f;
+}
+
+Toshi::TTerrainDecal* jpog::CreateDecal(Toshi::TVector2 (&)[4], Toshi::TVector2 (&)[4], Toshi::TMaterial*,
+                                        const Toshi::TVector3&, int, float)
+{
+	return nullptr;
 }
 
 void jpog::DestroyDecal(Toshi::TTerrainDecal*)
 {
+}
+
+Toshi::TMaterial* jpog::GetGameMaterial(unsigned int)
+{
+	return nullptr;
+}
+
+Toshi::TTextureResource* jpog::GetGameTexture(unsigned int)
+{
+	return nullptr;
 }
 
 Toshi::TMaterial* jpog::GetRoadMaterial(RoadMaterial)
@@ -147,6 +164,10 @@ void jpog::StopOwnedParticles(AUnit&)
 }
 
 void jpog::ShowFloatingText(const Toshi::TLString&, const Toshi::TGUIColour&, const Toshi::TVector3&, float, float)
+{
+}
+
+void jpog::ShowFloatingName(const Toshi::TLString&, const Toshi::TGUIColour&, const Toshi::TVector3&)
 {
 }
 
@@ -317,6 +338,16 @@ TVector2 jpog::GetRenderScreenSize()
 
 void jpog::StopSound(int)
 {
+}
+
+ACameraManager* jpog::GetCameraManager()
+{
+	return g_oTheApp.GetRootTask()->GetCameraManager();
+}
+
+ATarget* jpog::GetTarget()
+{
+	return nullptr;
 }
 
 ARootStateController& jpog::GetRootStateController()

@@ -2,6 +2,7 @@
 
 #include "game/AApplication.h"
 #include "game/ABINKMoviePlayer.h"
+#include "game/ACameraManager.h"
 #include "game/AConstants.h"
 #include "game/ADummyTask.h"
 #include "game/AFadeDist.h"
@@ -419,8 +420,8 @@ void ARootTask::AllocateARenderer()
 
 void ARootTask::AllocateCameraManager()
 {
-	m_pCameraManager =
-	    g_oTheApp.GetKernel()->GetScheduler()->CreateTask(ACameraManager::m_sClass, g_oTheApp.GetUpdate3RootTask());
+	m_pCameraManager = static_cast<ACameraManager*>(
+	    g_oTheApp.GetKernel()->GetScheduler()->CreateTask(ACameraManager::m_sClass, g_oTheApp.GetUpdate3RootTask()));
 }
 
 void ARootTask::AllocateGUISystem()
@@ -596,6 +597,7 @@ void ARootTask::CreateSoundSystem()
 void ARootTask::CreateCameraManager()
 {
 	m_pCameraManager->Create();
+	m_pCameraManager->Activate(false); // until cameras can tell the AVibrationManager where they are
 }
 
 TObject* TSTDCALL ARootTask::CreateObject()

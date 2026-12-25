@@ -65,6 +65,7 @@ set(toshi_render_sources
   TSpriteShader.cpp
   TSpriteShader.h
   TSun.h
+  TSysMesh.cpp
   TSysMesh.h
   TTextureResource.cpp
   TTextureResource.h

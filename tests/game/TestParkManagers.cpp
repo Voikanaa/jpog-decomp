@@ -233,24 +233,14 @@ void jpog::StopElectricFence(AElectricFenceParticles* particles)
 	delete particles;
 }
 
-void ATerrainSelection::AddUIFootPrint(unsigned int x, unsigned int z, eUIRot, float, const Toshi::TVector3&,
-                                       Toshi::TMaterial*)
+void AMinimap::Refresh(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom)
 {
-	jpog::test::g_aFootPrints.emplace_back(static_cast<float>(x), static_cast<float>(z));
+	jpog::test::g_aRefreshed.push_back({left, top, right, bottom});
 }
 
-void ATerrainSelection::RefreshTerrainObjects()
+void ATreeManager::CalcSteepness(unsigned int, unsigned int)
 {
-}
-
-AUnit* AUnitSelection::GetSelectedUnit()
-{
-	return jpog::test::g_pSelectedUnit;
-}
-
-void AUnitSelection::GetExactUnitPosition(AUnit* unit, Toshi::TVector3& position)
-{
-	position = unit->GetSteer().GetPosition();
+	++jpog::test::g_iSteepnessUpdates;
 }
 
 AVibrationManager* AVibrationManager::GetVibrationManager()

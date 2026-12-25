@@ -5,31 +5,41 @@ namespace Toshi
 class TLightingNode;
 class TMaterial;
 class TTerrainDecal;
+class TTextureResource;
 class TVector2;
 class TVector3;
 } // namespace Toshi
 
 class APerlinNoise;
 
-// The height of the park's terrain, which is only in the x86 build so far (AParkManager::GetTerrain). Each program
-// that uses the portable game code (jpog.exe, the tests) defines these functions.
+// The park's terrain, whose class is only in the x86 build so far (AParkManager::GetTerrain). Each program that uses
+// the portable game code (jpog.exe, the tests) defines these functions, except LevelGround.
 namespace jpog
 {
 
 // As in the height field: positive is up, while a position's y points down.
 float GetGroundHeight(float x, float z);
 void PutOnGround(Toshi::TVector3& position); // sets its y
+// How far a ray goes until it hits the ground, or -1 (ASimJPTerrain::CalcTerrainIntersectDist).
+float GetDistanceToGround(const Toshi::TVector3& origin, const Toshi::TVector3& direction, float maxDistance);
 // Whether the terrain is between two places (ASimJPTerrain::IsLineObstructed). `visibility`, which can be null, gets
 // how well one can see from one to the other.
 bool IsLineObstructed(const Toshi::TVector3& from, const Toshi::TVector3& to, float* visibility);
 
 APerlinNoise& GetNoiseTexture(); // ASimJPTerrain::GetNoiseTexture
 
-// ASimJPHeightField::LevelSquareRegion with the usual slope around it.
+// ASimJPHeightField::LevelSquareRegion of the park's terrain, with the usual slope around it.
 void LevelGround(const Toshi::TVector2& centre, unsigned int width, unsigned int depth, float height);
 
-// TTerrainInterface::DestroyDecal: a picture on the ground, or null.
+// TTerrainInterface::CreateDecal: a picture on the ground with four corners, whose heights follow it.
+Toshi::TTerrainDecal* CreateDecal(Toshi::TVector2 (&corners)[4], Toshi::TVector2 (&uvs)[4], Toshi::TMaterial* material,
+                                  const Toshi::TVector3& colour, int zBias, float alpha);
+// TTerrainInterface::DestroyDecal; also takes null.
 void DestroyDecal(Toshi::TTerrainDecal* decal);
+
+// AGameController::GetMaterial and GetTexture.
+Toshi::TMaterial* GetGameMaterial(unsigned int material);
+Toshi::TTextureResource* GetGameTexture(unsigned int texture);
 
 // The pictures of roads (AGameController::GetMaterial and GetInvalidRoadMat).
 enum RoadMaterial

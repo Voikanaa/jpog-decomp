@@ -72,7 +72,7 @@ struct CameraPark
 		jpog::test::WriteUnit(folder, "jeep.ini", "Unit { TClass = TestUnit; } Traits { " + distance + " = 15; }\n");
 		unit = manager->CreateUnit("jeep", TVector3(60.0f, 0.0f, 60.0f), TVector3(1.0f, 0.0f, 0.0f));
 		REQUIRE(unit != nullptr);
-		jpog::test::g_pSelectedUnit = unit;
+		managers.unitSelection.SetSelectedUnit(unit);
 		jpog::test::WriteWallUnits(folder);
 		walls = std::make_unique<AWallManager>();
 		jpog::test::ParkManagerAccess::SetWallManager(walls.get());
@@ -81,6 +81,7 @@ struct CameraPark
 	{
 		jpog::test::ParkManagerAccess::SetWallManager(nullptr);
 		walls.reset();
+		jpog::test::ParkManagerAccess::ForgetUnits();
 		manager->DestroyAllUnits();
 		jpog::test::ParkManagerAccess::SetTerrain(nullptr);
 	}
@@ -380,7 +381,7 @@ TEST_CASE("AFollowCamera: follows the selected unit" * doctest::skip(JPOG_TEST_T
 	SUBCASE("a unit further away")
 	{
 		AUnit* other = park.manager->CreateUnit("jeep", TVector3(20.0f, 0.0f, 30.0f), TVector3(1.0f, 0.0f, 0.0f));
-		jpog::test::g_pSelectedUnit = other;
+		park.managers.unitSelection.SetSelectedUnit(other);
 		camera.SetForwardsOffsetHack(5.0f);
 		camera.OnUpdate(0.1f);
 		CHECK(camera.GetFocalPoint().x > 55.0f); // starts to move
@@ -407,7 +408,7 @@ TEST_CASE("AFollowCamera: follows the selected unit" * doctest::skip(JPOG_TEST_T
 	CHECK(mini.GetDesiredDist() == 40.0f);
 	mini.ClearInterpolateFlag();
 	mini.OnUpdate(0.01f); // there at once
-	const TVector3 unitPosition = jpog::test::g_pSelectedUnit->GetSteer().GetPosition();
+	const TVector3 unitPosition = park.managers.unitSelection.GetSelectedUnit()->GetSteer().GetPosition();
 	CheckVector(mini.GetFocalPoint(), unitPosition.x, 0.0f, unitPosition.z);
 }
 

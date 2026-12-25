@@ -22,7 +22,6 @@
 		static void TSTDCALL DeinitialiseStatic(); \
 	};
 
-JPOG_PLACEHOLDER_TASK(ACameraManager)     // cameras, under Update3
 JPOG_PLACEHOLDER_TASK(AVibrationManager)  // controller vibration, under Input (created inactive)
 JPOG_PLACEHOLDER_TASK(AMissionController) // missions, under ARootTask
 

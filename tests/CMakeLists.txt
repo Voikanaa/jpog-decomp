@@ -56,6 +56,7 @@ add_executable(jpog_tests
   game/ASteerManagerTests.cpp
   game/ASteerTests.cpp
   game/ATerrainAnalyserComponentTests.cpp
+  game/ATerrainSelectionTests.cpp
   game/AToshiAnimationSystemTests.cpp
   game/ATreeDistributionTests.cpp
   game/ATriggerTests.cpp
@@ -67,6 +68,7 @@ add_executable(jpog_tests
   game/AUnitIconsTests.cpp
   game/AUnitManagerTests.cpp
   game/AUnitNNPerceptionTests.cpp
+  game/AUnitSelectionTests.cpp
   game/AUnitTimerTests.cpp
   game/AVisComponentTests.cpp
   game/AVisibleUnitTests.cpp
@@ -79,6 +81,7 @@ add_executable(jpog_tests
   game/SafariTests.cpp
   game/SaveFixture.h
   game/SpeciesPark.h
+  game/TargetTests.cpp
   game/TestActiveUnit.cpp
   game/TestActiveUnit.h
   game/TestGameKernel.cpp
