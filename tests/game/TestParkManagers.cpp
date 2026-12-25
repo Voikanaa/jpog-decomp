@@ -260,6 +260,11 @@ AVibrationManager* AVibrationManager::GetVibrationManager()
 	return &s_oManager;
 }
 
+void AVibrationManager::AddVibration(const Toshi::TVector4&, float, float, float innerRadius, float, int)
+{
+	jpog::test::g_afVibrations.push_back(innerRadius);
+}
+
 void AVibrationManager::SetFeelerPosition(const Toshi::TVector4& position)
 {
 	jpog::test::g_oFeelerPosition = position;

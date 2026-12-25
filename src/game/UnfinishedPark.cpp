@@ -222,6 +222,12 @@ AVibrationManager* AVibrationManager::GetVibrationManager()
 	NotWritten("AVibrationManager::GetVibrationManager");
 }
 
+// ?AddVibration@AVibrationManager@@QAEXABVTVector4@Toshi@@MMMMH@Z
+void AVibrationManager::AddVibration(const Toshi::TVector4&, float, float, float, float, int)
+{
+	NotWritten("AVibrationManager::AddVibration");
+}
+
 // ?SetFeelerPosition@AVibrationManager@@QAEXABVTVector4@Toshi@@@Z
 void AVibrationManager::SetFeelerPosition(const Toshi::TVector4&)
 {

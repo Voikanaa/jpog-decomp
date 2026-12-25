@@ -73,6 +73,8 @@ set(game_sources
   ABuildingParticles.h
   ABuildingSteer.cpp
   ABuildingSteer.h
+  ABuildPlacementState.cpp
+  ABuildPlacementState.h
   ACamera.cpp
   ACamera.h
   ACameraManager.cpp

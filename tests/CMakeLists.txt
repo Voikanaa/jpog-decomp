@@ -14,6 +14,7 @@ add_executable(jpog_tests
   game/AAutosaveManagerTests.cpp
   game/ABuildingAnimationSystemTests.cpp
   game/ABuildingAnimationTests.cpp
+  game/ABuildPlacementStateTests.cpp
   game/ACameraMoveTests.cpp
   game/ACollider2DTests.cpp
   game/AConstantsTests.cpp

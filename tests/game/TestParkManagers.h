@@ -88,6 +88,7 @@ struct TerrainSelectionAccess
 inline std::vector<const AVisSafariComponent*> g_apSwitchedOff;
 inline AUnit* g_pSafariJeep = nullptr;
 inline Toshi::TVector4 g_oFeelerPosition; // of the vibrations
+inline std::vector<float> g_afVibrations; // how large what shakes is
 
 template <class List> class TestControllers : public List
 {
