@@ -1,0 +1,354 @@
+// The states that lay roads, plant trees and remove things.
+
+#include "game/ACommonBuildingComponent.h"
+#include "game/ADemolishState.h"
+#include "game/AFloraPlacementState.h"
+#include "game/APathLayingState.h"
+#include "game/ARoadNetwork.h"
+#include "game/ARoadPoint.h"
+#include "game/AUnitSelection.h"
+#include "game/AWallManager.h"
+#include "game/PlacementPark.h"
+#include "game/PopupGui.h"
+#include "game/RoadStatePark.h"
+#include "simjpterrain/ASimJPTerrain.h"
+
+using jpog::test::g_aTreeChanges;
+using jpog::test::PlacementPark;
+using jpog::test::RoadStatePark;
+using Toshi::TVector3;
+
+#if JPOG_TEST_TERRAIN
+namespace
+{
+
+using Commands = AGUICommands;
+
+AGUICommands::eSimJPCommandEnum GetButton(ARootState& state, int button)
+{
+	return jpog::HudView{state.GetHUDState()}.GetCommand(button);
+}
+
+std::string GetTreeChanges()
+{
+	std::string text;
+	for (const auto& change : g_aTreeChanges)
+		text += change.change + " " + std::to_string(change.x) + " " + std::to_string(change.z) + "; ";
+	g_aTreeChanges.clear();
+	return text;
+}
+
+// A park whose fences and buildings can be removed, with the question whether to do that.
+struct DemolitionPark : PlacementPark
+{
+	explicit DemolitionPark(const char* folderName) : PlacementPark(folderName)
+	{
+		Write("hut", 2, 2, 300, ""); // its health is 100, as nothing else is said
+		Write("gate", 0, 0, 150, "");
+	}
+	bool Press(ARootState& state, AGUICommands::eSimJPCommandEnum command,
+	           Toshi::TInputInterface::EventType type = Toshi::TInputInterface::EVENT_BUTTON_DOWN)
+	{
+		const int key = 0x1000 + command;
+		AInputMap& map = m_oStates.m_oKeys.m_oMap;
+		if (!map.IsInput(key, command))
+			Map(command, key);
+		const Toshi::TInputInterface::InputEvent event(&m_oDevice, key, type);
+		return state.ProcessInput(&event, &map);
+	}
+	bool IsAsking() { return m_oStates->GetCurrentGameState().IsA(AMessagePopupState::m_sClass); }
+	int GetMoney() const { return park.player.GetPlayerMoney(); }
+};
+
+} // namespace
+
+TEST_SUITE("APathLayingState")
+{
+	TEST_CASE("roads from place to place")
+	{
+		RoadStatePark park("jpog_path_state");
+		auto& state = park.Start(new APathLayingState);
+		CHECK(GetButton(state, 1) == Commands::COMMAND_NONE); // there is no road to delete
+		park.Point(state, 5.0f, 3.0f);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.network->GetRoadCount() == 0); // only the start
+		park.Point(state, 36.0f, 4.0f);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.network->GetRoadCount() == 5);
+		CHECK(park.At(36, 4) != nullptr);
+		CHECK(GetButton(state, 1) == Commands::COMMAND_DELETE);
+		// CreateRoadPoint takes the price of each cell, too.
+		const int money = park.GetMoney();
+		CHECK(money <= 9500);
+
+		// The end is the start of the next one. The cell that has a road is free.
+		park.Point(state, 36.0f, 20.0f);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.network->GetRoadCount() == 7);
+		CHECK(park.At(36, 12)->IsConnected(park.At(36, 4)));
+		CHECK((10000 - park.GetMoney()) * 5 == (10000 - money) * 7);
+
+		CHECK(park.Do(state, Commands::COMMAND_PLACE_NEW));
+		park.Point(state, 4.0f, 28.0f);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.network->GetRoadCount() == 7);
+		park.Point(state, 4.0f, 28.0f);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE)); // the start alone
+		CHECK(park.network->GetRoadCount() == 8);
+		CHECK(park.At(4, 28)->GetNumSegments() == 0);
+		park.Point(state, 4.0f, 28.0f);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE)); // there is one already
+		CHECK(park.network->GetRoadCount() == 8);
+	}
+
+	TEST_CASE("a single point after pointing elsewhere")
+	{
+		RoadStatePark park("jpog_path_single");
+		auto& state = park.Start(new APathLayingState);
+		park.Point(state, 60.0f, 60.0f);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		park.Point(state, 84.0f, 60.0f); // outside the park
+		park.Point(state, 36.0f, 60.0f);
+		park.Point(state, 60.0f, 60.0f);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.network->GetRoadCount() == 0); // the original's bug
+	}
+
+	TEST_CASE("where no road can start or be paid")
+	{
+		RoadStatePark park("jpog_path_blocked");
+		auto& state = park.Start(new APathLayingState);
+		park.GetTerrain().SetUIFlags(60, 60, ASimJPTerrain::s_uiFence);
+		park.Point(state, 60.0f, 60.0f);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE)); // not a start
+		park.Point(state, 28.0f, 20.0f);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE)); // the start
+		CHECK(park.network->GetRoadCount() == 0);
+		park.park.player.SetInitialMoney(250);
+		park.Point(state, 28.0f, 36.0f); // 300
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.network->GetRoadCount() == 0);
+		CHECK(park.GetMoney() == 250);
+		park.Point(state, 28.0f, 28.0f); // 200
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.network->GetRoadCount() > 0);
+	}
+
+	TEST_CASE("it goes on from a road, and can turn to demolition")
+	{
+		RoadStatePark park("jpog_path_from");
+		park.Build(4.0f, 4.0f, 20.0f, 4.0f);
+		auto& state = park.Start(new APathLayingState(park.At(20, 4)));
+		CHECK(GetButton(state, 1) == Commands::COMMAND_DELETE);
+		park.Point(state, 36.0f, 4.0f);
+		CHECK(park.Do(state, Commands::COMMAND_PLACE));
+		CHECK(park.network->GetRoadCount() == 5);
+		CHECK(park.Do(state, Commands::COMMAND_DELETE));
+		CHECK((*park.states)->GetCurrentGameState().IsExactly(ADemolishState::m_sClass));
+	}
+}
+
+TEST_SUITE("AFloraPlacementState")
+{
+	TEST_CASE("trees in one, four or nine cells")
+	{
+		RoadStatePark park("jpog_flora_state");
+		g_aTreeChanges.clear();
+		AFloraPlacementState::ResetPlacedFlag();
+		auto& state = park.Start(new AFloraPlacementState(true));
+		CHECK(GetButton(state, 2) == Commands::COMMAND_FLORA_PLACE_PALEO);
+		CHECK(park.Press(state, Commands::COMMAND_SIZE)); // from nine to one
+		park.Point(state, 42.0f, 50.0f);
+		CHECK(park.Press(state, Commands::COMMAND_SELECT));
+		CHECK(GetTreeChanges() == "paleo 42 50; ");
+		CHECK(AFloraPlacementState::TreesPlaced());
+		CHECK(park.Press(state, Commands::COMMAND_SELECT)); // the same are there already
+		CHECK(GetTreeChanges() == "");
+
+		CHECK(park.Press(state, Commands::COMMAND_NEXT_SELECTION)); // four
+		CHECK(park.Press(state, Commands::COMMAND_FLORA_PLACE_MODERN));
+		CHECK(GetTreeChanges() == "modern 42 50; modern 42 58; modern 50 50; modern 50 58; ");
+		CHECK(park.Press(state, Commands::COMMAND_NEXT_SELECTION)); // nine
+		CHECK(park.Press(state, Commands::COMMAND_NEXT_SELECTION)); // and no more
+		park.GetTerrain().SetUIFlags(34, 42, ASimJPTerrain::s_uiRoad);
+		CHECK(park.Press(state, Commands::COMMAND_FLORA_PLACE_MODERN));
+		CHECK(GetTreeChanges() == "modern 34 50; modern 34 58; modern 42 42; modern 50 42; ");
+
+		CHECK(park.Press(state, Commands::COMMAND_CLEAR)); // always nine cells
+		CHECK(GetTreeChanges() == "remove 34 50; remove 34 58; remove 42 42; remove 42 50; remove 42 58; "
+		                          "remove 50 42; remove 50 50; remove 50 58; ");
+		CHECK(park.Press(state, Commands::COMMAND_CLEAR));
+		CHECK(GetTreeChanges() == "");
+	}
+
+	TEST_CASE("the edge of the park and the kind of trees")
+	{
+		RoadStatePark park("jpog_flora_edge");
+		g_aTreeChanges.clear();
+		auto& state = park.Start(new AFloraPlacementState(false));
+		park.Point(state, 2.0f, 2.0f);
+		CHECK(park.Press(state, Commands::COMMAND_SELECT));
+		CHECK(GetTreeChanges() == "modern 2 2; modern 2 10; modern 10 2; modern 10 10; ");
+		CHECK(park.Press(state, Commands::COMMAND_CLEAR)); // the original's bug: nothing near the edge
+		CHECK(GetTreeChanges() == "");
+		park.Press(state, Commands::COMMAND_FLORA_TYPE);
+		CHECK(GetButton(state, 2) == Commands::COMMAND_FLORA_PLACE_PALEO);
+	}
+}
+
+TEST_SUITE("AParkManager")
+{
+	TEST_CASE("clearing cells")
+	{
+		RoadStatePark park("jpog_clear_roads");
+		AParkManager& manager = park.park.manager;
+		park.Build(4.0f, 4.0f, 36.0f, 4.0f);
+		manager.ClearUIFlags(20, 0, ~1u);
+		CHECK(park.At(20, 4) != nullptr);
+		manager.ClearUIFlags(20, 0, 1);
+		CHECK(park.At(20, 4) == nullptr);
+		CHECK(park.network->GetRoadCount() == 4);
+		manager.ClearUIFlags(0, 0, 9, 1, 1); // two cells
+		CHECK(park.At(4, 4) == nullptr);
+		CHECK(park.At(12, 4) == nullptr);
+		CHECK(park.At(28, 4) != nullptr);
+
+		park.GetTerrain().SetUIFlags(60, 60, ASimJPTerrain::s_uiModernTree);
+		jpog::test::g_aShakenTrees.clear();
+		manager.ClearUIFlags(60, 60, 1);
+		CHECK(jpog::test::g_aShakenTrees.empty());
+		manager.ClearUIFlags(60, 60, 2);
+		CHECK(jpog::test::g_aShakenTrees.size() == 1);
+	}
+
+	TEST_CASE("clearing fences and buildings")
+	{
+		DemolitionPark park("jpog_clear_buildings");
+		AParkManager& manager = park.park.manager;
+		REQUIRE(park.Build(28.0f, 28.0f, 52.0f, 28.0f));
+		manager.ClearUIFlags(28, 28, 4);
+		CHECK(park.walls->GetPost(28, 28) == nullptr);
+
+		AUnitBuilding* hut = static_cast<AUnitBuilding*>(
+		    park.manager->CreateUnit("hut", TVector3(80.0f, 0.0f, 80.0f), TVector3(0.0f, 0.0f, 1.0f)));
+		REQUIRE(hut != nullptr);
+		park.terrain->Get().SetUIFlags(76, 76, ASimJPTerrain::s_uiBuilding);
+		CHECK(hut->GetHalfFootPrint().x == 8.0f);
+		const int count = PlacementPark::CountUnits(*park.manager);
+		manager.ClearUIFlags(76, 76, 1);
+		CHECK(PlacementPark::CountUnits(*park.manager) == count);
+		manager.ClearUIFlags(76, 76, 8);
+		CHECK(PlacementPark::CountUnits(*park.manager) == count - 1);
+	}
+}
+
+TEST_SUITE("ADemolishState")
+{
+	// Roads turn red with a picture on the ground, which needs a real terrain (#66).
+	TEST_CASE("trees")
+	{
+		RoadStatePark park("jpog_demolish_trees");
+		park.GetTerrain().SetUIFlags(60, 60, ASimJPTerrain::s_uiPaleoTree);
+		g_aTreeChanges.clear();
+		jpog::test::g_aShakenTrees.clear();
+		auto& roads = park.Start(new ADemolishState(ADemolishState::DEMOLISH_ROADS, false));
+		park.Point(roads, 60.0f, 60.0f);
+		CHECK(GetTreeChanges() == "");
+		auto& state = park.Start(new ADemolishState(ADemolishState::DEMOLISH_TREES, false));
+		park.Point(state, 60.0f, 60.0f);
+		park.Point(state, 61.0f, 61.0f); // the same cell
+		CHECK(GetTreeChanges() == "red 60 60; ");
+		CHECK(park.Press(state, Commands::COMMAND_PLACE));
+		REQUIRE(jpog::test::g_aShakenTrees.size() == 1);
+		CHECK(jpog::test::g_aShakenTrees[0] == -1.0f);
+		CHECK(GetTreeChanges() == "not red 0 0; ");
+	}
+
+	TEST_CASE("the three sections of a fence")
+	{
+		DemolitionPark park("jpog_demolish_fence");
+		REQUIRE(park.Build(28.0f, 28.0f, 76.0f, 28.0f));
+		const int walls = park.walls->GetWallCount();
+		const int money = park.GetMoney();
+		auto& state = park.Start(new ADemolishState(ADemolishState::DEMOLISH_FENCES, false));
+		park.Point(state, 64.0f, 28.0f);
+		CHECK(park.Press(state, Commands::COMMAND_PLACE));
+		CHECK(park.walls->GetWallCount() == walls - 3);
+		CHECK(park.walls->GetWall(56, 28, WALLDIR_POSZ, true) == nullptr);
+		CHECK(park.walls->GetWall(72, 28, WALLDIR_POSZ, true) == nullptr);
+		CHECK(&park.WallAt(48, 28) != nullptr);
+		CHECK(park.GetMoney() > money);
+	}
+
+	TEST_CASE("a gate, after a question")
+	{
+		DemolitionPark park("jpog_demolish_gate");
+		REQUIRE(park.Build(52.0f, 28.0f, 76.0f, 28.0f));
+		REQUIRE(park.walls->ChangeWallIntoAddon(&park.WallAt(64, 28), AWallManager::WALLADDON_GATE, false, nullptr));
+		jpog::test::PopupGui popup(park.folder);
+		const int money = park.GetMoney();
+		auto& state = park.Start(new ADemolishState(ADemolishState::DEMOLISH_FENCES, false));
+		park.Point(state, 64.0f, 28.0f);
+		CHECK(park.Press(state, Commands::COMMAND_PLACE));
+		REQUIRE(park.IsAsking());
+		CHECK(park.Do(park.m_oStates->GetCurrentGameState(), Commands::COMMAND_BACK)); // no
+		REQUIRE(park.IsCurrent(state));
+		CHECK(park.walls->GetAddonAtPos(64, 28) != nullptr);
+		park.Point(state, 64.0f, 28.0f);
+		CHECK(park.Press(state, Commands::COMMAND_PLACE));
+		REQUIRE(park.IsAsking());
+		popup.Press("Button1"); // yes
+		CHECK(park.walls->GetAddonAtPos(64, 28) == nullptr);
+		CHECK(park.GetMoney() == money + 75);
+		CHECK(park.walls->GetWallCount() == 3); // a section takes its place
+		CHECK_FALSE(park.WallAt(64, 28).IsAddon());
+	}
+
+	TEST_CASE("a building, after a question")
+	{
+		DemolitionPark park("jpog_demolish_building");
+		auto* hut = static_cast<AUnitBuilding*>(
+		    park.manager->CreateUnit("hut", TVector3(80.0f, 0.0f, 80.0f), TVector3(0.0f, 0.0f, 1.0f)));
+		REQUIRE(hut != nullptr);
+		for (const unsigned int x : {76, 84})
+			for (const unsigned int z : {76, 84})
+				park.terrain->Get().SetUIFlags(x, z, ASimJPTerrain::s_uiBuilding);
+		jpog::test::PopupGui popup(park.folder);
+		const int money = park.GetMoney();
+		auto& state = park.Start(new ADemolishState(ADemolishState::DEMOLISH_BUILDINGS, false));
+		park.Point(state, 76.0f, 76.0f); // the target finds no unit
+		CHECK(park.Press(state, Commands::COMMAND_PLACE));
+		CHECK_FALSE(park.IsAsking());
+
+		// As if it had found the building.
+		AParkManager::GetUnitSelection()->SetSelectedUnit(hut);
+		hut->GetCommonBuildingComponent()->SetHealth(50); // of 100
+		CHECK(park.Press(state, Commands::COMMAND_PLACE));
+		REQUIRE(park.IsAsking());
+		popup.Press("Button1"); // yes
+		CHECK(park.IsCurrent(state));
+		CHECK(park.GetMoney() == money + 75); // a quarter of the price
+		CHECK(hut->IsDying());
+		CHECK(AParkManager::GetUnitSelection()->GetSelectedUnit() == nullptr);
+	}
+
+	TEST_CASE("damaging buildings")
+	{
+		DemolitionPark park("jpog_demolish_damage");
+		auto* hut = static_cast<AUnitBuilding*>(
+		    park.manager->CreateUnit("hut", TVector3(80.0f, 0.0f, 80.0f), TVector3(0.0f, 0.0f, 1.0f)));
+		REQUIRE(hut != nullptr);
+		park.terrain->Get().SetUIFlags(76, 76, ASimJPTerrain::s_uiBuilding);
+		auto& state = park.Start(
+		    new ADemolishState(ADemolishState::DEMOLISH_BUILDINGS | ADemolishState::DAMAGE_BUILDINGS, false));
+		CHECK(GetButton(state, 1) == Commands::COMMAND_REPAIR);
+		park.Point(state, 76.0f, 76.0f);
+		AParkManager::GetUnitSelection()->SetSelectedUnit(hut);
+		CHECK(park.Press(state, Commands::COMMAND_PLACE));
+		CHECK(park.Press(state, Commands::COMMAND_PLACE));
+		CHECK(hut->GetCommonBuildingComponent()->GetHealth() == 80);
+		CHECK(park.Press(state, Commands::COMMAND_REPAIR));
+		CHECK(hut->GetCommonBuildingComponent()->GetHealth() == 90);
+	}
+}
+#endif

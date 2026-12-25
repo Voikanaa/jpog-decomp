@@ -49,7 +49,15 @@ inline float g_fWind = 0.0f;
 inline Toshi::TQuaternion g_oWindFacing;
 inline std::vector<std::string> g_aTrees;          // that buildings have asked for, "group" or a name
 inline std::vector<Toshi::TVector3> g_aGrownTrees; // those that stand in the park
-inline std::vector<float> g_aShakenTrees;          // how strongly units have moved trees
+// What was done to trees: "paleo" or "modern" for planted ones, "remove", "red", "not red".
+struct TestTreeChange
+{
+	unsigned int x;
+	unsigned int z;
+	std::string change;
+};
+inline std::vector<TestTreeChange> g_aTreeChanges;
+inline std::vector<float> g_aShakenTrees; // how strongly units have moved trees
 inline int g_iBuildingsWithTrees = 0;
 struct Flare
 {
@@ -103,6 +111,7 @@ public:
 		Set(0, 0);
 		this->m_oTargets.DeleteAll();
 	}
+	Toshi::TNodeList<AServiceTarget>& GetTargets() { return this->m_oTargets; }
 };
 inline TestControllers<ARangerControllerList> g_oRangers;
 inline TestControllers<ACleanerControllerList> g_oCleaners;

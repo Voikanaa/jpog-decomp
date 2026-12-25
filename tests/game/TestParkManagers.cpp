@@ -6,6 +6,7 @@
 #include "game/AVibrationManager.h"
 #include "game/TestVisitors.h"
 #include "game/UnitLink.h"
+#include "simjpterrain/ASimJPTerrain.h"
 
 #include <doctest/doctest.h>
 
@@ -197,6 +198,29 @@ void ATreeManager::ApplyAnimation(unsigned int, unsigned int, TREEANIMATIONTYPE,
                                   const Toshi::TVector3&, float)
 {
 	jpog::test::g_aShakenTrees.push_back(strength);
+}
+
+void ATreeManager::PlaceTrees(unsigned int x, unsigned int z, TREETYPE type)
+{
+	jpog::test::g_aTreeChanges.push_back({x, z, type == TREETYPE_PALEO ? "paleo" : "modern"});
+	AParkManager::GetTerrain()->SetUIFlags(
+	    x, z, type == TREETYPE_PALEO ? ASimJPTerrain::s_uiPaleoTree : ASimJPTerrain::s_uiModernTree);
+}
+
+void ATreeManager::RemoveTrees(unsigned int x, unsigned int z)
+{
+	jpog::test::g_aTreeChanges.push_back({x, z, "remove"});
+	AParkManager::GetTerrain()->SetUIFlags(x, z, 0);
+}
+
+void ATreeManager::SetInvalidColour(unsigned int x, unsigned int z)
+{
+	jpog::test::g_aTreeChanges.push_back({x, z, "red"});
+}
+
+void ATreeManager::ResetInvalidColour()
+{
+	jpog::test::g_aTreeChanges.push_back({0, 0, "not red"});
 }
 
 void ATreeManager::ResetCacheRegion(unsigned int, unsigned int, unsigned int, unsigned int, bool)

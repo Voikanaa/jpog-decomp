@@ -1,16 +1,10 @@
 // The park is 128x128 with cells of 8x8, and its ground is flat. Buildings are put down by their centre.
 
 #include "game/ABuildPlacementState.h"
-#include "game/ABuildingAnimationSystem.h"
-#include "game/APlayerInfo.h"
-#include "game/ATarget.h"
-#include "game/ScrollingFixture.h"
+#include "game/PlacementPark.h"
 #include "simjpterrain/ASimJPTerrain.h"
-#include "toshi/kernel/TSystem.h"
 
-#include <fstream>
-
-using jpog::test::WriteUnit;
+using jpog::test::PlacementPark;
 using Toshi::TVector2;
 using Toshi::TVector3;
 
@@ -39,76 +33,15 @@ public:
 	}
 };
 
-struct PlacementPark : jpog::test::ScrollingFixture
+struct BuildingPark : PlacementPark
 {
-	explicit PlacementPark(const char* folderName) : ScrollingFixture(folderName)
+	explicit BuildingPark(const char* folderName) : PlacementPark(folderName)
 	{
-		jpog::test::g_pTarget = &target;
-		jpog::test::g_afVibrations.clear();
-		jpog::test::ParkManagerAccess::SetBuildingAnimSys(&animations);
-		park.player.SetInitialMoney(1000);
 		Write("hut", 2, 1, 300, "");
 		Write("door", 2, 1, 300, "NumExits = 1; Exit[ 0 ] { PosX = 0; PosY = 1; }");
 	}
-	~PlacementPark()
-	{
-		while (&m_oStates->GetCurrentGameState() != m_pState)
-			m_oStates->GetCurrentGameState().RemoveSelf();
-		jpog::test::ParkManagerAccess::SetBuildingAnimSys(nullptr);
-		jpog::test::g_pTarget = nullptr;
-	}
-
-	void Write(const char* name, int sizeX, int sizeY, int cost, const std::string& building,
-	           const std::string& more = "")
-	{
-		WriteUnit(folder, (std::string(name) + ".ini").c_str(),
-		          "Unit { TClass = AnimatedBuilding; FootprintX = " + std::to_string(sizeX) +
-		              "; FootprintY = " + std::to_string(sizeY) + "; }\nTraits { BuildCost = " + std::to_string(cost) +
-		              "; }\nAnimations { Model = tower; }\nFlags { UnitFlags = 8192; }\nBuilding { " + building +
-		              " }\n" + more);
-	}
-	TestPlacement& Start(const char* type)
-	{
-		auto* state = new TestPlacement(type);
-		m_oStates->TransferControl(state);
-		return *state;
-	}
-	bool IsCurrent(ARootState& state) { return &m_oStates->GetCurrentGameState() == &state; }
-	void Point(TestPlacement& state, float x, float z)
-	{
-		target.SetTargetPoint(TVector3(x, 0.0f, z));
-		state.OnUpdate(1.0f); // longer than all waiting times but that of the message
-	}
-	bool Do(ARootState& state, AGUICommands::eSimJPCommandEnum command)
-	{
-		return state.ProcessCommand(command, nullptr);
-	}
-	static void LoadTexts(const jpog::test::TemporaryFolder& folder)
-	{
-		std::ofstream(folder.Get() / "locales.txt", std::ios::binary) << "English \"english.txt\";\n";
-		std::ofstream file(folder.Get() / "english.txt", std::ios::binary);
-		file << "\xFF\xFE";
-		for (const char letter : std::string("5120 \"rotate\";\n5131 \"safari\";\n5219 \"money\";\n5222 \"far\";\n"
-		                                     "5223 \"obstructed\";\n"))
-			file << letter << '\0';
-		file.close();
-		Toshi::TLocale* locale = Toshi::TSystem::GetLocale();
-		REQUIRE(locale->LoadInfo("local:locales.txt"));
-		locale->ChangeLocale("English");
-	}
-	static std::string GetHint(ARootState& state)
-	{
-		return Toshi::TCString(state.GetHUDState().GetHintMessage().GetLocalisedString()).GetString(0);
-	}
-	static int CountUnits(AUnitManager& units)
-	{
-		unsigned int count = 0;
-		units.VicinityHashCompare(TVector3(64.0f, 0.0f, 64.0f), 200.0f, count, false, 50, true, nullptr);
-		return static_cast<int>(count);
-	}
-
-	ATarget target;
-	ABuildingAnimationSystem animations;
+	using PlacementPark::Start;
+	TestPlacement& Start(const char* type) { return Start(new TestPlacement(type)); }
 };
 
 } // namespace
@@ -117,7 +50,7 @@ TEST_SUITE("ABuildPlacementState")
 {
 	TEST_CASE("the player pays for a building at a free place")
 	{
-		PlacementPark park("jpog_placement_pay");
+		BuildingPark park("jpog_placement_pay");
 		TestPlacement& state = park.Start("hut");
 		CHECK(state.GetHUDState().GetHUD() == 0x5704B);
 		CHECK(jpog::HudView{state.GetHUDState()}.GetCommand(1) == AGUICommands::COMMAND_NONE); // nothing to turn
@@ -146,7 +79,7 @@ TEST_SUITE("ABuildPlacementState")
 
 	TEST_CASE("the state ends when there may not be more buildings")
 	{
-		PlacementPark park("jpog_placement_once");
+		BuildingPark park("jpog_placement_once");
 		park.Write("gate2", 1, 1, 10, "", "UnitSpecific { PlaceOnce = 1; }\n");
 		park.Write("pair", 1, 1, 10, "", "UnitSpecific { UnitsAllowed = 2; }\n");
 		TestPlacement* state = &park.Start("gate2");
@@ -165,7 +98,7 @@ TEST_SUITE("ABuildPlacementState")
 
 	TEST_CASE("what blocks a cell")
 	{
-		PlacementPark park("jpog_placement_blocked");
+		BuildingPark park("jpog_placement_blocked");
 		park.Write("square", 3, 2, 0, "");
 		ASimJPTerrain& terrain = park.terrain->Get();
 		TestPlacement& state = park.Start("square");
@@ -193,7 +126,7 @@ TEST_SUITE("ABuildPlacementState")
 
 	TEST_CASE("without enough money nothing is free")
 	{
-		PlacementPark park("jpog_placement_money");
+		BuildingPark park("jpog_placement_money");
 		TestPlacement& state = park.Start("hut");
 		park.park.player.SetInitialMoney(299);
 		park.Point(state, 64.0f, 60.0f);
@@ -205,7 +138,7 @@ TEST_SUITE("ABuildPlacementState")
 
 	TEST_CASE("the way to the door turns with the building")
 	{
-		PlacementPark park("jpog_placement_turn");
+		BuildingPark park("jpog_placement_turn");
 		TestPlacement& state = park.Start("door");
 		CHECK(jpog::HudView{state.GetHUDState()}.GetCommand(1) == AGUICommands::COMMAND_FACING_ROTATE);
 		REQUIRE(state.GetNumPoints() == 1);
@@ -231,7 +164,7 @@ TEST_SUITE("ABuildPlacementState")
 
 	TEST_CASE("exits and what they show")
 	{
-		PlacementPark park("jpog_placement_exits");
+		BuildingPark park("jpog_placement_exits");
 		park.Write("many", 2, 2, 0,
 		           "NumExits = 2; NumPlacementExits = 6; Exit[ 0 ] { PosY = 2; } Exit[ 1 ] { Flags = 1; }\n"
 		           "Exit[ 2 ] { Flags = 256; } Exit[ 3 ] { Flags = 1536; } Exit[ 4 ] { Flags = 16; }\n"
@@ -247,7 +180,7 @@ TEST_SUITE("ABuildPlacementState")
 
 	TEST_CASE("a linked building comes second")
 	{
-		PlacementPark park("jpog_placement_link");
+		BuildingPark park("jpog_placement_link");
 		park.Write("first", 1, 1, 100, "LinkTo = second; MaxLinkDistanceSq = 900.0;");
 		park.Write("second", 1, 1, 50, "");
 		TestPlacement& state = park.Start("first");
@@ -269,7 +202,7 @@ TEST_SUITE("ABuildPlacementState")
 
 	TEST_CASE("the footprints show the cells")
 	{
-		PlacementPark park("jpog_placement_prints");
+		BuildingPark park("jpog_placement_prints");
 		TestPlacement& state = park.Start("door");
 		jpog::test::TerrainSelectionAccess::AddFreeFootPrints(*AParkManager::GetTerrainSelection(), 32);
 		park.Point(state, 64.0f, 60.0f);
@@ -290,7 +223,7 @@ TEST_SUITE("ABuildPlacementState")
 
 	TEST_CASE("the corners of a picture turn")
 	{
-		PlacementPark park("jpog_placement_corners");
+		BuildingPark park("jpog_placement_corners");
 		TestPlacement& state = park.Start("hut");
 		const TVector2 corners[4][2] = {{TVector2(0.0f, 0.0f), TVector2(1.0f, 0.0f)},
 		                                {TVector2(0.0f, 1.0f), TVector2(0.0f, 0.0f)},
@@ -310,7 +243,7 @@ TEST_SUITE("ABuildPlacementState")
 
 	TEST_CASE("the hint tells why a place isn't free")
 	{
-		PlacementPark park("jpog_placement_hints");
+		BuildingPark park("jpog_placement_hints");
 		PlacementPark::LoadTexts(park.folder);
 		park.Write("first", 1, 1, 100,
 		           "LinkTo = second; MaxLinkDistanceSq = 900.0; NumExits = 1; Exit[ 0 ] { PosY = 1; }");
@@ -341,7 +274,7 @@ TEST_SUITE("ABuildPlacementState")
 
 	TEST_CASE("something that isn't a building ends the state")
 	{
-		PlacementPark park("jpog_placement_none");
+		BuildingPark park("jpog_placement_none");
 		park.Start("");
 		CHECK(park.IsCurrent(*park.m_pState));
 		TestPlacement& state = park.Start("hut");

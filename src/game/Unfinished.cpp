@@ -154,10 +154,6 @@ AMailReadingState::AMailReadingState()
 }
 
 // ??0APathLayingState@@QAE@PAVARoadPoint@@@Z
-APathLayingState::APathLayingState(ARoadPoint*)
-{
-	NotWritten("APathLayingState::APathLayingState");
-}
 
 // ?IsFolderSetEmpty@AParkEventSystem@@QBE_NXZ
 bool AParkEventSystem::IsFolderSetEmpty() const

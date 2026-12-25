@@ -105,8 +105,10 @@ add_executable(jpog_tests
   game/CameraTests.cpp
   game/GuiSystem.h
   game/HudElementTests.cpp
+  game/LayingStatesTests.cpp
   game/OptionsDialogs.h
   game/OptionsDialogTests.cpp
+  game/PlacementStatesTests.cpp
   game/SafariTests.cpp
   game/SaveFixture.h
   game/SpeciesPark.h

@@ -147,6 +147,8 @@ protected:
 	ARoadPoint();
 
 private:
+	friend class ADemolishState;
+
 	class ARoadAddonNode : public Toshi::TNodeList<ARoadAddonNode>::TNode
 	{
 	public:

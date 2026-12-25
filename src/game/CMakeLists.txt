@@ -42,6 +42,8 @@ set(game_sources
   AAnimationSystem.h
   AAnimBreakpoint.cpp
   AAnimBreakpoint.h
+  AArtifactPlacementState.cpp
+  AArtifactPlacementState.h
   AAttachedTransform.cpp
   AAttachedTransform.h
   AAttachmentObject.cpp
@@ -106,6 +108,8 @@ set(game_sources
   ADebugMemUsage.h
   ADebugProfile.cpp
   ADebugProfile.h
+  ADemolishState.cpp
+  ADemolishState.h
   ADemoState.cpp
   ADemoState.h
   ADeployArtifactServiceTarget.cpp
@@ -170,6 +174,8 @@ set(game_sources
   AFlock.h
   AFlockManager.cpp
   AFlockManager.h
+  AFloraPlacementState.cpp
+  AFloraPlacementState.h
   AFollowCamera.cpp
   AFollowCamera.h
   AFollowState.cpp
@@ -356,6 +362,7 @@ set(game_sources
   AParser.h
   APathfindingNetwork.cpp
   APathfindingNetwork.h
+  APathLayingState.cpp
   APathLayingState.h
   APerception.cpp
   APerception.h
@@ -394,6 +401,8 @@ set(game_sources
   AResearchRequirement.h
   ARoadAddonInteraction.cpp
   ARoadAddonInteraction.h
+  ARoadAddonPlacementState.cpp
+  ARoadAddonPlacementState.h
   ARoadAddonType.cpp
   ARoadAddonType.h
   ARoadIntersection.cpp
@@ -598,6 +607,8 @@ set(game_sources
   AVisShopComponent.h
   AVisWasteComponent.cpp
   AVisWasteComponent.h
+  AWallAddonPlacementState.cpp
+  AWallAddonPlacementState.h
   AWallBlockPath.cpp
   AWallBlockPath.h
   AWallBuilding.cpp

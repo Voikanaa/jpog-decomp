@@ -205,6 +205,26 @@ void ATreeManager::ApplyAnimation(unsigned int, unsigned int, ATreeManager::TREE
 }
 
 // ?RemoveBuildingTrees@ATreeManager@@QAEXAAV?$TQList@VATreeNode@ATreeManager@@@Toshi@@@Z
+void ATreeManager::PlaceTrees(unsigned int, unsigned int, ATreeManager::TREETYPE)
+{
+	NotWritten("ATreeManager::PlaceTrees");
+}
+
+void ATreeManager::RemoveTrees(unsigned int, unsigned int)
+{
+	NotWritten("ATreeManager::RemoveTrees");
+}
+
+void ATreeManager::SetInvalidColour(unsigned int, unsigned int)
+{
+	NotWritten("ATreeManager::SetInvalidColour");
+}
+
+void ATreeManager::ResetInvalidColour()
+{
+	NotWritten("ATreeManager::ResetInvalidColour");
+}
+
 void ATreeManager::RemoveBuildingTrees(Toshi::TQList<ATreeManager::ATreeNode>&)
 {
 	NotWritten("ATreeManager::RemoveBuildingTrees");

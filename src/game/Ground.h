@@ -56,6 +56,7 @@ enum SceneLights
 {
 	LIGHTS_MODELS = 0,
 	LIGHTS_INVALID = 4, // for what can't be built
+	LIGHTS_PREVIEW = 8, // for the model of what the player is about to build
 	LIGHTS_GROUND = 9
 };
 Toshi::TLightingNode* GetSceneLights(SceneLights lights);

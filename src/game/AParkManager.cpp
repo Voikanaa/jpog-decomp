@@ -2,13 +2,65 @@
 
 #include "game/AAdvisorSystem.h"
 #include "game/AAutosaveManager.h"
+#include "game/ABlockPath.h"
 #include "game/AParkTime.h"
+#include "game/ARoadNetwork.h"
 #include "game/ASecurityManager.h"
+#include "game/ASteer.h"
 #include "game/ASteerInteraction.h"
+#include "game/ATreeManager.h"
+#include "game/AUnitBuilding.h"
+#include "game/AUnitHash.h"
+#include "game/AUnitManager.h"
+#include "game/AWallManager.h"
 #include "game/AWeatherManager.h"
 #include "simjpterrain/ASimJPTerrain.h"
+#include "toshi/kernel/math/TVector2.h"
+#include "toshi/kernel/math/TVector3.h"
 
 using Toshi::TEmitter;
+using Toshi::TVector2;
+using Toshi::TVector3;
+
+namespace
+{
+
+// What AParkManager::ClearUIFlags removes; our names.
+enum ClearFlags : unsigned int
+{
+	CLEAR_ROADS = 1,
+	CLEAR_TREES = 2,
+	CLEAR_FENCES = 4,
+	CLEAR_BUILDINGS = 8
+};
+
+constexpr float BUILDING_SEARCH_RADIUS = 20.0f;
+constexpr unsigned int MAX_UNITS = 200;
+
+// Destroys the first building found whose footprint has the place, as if it weren't turned.
+void DestroyBuildingAt(const TVector3& place)
+{
+	AUnitManager& manager = *AUnitManager::GetUnitManager();
+	unsigned int count = 0;
+	const AProxUnit* units =
+	    manager.VicinityHashCompare(place, BUILDING_SEARCH_RADIUS, count, false, MAX_UNITS, true, nullptr);
+	for (unsigned int i = 0; i < count; ++i)
+	{
+		AUnit* unit = units[i].m_pUnit;
+		if (unit->IsHashExclude() || !unit->IsBuilding())
+			continue;
+		const TVector3 position = unit->GetSteer().GetPosition();
+		const TVector2& half = static_cast<AUnitBuilding*>(unit)->GetHalfFootPrint();
+		if (-half.x + position.x <= place.x && position.x + half.x >= place.x && -half.y + position.z <= place.z &&
+		    position.z + half.y >= place.z)
+		{
+			manager.DestroyUnit(unit);
+			return;
+		}
+	}
+}
+
+} // namespace
 
 const float AParkManager::GAMEYEARS_TO_ACTUALSECONDS = 3600.0f;
 const float AParkManager::GAMEMONTHS_TO_ACTUALSECONDS = 300.0f;
@@ -313,4 +365,50 @@ void TSTDCALL AParkManager::SafePause(bool isSet)
 {
 	if (AParkManager* park = GetParkManager())
 		park->Pause(isSet);
+}
+
+void AParkManager::ClearUIFlags(unsigned int x, unsigned int z, unsigned int types)
+{
+	const unsigned int content = m_pSimJPTerrain->GetUIFlags(x, z);
+	if (content == 0 || content == ASimJPTerrain::s_uiWater)
+		return;
+	if (content == ASimJPTerrain::s_uiPaleoTree || content == ASimJPTerrain::s_uiModernTree)
+	{
+		if (types & CLEAR_TREES)
+			m_pTreeManager->ApplyAnimation(x, z, ATreeManager::TREEANIMATION_REMOVE, -1.0f, TVector3::VEC_ZERO,
+			                               TVector3::VEC_POSZ, 0.0f);
+	}
+	else if (content == ASimJPTerrain::s_uiFence)
+	{
+		if (!(types & CLEAR_FENCES))
+			return;
+		const unsigned int shift = ASimJPTerrain::s_uiTerrainUIShift;
+		const unsigned int half = ASimJPTerrain::s_uiTerrainUIBlockSize >> 1;
+		AWallUnitNode* post = m_pWallManager->GetPost(((x >> shift) << shift) + half, ((z >> shift) << shift) + half);
+		if (post) // the original doesn't check that
+			m_pWallManager->DestroyPost(post, true);
+	}
+	else if (content == ASimJPTerrain::s_uiRoad)
+	{
+		if (!(types & CLEAR_ROADS))
+			return;
+		TVector2 position(static_cast<float>(x), static_cast<float>(z));
+		ABlockPath::MakePositionValid(position, ABlockPath::sm_uiRoadBlockSize);
+		m_pRoadNetwork->RemoveSegmentsOnRoadPoint(position);
+	}
+	else if (content == ASimJPTerrain::s_uiBuilding || content == ASimJPTerrain::s_uiFreeBuilding ||
+	         content >= ASimJPTerrain::s_uiFreeBuildingHighRectBL)
+	{
+		if (types & CLEAR_BUILDINGS)
+			DestroyBuildingAt(TVector3(static_cast<float>(x), -m_fBuildingFlattenHeight, static_cast<float>(z)));
+	}
+	// Safari points (0x10) do nothing.
+}
+
+void AParkManager::ClearUIFlags(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom,
+                                unsigned int types)
+{
+	for (unsigned int z = top; z < bottom; z += ASimJPTerrain::s_uiTerrainUIBlockSize)
+		for (unsigned int x = left; x < right; x += ASimJPTerrain::s_uiTerrainUIBlockSize)
+			ClearUIFlags(x, z, types);
 }
