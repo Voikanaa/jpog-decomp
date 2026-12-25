@@ -31,6 +31,8 @@ constexpr int STICK = 0x10001;
 template <class Base> class LoggedCamera : public Base
 {
 public:
+	using Base::operator=;
+
 	TClass& GetClass() const override { return m_sClass; }
 	static TClass m_sClass;
 

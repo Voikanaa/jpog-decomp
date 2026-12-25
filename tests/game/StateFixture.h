@@ -6,6 +6,7 @@
 #include "game/GameKernel.h"
 #include "game/TestGameKernel.h"
 #include "game/TestParkManagers.h"
+#include "game/TestSoundManager.h"
 #include "game/TestStates.h"
 #include "toshi/input/TInputDevice.h"
 #include "toshi/kernel/TKernelInterface.h"
@@ -51,6 +52,7 @@ struct StatePark
 {
 	TestGameKernel m_oKernel;
 	ParkManagerAccess m_oManagers;
+	ASoundManager m_oSounds;
 };
 
 // The states in an empty park.
