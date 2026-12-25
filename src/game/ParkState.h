@@ -67,6 +67,9 @@ void SetParkVisible(bool isVisible);
 
 bool IsNewPark(); // rather than a saved one (AGameController::sm_bInitializePark)
 
+// Shows a message of the head office (AHeadOfficeGameEventDialog::FadeInEvent with an EventType).
+void FadeInHeadOfficeEvent(int type);
+
 // The boxes of the head office's messages (AGameController::QueueGameEventPopup), and the movies between the game
 // (QueueMovie). Our names.
 enum GameEvent

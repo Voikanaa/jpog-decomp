@@ -154,6 +154,8 @@ set(game_sources
   ADirectivesList.h
   ADiseaseManager.cpp
   ADiseaseManager.h
+  ADissolveState.cpp
+  ADissolveState.h
   ADNAInventoryDialog.h
   ADNAItem.cpp
   ADNAItem.h
@@ -173,6 +175,7 @@ set(game_sources
   ADriveVehicleState.h
   ADummyTask.cpp
   ADummyTask.h
+  AdvisorFace.h
   AEnclosureAnalyser.h
   AEQualities.cpp
   AEQualities.h
@@ -271,9 +274,17 @@ set(game_sources
   AGUITempSoundFactory.h
   AGUITextureFactory.cpp
   AGUITextureFactory.h
+  AHeadOfficeDialogState.cpp
+  AHeadOfficeDialogState.h
+  AHeadOfficeGameEventDialog.cpp
+  AHeadOfficeGameEventDialog.h
+  AHeadOfficeMainDialog.cpp
+  AHeadOfficeMainDialog.h
+  AHeadOfficeObjectivesDialog.cpp
   AHeadOfficeObjectivesDialog.h
   AHeadOfficePerformanceData.cpp
   AHeadOfficePerformanceData.h
+  AHeadOfficePerformanceDialog.cpp
   AHeadOfficePerformanceDialog.h
   AHelicopterSteer.cpp
   AHelicopterSteer.h
@@ -496,6 +507,8 @@ set(game_sources
   AStructureSummaryDialog.h
   ATacMapCamera.cpp
   ATacMapCamera.h
+  ATacMapDialog.cpp
+  ATacMapDialog.h
   ATacMapState.h
   ATarget.cpp
   ATarget.h
@@ -667,18 +680,23 @@ set(game_sources
   ColourCorrection.h
   DeclareClass.h
   DeclareWidget.h
+  FeatureLock.cpp
+  FeatureLock.h
   FlightControl.h
   FmodApi.h
   GameKernel.h
   Ground.cpp
   Ground.h
   Keyboard.h
+  LeavePark.cpp
+  LeavePark.h
   ParkState.h
   PrivateProfile.cpp
   PrivateProfile.h
   PushButtonListener.h
   SaveLists.h
   SaveSection.h
+  ScreenShade.h
   StateLink.h
   TreeBones.cpp
   TreeBones.h

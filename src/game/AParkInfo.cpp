@@ -413,7 +413,7 @@ void AParkInfo::UpdateFinancialQuarter()
 	if (m_pPerformanceData->IsCurrentlyMoneyWarning())
 		jpog::QueueGameEvent(jpog::GAME_EVENT_MONEY_WARNING);
 	else if (m_pPerformanceData->IsCurrentlyMoneyGameOver())
-		AHeadOfficeGameEventDialog::FadeInEvent(AHeadOfficeGameEventDialog::EVENT_MONEY_GAME_OVER);
+		jpog::FadeInHeadOfficeEvent(AHeadOfficeGameEventDialog::EVENT_MONEY_GAME_OVER);
 	const bool isHammond = m_pPerformanceData->GetCurrentFaceType() == AHeadOfficePerformanceData::FACE_HAMMOND;
 	AParkManager::GetParkEventSystem()->AddEvent(isHammond ? EVENT_HAMMOND_REPORT : EVENT_LUDLOW_REPORT, false, 0,
 	                                             0.0f);
@@ -529,7 +529,7 @@ void AParkInfo::ChangeESAT(float esat, bool isShown)
 			m_bFiveStarEvent = true;
 			m_bThreeStarEvent = true;
 			m_bOneStarEvent = true;
-			AHeadOfficeGameEventDialog::FadeInEvent(AHeadOfficeGameEventDialog::EVENT_FIVE_STARS);
+			jpog::FadeInHeadOfficeEvent(AHeadOfficeGameEventDialog::EVENT_FIVE_STARS);
 		}
 		else if (!m_bThreeStarEvent && rating >= 6)
 		{

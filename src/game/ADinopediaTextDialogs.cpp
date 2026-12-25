@@ -197,6 +197,16 @@ ADinopediaDNADialog::ADinopediaDNADialog()
 
 ADinopediaDNADialog::~ADinopediaDNADialog() = default;
 
+bool ADinopediaDNADialog::OnActivate()
+{
+	return ADinopediaTextDialog::OnActivate();
+}
+
+bool ADinopediaDNADialog::OnDeactivate()
+{
+	return ADinopediaTextDialog::OnDeactivate();
+}
+
 ADinopediaDialog::DINOPEDIA_TYPE ADinopediaDNADialog::GetType() const
 {
 	return DINOPEDIA_TEXT;

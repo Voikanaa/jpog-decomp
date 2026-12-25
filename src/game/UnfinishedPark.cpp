@@ -3,7 +3,6 @@
 #include "game/AActualStaffControllerList.h"
 #include "game/ACleanerControllerList.h"
 #include "game/AGeom.h"
-#include "game/AHeadOfficeGameEventDialog.h"
 #include "game/ALensFlareGroupParticles.h"
 #include "game/AMinimap.h"
 #include "game/AMissionController.h"
@@ -56,10 +55,28 @@ void ATreeManager::CalcSteepness(unsigned int, unsigned int)
 	NotWritten("ATreeManager::CalcSteepness");
 }
 
-// ?FadeInEvent@AHeadOfficeGameEventDialog@@SGXW4EventType@1@@Z
-void AHeadOfficeGameEventDialog::FadeInEvent(AHeadOfficeGameEventDialog::EventType)
+// ?EndCurrentMission@AMissionController@@QAE_NXZ
+bool AMissionController::EndCurrentMission()
 {
-	NotWritten("AHeadOfficeGameEventDialog::FadeInEvent");
+	NotWritten("AMissionController::EndCurrentMission");
+}
+
+// ?GetObjectiveCount@AMissionController@@QBEHXZ
+int AMissionController::GetObjectiveCount() const
+{
+	NotWritten("AMissionController::GetObjectiveCount");
+}
+
+// ?IsObjectiveComplete@AMissionController@@QBE_NH@Z
+bool AMissionController::IsObjectiveComplete(int) const
+{
+	NotWritten("AMissionController::IsObjectiveComplete");
+}
+
+// ?GetObjectiveName@AMissionController@@QAE?AVTLString@Toshi@@H@Z
+Toshi::TLString AMissionController::GetObjectiveName(int)
+{
+	NotWritten("AMissionController::GetObjectiveName");
 }
 
 // ?IsFossilGroundUnlocked@AMissionController@@QAE_NABVTPCString@Toshi@@@Z

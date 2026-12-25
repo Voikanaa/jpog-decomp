@@ -65,6 +65,8 @@ public:
 	ADinopediaDNADialog();
 	~ADinopediaDNADialog() override;
 
+	bool OnActivate() override;
+	bool OnDeactivate() override;
 	DINOPEDIA_TYPE GetType() const override;
 	void UpdatePage() override;
 };
