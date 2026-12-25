@@ -49,6 +49,8 @@ set(game_sources
   AAwardManager.h
   ABehavoirSimLOD.cpp
   ABehavoirSimLOD.h
+  ABuildingAnimation.cpp
+  ABuildingAnimation.h
   ABuildingCamState.h
   ABuildingExit.h
   ACollider2D.cpp
@@ -83,6 +85,8 @@ set(game_sources
   ADNAItem.h
   ADNAManager.cpp
   ADNAManager.h
+  ADoorAnimation.cpp
+  ADoorAnimation.h
   ADrive.cpp
   ADrive.h
   ADriveGroups.cpp
@@ -135,6 +139,10 @@ set(game_sources
   AInteriorNetworkNames.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
+  ALiftAnimation.cpp
+  ALiftAnimation.h
+  ALinkedAnimation.cpp
+  ALinkedAnimation.h
   ALocale.cpp
   ALocale.h
   ALocator.cpp
@@ -203,8 +211,12 @@ set(game_sources
   ASaveData.h
   ASecurityManager.cpp
   ASecurityManager.h
+  ASeparateAnimation.cpp
+  ASeparateAnimation.h
   AServiceTarget.cpp
   AServiceTarget.h
+  ASimpleAnimation.cpp
+  ASimpleAnimation.h
   AStationarySteer.cpp
   AStationarySteer.h
   ASteer.cpp
@@ -226,6 +238,10 @@ set(game_sources
   ATransform.h
   ATreeDistribution.cpp
   ATreeDistribution.h
+  ATrigger.cpp
+  ATrigger.h
+  ATriggerManager.cpp
+  ATriggerManager.h
   AUnit.cpp
   AUnit.h
   AUnitBehaviour.cpp
@@ -293,6 +309,7 @@ set(game_sources
   ParkState.h
   PrivateProfile.cpp
   PrivateProfile.h
+  SaveLists.h
   SaveSection.h
   UnitLink.h
   WeightedChoice.h
