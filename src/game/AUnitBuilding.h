@@ -236,6 +236,7 @@ protected:
 	static AAccessorTable sm_oAccessorTable;
 
 private:
+	friend class ADemolishState;
 	friend struct jpog::test::BuildingAccess;
 
 	static Toshi::TObject* TSTDCALL CreateObject();

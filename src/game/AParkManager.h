@@ -141,11 +141,13 @@ public:
 	ParkState GetToggleParkEmergencyState();
 	Toshi::TLString GetParkStateDescriptionLabel(ParkState parkState);
 	Toshi::TLString GetParkStateActionLabel(ParkState parkState);
-	bool GetToggleParkOpenClosedInfo(Toshi::TLString& name, Toshi::TLString& name2, Toshi::TLString& name3);
-	bool GetToggleParkEmergencyInfo(Toshi::TLString& name, Toshi::TLString& name2, Toshi::TLString& name3);
-	void ClearUIFlags(unsigned int index, unsigned int index2, unsigned int index3);
-	void ClearUIFlags(unsigned int index, unsigned int index2, unsigned int index3, unsigned int index4,
-	                  unsigned int index5);
+	// What to ask the player before the park changes, and the name of the change; whether it is possible.
+	bool GetToggleParkOpenClosedInfo(Toshi::TLString& heading, Toshi::TLString& question, Toshi::TLString& action);
+	bool GetToggleParkEmergencyInfo(Toshi::TLString& heading, Toshi::TLString& question, Toshi::TLString& action);
+	// Destroys what stands in a cell of the terrain, or in all cells of a region. The types are 1 for roads, 2 for
+	// trees, 4 for fences and 8 for buildings.
+	void ClearUIFlags(unsigned int x, unsigned int z, unsigned int types);
+	void ClearUIFlags(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom, unsigned int types);
 	AUnitBuilding* GetJpiBuilding() const;
 	bool Serialise(ASaveData& data);
 	bool Deserialise(ASaveData& data);
@@ -260,7 +262,7 @@ private:
 	int m_i74;
 	int m_i78;
 	int m_i7C;
-	int m_i80;
+	int m_iSirenChannel; // of the emergency; -1 for none
 	bool m_bPlayedOpenMovie;
 	bool m_bIsNewGame;
 	bool m_b86;

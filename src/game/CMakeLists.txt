@@ -42,6 +42,8 @@ set(game_sources
   AAnimationSystem.h
   AAnimBreakpoint.cpp
   AAnimBreakpoint.h
+  AArtifactPlacementState.cpp
+  AArtifactPlacementState.h
   AAttachedTransform.cpp
   AAttachedTransform.h
   AAttachmentObject.cpp
@@ -73,6 +75,10 @@ set(game_sources
   ABuildingParticles.h
   ABuildingSteer.cpp
   ABuildingSteer.h
+  ABuildPlacementState.cpp
+  ABuildPlacementState.h
+  ABuildPreviewPopup.cpp
+  ABuildPreviewPopup.h
   ACamera.cpp
   ACamera.h
   ACameraManager.cpp
@@ -104,6 +110,8 @@ set(game_sources
   ADebugMemUsage.h
   ADebugProfile.cpp
   ADebugProfile.h
+  ADemolishState.cpp
+  ADemolishState.h
   ADemoState.cpp
   ADemoState.h
   ADeployArtifactServiceTarget.cpp
@@ -168,6 +176,8 @@ set(game_sources
   AFlock.h
   AFlockManager.cpp
   AFlockManager.h
+  AFloraPlacementState.cpp
+  AFloraPlacementState.h
   AFollowCamera.cpp
   AFollowCamera.h
   AFollowState.cpp
@@ -200,9 +210,12 @@ set(game_sources
   AFSMParser.h
   AGameDialog.cpp
   AGameDialog.h
+  AGameMenuState.cpp
   AGameMenuState.h
   AGameState.cpp
   AGameState.h
+  AGatePlacementState.cpp
+  AGatePlacementState.h
   AGeom.cpp
   AGeom.h
   AGeomResults.cpp
@@ -354,6 +367,7 @@ set(game_sources
   AParser.h
   APathfindingNetwork.cpp
   APathfindingNetwork.h
+  APathLayingState.cpp
   APathLayingState.h
   APerception.cpp
   APerception.h
@@ -392,6 +406,8 @@ set(game_sources
   AResearchRequirement.h
   ARoadAddonInteraction.cpp
   ARoadAddonInteraction.h
+  ARoadAddonPlacementState.cpp
+  ARoadAddonPlacementState.h
   ARoadAddonType.cpp
   ARoadAddonType.h
   ARoadIntersection.cpp
@@ -410,6 +426,8 @@ set(game_sources
   ARootState.h
   ARootStateController.cpp
   ARootStateController.h
+  ASafariLayingState.cpp
+  ASafariLayingState.h
   ASafariNetwork.cpp
   ASafariNetwork.h
   ASafariNetworkManager.cpp
@@ -467,6 +485,8 @@ set(game_sources
   ATarget.h
   ATargetController.cpp
   ATargetController.h
+  ATerraformPreset.cpp
+  ATerraformPreset.h
   ATerrainAnalyserComponent.cpp
   ATerrainAnalyserComponent.h
   ATerrainSelection.cpp
@@ -522,6 +542,7 @@ set(game_sources
   AUnitIcons.h
   AUnitInfoState.cpp
   AUnitInfoState.h
+  AUnitMaintenanceState.h
   AUnitManager.cpp
   AUnitManager.h
   AUnitNNManager.cpp
@@ -596,10 +617,14 @@ set(game_sources
   AVisShopComponent.h
   AVisWasteComponent.cpp
   AVisWasteComponent.h
+  AWallAddonPlacementState.cpp
+  AWallAddonPlacementState.h
   AWallBlockPath.cpp
   AWallBlockPath.h
   AWallBuilding.cpp
   AWallFence.cpp
+  AWallLayingState.cpp
+  AWallLayingState.h
   AWallManager.cpp
   AWallManager.h
   AWallRendering.cpp
@@ -642,6 +667,8 @@ set(game_sources
   UnitLink.h
   WallNodes.cpp
   WallNodes.h
+  WallSearch.cpp
+  WallSearch.h
   WeightedChoice.h
   WidgetText.h
 )

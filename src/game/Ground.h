@@ -55,9 +55,14 @@ Toshi::TMaterial* GetSafariPointMaterial(); // while a safari's way is being bui
 enum SceneLights
 {
 	LIGHTS_MODELS = 0,
+	LIGHTS_VALID = 3,   // for what can be built
 	LIGHTS_INVALID = 4, // for what can't be built
+	LIGHTS_PREVIEW = 8, // for the model of what the player is about to build
 	LIGHTS_GROUND = 9
 };
 Toshi::TLightingNode* GetSceneLights(SceneLights lights);
+
+// The splash of a new lake, or the earth that new terrain throws up (AParticleSystem::CreateSplashParticles).
+void ShowTerraformParticles(const Toshi::TVector3& position, float size, bool isLake);
 
 } // namespace jpog

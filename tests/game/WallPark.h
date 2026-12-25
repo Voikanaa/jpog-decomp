@@ -74,7 +74,7 @@ inline void WriteWallUnits(const TemporaryFolder& folder)
 			WriteUnit(folder, (name + ".ini").c_str(),
 			          "Unit { Name = " + name + "; TClass = TestWall; }\nTraits { " +
 			              AUnitTraits::GetTraitString(TRAIT_HEALTH) + " = 1000.0; BuildCost = " + costs[size] +
-			              ".0; }\nUnitSpecific { UnitsAllowed = 599; }\n");
+			              ".0; }\nUnitSpecific { UnitsAllowed = 599; }\nAnimations { Model = " + name + "; }\n");
 		}
 }
 

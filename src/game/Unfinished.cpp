@@ -7,6 +7,7 @@
 #include "game/ADNAInventoryDialog.h"
 #include "game/ADefaultState.h"
 #include "game/ADinoBehaviourLOD.h"
+#include "game/ADinopediaState.h"
 #include "game/ADrivesEnumeration.h"
 #include "game/AEnclosureAnalyser.h"
 #include "game/AEnvironmentManager.h"
@@ -14,7 +15,7 @@
 #include "game/AFossilMarketDialog.h"
 #include "game/AGUICommands.h"
 #include "game/AGameDialog.h"
-#include "game/AGameMenuState.h"
+#include "game/AHeadOfficeDialogState.h"
 #include "game/AHeadOfficeGameEventDialog.h"
 #include "game/AHeadOfficeObjectivesDialog.h"
 #include "game/AHeadOfficePerformanceDialog.h"
@@ -39,6 +40,7 @@
 #include "game/AUnitDinosaur.h"
 #include "game/AUnitFactoryUnitType.h"
 #include "game/AUnitFood.h"
+#include "game/AUnitMaintenanceState.h"
 #include "game/AUnitOrders.h"
 #include "game/AUnitProxy.h"
 #include "game/AUnitTerritory.h"
@@ -129,10 +131,16 @@ ABuildingCamState::ABuildingCamState(AUnit*)
 	NotWritten("ABuildingCamState::ABuildingCamState");
 }
 
-// ??0AGameMenuState@@QAE@ABVTPCString@Toshi@@@Z
-AGameMenuState::AGameMenuState(const Toshi::TPCString&)
+// ??0ADinopediaState@@QAE@XZ
+ADinopediaState::ADinopediaState()
 {
-	NotWritten("AGameMenuState::AGameMenuState");
+	NotWritten("ADinopediaState::ADinopediaState");
+}
+
+// ??0AHeadOfficeDialogState@@QAE@PBD@Z
+AHeadOfficeDialogState::AHeadOfficeDialogState(const char*)
+{
+	NotWritten("AHeadOfficeDialogState::AHeadOfficeDialogState");
 }
 
 // ?CreateState@ALoadSaveState@@SGPAV1@I@Z
@@ -154,10 +162,6 @@ AMailReadingState::AMailReadingState()
 }
 
 // ??0APathLayingState@@QAE@PAVARoadPoint@@@Z
-APathLayingState::APathLayingState(ARoadPoint*)
-{
-	NotWritten("APathLayingState::APathLayingState");
-}
 
 // ?IsFolderSetEmpty@AParkEventSystem@@QBE_NXZ
 bool AParkEventSystem::IsFolderSetEmpty() const
@@ -279,7 +283,11 @@ void AParkManager::TriggerFenceBreakPopup()
 	NotWritten("AParkManager::TriggerFenceBreakPopup");
 }
 
-// ??0ASafariPoint@@QAE@XZ
+// ?IsSteerState@ASafariSteer@@QAE_NABH@Z
+bool ASafariSteer::IsSteerState(const int&)
+{
+	NotWritten("ASafariSteer::IsSteerState");
+}
 
 // ?StartSteer@ASafariSteer@@QAEXXZ
 void ASafariSteer::StartSteer()
@@ -523,6 +531,12 @@ void AVisibleUnit::SparkCallback(const AAnimBreakpoint*)
 void AVisibleUnit::SplashCallback(const AAnimBreakpoint*)
 {
 	NotWritten("AVisibleUnit::SplashCallback");
+}
+
+// ??0AUnitMaintenanceState@@QAE@V?$TManagedPtr@VAUnitProxy@@@Toshi@@@Z
+AUnitMaintenanceState::AUnitMaintenanceState(Toshi::TManagedPtr<AUnitProxy>)
+{
+	NotWritten("AUnitMaintenanceState::AUnitMaintenanceState");
 }
 
 // ??0ATacMapState@@QAE@XZ

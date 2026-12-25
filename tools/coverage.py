@@ -143,6 +143,7 @@ NOT_EXPORTED_CLASSES = ("@AHudElement@@", "@AWidgetHudElement@@", "@AHelpMessage
                         "??0AWidgetHudElement@@", "??0AHelpMessageHudElement@@", "??1AHudElement@@",
                         "??1AWidgetHudElement@@", "??1AHelpMessageHudElement@@", "??_7AHudElement@@",
                         "??_7AWidgetHudElement@@", "??_7AHelpMessageHudElement@@",
+                        "PlacementInfo@ABuildPlacementState@@",
                         "ParamData@AWindowsVideoOptionsDialog@@", "RowData@AWindowsControlsOptionsDialog@@",
                         "AMusicAttrib@AMusicManager@@")
 

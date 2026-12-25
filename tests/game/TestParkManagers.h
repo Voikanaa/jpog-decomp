@@ -43,13 +43,20 @@ inline bool g_bMissionSiteB = false;
 inline std::string g_sUnlockedGround; // by the mission
 
 inline std::vector<int> g_aEventDialogs; // the messages of the head office
-inline int g_iParkToggles = 0;
 inline AWeatherManager::WEATHERTYPE g_eWeather = AWeatherManager::WEATHER_NORMAL;
 inline float g_fWind = 0.0f;
 inline Toshi::TQuaternion g_oWindFacing;
 inline std::vector<std::string> g_aTrees;          // that buildings have asked for, "group" or a name
 inline std::vector<Toshi::TVector3> g_aGrownTrees; // those that stand in the park
-inline std::vector<float> g_aShakenTrees;          // how strongly units have moved trees
+// What was done to trees: "paleo" or "modern" for planted ones, "remove", "red", "not red".
+struct TestTreeChange
+{
+	unsigned int x;
+	unsigned int z;
+	std::string change;
+};
+inline std::vector<TestTreeChange> g_aTreeChanges;
+inline std::vector<float> g_aShakenTrees; // how strongly units have moved trees
 inline int g_iBuildingsWithTrees = 0;
 struct Flare
 {
@@ -88,6 +95,7 @@ struct TerrainSelectionAccess
 inline std::vector<const AVisSafariComponent*> g_apSwitchedOff;
 inline AUnit* g_pSafariJeep = nullptr;
 inline Toshi::TVector4 g_oFeelerPosition; // of the vibrations
+inline std::vector<float> g_afVibrations; // how large what shakes is
 
 template <class List> class TestControllers : public List
 {
@@ -102,6 +110,7 @@ public:
 		Set(0, 0);
 		this->m_oTargets.DeleteAll();
 	}
+	Toshi::TNodeList<AServiceTarget>& GetTargets() { return this->m_oTargets; }
 };
 inline TestControllers<ARangerControllerList> g_oRangers;
 inline TestControllers<ACleanerControllerList> g_oCleaners;
@@ -114,7 +123,6 @@ struct ParkManagerAccess
 	{
 		g_aEvents.clear();
 		g_aEventDialogs.clear();
-		g_iParkToggles = 0;
 		g_aTrees.clear();
 		g_iBuildingsWithTrees = 0;
 		g_eWeather = AWeatherManager::WEATHER_NORMAL;
@@ -196,6 +204,11 @@ struct ParkManagerAccess
 	static void SetTerrain(ASimJPTerrain* terrain) { AParkManager::m_pSimJPTerrain = terrain; }
 
 	void SetParkState(AParkManager::ParkState state) { manager.m_eParkState = state; }
+	void SetFlattenHeight(float height) { manager.m_fBuildingFlattenHeight = height; }
+	static void SetTerrainSelection(ATerrainSelection* terrainSelection)
+	{
+		AParkManager::m_pTerrainSelection = terrainSelection;
+	}
 
 	AParkManager manager;
 	ARoadNetwork roads;

@@ -42,7 +42,8 @@ public:
 	{
 		for (const char* name : {"road", "bin", "bench"})
 			WriteUnit(folder, (std::string(name) + ".ini").c_str(),
-			          "Unit { TClass = TestUnit; }\nUnitSpecific { UnitsAllowed = 20; }\n");
+			          std::string("Unit { TClass = TestUnit; }\nUnitSpecific { UnitsAllowed = 20; }\n") +
+			              "Traits { BuildCost = 30.0; }\nAnimations { Model = " + name + "; }\n");
 		// Fences, as they follow a change of the ground.
 		for (const Toshi::TCString& name : AWallManager::sm_aszWallNames)
 			WriteUnit(folder, (std::string(name.GetString(0)) + ".ini").c_str(),

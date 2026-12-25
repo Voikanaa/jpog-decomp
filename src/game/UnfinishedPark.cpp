@@ -154,12 +154,6 @@ ARangerControllerList* AParkManager::GetRangerControllerList()
 	NotWritten("AParkManager::GetRangerControllerList");
 }
 
-// ?ToggleParkOpenClosed@AParkManager@@QAE_NXZ
-bool AParkManager::ToggleParkOpenClosed()
-{
-	NotWritten("AParkManager::ToggleParkOpenClosed");
-}
-
 // ?CreateTreeNodeByTreeName@ATreeManager@@QAEPAVATreeNode@1@ABVTCString@Toshi@@ABVTVector3@4@@Z
 ATreeManager::ATreeNode* ATreeManager::CreateTreeNodeByTreeName(const Toshi::TCString&, const Toshi::TVector3&)
 {
@@ -205,6 +199,26 @@ void ATreeManager::ApplyAnimation(unsigned int, unsigned int, ATreeManager::TREE
 }
 
 // ?RemoveBuildingTrees@ATreeManager@@QAEXAAV?$TQList@VATreeNode@ATreeManager@@@Toshi@@@Z
+void ATreeManager::PlaceTrees(unsigned int, unsigned int, ATreeManager::TREETYPE)
+{
+	NotWritten("ATreeManager::PlaceTrees");
+}
+
+void ATreeManager::RemoveTrees(unsigned int, unsigned int)
+{
+	NotWritten("ATreeManager::RemoveTrees");
+}
+
+void ATreeManager::SetInvalidColour(unsigned int, unsigned int)
+{
+	NotWritten("ATreeManager::SetInvalidColour");
+}
+
+void ATreeManager::ResetInvalidColour()
+{
+	NotWritten("ATreeManager::ResetInvalidColour");
+}
+
 void ATreeManager::RemoveBuildingTrees(Toshi::TQList<ATreeManager::ATreeNode>&)
 {
 	NotWritten("ATreeManager::RemoveBuildingTrees");
@@ -220,6 +234,12 @@ void ATreeManager::ResetCacheRegion(unsigned int, unsigned int, unsigned int, un
 AVibrationManager* AVibrationManager::GetVibrationManager()
 {
 	NotWritten("AVibrationManager::GetVibrationManager");
+}
+
+// ?AddVibration@AVibrationManager@@QAEXABVTVector4@Toshi@@MMMMH@Z
+void AVibrationManager::AddVibration(const Toshi::TVector4&, float, float, float, float, int)
+{
+	NotWritten("AVibrationManager::AddVibration");
 }
 
 // ?SetFeelerPosition@AVibrationManager@@QAEXABVTVector4@Toshi@@@Z
@@ -294,4 +314,10 @@ signed char ALensFlareGroupParticles::Add(int, const Toshi::TVector3&, float)
 void ALensFlareGroupParticles::Remove(int, signed char)
 {
 	NotWritten("ALensFlareGroupParticles::Remove");
+}
+
+// ?GetLightAmbientStructures@AWeatherManager@@QAEXW4WEATHERTYPE@1@AAVTVector3@Toshi@@@Z
+void AWeatherManager::GetLightAmbientStructures(WEATHERTYPE, Toshi::TVector3&)
+{
+	NotWritten("AWeatherManager::GetLightAmbientStructures");
 }

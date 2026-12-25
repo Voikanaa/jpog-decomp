@@ -71,6 +71,8 @@ protected:
 	Toshi::TVector2 m_oEnd;
 
 private:
+	friend class APathLayingState;
+
 	static Toshi::TObject* TSTDCALL CreateObject();
 	static Toshi::TObject* TSTDCALL CreateObjectInPlace(void* memory);
 	static void TSTDCALL InitialiseStatic();

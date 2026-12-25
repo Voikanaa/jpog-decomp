@@ -4,6 +4,7 @@
 #include "game/SaveFixture.h"
 #include "game/SpeciesPark.h"
 #include "game/TestRoads.h"
+#include "game/TestSoundManager.h"
 #include "game/TestVisitors.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/math/TMath.h"
@@ -455,7 +456,7 @@ TEST_SUITE("AParkInfo")
 		CHECK(canClose);
 		CHECK_FALSE(canOpen);
 		info.ModifyParkStatus(PPropertyValue(1));
-		CHECK(jpog::test::g_iParkToggles == 1);
+		CHECK(park.park.manager.GetParkState() == AParkManager::PARK_STATE_3);
 	}
 }
 
@@ -515,5 +516,40 @@ TEST_SUITE("AHeadOfficePerformanceData")
 		CHECK(GetMessage(park) == 0x207B);
 		info.ForceSetEsat(1.0f);
 		CHECK(GetMessage(park) == 0x2099);
+	}
+}
+
+TEST_SUITE("AParkManager")
+{
+	TEST_CASE("opening, closing and emergencies")
+	{
+		SpeciesPark park;
+		AParkManager& manager = park.park.manager;
+		const auto isSirenOn = []
+		{
+			return std::any_of(jpog::test::g_aChannels.begin(), jpog::test::g_aChannels.end(),
+			                   [](const auto& channel) { return channel.second.sound == 7; });
+		};
+		Toshi::TLString heading;
+		Toshi::TLString question;
+		Toshi::TLString action;
+		CHECK_FALSE(manager.ToggleParkEmergencyMode()); // not in a closed park
+		CHECK_FALSE(manager.GetToggleParkEmergencyInfo(heading, question, action));
+		CHECK(manager.GetToggleParkOpenClosedInfo(heading, question, action));
+
+		CHECK(manager.ToggleParkOpenClosed());
+		CHECK(manager.GetParkState() == AParkManager::PARK_OPEN);
+		CHECK_FALSE(manager.SetParkState(AParkManager::PARK_OPEN));
+		CHECK(manager.GetToggleParkEmergencyInfo(heading, question, action));
+		CHECK(manager.ToggleParkEmergencyMode());
+		CHECK(manager.IsEmergencyMode());
+		CHECK(isSirenOn());
+		CHECK(manager.GetToggleParkOpenClosedState() == AParkManager::PARK_OPEN);
+		CHECK(manager.ToggleParkEmergencyMode());
+		CHECK(manager.GetParkState() == AParkManager::PARK_OPEN);
+		CHECK_FALSE(isSirenOn());
+		CHECK(manager.ToggleParkOpenClosed());
+		CHECK(manager.GetParkState() == AParkManager::PARK_STATE_3);
+		CHECK(manager.GetToggleParkEmergencyState() == AParkManager::PARK_EMERGENCY);
 	}
 }

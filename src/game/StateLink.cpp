@@ -84,6 +84,15 @@ void jpog::RemoveDialog(Toshi::TGUIWidget* dialog)
 	AGUISystem::GetGUISystem()->RemoveDialog(dialog);
 }
 
+// ARenderer doesn't draw them yet.
+void jpog::AddRenderObject(AGUIRenderObject*, int)
+{
+}
+
+void jpog::RemoveRenderObject(AGUIRenderObject*)
+{
+}
+
 AGUISystem* jpog::GetGameGUISystem()
 {
 	return g_oTheApp.GetRootTask()->GetGUISystem();

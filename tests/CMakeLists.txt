@@ -14,6 +14,7 @@ add_executable(jpog_tests
   game/AAutosaveManagerTests.cpp
   game/ABuildingAnimationSystemTests.cpp
   game/ABuildingAnimationTests.cpp
+  game/ABuildPlacementStateTests.cpp
   game/ACameraMoveTests.cpp
   game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
@@ -30,6 +31,7 @@ add_executable(jpog_tests
   game/AFossilHuntTests.cpp
   game/AFSMParserTests.cpp
   game/AGameDialogTests.cpp
+  game/AGameMenuStateTests.cpp
   game/AGeomTemplateTests.cpp
   game/AGeomTests.cpp
   game/AGraphHudElementTests.cpp
@@ -104,13 +106,16 @@ add_executable(jpog_tests
   game/CameraTests.cpp
   game/GuiSystem.h
   game/HudElementTests.cpp
+  game/LayingStatesTests.cpp
   game/OptionsDialogs.h
   game/OptionsDialogTests.cpp
+  game/PlacementStatesTests.cpp
   game/SafariTests.cpp
   game/SaveFixture.h
   game/SpeciesPark.h
   game/StateFixture.h
   game/TargetTests.cpp
+  game/TerraformPresetTests.cpp
   game/TestActiveUnit.cpp
   game/TestActiveUnit.h
   game/TestFmod.cpp

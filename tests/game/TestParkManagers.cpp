@@ -6,6 +6,7 @@
 #include "game/AVibrationManager.h"
 #include "game/TestVisitors.h"
 #include "game/UnitLink.h"
+#include "simjpterrain/ASimJPTerrain.h"
 
 #include <doctest/doctest.h>
 
@@ -66,7 +67,7 @@ bool AMissionController::IsFossilGroundUnlocked(const Toshi::TPCString& ground)
 AParkManager::AParkManager()
     : m_bIsDrawCollisionBoxesEnabled(false), m_bIsTimeCritical(false), m_fGameTimeScale(1.0f),
       m_fBuildingFlattenHeight(0.0f), m_i30(0), m_eParkState(PARK_CLOSED), m_pFloatHudElement(nullptr),
-      m_bPlayedOpenMovie(false), m_bIsNewGame(false), m_b86(false), m_bSaveAsMission(false),
+      m_iSirenChannel(-1), m_bPlayedOpenMovie(false), m_bIsNewGame(false), m_b86(false), m_bSaveAsMission(false),
       m_bRecievedVisitorFatalityWarning(false), m_oParkStateEvent(this)
 {
 }
@@ -101,15 +102,14 @@ void AParkManager::Pause(bool isSet)
 	jpog::test::g_iPauses += isSet ? 1 : -1;
 }
 
-bool AParkManager::ToggleParkOpenClosed()
-{
-	++jpog::test::g_iParkToggles;
-	return true;
-}
-
 AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
 {
 	return jpog::test::g_eWeather;
+}
+
+void AWeatherManager::GetLightAmbientStructures(WEATHERTYPE, Toshi::TVector3& colour)
+{
+	colour = Toshi::TVector3(0.25f, 0.5f, 0.75f);
 }
 
 float AWeatherManager::GetCurrentTemperature()
@@ -199,6 +199,29 @@ void ATreeManager::ApplyAnimation(unsigned int, unsigned int, TREEANIMATIONTYPE,
 	jpog::test::g_aShakenTrees.push_back(strength);
 }
 
+void ATreeManager::PlaceTrees(unsigned int x, unsigned int z, TREETYPE type)
+{
+	jpog::test::g_aTreeChanges.push_back({x, z, type == TREETYPE_PALEO ? "paleo" : "modern"});
+	AParkManager::GetTerrain()->SetUIFlags(
+	    x, z, type == TREETYPE_PALEO ? ASimJPTerrain::s_uiPaleoTree : ASimJPTerrain::s_uiModernTree);
+}
+
+void ATreeManager::RemoveTrees(unsigned int x, unsigned int z)
+{
+	jpog::test::g_aTreeChanges.push_back({x, z, "remove"});
+	AParkManager::GetTerrain()->SetUIFlags(x, z, 0);
+}
+
+void ATreeManager::SetInvalidColour(unsigned int x, unsigned int z)
+{
+	jpog::test::g_aTreeChanges.push_back({x, z, "red"});
+}
+
+void ATreeManager::ResetInvalidColour()
+{
+	jpog::test::g_aTreeChanges.push_back({0, 0, "not red"});
+}
+
 void ATreeManager::ResetCacheRegion(unsigned int, unsigned int, unsigned int, unsigned int, bool)
 {
 }
@@ -258,6 +281,11 @@ AVibrationManager* AVibrationManager::GetVibrationManager()
 {
 	static AVibrationManager s_oManager;
 	return &s_oManager;
+}
+
+void AVibrationManager::AddVibration(const Toshi::TVector4&, float, float, float innerRadius, float, int)
+{
+	jpog::test::g_afVibrations.push_back(innerRadius);
 }
 
 void AVibrationManager::SetFeelerPosition(const Toshi::TVector4& position)

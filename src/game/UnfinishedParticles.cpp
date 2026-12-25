@@ -3,6 +3,7 @@
 
 #include "game/ABuildingParticles.h"
 #include "game/ALensFlareGroupParticles.h"
+#include "game/Ground.h"
 #include "game/UnitLink.h"
 
 #include <cstdio>
@@ -88,4 +89,9 @@ ALensFlareLocatorParticles* jpog::CreateLocatorLensFlares()
 void jpog::StopLensFlares(ALensFlareParticles*)
 {
 	NotWritten("AParticleSystem::StopParticles");
+}
+
+// Only for the looks.
+void jpog::ShowTerraformParticles(const Toshi::TVector3&, float, bool)
+{
 }

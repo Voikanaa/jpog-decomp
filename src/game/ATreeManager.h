@@ -19,8 +19,15 @@ public:
 		TREEGROUP_NONE = 4
 	};
 
+	enum TREETYPE : int // our names
+	{
+		TREETYPE_PALEO,
+		TREETYPE_MODERN
+	};
+
 	enum TREEANIMATIONTYPE : int // our names
 	{
+		TREEANIMATION_REMOVE = 2,
 		TREEANIMATION_UNIT = 3 // something large walks past
 	};
 
@@ -46,6 +53,12 @@ public:
 	void ResetCacheRegion(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom, bool);
 	void CalcSteepness(unsigned int sectionX, unsigned int sectionZ);
 	void ReduceDensity(unsigned int x, unsigned int z, unsigned int amount);
+
+	// The trees of a cell of 8x8.
+	void PlaceTrees(unsigned int x, unsigned int z, TREETYPE type);
+	void RemoveTrees(unsigned int x, unsigned int z);
+	void SetInvalidColour(unsigned int x, unsigned int z); // until ResetInvalidColour
+	void ResetInvalidColour();
 
 	// These give trees that aren't in the park yet, or null.
 	TREEGROUP GetTreeGroupEnum(const Toshi::TCString& name);
