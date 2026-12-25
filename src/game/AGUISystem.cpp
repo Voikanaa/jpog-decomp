@@ -110,7 +110,6 @@ void jpog::RemoveDialog(TGUIWidget* dialog)
 	AGUISystem::GetGUISystem()->RemoveDialog(dialog);
 }
 
-// The version is assumed, as for the placeholder tasks (ASystemTasks.h).
 TClass AGUISystem::m_sClass("AGUISystem", &TTask::m_sClass, CreateObject, CreateObjectInPlace, InitialiseStatic,
                             DeinitialiseStatic, 0x10000);
 
@@ -239,7 +238,8 @@ bool AGUISystem::OnCreate()
 	CreateScreen();
 	for (int i = 0; i < SCENE_COUNT; i++)
 		CreateScene(i);
-	m_pPicture = std::make_unique<AGUIMatLibPicture>(m_pSpriteShader);
+	m_pPicture = std::make_unique<AGUIMatLibPicture>();
+	m_pPicture->Create(m_pSpriteShader);
 	// TODO(#53): AGUIInputContext (the context buttons) and AGUIMenu.
 	LoadMain();
 	return true;
@@ -324,7 +324,13 @@ bool AGUISystem::OnUpdate(float)
 	m_pDisplayContext->SetCurrentTime(GetScheduler()->GetTotalTime());
 	m_pScreen->InvalidateWidgetUnderPointer();
 	const ARootState& state = g_oTheApp.GetRootTask()->GetRootStateController()->GetCurrentGameState();
-	m_pPicture->SetFile(state.GetHUDState().GetBackgroundMatLib());
+	const TCString& picture = state.GetHUDState().GetBackgroundMatLib();
+	if (m_pPicture->GetFileName() != picture)
+	{
+		m_pPicture->SetFile(picture.GetString(0));
+		if (!picture.IsEmpty())
+			m_pPicture->Cache();
+	}
 	return true;
 }
 

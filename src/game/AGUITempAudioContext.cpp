@@ -6,7 +6,6 @@
 
 using namespace Toshi;
 
-// The version is assumed, as for the placeholder tasks (ASystemTasks.h).
 TClass AGUITempAudioContext::m_sClass("AGUITempAudioContext", &TGUIAudioContext::m_sClass, CreateObject,
                                       CreateObjectInPlace, InitialiseStatic, DeinitialiseStatic, 0x10000);
 

@@ -49,8 +49,9 @@ bool AlertCameraOfBreakout(ASecurityCameraComponent& camera, const Toshi::TVecto
 // How high the water of the park is.
 float GetWaterHeight();
 
-// AMissionController::IsMissionAction; -1 is the current mission.
+// Of the AMissionController: a mission about shooting, and one that teaches the game; -1 is the current one.
 bool IsMissionAction(int mission);
+bool IsMissionTutorial(int mission);
 
 // AParticleSystem: the splash with the settings "Large_footstep" of its library, and sparks that fly up.
 void CreateFootstepSplash(const Toshi::TVector3& position, const Toshi::TVector3& direction);

@@ -11,7 +11,7 @@ paths:
 
 - `src/game/` (**jpog.exe**): WinMain, `AApplication` with the original task tree,
   `ARootTask`/`ARenderer` skeletons, `AMaterialLibraryFiles` (which `.tml` to load),
-  `AGUISystem` (screen and scenes; no pop-up menus yet, #53), `AOptions`/`AOptionLogic`
+  `AGUISystem` (screen and scenes; no pop-up menus yet, #53), `AOptions` with `AOptionLogic` (in `jpog_game`; test with `tests/game/SwitchShaders.h`)
   (`Options.ini`, display mode), `CrashHandler`.
 - **`jpog_game`** (`game_sources` in `src/game/CMakeLists.txt`): the portable part of SimJP.exe's code (#51), a static library
   that the tests link and `tools/coverage.py` counts; jpog.exe compiles the same files. Every function in it must do all
@@ -48,8 +48,9 @@ paths:
   `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState`. Each names the
   picture behind the GUI in its `AGUIGameHUD` (also the hints, the parts of the HUD and its buttons, which nothing draws yet, #53); `AGUISystem::OnScreenPaint` draws it, then the movie.
 - **Dialogs:** an `AGameDialog` is a dialog of the `.gui` files with `ADialogField`s: widgets that show a value of the game by the name in
-  its `AAccessorCollection`, and that let the player change it. `AModalDialogState` shows one (test with `AGameDialogTests.cpp`).
-  `Create` runs only once.
+  its `AAccessorCollection`, and that let the player change it. `AModalDialogState` shows one (test with `AGameDialogTests.cpp`), `AMessagePopupState` a question with buttons
+  (`AMessagePopup`; test with `tests/game/PopupGui.h`). `AUnitDialog` and `AUnitBuildingDialog` show a unit's values.
+  A dialog's `Create` runs only once.
 - **Menus:** `AGUIMenu` loads the `*Menu.ini` files into `AGUIMenuItem`s (test with `AGUIMenuTests.cpp`); `AGUIInputContext` gives the screen's buttons and a pop-up menu
   the commands of the current state.
 - **Video and sound:** `ABINKMoviePlayer` (binkw32), `ASoundManager` (GUI sounds only) and

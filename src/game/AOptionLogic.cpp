@@ -1,9 +1,10 @@
 #include "game/AOptionLogic.h"
 
+#include "game/ColourCorrection.h"
 #include "toshi/render/TRenderInterface.h"
 #include "toshi/render/TResource.h"
-#include "toshi/renderd3d/TRenderD3DInterface.h"
 
+#include <cstring>
 #include <new>
 
 using namespace Toshi;
@@ -27,9 +28,12 @@ namespace
 // Deviation: the original's array has no bound check (it ends in the zero-filled data).
 constexpr unsigned int kMaxModes = 64;
 
-TRenderD3DInterface* Renderer()
+// The original reads the first byte of whatever the setting has: OptionGet gives the brightness for OPTION_WINDOWED.
+bool GetBool(const AOptionLogic::AOptionSetting& setting)
 {
-	return static_cast<TRenderD3DInterface*>(TRenderInterface::GetInterface());
+	unsigned char value;
+	std::memcpy(&value, &setting.bValue, sizeof(value));
+	return value != 0;
 }
 
 } // namespace
@@ -140,13 +144,80 @@ void AOptionLogic::GetShaders(TTerrainShader*& terrain, TGrassShader*& grass, TS
 	tree->InsertTail(siblingsParent != nullptr ? siblingsParent : tree->Root(), moved);
 }
 
+// The best that is possible, whatever is set now. Nothing uses it.
+void AOptionLogic::GetOptionMax(AOptionSetting& setting)
+{
+	TTerrainShader* terrain;
+	TGrassShader* grass;
+	TSkinShader* skin;
+	GetShaders(terrain, grass, skin);
+	switch (setting.eOption)
+	{
+	case OPTION_SCREENRES:
+	case OPTION_TEXTUREQUALITY:
+	case OPTION_TERRAINDETAIL:
+	case OPTION_EFFECTS:
+	case OPTION_DRAWDISTANCE:
+		setting.eLMH = LMH_HIGH;
+		setting.bValid = true;
+		break;
+	case OPTION_TERRAINQUALITY:
+		setting.eLMH = terrain->IsCapableHighEndTerrain()      ? LMH_HIGH
+		               : terrain->IsCapableTerrainDetailPass() ? LMH_MEDIUM
+		                                                       : LMH_LOW;
+		if (setting.eLMH < m_eTerrainQuality)
+			m_eTerrainQuality = setting.eLMH;
+		setting.bValid = true;
+		break;
+	case OPTION_MODELQUALITY: // forgotten in the original
+		break;
+	case OPTION_GRASS:
+		setting.bValue = true;
+		setting.bValid = grass->IsCapableGrass(terrain);
+		break;
+	case OPTION_WATERREFLECTION:
+		setting.bValue = true;
+		setting.bValid = terrain->IsCapableHighEndWater();
+		break;
+	case OPTION_WINDOWED:
+		setting.bValue = true;
+		setting.bValid = true;
+		break;
+	case OPTION_BRIGHTNESS:
+	case OPTION_CONTRAST:
+	case OPTION_GAMMA:
+		setting.fValue = 1.0f;
+		setting.bValid = jpog::GetColourCorrection().IsCapable();
+		break;
+	case OPTION_COLOURCORRECTION:
+		setting.bValue = true;
+		setting.bValid = jpog::GetColourCorrection().IsCapable();
+		break;
+	}
+}
+
+// The best that is possible with the other options as they are now. The original calls itself here instead of
+// GetOptionMax, without an end; as nothing uses it, nobody noticed.
+void AOptionLogic::GetCurrentOptionMax(AOptionSetting& setting)
+{
+	GetOptionMax(setting);
+	TTerrainShader* terrain;
+	TGrassShader* grass;
+	TSkinShader* skin;
+	GetShaders(terrain, grass, skin);
+	if (setting.eOption != OPTION_WATERREFLECTION)
+		return;
+	setting.bValue = true;
+	setting.bValid = terrain->IsHighEndTerrain() && terrain->IsCapableHighEndWater();
+}
+
 void AOptionLogic::OptionGet(AOptionSetting& setting)
 {
 	TTerrainShader* terrain;
 	TGrassShader* grass;
 	TSkinShader* skin;
 	GetShaders(terrain, grass, skin);
-	TRenderD3DInterface* renderer = Renderer();
+	jpog::ColourCorrection& colours = jpog::GetColourCorrection();
 	switch (setting.eOption)
 	{
 	case OPTION_SCREENRES:
@@ -201,20 +272,20 @@ void AOptionLogic::OptionGet(AOptionSetting& setting)
 		// Quirk: falls through, as in the original, so the brightness overwrites the value.
 		[[fallthrough]];
 	case OPTION_BRIGHTNESS:
-		setting.bValid = renderer->IsColourCorrection();
-		setting.fValue = renderer->GetBrightness();
+		setting.bValid = colours.IsEnabled();
+		setting.fValue = colours.GetBrightness();
 		break;
 	case OPTION_CONTRAST:
-		setting.bValid = renderer->IsColourCorrection();
-		setting.fValue = renderer->GetContrast();
+		setting.bValid = colours.IsEnabled();
+		setting.fValue = colours.GetContrast();
 		break;
 	case OPTION_GAMMA:
-		setting.bValid = renderer->IsColourCorrection();
-		setting.fValue = renderer->GetGamma();
+		setting.bValid = colours.IsEnabled();
+		setting.fValue = colours.GetGamma();
 		break;
 	case OPTION_COLOURCORRECTION:
-		setting.bValid = renderer->IsCapableColourCorrection();
-		setting.bValue = renderer->IsColourCorrection();
+		setting.bValid = colours.IsCapable();
+		setting.bValue = colours.IsEnabled();
 		break;
 	}
 }
@@ -225,7 +296,7 @@ bool AOptionLogic::AttemptOptionSet(AOptionSetting& request, AOptionSetting& res
 	TGrassShader* grass;
 	TSkinShader* skin;
 	GetShaders(terrain, grass, skin);
-	TRenderD3DInterface* renderer = Renderer();
+	jpog::ColourCorrection& colours = jpog::GetColourCorrection();
 	result.eOption = request.eOption;
 	switch (request.eOption)
 	{
@@ -288,23 +359,64 @@ bool AOptionLogic::AttemptOptionSet(AOptionSetting& request, AOptionSetting& res
 		m_bWindowed = request.bValue;
 		return true;
 	case OPTION_BRIGHTNESS:
-		renderer->SetBrightness(request.fValue);
-		result.fValue = renderer->GetBrightness();
+		colours.SetBrightness(request.fValue);
+		result.fValue = colours.GetBrightness();
 		return result.fValue == request.fValue;
 	case OPTION_CONTRAST:
-		renderer->SetContrast(request.fValue);
-		result.fValue = renderer->GetContrast();
+		colours.SetContrast(request.fValue);
+		result.fValue = colours.GetContrast();
 		return result.fValue == request.fValue;
 	case OPTION_GAMMA:
-		renderer->SetGamma(request.fValue);
-		result.fValue = renderer->GetGamma();
+		colours.SetGamma(request.fValue);
+		result.fValue = colours.GetGamma();
 		return result.fValue == request.fValue;
 	case OPTION_COLOURCORRECTION:
-		renderer->EnableColourCorrection(request.bValue);
-		result.bValue = renderer->IsColourCorrection();
+		colours.Enable(request.bValue);
+		result.bValue = colours.IsEnabled();
 		return result.bValue == request.bValue;
 	}
 	return false;
+}
+
+// For the options menu, which can go back to them. As in the original, m_bWindowed gets a part of the brightness (see
+// OptionGet).
+void AOptionLogic::SaveOptions(State& state)
+{
+	const auto get = [this](OPTION option)
+	{
+		AOptionSetting setting{};
+		setting.eOption = option;
+		OptionGet(setting);
+		return setting;
+	};
+	state.m_oScreenRes = get(OPTION_SCREENRES).oScreenRes;
+	state.m_eTextureQuality = get(OPTION_TEXTUREQUALITY).eLMH;
+	state.m_eTerrainDetail = get(OPTION_TERRAINDETAIL).eLMH;
+	state.m_eTerrainQuality = get(OPTION_TERRAINQUALITY).eLMH;
+	state.m_eModelQuality = get(OPTION_MODELQUALITY).eLMH;
+	state.m_eEffects = get(OPTION_EFFECTS).eLMH;
+	state.m_eDrawDistance = get(OPTION_DRAWDISTANCE).eLMH;
+	state.m_bWindowed = GetBool(get(OPTION_WINDOWED));
+	state.m_fBrightness = get(OPTION_BRIGHTNESS).fValue;
+	state.m_fContrast = get(OPTION_CONTRAST).fValue;
+	state.m_fGamma = get(OPTION_GAMMA).fValue;
+	state.m_bGrass = GetBool(get(OPTION_GRASS));
+}
+
+void AOptionLogic::LoadOptions(State& state)
+{
+	SetOption(OPTION_SCREENRES, state.m_oScreenRes);
+	SetOption(OPTION_TEXTUREQUALITY, state.m_eTextureQuality);
+	SetOption(OPTION_TERRAINDETAIL, state.m_eTerrainDetail);
+	SetOption(OPTION_TERRAINQUALITY, state.m_eTerrainQuality);
+	SetOption(OPTION_MODELQUALITY, state.m_eModelQuality);
+	SetOption(OPTION_EFFECTS, state.m_eEffects);
+	SetOption(OPTION_DRAWDISTANCE, state.m_eDrawDistance);
+	SetOption(OPTION_WINDOWED, state.m_bWindowed);
+	SetOption(OPTION_BRIGHTNESS, state.m_fBrightness);
+	SetOption(OPTION_CONTRAST, state.m_fContrast);
+	SetOption(OPTION_GAMMA, state.m_fGamma);
+	SetOption(OPTION_GRASS, state.m_bGrass);
 }
 
 bool AOptionLogic::SetOption(OPTION option, float value)
@@ -375,7 +487,7 @@ bool AOptionLogic::GetOption(OPTION option, bool& value)
 	AOptionSetting setting{};
 	setting.eOption = option;
 	OptionGet(setting);
-	value = setting.bValue;
+	value = GetBool(setting);
 	return setting.bValid;
 }
 

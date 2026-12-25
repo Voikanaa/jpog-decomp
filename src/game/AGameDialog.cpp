@@ -55,8 +55,6 @@ const float AGameDialog::s_cfAwayTime = 900.0f;
 namespace
 {
 
-constexpr auto DEFAULT_HUD = static_cast<AGUIGameHUD::HUDComponents>(0x4604B);
-
 // What an advisor says. Our names.
 enum Voice : int
 {
@@ -84,7 +82,7 @@ void UpdateField(AAccessorCollection& collection, ADialogField& field)
 
 AGameDialog::AGameDialog()
     : m_oActivationEmitter(this), m_pGUIDialog(nullptr), m_iVoice(-1), m_apSides(),
-      m_eLocation(AGUISystem::DIALOG_CENTER), m_eHUDComponents(DEFAULT_HUD), m_fLastVoiceTime(0.0f)
+      m_eLocation(AGUISystem::DIALOG_CENTER), m_eHUDComponents(jpog::DEFAULT_DIALOG_HUD), m_fLastVoiceTime(0.0f)
 {
 }
 

@@ -19,6 +19,12 @@ class TGUIActionEvent;
 class TGUIWidget;
 } // namespace Toshi
 
+namespace jpog
+{
+// The parts of the HUD that are visible with most dialogs.
+inline constexpr auto DEFAULT_DIALOG_HUD = static_cast<AGUIGameHUD::HUDComponents>(0x4604B);
+} // namespace jpog
+
 // The base of the dialogs in the game (SimJP.exe): a dialog of the `.gui` files, the fields that show values of the
 // game in it, and the advisor who says something when it opens.
 class AGameDialog : public Toshi::TObject, public Toshi::TNodeList<AGameDialog>::TNode

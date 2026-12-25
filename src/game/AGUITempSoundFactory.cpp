@@ -52,7 +52,6 @@ constexpr WidgetSound kWidgetSounds[] = {
 
 } // namespace
 
-// The version is assumed, as for the placeholder tasks (ASystemTasks.h).
 TClass AGUITempSoundFactory::m_sClass("AGUITempSoundFactory", &TGUISoundFactory::m_sClass, CreateObject,
                                       CreateObjectInPlace, InitialiseStatic, DeinitialiseStatic, 0x10000);
 

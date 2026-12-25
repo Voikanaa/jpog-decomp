@@ -30,6 +30,7 @@ add_executable(jpog_tests
   game/AGeomTests.cpp
   game/AGraphicsDetailTests.cpp
   game/AGUIInputContextTests.cpp
+  game/AGUIMatLibPictureTests.cpp
   game/AGUIMenuTests.cpp
   game/AHelicopterSteerTests.cpp
   game/AHelipadEntranceComponentTests.cpp
@@ -40,9 +41,11 @@ add_executable(jpog_tests
   game/ALocatorTests.cpp
   game/ALODRoadSteerTests.cpp
   game/AMaterialLibraryFilesTests.cpp
+  game/AMessagePopupTests.cpp
   game/AModelReposTests.cpp
   game/ANeuralNetTests.cpp
   game/AnimationFixture.h
+  game/AOptionLogicTests.cpp
   game/AOptionsTests.cpp
   game/AParamTests.cpp
   game/AParkInfoTests.cpp
@@ -69,6 +72,7 @@ add_executable(jpog_tests
   game/AUnitBehaviourTests.cpp
   game/AUnitBuildingTests.cpp
   game/AUnitComponentTests.cpp
+  game/AUnitDialogTests.cpp
   game/AUnitFactoryTests.cpp
   game/AUnitHelicopterTests.cpp
   game/AUnitIconsTests.cpp

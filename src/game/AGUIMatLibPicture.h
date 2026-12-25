@@ -1,36 +1,40 @@
 #pragma once
 
-#include "toshi/kernel/strings/TCString.h"
+#include "game/AGUIPicture.h"
 
-namespace Toshi
-{
-class TMaterial;
-class TSpriteShader;
-} // namespace Toshi
-
-// A picture that fills the screen, behind the GUI (SimJP.exe). It is a material library of its own
-// with six textures. The original's base class AGUIPicture is merged into it.
-class AGUIMatLibPicture
+// A picture whose textures are in a material library of its own, `name.tml`, with 32-bit textures, or `name16.tml` with
+// 16-bit ones (SimJP.exe). The materials are called `name_1` to `name_6`.
+class AGUIMatLibPicture : public AGUIPicture
 {
 public:
-	explicit AGUIMatLibPicture(Toshi::TSpriteShader* shader);
-	~AGUIMatLibPicture();
-	AGUIMatLibPicture(const AGUIMatLibPicture&) = delete;
-	AGUIMatLibPicture& operator=(const AGUIMatLibPicture&) = delete;
+	AGUIMatLibPicture();
+	~AGUIMatLibPicture() override;
 
-	// Switches to another `.tml` file; an empty name shows nothing.
-	void SetFile(const Toshi::TCString& file);
-	void Render();
+	Toshi::TClass& GetClass() const override;
+	using AGUIPicture::Create;
+	void Flush() override;
+	void Cache() override;
+	virtual void Create(Toshi::TSpriteShader* shader);
+
+	// Only frees the old picture: Cache loads the new one.
+	void SetFile(const char* file);
+
+	static Toshi::TClass m_sClass;
+
+protected:
+	void LoadMaterialLibrary();
+	void UnloadMaterialLibrary();
 
 private:
-	void Load();
-	void Unload();
+	static Toshi::TObject* TSTDCALL CreateObject();
+	static Toshi::TObject* TSTDCALL CreateObjectInPlace(void* memory);
+	static void TSTDCALL InitialiseStatic();
+	static void TSTDCALL DeinitialiseStatic();
 
-	static constexpr int TILE_COUNT = 6;
 	static constexpr unsigned int NOT_LOADED = 0xFFFFFFFFu;
 
-	Toshi::TSpriteShader* m_pShader;
-	Toshi::TCString m_oFile;
 	unsigned int m_uiLibrary = NOT_LOADED;
-	Toshi::TMaterial* m_apMaterials[TILE_COUNT] = {};
+	Toshi::TCString m_oName; // the file's, without the folder and the extension
 };
+
+JPOG_ASSERT_SIZE(AGUIMatLibPicture, 0x2C);
