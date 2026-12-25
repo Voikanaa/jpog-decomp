@@ -51,6 +51,8 @@ paths:
   (`AMessagePopup`; test with `tests/game/PopupGui.h`). `AUnitDialog` and `AUnitBuildingDialog` show a unit's values.
   `AFrontEndOptionsState` shows the options (`AWindows*Dialog`: sound, video, screen size, keys; test with `tests/game/OptionsDialogs.h`). A table or list of
   `src/pguicore/` shows nothing new until `RefreshItemList`. A dialog's `Create` runs only once. `AParkManagerDialogState` goes through the park manager's dialogs.
+- **Dinopedia:** `ADinopediaState` shows an `ADinopediaDialog`, one state for each page that the player came through: menus, texts with
+  pages, points, popularity and the species of `Data/GUI/Dinoped.ini` (test with `DinopediaPark` in `DinopediaTests.cpp`). `PushButtonListener.h` connects buttons.
 - **States with the camera:** `AFollowState` (a unit), `ADriveVehicleState` (the player steers it), `ADemoState` (tutorials), `ASelectState` (a unit is selected) and `AUnitInfoState` (its dialog). Test with
   `tests/game/ScrollingFixture.h`, whose cameras write down how they are moved.
 - **States that change the park:** `ABuildPlacementState` places a building; `AWallAddonPlacementState`, `AGatePlacementState`, `ARoadAddonPlacementState`, `AArtifactPlacementState` (lures) and `AFloraPlacementState` are like it. `APathLayingState`,

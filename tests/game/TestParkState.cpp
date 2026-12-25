@@ -14,6 +14,7 @@
 #include "toshi/kernel/strings/TWString.h"
 
 #include <cstdlib>
+#include <utility>
 
 jpog::ParkSummary jpog::GetParkSummary()
 {
@@ -177,11 +178,28 @@ const char* jpog::GetMaterialLibraryName(int library)
 void jpog::LoadMaterialLibrary(int library)
 {
 	test::g_iMaterialLibrary = library;
+	test::g_oLoadedLibraries.insert(library);
 }
 
-void jpog::UnloadMaterialLibrary(int)
+void jpog::UnloadMaterialLibrary(int library)
 {
 	test::g_iMaterialLibrary = -1;
+	test::g_oLoadedLibraries.erase(library);
+}
+
+bool jpog::IsLoadedMaterialLibrary(int library)
+{
+	return test::g_oLoadedLibraries.contains(library);
+}
+
+void jpog::SetParkVisible(bool isVisible)
+{
+	test::g_bParkVisible = isVisible;
+}
+
+bool jpog::SetVibrationActive(bool isActive)
+{
+	return std::exchange(test::g_bVibrationActive, isActive);
 }
 
 bool jpog::IsNewPark()

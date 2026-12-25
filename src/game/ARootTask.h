@@ -71,6 +71,7 @@ public:
 	void LoadMaterialLibrary(int library);
 	void UnloadMaterialLibrary(int library);
 	bool IsLoadedMaterialLibrary(int library);
+	bool SetVibrationActive(bool isActive); // returns whether it was; our helper
 	int FindMaterialLibrary(const char* name);
 	const char* GetMaterialLibraryName(int library);
 

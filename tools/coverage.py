@@ -145,7 +145,7 @@ NOT_EXPORTED_CLASSES = ("@AHudElement@@", "@AWidgetHudElement@@", "@AHelpMessage
                         "??_7AWidgetHudElement@@", "??_7AHelpMessageHudElement@@",
                         "PlacementInfo@ABuildPlacementState@@",
                         "ParamData@AWindowsVideoOptionsDialog@@", "RowData@AWindowsControlsOptionsDialog@@",
-                        "AMusicAttrib@AMusicManager@@")
+                        "AMusicAttrib@AMusicManager@@", "ADinoNotes@ADinopediaSpeciesListDialog@@QAE")
 
 
 def original_exports(module):

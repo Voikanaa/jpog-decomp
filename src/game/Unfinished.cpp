@@ -7,7 +7,6 @@
 #include "game/ADNAInventoryDialog.h"
 #include "game/ADefaultState.h"
 #include "game/ADinoBehaviourLOD.h"
-#include "game/ADinopediaState.h"
 #include "game/ADrivesEnumeration.h"
 #include "game/AEnclosureAnalyser.h"
 #include "game/AEnvironmentManager.h"
@@ -129,12 +128,6 @@ AMissionController* AMissionController::s_pInstance = nullptr;
 ABuildingCamState::ABuildingCamState(AUnit*)
 {
 	NotWritten("ABuildingCamState::ABuildingCamState");
-}
-
-// ??0ADinopediaState@@QAE@XZ
-ADinopediaState::ADinopediaState()
-{
-	NotWritten("ADinopediaState::ADinopediaState");
 }
 
 // ??0AHeadOfficeDialogState@@QAE@PBD@Z

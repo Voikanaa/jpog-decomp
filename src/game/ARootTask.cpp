@@ -623,6 +623,13 @@ void ARootTask::CreateGameStateController()
 	m_pRootStateController->Create();
 }
 
+bool ARootTask::SetVibrationActive(bool isActive)
+{
+	const bool wasActive = m_pVibrationManager->IsActive();
+	m_pVibrationManager->Activate(isActive);
+	return wasActive;
+}
+
 void ARootTask::CreateMissionController()
 {
 	m_pMissionController->Create();

@@ -132,6 +132,20 @@ set(game_sources
   ADinoInfo.h
   ADinoList.cpp
   ADinoList.h
+  ADinopediaDialog.cpp
+  ADinopediaDialog.h
+  ADinopediaMenuDialogs.cpp
+  ADinopediaMenuDialogs.h
+  ADinopediaPointsDialogs.cpp
+  ADinopediaPointsDialogs.h
+  ADinopediaPopularityDialog.cpp
+  ADinopediaPopularityDialog.h
+  ADinopediaSpeciesDialogs.cpp
+  ADinopediaSpeciesDialogs.h
+  ADinopediaState.cpp
+  ADinopediaState.h
+  ADinopediaTextDialogs.cpp
+  ADinopediaTextDialogs.h
   ADinoRampageHudElement.cpp
   ADinoRampageHudElement.h
   ADinoVetControllerList.cpp
@@ -208,6 +222,8 @@ set(game_sources
   AFSM.h
   AFSMParser.cpp
   AFSMParser.h
+  AFullScreenDialog.cpp
+  AFullScreenDialog.h
   AGameDialog.cpp
   AGameDialog.h
   AGameMenuState.cpp
@@ -659,6 +675,7 @@ set(game_sources
   ParkState.h
   PrivateProfile.cpp
   PrivateProfile.h
+  PushButtonListener.h
   SaveLists.h
   SaveSection.h
   StateLink.h
