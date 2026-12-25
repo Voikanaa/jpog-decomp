@@ -77,7 +77,7 @@ public:
 	TIMPORT_DATA static const TQuaternion IDENTITY;
 	TIMPORT_DATA static const TVector3 VEC3_ZERO_ROTATION;
 	// Slerp falls back to a linear blend when the angle is this small (1 - cos below DELTA).
-	static const float DELTA;
+	TIMPORT_DATA static const float DELTA;
 
 	float x;
 	float y;

@@ -73,6 +73,8 @@ set(game_sources
   ABuildingSteer.h
   ACamera.cpp
   ACamera.h
+  ACameraMove.cpp
+  ACameraMove.h
   ACleanerControllerList.cpp
   ACleanerControllerList.h
   ACollider2D.cpp
@@ -183,6 +185,7 @@ set(game_sources
   AHelicopterSteerStates.cpp
   AHelipadEntranceComponent.cpp
   AHelipadEntranceComponent.h
+  AHermiteTransition.cpp
   AHQualities.cpp
   AHQualities.h
   AInteriorNetwork.cpp
@@ -297,6 +300,8 @@ set(game_sources
   ASafariPoint.h
   ASaveData.cpp
   ASaveData.h
+  AScriptMoveManager.cpp
+  AScriptMoveManager.h
   ASecurityManager.cpp
   ASecurityManager.h
   ASeparateAnimation.cpp

@@ -1,12 +1,12 @@
 #pragma once
 
-// How saved games keep the objects of a list: the class of each one (the first time by its name, later by its number),
-// then its values. The original has templates for that, which are inline.
+// How saved games keep objects of any class: the class of each one, then its values. The original has templates for
+// that, which are inline.
 
 #include "game/ASaveData.h"
+#include "toshi/kernel/containers/TArray.h"
 #include "toshi/kernel/containers/TNodeList.h"
 
-#include <algorithm>
 #include <vector>
 
 namespace jpog
@@ -14,29 +14,22 @@ namespace jpog
 
 template <class T> void SaveList(ASaveData& data, const Toshi::TNodeList<T>& objects)
 {
-	std::vector<const Toshi::TClass*> classes;
 	data.StartSubSection("List");
 	data.PutValue("ListLength", objects.Count());
 	for (T* object = objects.Begin(); object != objects.End(); object = object->Next())
 	{
-		const Toshi::TClass& type = object->GetClass();
-		const auto known = std::find(classes.begin(), classes.end(), &type);
-		data.PutValue("IsClassIndex", known != classes.end());
-		if (known != classes.end())
-			data.PutValue("ClassIndex", static_cast<int>(known - classes.begin()));
-		else
-		{
-			data.PutValue("ClassName", Toshi::TCString(type.GetName()));
-			classes.push_back(&type);
-		}
-		data.StartSubSection(type.GetName());
+		const char* className = object->GetClass().GetName();
+		data.PutValue("IsClassIndex", false); // the original looks for the number, but never remembers a class
+		data.PutValue("ClassName", Toshi::TCString(className));
+		data.StartSubSection(className);
 		object->Serialise(data);
-		data.EndSubSection(type.GetName());
+		data.EndSubSection(className);
 	}
 	data.EndSubSection("List");
 }
 
-// Adds the objects to the list. The original crashes if it doesn't know a class; we stop there.
+// Adds the objects to the list. A class can also be given by its number among those before. The original crashes if it
+// doesn't know a class; we stop there.
 template <class T> void LoadList(ASaveData& data, Toshi::TNodeList<T>& objects)
 {
 	std::vector<const Toshi::TClass*> classes;
@@ -71,6 +64,66 @@ template <class T> void LoadList(ASaveData& data, Toshi::TNodeList<T>& objects)
 		objects.InsertTail(object);
 	}
 	data.EndSubSection("List");
+}
+
+template <class T> void SaveObject(ASaveData& data, T* object)
+{
+	data.PutValue("IsNull", object == nullptr);
+	if (!object)
+		return;
+	const char* className = object->GetClass().GetName();
+	data.PutValue("ClassName", Toshi::TCString(className));
+	data.StartSubSection(className);
+	object->Serialise(data);
+	data.EndSubSection(className);
+}
+
+// The caller owns the new object. The original crashes if it doesn't know the class; we give null.
+template <class T> T* LoadObject(ASaveData& data)
+{
+	bool isNull = false;
+	data.GetValue("IsNull", isNull);
+	if (isNull)
+		return nullptr;
+	Toshi::TCString className;
+	data.GetValue("ClassName", className);
+	const Toshi::TClass* type = Toshi::TClass::Find(className.GetString(0), &T::m_sClass);
+	if (!type)
+		return nullptr;
+	T* object = static_cast<T*>(type->CreateObject());
+	if (!object)
+		return nullptr;
+	data.StartSubSection(type->GetName());
+	object->Deserialise(data);
+	data.EndSubSection(type->GetName());
+	return object;
+}
+
+template <class T> void SaveObjects(ASaveData& data, const Toshi::TArray<T*>& objects)
+{
+	data.StartSubSection("PtrArray");
+	data.PutValue("ArrayLength", objects.GetNumElements());
+	for (int i = 0; i < objects.GetNumElements(); ++i)
+		SaveObject(data, objects[i]);
+	data.EndSubSection("PtrArray");
+}
+
+// Adds the objects to the array.
+template <class T> void LoadObjects(ASaveData& data, Toshi::TArray<T*>& objects)
+{
+	data.StartSubSection("PtrArray");
+	int count = 0;
+	data.GetValue("ArrayLength", count);
+	for (int i = 0; i < count; ++i)
+		objects.Push(LoadObject<T>(data));
+	data.EndSubSection("PtrArray");
+}
+
+template <class T> void DeleteObjects(Toshi::TArray<T*>& objects)
+{
+	for (int i = 0; i < objects.GetNumElements(); ++i)
+		delete objects[i];
+	objects.Resize(0);
 }
 
 } // namespace jpog

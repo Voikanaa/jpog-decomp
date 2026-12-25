@@ -67,7 +67,10 @@ inline bool HasCurrentVersions(const std::vector<std::string>& lines, const std:
 	return std::all_of(classes.begin(), classes.end(),
 	                   [&lines](const std::string& name)
 	                   {
-		                   const Toshi::TClass* type = Toshi::TClass::Find(name.c_str(), &Toshi::TObject::m_sClass);
+		                   // Nested classes are in quotation marks.
+		                   std::string typeName = name;
+		                   typeName.erase(std::remove(typeName.begin(), typeName.end(), '"'), typeName.end());
+		                   const Toshi::TClass* type = Toshi::TClass::Find(typeName.c_str(), &Toshi::TObject::m_sClass);
 		                   return !type ||
 		                          std::find(lines.begin(), lines.end(),
 		                                    name + " = " + std::to_string(type->GetVersion()) + "u;") != lines.end();
