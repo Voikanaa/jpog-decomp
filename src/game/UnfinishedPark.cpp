@@ -3,14 +3,13 @@
 #include "game/AActualStaffControllerList.h"
 #include "game/AHeadOfficeGameEventDialog.h"
 #include "game/AMissionController.h"
-#include "game/AParkEntranceComponent.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkManager.h"
-#include "game/ARoadNetwork.h"
+#include "game/ASafariNetworkManager.h"
 #include "game/AServiceTarget.h"
+#include "game/ATerrainSelection.h"
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
-#include "game/AUnitFactoryUnitType.h"
 #include "game/AUnitProxy.h"
 #include "game/AWeatherManager.h"
 #include "ppropertyparser/PPropertyValue.h"
@@ -81,24 +80,6 @@ bool AMissionController::IsWorldBuilderGame()
 	NotWritten("AMissionController::IsWorldBuilderGame");
 }
 
-// ?FreeForArrival@AParkEntranceComponent@@QBE_NXZ
-bool AParkEntranceComponent::FreeForArrival() const
-{
-	NotWritten("AParkEntranceComponent::FreeForArrival");
-}
-
-// ?IsArrivalInProgress@AParkEntranceComponent@@QBE_NXZ
-bool AParkEntranceComponent::IsArrivalInProgress() const
-{
-	NotWritten("AParkEntranceComponent::IsArrivalInProgress");
-}
-
-// ?InitiateArrival@AParkEntranceComponent@@QAEXII@Z
-void AParkEntranceComponent::InitiateArrival(unsigned int, unsigned int)
-{
-	NotWritten("AParkEntranceComponent::InitiateArrival");
-}
-
 // ?GetParkEventInfo@AParkEventSystem@@QAEPAVAParkEventInfo@@H@Z
 AParkEventInfo* AParkEventSystem::GetParkEventInfo(int)
 {
@@ -160,28 +141,16 @@ bool AParkManager::ToggleParkOpenClosed()
 	NotWritten("AParkManager::ToggleParkOpenClosed");
 }
 
-// ?GetUnitFactoryType@ARoadAddonType@@QAEPAVAUnitFactoryUnitType@@XZ
-AUnitFactoryUnitType* ARoadAddonType::GetUnitFactoryType()
+// ?RemoveRoadDecal@ASafariNetworkManager@@QAEXII@Z
+void ASafariNetworkManager::RemoveRoadDecal(unsigned int, unsigned int)
 {
-	NotWritten("ARoadAddonType::GetUnitFactoryType");
+	NotWritten("ASafariNetworkManager::RemoveRoadDecal");
 }
 
-// ?GetRoadAddonType@ARoadNetwork@@QAEPAVARoadAddonType@@H@Z
-ARoadAddonType* ARoadNetwork::GetRoadAddonType(int)
+// ?RefreshTerrainObjects@ATerrainSelection@@QAEXXZ
+void ATerrainSelection::RefreshTerrainObjects()
 {
-	NotWritten("ARoadNetwork::GetRoadAddonType");
-}
-
-// ?GetRoadDensityScore@ARoadNetwork@@QAEMXZ
-float ARoadNetwork::GetRoadDensityScore()
-{
-	NotWritten("ARoadNetwork::GetRoadDensityScore");
-}
-
-// ?GetBinRoadAddonIndex@ARoadNetwork@@QAEHXZ
-int ARoadNetwork::GetBinRoadAddonIndex()
-{
-	NotWritten("ARoadNetwork::GetBinRoadAddonIndex");
+	NotWritten("ATerrainSelection::RefreshTerrainObjects");
 }
 
 // ?CreateTreeNodeByTreeName@ATreeManager@@QAEPAVATreeNode@1@ABVTCString@Toshi@@ABVTVector3@4@@Z
@@ -213,6 +182,12 @@ void ATreeManager::AddBuildingTrees(Toshi::TQList<ATreeManager::ATreeNode>&)
 void ATreeManager::RemoveBuildingTrees(Toshi::TQList<ATreeManager::ATreeNode>&)
 {
 	NotWritten("ATreeManager::RemoveBuildingTrees");
+}
+
+// ?ResetCacheRegion@ATreeManager@@QAEXIIII_N@Z
+void ATreeManager::ResetCacheRegion(unsigned int, unsigned int, unsigned int, unsigned int, bool)
+{
+	NotWritten("ATreeManager::ResetCacheRegion");
 }
 
 // ?GetCurrentWeather@AWeatherManager@@QAE?AW4WEATHERTYPE@1@XZ

@@ -19,14 +19,9 @@
 #include "game/AMessagePopupState.h"
 #include "game/AMissionController.h"
 #include "game/AModalDialogState.h"
-#include "game/AParkEntranceComponent.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkGuestbookDialog.h"
 #include "game/AParkManager.h"
-#include "game/ARoadIntersection.h"
-#include "game/ARoadNetwork.h"
-#include "game/ARoadPoint.h"
-#include "game/ARoadSegment.h"
 #include "game/ASafariPoint.h"
 #include "game/ASafariSteer.h"
 #include "game/ASaveData.h"
@@ -37,7 +32,6 @@
 #include "game/ATerritoryDecalUpdate.h"
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
-#include "game/AUnitBuilding.h"
 #include "game/AUnitBuildingDialog.h"
 #include "game/AUnitDinosaur.h"
 #include "game/AUnitFactoryUnitType.h"
@@ -49,14 +43,12 @@
 #include "game/AUnitSelection.h"
 #include "game/AUnitTerritory.h"
 #include "game/AVisibleUnit.h"
-#include "game/AVisitorTemptation.h"
 #include "game/AWallManager.h"
 #include "pguicore/PGUIMenuTreeItemStyle.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/TLocale.h"
 #include "toshi/kernel/TObject.h"
 #include "toshi/kernel/containers/TManagedPtr.h"
-#include "toshi/kernel/containers/TNodeList.h"
 #include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/kernel/strings/TCString.h"
@@ -94,10 +86,6 @@ Toshi::TClass AGameDialog::m_sClass("AGameDialog", nullptr, nullptr, nullptr, nu
 // ?m_sClass@ALODRoadSteer@@2VTClass@Toshi@@A
 Toshi::TClass ALODRoadSteer::m_sClass("ALODRoadSteer", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
-// ?m_sClass@AParkEntranceComponent@@2VTClass@Toshi@@A
-Toshi::TClass AParkEntranceComponent::m_sClass("AParkEntranceComponent", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                               0x10000);
-
 // ?m_sClass@AParkGuestbookDialog@@2VTClass@Toshi@@A
 Toshi::TClass AParkGuestbookDialog::m_sClass("AParkGuestbookDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
                                              0x10000);
@@ -118,8 +106,6 @@ Toshi::TClass AUnitHelicopter::m_sClass("AUnitHelicopter", nullptr, nullptr, nul
 
 // ?m_sClass@AUnitInfoState@@2VTClass@Toshi@@A
 Toshi::TClass AUnitInfoState::m_sClass("AUnitInfoState", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
-
-// ?m_sClass@AVisShelterComponent@@2VTClass@Toshi@@A
 
 // ?s_pInstance@AMissionController@@2PAV1@A
 AMissionController* AMissionController::s_pInstance = nullptr;
@@ -340,120 +326,6 @@ void AParkManager::TriggerDinoRampagePopup()
 void AParkManager::TriggerFenceBreakPopup()
 {
 	NotWritten("AParkManager::TriggerFenceBreakPopup");
-}
-
-// ?GetRoadNetwork@ARoadNetwork@@SGPAV1@XZ
-ARoadNetwork* ARoadNetwork::GetRoadNetwork()
-{
-	NotWritten("ARoadNetwork::GetRoadNetwork");
-}
-
-// ?CreateRoadPoint@ARoadNetwork@@QAEPAVARoadPoint@@ABVTVector2@Toshi@@_N@Z
-ARoadPoint* ARoadNetwork::CreateRoadPoint(const Toshi::TVector2&, bool)
-{
-	NotWritten("ARoadNetwork::CreateRoadPoint");
-}
-
-// ?GetClosestRoadPoint@ARoadNetwork@@QBEPAVARoadPoint@@ABVTVector3@Toshi@@M@Z
-ARoadPoint* ARoadNetwork::GetClosestRoadPoint(const Toshi::TVector3&, float) const
-{
-	NotWritten("ARoadNetwork::GetClosestRoadPoint");
-}
-
-// ?ConnectRoadPointToNeighbours@ARoadNetwork@@QAE_NPAVARoadPoint@@@Z
-bool ARoadNetwork::ConnectRoadPointToNeighbours(ARoadPoint*)
-{
-	NotWritten("ARoadNetwork::ConnectRoadPointToNeighbours");
-}
-
-// ?DeserialiseRoadPointPtr@ARoadNetwork@@QAEXAAVASaveData@@AAPAVARoadPoint@@@Z
-void ARoadNetwork::DeserialiseRoadPointPtr(ASaveData&, ARoadPoint*&)
-{
-	NotWritten("ARoadNetwork::DeserialiseRoadPointPtr");
-}
-
-// ?SerialiseRoadPointPtr@ARoadNetwork@@QAEXAAVASaveData@@PBVARoadPoint@@@Z
-void ARoadNetwork::SerialiseRoadPointPtr(ASaveData&, const ARoadPoint*)
-{
-	NotWritten("ARoadNetwork::SerialiseRoadPointPtr");
-}
-
-// ?GetRoadIntersection@ARoadPoint@@QBEPAVARoadIntersection@@XZ
-ARoadIntersection* ARoadPoint::GetRoadIntersection() const
-{
-	NotWritten("ARoadPoint::GetRoadIntersection");
-}
-
-// ?GetOtherSegment@ARoadPoint@@QBEPAVARoadSegment@@ABV2@@Z
-ARoadSegment* ARoadPoint::GetOtherSegment(const ARoadSegment&) const
-{
-	NotWritten("ARoadPoint::GetOtherSegment");
-}
-
-// ?IsConnected@ARoadPoint@@QBE_NPAV1@@Z
-bool ARoadPoint::IsConnected(ARoadPoint*) const
-{
-	NotWritten("ARoadPoint::IsConnected");
-}
-
-// ?IsIntersection@ARoadPoint@@QBE_NXZ
-bool ARoadPoint::IsIntersection() const
-{
-	NotWritten("ARoadPoint::IsIntersection");
-}
-
-// ?GetPosition@ARoadPoint@@QBEABURoadPosition@1@XZ
-const ARoadPoint::RoadPosition& ARoadPoint::GetPosition() const
-{
-	NotWritten("ARoadPoint::GetPosition");
-}
-
-// ?GetTemptation@ARoadPoint@@QBEPBVAVisitorTemptation@@XZ
-const AVisitorTemptation* ARoadPoint::GetTemptation() const
-{
-	NotWritten("ARoadPoint::GetTemptation");
-}
-
-// ?GetSegments@ARoadPoint@@QBEABV?$TNodeList@VARoadSegmentRefNode@@@Toshi@@XZ
-const Toshi::TNodeList<ARoadSegmentRefNode>& ARoadPoint::GetSegments() const
-{
-	NotWritten("ARoadPoint::GetSegments");
-}
-
-// ?GetNumSegments@ARoadPoint@@QBEHXZ
-int ARoadPoint::GetNumSegments() const
-{
-	NotWritten("ARoadPoint::GetNumSegments");
-}
-
-// ?AddBuilding@ARoadPoint@@QAEXPAVAUnitBuilding@@_N@Z
-void ARoadPoint::AddBuilding(AUnitBuilding*, bool)
-{
-	NotWritten("ARoadPoint::AddBuilding");
-}
-
-// ?BuildDecals@ARoadPoint@@QAEXXZ
-void ARoadPoint::BuildDecals()
-{
-	NotWritten("ARoadPoint::BuildDecals");
-}
-
-// ?GetDecisionTemptations@ARoadPoint@@QBEXQAVAVisitorTemptationRef@@AAH01@Z
-void ARoadPoint::GetDecisionTemptations(AVisitorTemptationRef* const, int&, AVisitorTemptationRef* const, int&) const
-{
-	NotWritten("ARoadPoint::GetDecisionTemptations");
-}
-
-// ?RemoveBuilding@ARoadPoint@@QAEXAAVAUnitBuilding@@@Z
-void ARoadPoint::RemoveBuilding(AUnitBuilding&)
-{
-	NotWritten("ARoadPoint::RemoveBuilding");
-}
-
-// ?SafeDirtyTemptation@ARoadPoint@@QAEXXZ
-void ARoadPoint::SafeDirtyTemptation()
-{
-	NotWritten("ARoadPoint::SafeDirtyTemptation");
 }
 
 // ??0ASafariPoint@@QAE@XZ

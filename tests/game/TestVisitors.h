@@ -1,7 +1,6 @@
 #pragma once
 
-// A visitor, a building and an entrance for the tests of the park. The functions that aren't written yet return their
-// members (see TestParkManagers.cpp).
+// A visitor, a building and an entrance for the tests of the park.
 
 #include "game/ACommonBuildingComponent.h"
 #include "game/AParkEntranceComponent.h"
@@ -123,7 +122,18 @@ public:
 		component->SetHealth(Toshi::TMath::RoundToInt(static_cast<float>(component->GetMaxHealth()) * health));
 		AddComponent(*component);
 	}
-	~TestBuilding() override { DeleteComponents(); }
+	~TestBuilding() override
+	{
+		DeleteComponents();
+		delete m_pSteer;
+		m_pSteer = nullptr;
+	}
+	void PlaceAt(const Toshi::TVector3& position)
+	{
+		SwitchToSteering(new AStationarySteer());
+		REQUIRE(m_pSteer->Create(position, *this, 0));
+	}
+	const ASteerTraits* GetUnitSteerTraits() override { return &m_oSteerTraits; }
 
 	AFlock* GetFlock() const override { return nullptr; }
 	void SetFlock(AFlock*) override {}
@@ -138,13 +148,21 @@ private:
 		int m_iPopulation = 0;
 		int m_iCapacity = 0;
 	};
+
+	ASteerTraits m_oSteerTraits;
 };
 
+// Counts what it is asked to do.
 class TestEntrance : public AParkEntranceComponent
 {
 public:
-	bool m_bIsFree = true;
-	std::vector<unsigned int> m_aArrivals;
-	unsigned int m_uiEntryFee = 0;
+	void UpdateParkState(AParkManager::ParkState state) override { m_iParkState = state; }
+
+	int m_iNumArrivals = 0;
+	int m_iNumDepartures = 0;
 	int m_iParkState = -1;
+
+protected:
+	void StartArrival() override { ++m_iNumArrivals; }
+	void StartDeparture() override { ++m_iNumDepartures; }
 };

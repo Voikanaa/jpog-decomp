@@ -14,6 +14,7 @@
 #include "game/TestVisitors.h"
 #include "ppropertyparser/PPropertyValue.h"
 
+#include <algorithm>
 #include <doctest/doctest.h>
 #include <string>
 

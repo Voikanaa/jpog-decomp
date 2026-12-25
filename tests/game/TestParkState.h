@@ -13,6 +13,7 @@ namespace Toshi
 {
 class TGUIInterface;
 class TGUIScreen;
+class TLightingNode;
 } // namespace Toshi
 
 namespace jpog::test
@@ -27,7 +28,8 @@ inline Toshi::TRandom g_oRandom;
 
 // The park's terrain; flat without it.
 inline std::function<float(float x, float z)> g_fnGroundHeight;
-inline float g_fVisibility = 1.0f; // from any place to another; they are obstructed below 1
+inline Toshi::TLightingNode* g_apSceneLights[10] = {}; // by SceneLights
+inline float g_fVisibility = 1.0f;                     // from any place to another; they are obstructed below 1
 inline Toshi::TVector3 g_oCameraPosition;
 
 inline AFeatureInfo g_oFeatures;

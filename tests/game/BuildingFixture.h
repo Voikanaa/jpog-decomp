@@ -9,6 +9,7 @@
 #include "game/AUnitManager.h"
 #include "game/AnimationFixture.h"
 #include "game/TestParkManagers.h"
+#include "game/TestRoads.h"
 #include "game/TestSoundManager.h"
 #include "toshi/render/TGFXFileObject.h"
 #include "toshi/render/TModel.h"
@@ -44,14 +45,6 @@ private:
 namespace jpog::test
 {
 
-struct BuildingAccess
-{
-	static ATerrainFootprintObstructionData* LoadMask(AUnitBuilding& building)
-	{
-		return building.LoadObstructionMask(building.m_eFacing);
-	}
-};
-
 struct BuildingFixture : AnimationFixture
 {
 	explicit BuildingFixture(const char* folderName)
@@ -69,16 +62,17 @@ struct BuildingFixture : AnimationFixture
 	}
 	~BuildingFixture() { manager->DestroyAllUnits(); }
 
-	// At (10, 20), facing +Z. `sections` is what else its file has.
+	// `sections` is what else its file has.
 	AnimatedBuilding& CreateBuilding(const std::string& sections,
-	                                 const Toshi::TVector3& facing = Toshi::TVector3(0.0f, 0.0f, 1.0f))
+	                                 const Toshi::TVector3& facing = Toshi::TVector3(0.0f, 0.0f, 1.0f),
+	                                 const Toshi::TVector3& position = Toshi::TVector3(10.0f, 0.0f, 20.0f))
 	{
 		WriteUnit(folder, "tower.ini",
 		          "Unit { TClass = AnimatedBuilding; " + footprint +
 		              " }\n"
 		              "Animations { Model = tower; }\n" +
 		              sections);
-		AUnit* unit = manager->CreateUnit("tower", Toshi::TVector3(10.0f, 0.0f, 20.0f), facing);
+		AUnit* unit = manager->CreateUnit("tower", position, facing);
 		REQUIRE(unit != nullptr);
 		return static_cast<AnimatedBuilding&>(*unit);
 	}

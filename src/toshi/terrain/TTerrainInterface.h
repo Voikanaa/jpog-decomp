@@ -12,7 +12,11 @@
 namespace jpog
 {
 class TerrainQuadTree;
+namespace test
+{
+struct TerrainAccess;
 }
+} // namespace jpog
 
 namespace Toshi
 {
@@ -217,6 +221,7 @@ protected:
 
 private:
 	friend class TTerrainSection;
+	friend struct jpog::test::TerrainAccess;
 
 	static void TSTDCALL InitialiseStatic();
 	static void TSTDCALL DeinitialiseStatic();

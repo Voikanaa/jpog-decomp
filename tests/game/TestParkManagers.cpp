@@ -138,50 +138,19 @@ const Toshi::TQuaternion& AWeatherManager::GetWindObjectFacing()
 	return jpog::test::g_oWindFacing;
 }
 
-float ARoadNetwork::GetRoadDensityScore()
-{
-	return jpog::test::g_fRoadDensity;
-}
-
-int ARoadNetwork::GetBinRoadAddonIndex()
-{
-	return 0;
-}
-
-ARoadAddonType* ARoadNetwork::GetRoadAddonType(int)
-{
-	static ARoadAddonType s_oBins;
-	return &s_oBins;
-}
-
-AUnitFactoryUnitType* ARoadAddonType::GetUnitFactoryType()
-{
-	return jpog::test::g_pBinType;
-}
-
 void AHeadOfficeGameEventDialog::FadeInEvent(EventType type)
 {
 	jpog::test::g_aEventDialogs.push_back(type);
 }
 
-void AParkEntranceComponent::UpdateParkState(AParkManager::ParkState state)
+void ATreeManager::ResetCacheRegion(unsigned int, unsigned int, unsigned int, unsigned int, bool)
 {
-	static_cast<TestEntrance*>(this)->m_iParkState = state;
 }
 
-void AParkEntranceComponent::InitiateArrival(unsigned int visitors, unsigned int entryFee)
+void ASafariNetworkManager::RemoveRoadDecal(unsigned int, unsigned int)
 {
-	TestEntrance* entrance = static_cast<TestEntrance*>(this);
-	entrance->m_aArrivals.push_back(visitors);
-	entrance->m_uiEntryFee = entryFee;
 }
 
-bool AParkEntranceComponent::IsArrivalInProgress() const
+void ATerrainSelection::RefreshTerrainObjects()
 {
-	return !static_cast<const TestEntrance*>(this)->m_bIsFree;
-}
-
-bool AParkEntranceComponent::FreeForArrival() const
-{
-	return static_cast<const TestEntrance*>(this)->m_bIsFree;
 }

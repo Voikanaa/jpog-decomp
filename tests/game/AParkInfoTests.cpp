@@ -1,7 +1,9 @@
 #include "game/AHeadOfficePerformanceData.h"
 #include "game/AParkInfo.h"
 #include "game/OriginalSaves.h"
+#include "game/SaveFixture.h"
 #include "game/SpeciesPark.h"
+#include "game/TestRoads.h"
 #include "game/TestVisitors.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/math/TMath.h"
@@ -13,6 +15,7 @@ using jpog::test::g_aEventDialogs;
 using jpog::test::g_aEvents;
 using jpog::test::g_aShown;
 using jpog::test::SpeciesPark;
+using jpog::test::TestRoads;
 using Events = std::vector<int>;
 
 namespace
@@ -137,15 +140,24 @@ TEST_SUITE("AParkInfo")
 		CHECK(listener.ratings == std::vector<int>{1, 102, 206, 604, 410, 1000, 10});
 	}
 
-	TEST_CASE("visitors come by helicopter")
+	TEST_CASE("visitors come by helicopter" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 	{
 		SpeciesPark park;
 		AParkInfo& info = park.park.info;
+		TestRoads roads(park.park, park.folder);
+		roads.Build(4.0f, 4.0f, 28.0f, 4.0f);
+		AUnitFactoryUnitType* type = park.units->GetUnitType("steg");
+		TestBuilding building(type, 0, 10, 1.0f);
+		building.PlaceAt(Toshi::TVector3(4.0f, 0.0f, 20.0f));
 		TestEntrance first;
 		TestEntrance second;
 		CHECK_FALSE(info.DoesParkEntranceExist());
-		info.AddParkEntrance(&first);
-		info.AddParkEntrance(&second);
+		for (TestEntrance* entrance : {&first, &second})
+		{
+			entrance->AUnitComponent::Initialise(building, type->GetProperties());
+			entrance->HaveDeparted(); // nobody comes yet
+			info.AddParkEntrance(entrance);
+		}
 		CHECK(info.GetNumParkEntrances() == 2);
 		info.UpdateParkState(AParkManager::PARK_OPEN);
 		CHECK(first.m_iParkState == AParkManager::PARK_OPEN);
@@ -154,19 +166,27 @@ TEST_SUITE("AParkInfo")
 		// (0.1 - 0.2 * 200 / 5000) * 87500 / 900 = 8.944 visitors per month, four at a time.
 		park.park.player.ModifyEntryFee(200 - static_cast<int>(park.park.player.GetEntryFee()));
 		CHECK(info.GetNextArrivalTime() == doctest::Approx(0.4f * 134.161f));
-		first.m_bIsFree = false;
+		CHECK_FALSE(info.IsAnyArrivalOccurring());
+		CHECK_FALSE(second.FreeForArrival()); // there is no road
+		jpog::test::BuildingAccess::SetRoadPoint(building, roads.At(4, 4));
+		CHECK(second.FreeForArrival());
+		first.InitiateArrival(1, 0);
 		CHECK(info.IsAnyArrivalOccurring());
 		info.TimeUpdate(50.0f, AParkManager::PARK_OPEN);
 		info.TimeUpdate(55.0f, AParkManager::PARK_CLOSED);
-		CHECK(second.m_aArrivals.empty());
+		CHECK(second.m_iNumArrivals == 0);
 		info.TimeUpdate(55.0f, AParkManager::PARK_OPEN);
-		CHECK(first.m_aArrivals.empty());
-		CHECK(second.m_aArrivals == std::vector<unsigned int>{4});
-		CHECK(second.m_uiEntryFee == 200);
+		CHECK(first.m_iNumArrivals == 1);
+		CHECK(second.m_iNumArrivals == 1);
+		{
+			TestEntrance loaded;
+			const std::string text = jpog::test::CheckSaved(second, loaded);
+			CHECK(text.find("CurrentNumVis = 4") != std::string::npos);
+			CHECK(text.find("CurrentEFEE = 200") != std::string::npos);
+		}
 		CHECK(info.GetNextArrivalTime() == doctest::Approx(55.0f + 134.161f));
-		second.m_bIsFree = false;
 		info.TimeUpdate(300.0f, AParkManager::PARK_OPEN);
-		CHECK(second.m_aArrivals.size() == 1);
+		CHECK(second.m_iNumArrivals == 1);
 
 		// Nobody comes without dinosaurs.
 		park.SetConstant("ParkThroughputModifierNoDinos", "0");
@@ -178,6 +198,7 @@ TEST_SUITE("AParkInfo")
 		CHECK(info.GetNumParkEntrances() == 1);
 		info.RemoveParkEntrance(&second);
 		CHECK_FALSE(info.IsAnyArrivalOccurring());
+		building.GetBuildingExitForIndex(0)->SetRoadPoint(&building, nullptr, false);
 	}
 
 	TEST_CASE("the best price for the gate")
@@ -302,7 +323,6 @@ TEST_SUITE("AParkInfo")
 		AParkInfo& info = park.park.info;
 		info.Create();
 		jpog::test::g_oRangers.Set(1, 1);
-		jpog::test::g_fRoadDensity = 1.0f;
 		InPark<TestVisitor> first(park, 0.5f, 0.25f, 1.0f, 200u);
 		InPark<TestVisitor> second(park, 1.0f, 0.75f, 0.5f, 200u);
 		InPark<TestBuilding> half(park, park.units->GetUnitType("steg"), 4, 8, 0.5f);
@@ -321,8 +341,8 @@ TEST_SUITE("AParkInfo")
 		CHECK(Total(park, AParkStatistics::STATISTIC_VISITOR_AVERAGE_SEC) == 0.75f);
 		// The buildings' health is 1 / 2, as only the last counts.
 		CHECK(info.GetAverageSec() == doctest::Approx((0.75f * 0.9f + 0.5f * 0.1f) * 0.01f));
-		// (1 + 4 * 4 / 8 + 10 * 10 / 50) / 2 * 2 / 12
-		CHECK(info.GetParkDensity() == doctest::Approx(5.0f / 12.0f));
+		// (4 * 4 / 8 + 10 * 10 / 50) / 2 * 2 / 12, without roads.
+		CHECK(info.GetParkDensity() == doctest::Approx(4.0f / 12.0f));
 		CHECK(Get(info, "ParkDensity").GetFloat() == info.GetParkDensity());
 
 		const auto isThought = [](const PPropertyValue& value, int thought)
@@ -357,8 +377,11 @@ TEST_SUITE("AParkInfo")
 	{
 		VisitorPark park;
 		AParkInfo& info = park.park.info;
-		jpog::test::g_pBinType = const_cast<AUnitFactoryUnitType*>(park.units->GetUnitType("steg"));
-		REQUIRE(jpog::test::g_pBinType);
+		const std::string things = "Types { Type { Model = Bin; Style = Straight; Weight = 0; } }\n";
+		park.folder.Write("Data/RoadAdd.ini", jpog::test::Bytes(things.begin(), things.end()));
+		jpog::test::WriteUnit(park.folder, "bin.ini", "Unit { TClass = TestUnit; }\n");
+		ARoadNetwork roads;
+		jpog::test::ParkManagerAccess::SetRoadNetwork(&roads);
 		TestVisitor visitor;
 		for (int i = 0; i < 16; ++i)
 			info.VisitorEnteredPark(visitor);
@@ -368,7 +391,7 @@ TEST_SUITE("AParkInfo")
 			jpog::test::g_oCleaners.Set(1, staff);
 			CHECK(info.GetCleanerVisitorLevel() == std::max(4 - staff, 0));
 		}
-		jpog::test::g_pBinType = nullptr;
+		jpog::test::ParkManagerAccess::SetRoadNetwork(&park.park.roads);
 	}
 
 	TEST_CASE("one institute and five entrances")

@@ -1,0 +1,82 @@
+#pragma once
+
+// The park's terrain for the tests: flat, with what stands on it and its roads. TTerrainInterface can't be constructed
+// yet (#66), so only call functions of it that aren't virtual (CreateDecal does call one).
+
+#include "simjpterrain/ASimJPTerrain.h"
+#include "terrain/TerrainTestSupport.h"
+#include "toshi/terrain/THeightField.h"
+#include "toshi/terrain/TTerrainInterface.h"
+#include "toshi/terrain/TTerrainSection.h"
+
+#include <cstdint>
+#include <doctest/doctest.h>
+#include <memory>
+#include <vector>
+
+// The sanitizer of GCC and Clang doesn't accept an object without a constructor call.
+#if defined(__SANITIZE_ADDRESS__) && !defined(_MSC_VER)
+#define JPOG_TEST_TERRAIN 0
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer) || __has_feature(undefined_behavior_sanitizer)
+#define JPOG_TEST_TERRAIN 0
+#endif
+#endif
+#ifndef JPOG_TEST_TERRAIN
+#define JPOG_TEST_TERRAIN 1
+#endif
+
+namespace jpog::test
+{
+
+struct TerrainAccess
+{
+	static void Set(Toshi::TTerrainInterface& terrain, Toshi::THeightField* field, Toshi::TTerrainSection* sections)
+	{
+		terrain.m_pHeightField = field;
+		terrain.m_pSections = sections;
+	}
+};
+
+class TestTerrain
+{
+public:
+	// The size is in sections of 16x16.
+	explicit TestTerrain(unsigned int size)
+	    : m_oMemory(sizeof(ASimJPTerrain)), m_pSections(std::make_unique<Toshi::TTerrainSection[]>(size * size))
+	{
+		std::vector<std::uint8_t> bytes;
+		Append<std::uint32_t>(bytes, size);
+		Append<std::uint32_t>(bytes, size);
+		bytes.resize(bytes.size() + 4 + size * size * (sizeof(float) + 16 * 16)); // all heights are 0
+		BufferFile file(bytes);
+		REQUIRE(m_oField.Deserialise(&file));
+		for (unsigned int i = 0; i < size * size; ++i)
+			m_pSections[i].SetPos(i % size, i / size);
+		TerrainAccess::Set(Get(), &m_oField, m_pSections.get());
+	}
+
+	ASimJPTerrain& Get() { return m_oMemory.As<ASimJPTerrain>(); }
+
+	// From `x` on the ground is `height` higher than before.
+	void SetCliff(unsigned int x, float height)
+	{
+		for (unsigned int sectionZ = 0; sectionZ < m_oField.GetFieldSectionsZ(); ++sectionZ)
+		{
+			for (unsigned int sectionX = x / 16; sectionX < m_oField.GetFieldSectionsX(); ++sectionX)
+			{
+				Toshi::THeightFieldBuffer* buffer = m_oField.LockBuffer(sectionX, sectionZ);
+				for (float& value : buffer->m_afHeights)
+					value += height;
+				m_oField.UnlockBuffer(buffer);
+			}
+		}
+	}
+
+private:
+	Memory m_oMemory;
+	Toshi::THeightField m_oField;
+	std::unique_ptr<Toshi::TTerrainSection[]> m_pSections;
+};
+
+} // namespace jpog::test

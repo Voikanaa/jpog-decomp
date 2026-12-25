@@ -1,7 +1,9 @@
 #include "game/TestParkState.h"
 
 #include "game/AMaterialLibraryFiles.h"
+#include "game/AParkManager.h"
 #include "game/Ground.h"
+#include "simjpterrain/ASimJPTerrain.h"
 #include "toshi/kernel/TLocale.h"
 #include "toshi/kernel/TSystem.h"
 #include "toshi/kernel/math/TVector3.h"
@@ -57,8 +59,20 @@ void jpog::LevelGround(const Toshi::TVector2&, unsigned int, unsigned int, float
 {
 }
 
-void jpog::DestroyDecal(Toshi::TTerrainDecal*)
+void jpog::DestroyDecal(Toshi::TTerrainDecal* decal)
 {
+	if (decal)
+		AParkManager::GetTerrain()->DestroyDecal(decal);
+}
+
+Toshi::TMaterial* jpog::GetRoadMaterial(RoadMaterial)
+{
+	return nullptr;
+}
+
+Toshi::TLightingNode* jpog::GetSceneLights(SceneLights lights)
+{
+	return test::g_apSceneLights[lights];
 }
 
 bool jpog::IsLineObstructed(const Toshi::TVector3&, const Toshi::TVector3&, float* visibility)

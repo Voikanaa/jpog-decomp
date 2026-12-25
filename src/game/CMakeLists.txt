@@ -51,6 +51,8 @@ set(game_sources
   AAwardManager.h
   ABehavoirSimLOD.cpp
   ABehavoirSimLOD.h
+  ABlockPath.cpp
+  ABlockPath.h
   ABuildingAnimation.cpp
   ABuildingAnimation.h
   ABuildingAnimationSystem.cpp
@@ -171,6 +173,7 @@ set(game_sources
   AInteriorSpecialPathData.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
+  ALensFlareGroupParticles.h
   ALensFlareParticles.h
   ALiftAnimation.cpp
   ALiftAnimation.h
@@ -202,6 +205,8 @@ set(game_sources
   AParam.h
   AParamNamedType.cpp
   AParamNamedType.h
+  AParkEntranceComponent.cpp
+  AParkEntranceComponent.h
   AParkGuestbookDialog.h
   AParkInfo.cpp
   AParkInfo.h
@@ -239,13 +244,21 @@ set(game_sources
   AResearchManager.h
   AResearchRequirement.cpp
   AResearchRequirement.h
+  ARoadAddonType.cpp
+  ARoadAddonType.h
   ARoadIntersection.cpp
   ARoadIntersection.h
+  ARoadNetwork.cpp
+  ARoadNetwork.h
   ARoadPairInteraction.cpp
   ARoadPairInteraction.h
+  ARoadPath.cpp
+  ARoadPath.h
+  ARoadPoint.cpp
   ARoadPoint.h
   ARoadSegment.cpp
   ARoadSegment.h
+  ASafariNetworkManager.h
   ASafariPoint.h
   ASaveData.cpp
   ASaveData.h
@@ -274,6 +287,7 @@ set(game_sources
   AStructureSummaryDialog.h
   ATargetController.cpp
   ATargetController.h
+  ATerrainSelection.h
   AToshiAnimationSystem.cpp
   AToshiAnimationSystem.h
   ATransform.h
@@ -319,6 +333,8 @@ set(game_sources
   AUnitOrders.h
   AUnitProxy.cpp
   AUnitProxy.h
+  AUnitRoadBuilding.cpp
+  AUnitRoadBuilding.h
   AUnitSelection.cpp
   AUnitSelection.h
   AUnitStaff.h

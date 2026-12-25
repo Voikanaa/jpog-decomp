@@ -41,6 +41,7 @@ add_executable(jpog_tests
   game/APlayerInfoTests.cpp
   game/APrimTests.cpp
   game/AResearchTests.cpp
+  game/ARoadNetworkTests.cpp
   game/ASaveDataTests.cpp
   game/AServiceTargetTests.cpp
   game/ASteerKinematics2DTests.cpp
