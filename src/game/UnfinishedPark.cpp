@@ -172,10 +172,29 @@ ATreeManager::TREEGROUP ATreeManager::GetTreeGroupEnum(const Toshi::TCString&)
 	NotWritten("ATreeManager::GetTreeGroupEnum");
 }
 
+// ?GetNextType1PointInRegion@ATreeManager@@QAE_NAAVTVector3@Toshi@@@Z
+bool ATreeManager::GetNextType1PointInRegion(Toshi::TVector3&)
+{
+	NotWritten("ATreeManager::GetNextType1PointInRegion");
+}
+
+// ?GetType1PointInRegion@ATreeManager@@QAE_NHHHHAAVTVector3@Toshi@@@Z
+bool ATreeManager::GetType1PointInRegion(int, int, int, int, Toshi::TVector3&)
+{
+	NotWritten("ATreeManager::GetType1PointInRegion");
+}
+
 // ?AddBuildingTrees@ATreeManager@@QAEXAAV?$TQList@VATreeNode@ATreeManager@@@Toshi@@@Z
 void ATreeManager::AddBuildingTrees(Toshi::TQList<ATreeManager::ATreeNode>&)
 {
 	NotWritten("ATreeManager::AddBuildingTrees");
+}
+
+// ?ApplyAnimation@ATreeManager@@QAEXIIW4TREEANIMATIONTYPE@1@MABVTVector3@Toshi@@1M@Z
+void ATreeManager::ApplyAnimation(unsigned int, unsigned int, ATreeManager::TREEANIMATIONTYPE, float,
+                                  const Toshi::TVector3&, const Toshi::TVector3&, float)
+{
+	NotWritten("ATreeManager::ApplyAnimation");
 }
 
 // ?RemoveBuildingTrees@ATreeManager@@QAEXAAV?$TQList@VATreeNode@ATreeManager@@@Toshi@@@Z

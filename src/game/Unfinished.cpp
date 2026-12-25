@@ -5,7 +5,6 @@
 #include "game/AActualStaffControllerList.h"
 #include "game/AAnimBreakpoint.h"
 #include "game/ABuildingCamState.h"
-#include "game/ACreatureSteer.h"
 #include "game/ADefaultState.h"
 #include "game/ADinoBehaviourLOD.h"
 #include "game/ADrivesEnumeration.h"
@@ -69,9 +68,6 @@ namespace
 
 } // namespace
 
-// ?m_sClass@ACreatureSteer@@2VTClass@Toshi@@A
-Toshi::TClass ACreatureSteer::m_sClass("ACreatureSteer", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
-
 // ?m_sClass@ADefaultState@@2VTClass@Toshi@@A
 Toshi::TClass ADefaultState::m_sClass("ADefaultState", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
@@ -115,78 +111,6 @@ void AActualStaffControllerList::AddServiceTarget(AServiceTarget*)
 ABuildingCamState::ABuildingCamState(AUnit*)
 {
 	NotWritten("ABuildingCamState::ABuildingCamState");
-}
-
-// ?GetSteerStuck@ACreatureSteer@@QBE_NXZ
-bool ACreatureSteer::GetSteerStuck() const
-{
-	NotWritten("ACreatureSteer::GetSteerStuck");
-}
-
-// ?GetLevel@ACreatureSteer@@QBEIXZ
-unsigned int ACreatureSteer::GetLevel() const
-{
-	NotWritten("ACreatureSteer::GetLevel");
-}
-
-// ?ClearCreaturePaths@ACreatureSteer@@SGXABVTVector3@Toshi@@M@Z
-void ACreatureSteer::ClearCreaturePaths(const Toshi::TVector3&, float)
-{
-	NotWritten("ACreatureSteer::ClearCreaturePaths");
-}
-
-// ?ClearSteerStuck@ACreatureSteer@@QAEXXZ
-void ACreatureSteer::ClearSteerStuck()
-{
-	NotWritten("ACreatureSteer::ClearSteerStuck");
-}
-
-// ?SetFieldWeight@ACreatureSteer@@QAEXM@Z
-void ACreatureSteer::SetFieldWeight(float)
-{
-	NotWritten("ACreatureSteer::SetFieldWeight");
-}
-
-// ?SetLevel@ACreatureSteer@@QAEXI@Z
-void ACreatureSteer::SetLevel(unsigned int)
-{
-	NotWritten("ACreatureSteer::SetLevel");
-}
-
-// ?SetNoAvoidanceSteer@ACreatureSteer@@QAEX_N@Z
-void ACreatureSteer::SetNoAvoidanceSteer(bool)
-{
-	NotWritten("ACreatureSteer::SetNoAvoidanceSteer");
-}
-
-// ?SetNoAvoidanceWorld@ACreatureSteer@@QAEX_N@Z
-void ACreatureSteer::SetNoAvoidanceWorld(bool)
-{
-	NotWritten("ACreatureSteer::SetNoAvoidanceWorld");
-}
-
-// ?SetPathStraightening@ACreatureSteer@@QAEXM@Z
-void ACreatureSteer::SetPathStraightening(float)
-{
-	NotWritten("ACreatureSteer::SetPathStraightening");
-}
-
-// ?SetPlanStaightening@ACreatureSteer@@QAEXM@Z
-void ACreatureSteer::SetPlanStaightening(float)
-{
-	NotWritten("ACreatureSteer::SetPlanStaightening");
-}
-
-// ?SetSteerProcessing@ACreatureSteer@@QAEX_N@Z
-void ACreatureSteer::SetSteerProcessing(bool)
-{
-	NotWritten("ACreatureSteer::SetSteerProcessing");
-}
-
-// ?SetTurnSpeedDampener@ACreatureSteer@@QAEXM@Z
-void ACreatureSteer::SetTurnSpeedDampener(float)
-{
-	NotWritten("ACreatureSteer::SetTurnSpeedDampener");
 }
 
 // ?UpdateBehaviour@ADinoBehaviourLOD@@UAEXPAVAActiveUnit@@W4DRIVES_ENUMERATION@ADrivesEnumeration@@M@Z
@@ -405,12 +329,6 @@ bool ATerritoryDecalUpdate::Update(float)
 void ATerritoryDecalUpdate::SetUpdateOn(AUnitTerritory&, float)
 {
 	NotWritten("ATerritoryDecalUpdate::SetUpdateOn");
-}
-
-// ?GetType1PointInRegion@ATreeManager@@QAE_NHHHHAAVTVector3@Toshi@@@Z
-bool ATreeManager::GetType1PointInRegion(int, int, int, int, Toshi::TVector3&)
-{
-	NotWritten("ATreeManager::GetType1PointInRegion");
 }
 
 // ?ReduceDensity@ATreeManager@@QAEXIII@Z

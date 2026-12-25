@@ -74,6 +74,9 @@ set(game_sources
   AConstants.h
   ACorporateInfo.cpp
   ACorporateInfo.h
+  ACreatureSteer.cpp
+  ACreatureSteer.h
+  ACreatureSteerAvoidance.cpp
   ActiveUnitInfo.h
   ADebugMemUsage.cpp
   ADebugMemUsage.h

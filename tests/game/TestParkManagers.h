@@ -35,7 +35,9 @@ inline std::vector<int> g_aEventDialogs; // the messages of the head office
 inline int g_iParkToggles = 0;
 inline AWeatherManager::WEATHERTYPE g_eWeather = AWeatherManager::WEATHER_NORMAL;
 inline Toshi::TQuaternion g_oWindFacing;
-inline std::vector<std::string> g_aTrees; // that buildings have asked for, "group" or a name
+inline std::vector<std::string> g_aTrees;          // that buildings have asked for, "group" or a name
+inline std::vector<Toshi::TVector3> g_aGrownTrees; // those that stand in the park
+inline std::vector<float> g_aShakenTrees;          // how strongly units have moved trees
 inline int g_iBuildingsWithTrees = 0;
 
 template <class List> class TestControllers : public List
@@ -110,6 +112,7 @@ struct ParkManagerAccess
 	static void SetFossilHuntManager(AFossilHuntManager* manager) { AParkManager::m_pFossilHuntManager = manager; }
 
 	static void SetRoadNetwork(ARoadNetwork* network) { AParkManager::m_pRoadNetwork = network; }
+	static void SetSteerManager(ASteerManager* manager) { AParkManager::m_pSteerManager = manager; }
 	static void SetTerrain(ASimJPTerrain* terrain) { AParkManager::m_pSimJPTerrain = terrain; }
 
 	void SetParkState(AParkManager::ParkState state) { manager.m_eParkState = state; }

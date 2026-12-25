@@ -1382,6 +1382,11 @@ bool AAnimatableObject::SetTranslateLock(bool isLocked)
 	return true;
 }
 
+bool jpog::IsModelRendered(const AAnimatableObject& object)
+{
+	return object.m_pModel && (object.m_pModel->m_uiFlags & Model::FLAG_RENDER) != 0;
+}
+
 bool AAnimatableObject::SetFacingLock(bool isLocked)
 {
 	SetFlag(m_pModel->m_uiFlags, Model::FLAG_FACING_LOCKED, isLocked);

@@ -15,6 +15,7 @@ add_executable(jpog_tests
   game/ABuildingAnimationTests.cpp
   game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
+  game/ACreatureSteerTests.cpp
   game/ADinoDataTests.cpp
   game/ADiseaseManagerTests.cpp
   game/ADNAManagerTests.cpp

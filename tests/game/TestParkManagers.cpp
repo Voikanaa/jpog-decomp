@@ -143,6 +143,39 @@ void AHeadOfficeGameEventDialog::FadeInEvent(EventType type)
 	jpog::test::g_aEventDialogs.push_back(type);
 }
 
+namespace
+{
+
+// The trees in the region that ATreeManager::GetType1PointInRegion was asked for last.
+std::vector<Toshi::TVector3> g_aFoundTrees;
+
+} // namespace
+
+bool ATreeManager::GetType1PointInRegion(int left, int top, int right, int bottom, Toshi::TVector3& position)
+{
+	g_aFoundTrees.clear();
+	for (const Toshi::TVector3& tree : jpog::test::g_aGrownTrees)
+		if (tree.x >= static_cast<float>(left) && tree.x <= static_cast<float>(right) &&
+		    tree.z >= static_cast<float>(top) && tree.z <= static_cast<float>(bottom))
+			g_aFoundTrees.push_back(tree);
+	return GetNextType1PointInRegion(position);
+}
+
+bool ATreeManager::GetNextType1PointInRegion(Toshi::TVector3& position)
+{
+	if (g_aFoundTrees.empty())
+		return false;
+	position = g_aFoundTrees.back();
+	g_aFoundTrees.pop_back();
+	return true;
+}
+
+void ATreeManager::ApplyAnimation(unsigned int, unsigned int, TREEANIMATIONTYPE, float strength, const Toshi::TVector3&,
+                                  const Toshi::TVector3&, float)
+{
+	jpog::test::g_aShakenTrees.push_back(strength);
+}
+
 void ATreeManager::ResetCacheRegion(unsigned int, unsigned int, unsigned int, unsigned int, bool)
 {
 }

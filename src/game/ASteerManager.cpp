@@ -569,6 +569,26 @@ void ASteerManager::DiscardPath(TNodeList<APathElement>* path)
 	m_oFree.TakeAll(*path);
 }
 
+unsigned int ASteerManager::AvoidOtherObjects(float time, ACreatureSteer* creature, unsigned int max,
+                                              ACreatureSteerInfluence* influences)
+{
+	constexpr unsigned int MAX_UNITS = 500;
+	const float radius = creature->GetRadius();
+	const float range = creature->GetSpeed() * time + radius;
+	unsigned int numUnits = 0;
+	const AProxUnit* units = AUnitManager::GetUnitManager()->VicinityHashCompare(
+	    creature->GetPosition(), range, numUnits, false, MAX_UNITS, false, nullptr);
+	unsigned int count = 0;
+	// The original ignores `max` and writes over other memory.
+	for (unsigned int i = 0; i < numUnits && count < max; ++i)
+	{
+		ASteer* other = &units[i].m_pUnit->GetSteer();
+		if (other != creature)
+			creature->AvoidOtherObject(this, other, time, influences[count++]);
+	}
+	return count;
+}
+
 void ASteerManager::FreePath()
 {
 	m_oFree.TakeAll(m_oOpen);

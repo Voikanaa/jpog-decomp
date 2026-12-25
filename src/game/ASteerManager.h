@@ -91,6 +91,9 @@ public:
 	bool BredthFirst(Toshi::TNodeList<APathElement>* path, Toshi::TVector2* position, unsigned int maxDistance,
 	                 unsigned int level);
 	void DiscardPath(Toshi::TNodeList<APathElement>* path);
+	// What is in the way of a creature in the next seconds; returns how many influences it has written.
+	unsigned int AvoidOtherObjects(float time, ACreatureSteer* creature, unsigned int max,
+	                               ACreatureSteerInfluence* influences);
 
 	// Whether a unit of the level can go there.
 	bool IsPassable(Toshi::TVector2& position, unsigned int level);
