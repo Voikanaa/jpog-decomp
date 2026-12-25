@@ -1,6 +1,6 @@
 #pragma once
 
-#include "game/AFrontEndState.h"
+#include "game/AFrontEndDialogState.h"
 #include "pguicore/PGUIPushButton.h"
 #include "toshi/gui/TGUIScreen.h"
 
@@ -16,7 +16,7 @@ public:
 	void OnRemoval() override;
 	void OnActivate() override;
 	void OnDeactivate() override;
-	bool ProcessInput(const Toshi::TInputInterface::InputEvent* event) override;
+	bool ProcessInput(const Toshi::TInputInterface::InputEvent* event, AInputMap* map) override;
 	bool OnUpdate(float deltaTime) override;
 
 	static Toshi::TClass m_sClass;

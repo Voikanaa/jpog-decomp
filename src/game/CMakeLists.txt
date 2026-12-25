@@ -120,6 +120,7 @@ set(game_sources
   ADirectivesList.h
   ADiseaseManager.cpp
   ADiseaseManager.h
+  ADNAInventoryDialog.h
   ADNAItem.cpp
   ADNAItem.h
   ADNAManager.cpp
@@ -152,6 +153,7 @@ set(game_sources
   AFollowCamera.cpp
   AFollowCamera.h
   AFollowState.h
+  AFossilHuntDialog.h
   AFossilHuntDigSite.cpp
   AFossilHuntDigSite.h
   AFossilHuntGround.cpp
@@ -162,14 +164,22 @@ set(game_sources
   AFossilHuntManager.h
   AFossilHuntRegion.cpp
   AFossilHuntRegion.h
+  AFossilMarketDialog.h
   AFreeCamera.cpp
   AFreeCamera.h
   AFrontEndController.cpp
   AFrontEndController.h
+  AFrontEndDialogState.cpp
+  AFrontEndDialogState.h
+  AFrontEndState.cpp
+  AFrontEndState.h
   AFSM.cpp
   AFSM.h
   AFSMParser.cpp
   AFSMParser.h
+  AGameMenuState.h
+  AGameState.cpp
+  AGameState.h
   AGeom.cpp
   AGeom.h
   AGeomResults.cpp
@@ -178,11 +188,14 @@ set(game_sources
   AGeomTemplate.h
   AGeomTemplateInstance.cpp
   AGeomTemplateInstance.h
-  AGUICommands.cpp
   AGUICommandList.inl
+  AGUICommands.cpp
   AGUICommands.h
+  AGUIGameHUD.cpp
+  AGUIGameHUD.h
   AGUIMenuItem.cpp
   AGUIMenuItem.h
+  AHeadOfficeObjectivesDialog.h
   AHeadOfficePerformanceData.cpp
   AHeadOfficePerformanceData.h
   AHelicopterSteer.cpp
@@ -225,6 +238,9 @@ set(game_sources
   ALocator.h
   ALODRoadSteer.cpp
   ALODRoadSteer.h
+  ALostControllerState.cpp
+  ALostControllerState.h
+  AMailReadingState.h
   AMainTask.cpp
   AMainTask.h
   AMiniGameFollowCamera.cpp
@@ -262,6 +278,7 @@ set(game_sources
   AParser.h
   APathfindingNetwork.cpp
   APathfindingNetwork.h
+  APathLayingState.h
   APerception.cpp
   APerception.h
   APhotoAnalyserComponent.cpp
@@ -282,6 +299,7 @@ set(game_sources
   ARandomAnimations.h
   ARangerControllerList.cpp
   ARangerControllerList.h
+  AResearchDialog.h
   AResearchEffect.cpp
   AResearchEffect.h
   AResearchItem.cpp
@@ -306,6 +324,10 @@ set(game_sources
   ARoadPoint.h
   ARoadSegment.cpp
   ARoadSegment.h
+  ARootState.cpp
+  ARootState.h
+  ARootStateController.cpp
+  ARootStateController.h
   ASafariNetwork.cpp
   ASafariNetwork.h
   ASafariNetworkManager.cpp
@@ -330,6 +352,7 @@ set(game_sources
   ASimpleAnimation.h
   AStaffController.cpp
   AStaffController.h
+  AStartMenuState.h
   AStationarySteer.cpp
   AStationarySteer.h
   ASteer.cpp
@@ -488,6 +511,7 @@ set(game_sources
   PrivateProfile.h
   SaveLists.h
   SaveSection.h
+  StateLink.h
   UnitLink.h
   WallNodes.cpp
   WallNodes.h
@@ -512,9 +536,6 @@ add_executable(jpog WIN32
   AFrontEndMainMenuState.h
   AFrontEndSplashState.cpp
   AFrontEndSplashState.h
-  AFrontEndState.cpp
-  AFrontEndState.h
-  AGUIGameHUD.h
   AGUIMatLibPicture.cpp
   AGUIMatLibPicture.h
   AGUISystem.cpp
@@ -538,10 +559,6 @@ add_executable(jpog WIN32
   AParticleSystem.h
   ARenderer.cpp
   ARenderer.h
-  ARootState.cpp
-  ARootState.h
-  ARootStateController.cpp
-  ARootStateController.h
   ARootTask.cpp
   ARootTask.h
   ASoundManager.cpp

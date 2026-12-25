@@ -4,6 +4,7 @@
 #include "game/AGUISystem.h"
 #include "game/AOptions.h"
 #include "game/Keyboard.h"
+#include "game/StateLink.h"
 #include "toshi/inputdx/TInputDXDevice.h"
 #include "toshi/kernel/TKernelInterface.h"
 #include "toshi/kernel/strings/TCString.h"
@@ -19,6 +20,7 @@ namespace
 {
 
 TInputDXDeviceKeyboard* s_pKeyboard = nullptr;
+TInputInterface* s_pInput = nullptr;
 
 } // namespace
 
@@ -33,6 +35,17 @@ void jpog::SetCursorKeys(int set, int up, int down, int left, int right)
 		s_pKeyboard->SetVirtStickDoodads(set, up, down, left, right);
 }
 
+void jpog::StopKeyRepeats()
+{
+	if (s_pInput)
+		s_pInput->StopAllRepeats();
+}
+
+// Not yet: controllers (#82).
+void jpog::UseController(TInputDevice*)
+{
+}
+
 AInputHandler::AInputHandler()
 {
 	g_oTheApp.GetKernel()->LoadInterface(TCString("TInputDXInterface"));
@@ -44,6 +57,7 @@ AInputHandler::~AInputHandler()
 {
 	m_oInputListener.Disconnect();
 	s_pKeyboard = nullptr;
+	s_pInput = nullptr;
 	delete m_pInputInterface;
 }
 
@@ -55,6 +69,7 @@ TClass& AInputHandler::GetClass() const
 bool AInputHandler::OnCreate()
 {
 	m_pInputInterface->Initialise();
+	s_pInput = m_pInputInterface;
 	TNodeList<TInputDevice>& devices = m_pInputInterface->GetDevices();
 	for (TInputDevice* device = devices.Begin(); device != devices.End(); device = device->Next())
 		if (device->IsA(TInputDeviceKeyboard::m_sClass))
@@ -74,10 +89,10 @@ bool AInputHandler::OnUpdate(float deltaTime)
 	return TTask::OnUpdate(deltaTime);
 }
 
-bool TSTDCALL AInputHandler::OnInputEvent(AInputHandler*, TInputInterface*, TInputInterface::InputEvent* event)
+bool TSTDCALL AInputHandler::OnInputEvent(AInputHandler* handler, TInputInterface*, TInputInterface::InputEvent* event)
 {
 	if (event->GetSource()->IsA(TInputDeviceMouse::m_sClass) || event->GetSource()->IsA(TInputDeviceKeyboard::m_sClass))
-		AGUISystem::GetGUISystem()->NotifyInputEvent(event);
+		AGUISystem::GetGUISystem()->NotifyInputEvent(event, handler->m_pInputMap.get());
 	return true;
 }
 

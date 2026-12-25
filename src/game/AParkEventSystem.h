@@ -32,6 +32,7 @@ public:
 	void AddUnitEvent(int event, Toshi::TManagedPtr<AUnitProxy> unit, const PPropertyValue& value,
 	                  const PPropertyValue& value2);
 	AParkEventInfo* GetParkEventInfo(int event);
+	bool IsFolderSetEmpty() const; // no messages
 	void AddLocationEvent(int event, const Toshi::TVector3& position);
 	void AddLocationEvent(int event, const Toshi::TVector3& position, const PPropertyValue& value);
 	void AddLocationEvent(int event, const Toshi::TVector3& position, const PPropertyValue& value,

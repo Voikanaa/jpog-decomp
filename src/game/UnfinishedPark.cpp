@@ -124,6 +124,12 @@ void AParkEventSystem::AddUnitEvent(int, Toshi::TManagedPtr<AUnitProxy>)
 	NotWritten("AParkEventSystem::AddUnitEvent");
 }
 
+// ?Pause@AParkManager@@QAEX_N@Z
+void AParkManager::Pause(bool)
+{
+	NotWritten("AParkManager::Pause");
+}
+
 // ?GetStaffControllerList@AParkManager@@QAEPAVAActualStaffControllerList@@H@Z
 AActualStaffControllerList* AParkManager::GetStaffControllerList(int)
 {

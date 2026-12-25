@@ -1,0 +1,46 @@
+#pragma once
+
+class ARootState;
+class AToolbarHudElement;
+class PGUIDialog;
+
+namespace Toshi
+{
+class TGUIWidget;
+class TInputDevice;
+} // namespace Toshi
+
+// What the game's states need of unfinished code: the GUI (AGUISystem), the input (AInputHandler) and the root task.
+// jpog.exe defines these functions with those classes, the tests in TestStates.cpp.
+namespace jpog
+{
+
+// Show what changed in the AGUIGameHUD of the current state.
+void UpdateHintMessage();
+void UpdateHUDComponents();
+void UpdateContextButtonLabels();
+
+void SetPointerVisible(bool isVisible);
+// A dialog of `main.gui`, showing it and hiding it again (AGUISystem).
+PGUIDialog* GetSkuDialog(const char* name);
+void AddDialog(Toshi::TGUIWidget* dialog);
+void RemoveDialog(Toshi::TGUIWidget* dialog);
+
+void StopKeyRepeats(); // of all input devices
+void UseController(Toshi::TInputDevice* controller);
+
+// The toolbar at the edge of the screen; can be null.
+AToolbarHudElement* CreateToolbar();
+void DeleteToolbar(AToolbarHudElement* toolbar);
+
+ARootState* CreateMainMenuState(); // AFrontEndMainMenuState
+
+// What the root task has while there is an AFrontEndState, and the game around a park, which it has while there is an
+// AGameState.
+void LoadFrontEndController();
+void UnloadFrontEndController();
+void LoadGameController();
+void UnloadGameController();
+bool HasGameController();
+
+} // namespace jpog

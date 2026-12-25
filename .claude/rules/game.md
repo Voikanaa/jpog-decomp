@@ -44,9 +44,9 @@ paths:
   park's managers, which the tests replace with ones that remember what was asked (`tests/game/TestParkManagers.h`, `TestVisitors.h`).
 - `tests/game/TestTerrain.h`: a flat terrain for tests of what stands on it. It has no vtable (#66), so nothing virtual works, and
   the sanitizers of GCC and Clang skip those tests (`JPOG_TEST_TERRAIN`); MSVC's address sanitizer runs them.
-- **States:** `ARootStateController` runs a stack of `ARootState`s, the last one being current:
+- **States:** `ARootStateController` runs a stack of `ARootState`s (test with `StateFixture` in `ARootStateTests.cpp`; what they need of the GUI is in `StateLink.h`), those of the park being `AGameState`s. The last one is current:
   `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState`. Each names the
-  picture behind the GUI in its `AGUIGameHUD`; `AGUISystem::OnScreenPaint` draws it, then the movie.
+  picture behind the GUI in its `AGUIGameHUD` (also the hints, the parts of the HUD and its buttons, which nothing draws yet, #53); `AGUISystem::OnScreenPaint` draws it, then the movie.
 - **Video and sound:** `ABINKMoviePlayer` (binkw32), `ASoundManager` (GUI sounds only) and
   `AMusicManager` (fmod), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's
   flags, so sounds and music are **silent while the window is not in front**; movies are not.

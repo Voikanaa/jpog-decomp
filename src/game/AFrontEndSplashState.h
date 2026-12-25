@@ -22,7 +22,7 @@ public:
 	void OnInsertion() override;
 	void OnActivate() override;
 	void OnDeactivate() override;
-	bool ProcessInput(const Toshi::TInputInterface::InputEvent* event) override;
+	bool ProcessInput(const Toshi::TInputInterface::InputEvent* event, AInputMap* map) override;
 	bool OnUpdate(float deltaTime) override;
 
 	static Toshi::TClass m_sClass;

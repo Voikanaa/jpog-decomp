@@ -6,6 +6,7 @@
 #include "game/AConstants.h"
 #include "game/ADummyTask.h"
 #include "game/AFadeDist.h"
+#include "game/AFrontEndMainMenuState.h"
 #include "game/AFrontEndSplashState.h"
 #include "game/AGUISystem.h"
 #include "game/AInputHandler.h"
@@ -20,6 +21,7 @@
 #include "game/ASystemTasks.h"
 #include "game/AToshiAnimationSystem.h"
 #include "game/AWeatherManager.h"
+#include "game/StateLink.h"
 #include "pguirenderer/PGUITRDisplayContext.h"
 #include "toshi/kernel/TKernelInterface.h"
 #include "toshi/kernel/file/TFile.h"
@@ -42,6 +44,35 @@ int ARootTask::sm_iSkySlices = 20;
 float ARootTask::sm_fSkyHeight = 100.0f;
 int ARootTask::sm_iWaterSegs = 24;
 int ARootTask::sm_iWaterRings = 24;
+
+void jpog::LoadFrontEndController()
+{
+	g_oTheApp.GetRootTask()->LoadFrontEndController();
+}
+
+void jpog::UnloadFrontEndController()
+{
+	g_oTheApp.GetRootTask()->UnloadFrontEndController();
+}
+
+ARootState* jpog::CreateMainMenuState()
+{
+	return new AFrontEndMainMenuState();
+}
+
+// There are no parks yet (#116).
+void jpog::LoadGameController()
+{
+}
+
+void jpog::UnloadGameController()
+{
+}
+
+bool jpog::HasGameController()
+{
+	return false;
+}
 
 ARootTask::ARootTask()
 {

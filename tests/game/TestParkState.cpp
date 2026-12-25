@@ -2,6 +2,7 @@
 
 #include "game/AMaterialLibraryFiles.h"
 #include "game/AParkManager.h"
+#include "game/ARootStateController.h"
 #include "game/Ground.h"
 #include "game/Keyboard.h"
 #include "simjpterrain/APerlinNoise.h"
@@ -245,5 +246,8 @@ ACameraManager* jpog::GetCameraManager()
 
 ARootStateController& jpog::GetRootStateController()
 {
-	std::abort(); // no test has the game's states
+	// Few tests have the game's states.
+	if (ARootStateController::GetRootStateController() == nullptr)
+		std::abort();
+	return *ARootStateController::GetRootStateController();
 }

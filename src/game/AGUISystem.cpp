@@ -9,6 +9,7 @@
 #include "game/ARootState.h"
 #include "game/ARootStateController.h"
 #include "game/ARootTask.h"
+#include "game/StateLink.h"
 #include "pguicore/PGUIDialog.h"
 #include "pguirenderer/PGUITRDisplayContext.h"
 #include "pguirenderer/PGUITRFontFactory.h"
@@ -40,6 +41,48 @@ constexpr int kPaintPriority = -0x8000;
 constexpr TRenderInterface::SYSRESOURCES kShaderParent = static_cast<TRenderInterface::SYSRESOURCES>(7);
 
 } // namespace
+
+// TODO(#53): there are no parts of the HUD yet.
+void jpog::UpdateHintMessage()
+{
+}
+
+void jpog::UpdateHUDComponents()
+{
+}
+
+void jpog::UpdateContextButtonLabels()
+{
+}
+
+AToolbarHudElement* jpog::CreateToolbar()
+{
+	return nullptr;
+}
+
+void jpog::DeleteToolbar(AToolbarHudElement*)
+{
+}
+
+void jpog::SetPointerVisible(bool isVisible)
+{
+	AGUISystem::GetGUISystem()->GetScreen()->SetPointerVisible(isVisible);
+}
+
+PGUIDialog* jpog::GetSkuDialog(const char* name)
+{
+	return AGUISystem::GetGUISystem()->GetSkuDialog(name);
+}
+
+void jpog::AddDialog(TGUIWidget* dialog)
+{
+	AGUISystem::GetGUISystem()->AddDialog(dialog);
+}
+
+void jpog::RemoveDialog(TGUIWidget* dialog)
+{
+	AGUISystem::GetGUISystem()->RemoveDialog(dialog);
+}
 
 // The version is assumed, as for the placeholder tasks (ASystemTasks.h).
 TClass AGUISystem::m_sClass("AGUISystem", &TTask::m_sClass, CreateObject, CreateObjectInPlace, InitialiseStatic,
@@ -117,12 +160,12 @@ void AGUISystem::RemoveDialog(TGUIWidget* dialog)
 }
 
 // TODO(#53): the original asks the screen first while the pointer is over the toolbar.
-bool AGUISystem::NotifyInputEvent(TInputInterface::InputEvent* event)
+bool AGUISystem::NotifyInputEvent(TInputInterface::InputEvent* event, AInputMap* map)
 {
 	ARootStateController* controller = g_oTheApp.GetRootTask()->GetRootStateController();
 	if (m_pScreen->GetInputManager() == static_cast<TGUIInputManager*>(m_pScreen))
-		return controller->ProcessInput(event) || m_pScreen->NotifyInputEvent(event);
-	return m_pScreen->NotifyInputEvent(event) || controller->ProcessInput(event);
+		return controller->ProcessInput(event, map) || m_pScreen->NotifyInputEvent(event);
+	return m_pScreen->NotifyInputEvent(event) || controller->ProcessInput(event, map);
 }
 
 // TODO(#53): the original also draws its fades to and from black.

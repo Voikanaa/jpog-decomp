@@ -24,6 +24,7 @@ TClass AFrontEndSplashState::m_sClass("AFrontEndSplashState", &AFrontEndState::m
 
 AFrontEndSplashState::AFrontEndSplashState(Step firstStep) : m_eStep(firstStep)
 {
+	SetAllowExit(false);
 }
 
 TClass& AFrontEndSplashState::GetClass() const
@@ -76,7 +77,7 @@ void AFrontEndSplashState::SetStep(Step step)
 }
 
 // The original gets Escape as the commands Back, Close and Cancel of `controls.ini`.
-bool AFrontEndSplashState::ProcessInput(const TInputInterface::InputEvent* event)
+bool AFrontEndSplashState::ProcessInput(const TInputInterface::InputEvent* event, AInputMap*)
 {
 	const int doodad = event->GetDoodad();
 	const bool skips = doodad == TInputDeviceMouse::BUTTON_1 || doodad == TInputDeviceKeyboard::KEY_SPACE ||
