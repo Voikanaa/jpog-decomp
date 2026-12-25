@@ -3,6 +3,7 @@
 // A park with fences. The three sizes of a section cost 100, 250 and 500, and have a health of 1000.
 
 #include "game/AGeom.h"
+#include "game/APrim.h"
 #include "game/ASteerManager.h"
 #include "game/AUnitTraits.h"
 #include "game/AWallManager.h"

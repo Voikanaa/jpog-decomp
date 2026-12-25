@@ -9,13 +9,13 @@
 #include "game/AParkEventSystem.h"
 #include "game/AParkManager.h"
 #include "game/ARangerControllerList.h"
-#include "game/ASafariNetworkManager.h"
 #include "game/ATerrainSelection.h"
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
 #include "game/AUnitProxy.h"
 #include "game/AUnitSelection.h"
 #include "game/AVibrationManager.h"
+#include "game/AVisSafariComponent.h"
 #include "game/AWeatherManager.h"
 #include "game/UnitLink.h"
 #include "ppropertyparser/PPropertyValue.h"
@@ -137,16 +137,11 @@ bool AParkManager::ToggleParkOpenClosed()
 	NotWritten("AParkManager::ToggleParkOpenClosed");
 }
 
-// ?PlaceGate@ASafariNetworkManager@@QAE?AVTVector2@Toshi@@II@Z
-Toshi::TVector2 ASafariNetworkManager::PlaceGate(unsigned int, unsigned int)
+// ?AddUIFootPrint@ATerrainSelection@@QAEXIIW4eUIRot@1@MABVTVector3@Toshi@@PAVTMaterial@4@@Z
+void ATerrainSelection::AddUIFootPrint(unsigned int, unsigned int, ATerrainSelection::eUIRot, float,
+                                       const Toshi::TVector3&, Toshi::TMaterial*)
 {
-	NotWritten("ASafariNetworkManager::PlaceGate");
-}
-
-// ?RemoveRoadDecal@ASafariNetworkManager@@QAEXII@Z
-void ASafariNetworkManager::RemoveRoadDecal(unsigned int, unsigned int)
-{
-	NotWritten("ASafariNetworkManager::RemoveRoadDecal");
+	NotWritten("ATerrainSelection::AddUIFootPrint");
 }
 
 // ?RefreshTerrainObjects@ATerrainSelection@@QAEXXZ
@@ -233,6 +228,18 @@ AVibrationManager* AVibrationManager::GetVibrationManager()
 void AVibrationManager::SetFeelerPosition(const Toshi::TVector4&)
 {
 	NotWritten("AVibrationManager::SetFeelerPosition");
+}
+
+// ?SwitchOffUserControlledState@AVisSafariComponent@@QAEXXZ
+void AVisSafariComponent::SwitchOffUserControlledState()
+{
+	NotWritten("AVisSafariComponent::SwitchOffUserControlledState");
+}
+
+// ?GetSafariJeep@AVisSafariComponent@@UAE?AV?$TManagedPtr@VAUnitProxy@@@Toshi@@XZ
+Toshi::TManagedPtr<AUnitProxy> AVisSafariComponent::GetSafariJeep()
+{
+	NotWritten("AVisSafariComponent::GetSafariJeep");
 }
 
 // ?GetCurrentWeather@AWeatherManager@@QAE?AW4WEATHERTYPE@1@XZ

@@ -22,6 +22,7 @@
 #include "game/ATerrainSelection.h"
 #include "game/ATreeManager.h"
 #include "game/AUnitSelection.h"
+#include "game/AVisSafariComponent.h"
 #include "game/AWallManager.h"
 #include "game/AWeatherManager.h"
 #include "toshi/kernel/math/TQuaternion.h"
@@ -54,10 +55,12 @@ struct Flare
 	float fAngle;
 	bool bIsRemoved;
 };
-inline std::vector<Flare> g_aFlares;                // of ALensFlareGroupParticles, by number
-inline int g_iElectricFences = 0;                   // those that have sparks
-inline std::vector<Toshi::TVector2> g_aSafariGates; // where a fence is over the way of a safari
-inline Toshi::TVector4 g_oFeelerPosition;           // of the vibrations
+inline std::vector<Flare> g_aFlares;               // of ALensFlareGroupParticles, by number
+inline int g_iElectricFences = 0;                  // those that have sparks
+inline std::vector<Toshi::TVector2> g_aFootPrints; // of ATerrainSelection
+inline std::vector<const AVisSafariComponent*> g_apSwitchedOff;
+inline AUnit* g_pSafariJeep = nullptr;
+inline Toshi::TVector4 g_oFeelerPosition; // of the vibrations
 
 template <class List> class TestControllers : public List
 {
@@ -100,7 +103,8 @@ struct ParkManagerAccess
 		AParkManager::m_pTreeManager = &trees;
 		g_pSelectedUnit = nullptr;
 		AParkManager::m_pUnitSelection = &unitSelection;
-		g_aSafariGates.clear();
+		g_aFootPrints.clear();
+		g_apSwitchedOff.clear();
 		g_aFlares.clear();
 		g_iElectricFences = 0;
 		AParkManager::m_pGroupLensFlares = &flares;
@@ -152,6 +156,7 @@ struct ParkManagerAccess
 
 	static void SetRoadNetwork(ARoadNetwork* network) { AParkManager::m_pRoadNetwork = network; }
 	static void SetSteerManager(ASteerManager* manager) { AParkManager::m_pSteerManager = manager; }
+	static void SetBuildingAnimSys(ABuildingAnimationSystem* system) { AParkManager::m_pBuildingAnimSys = system; }
 	static void SetWallManager(AWallManager* walls) { AParkManager::m_pWallManager = walls; }
 	static void SetTerrain(ASimJPTerrain* terrain) { AParkManager::m_pSimJPTerrain = terrain; }
 

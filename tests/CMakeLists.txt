@@ -76,6 +76,7 @@ add_executable(jpog_tests
   game/AWallManagerTests.cpp
   game/BuildingFixture.cpp
   game/CameraTests.cpp
+  game/SafariTests.cpp
   game/SaveFixture.h
   game/SpeciesPark.h
   game/TestActiveUnit.cpp

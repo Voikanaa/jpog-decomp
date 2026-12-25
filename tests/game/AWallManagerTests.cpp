@@ -1,6 +1,7 @@
 #include "game/APrimWallManagerPlugin.h"
 #include "game/ASteer.h"
 #include "game/AUnitFactoryUnitType.h"
+#include "game/OriginalIsland.h"
 #include "game/SaveFixture.h"
 #include "game/WallPark.h"
 #include "toshi/kernel/TSystem.h"
@@ -13,13 +14,14 @@
 
 #include <doctest/doctest.h>
 #include <filesystem>
-#include <fstream>
-#include <iterator>
 #include <vector>
 
 using doctest::Approx;
 using jpog::test::BufferFile;
+using jpog::test::LoadIsland;
+using jpog::test::ORIGINAL_ISLANDS;
 using jpog::test::ParkManagerAccess;
+using jpog::test::ReadFile;
 using jpog::test::s_aLog;
 using jpog::test::TestTerrain;
 using jpog::test::WallManagerAccess;
@@ -63,12 +65,6 @@ int CountAlongRow(WallPark& park, int z)
 Toshi::TPCString Intern(const char* text)
 {
 	return Toshi::TSystem::GetCStringPool()->Get(text);
-}
-
-std::vector<std::uint8_t> ReadFile(const std::filesystem::path& path)
-{
-	std::ifstream file(path, std::ios::binary);
-	return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
 }
 
 // Sees 45 degrees to each side.
@@ -452,14 +448,12 @@ TEST_SUITE("AWallManager" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 		CHECK(park.WallAt(44, 32).GetExits() == ALONG_Z);
 	}
 
-	// The islands that come with the game: s00 has the heights, s01 what stands on each cell and s02 the fences.
 	TEST_CASE("loads the original islands and saves them again")
 	{
-		const std::filesystem::path islands = std::filesystem::path(JPOG_ORIGINAL_DIR) / "Data/Missions/Islands";
-		if (!std::filesystem::exists(islands))
+		if (!std::filesystem::exists(ORIGINAL_ISLANDS))
 			return;
 		int numSame = 0;
-		for (const auto& entry : std::filesystem::directory_iterator(islands))
+		for (const auto& entry : std::filesystem::directory_iterator(ORIGINAL_ISLANDS))
 		{
 			if (entry.path().extension() != ".s02")
 				continue;
@@ -467,25 +461,14 @@ TEST_SUITE("AWallManager" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 			const std::vector<std::uint8_t> original = ReadFile(entry.path());
 			if (original.empty())
 				continue;
-			std::filesystem::path other = entry.path();
-			auto island = std::make_unique<TestTerrain>(ReadFile(other.replace_extension(".s00")));
-			const std::vector<std::uint8_t> cells = ReadFile(other.replace_extension(".s01"));
-
-			// Two bytes for each section of 2x2 cells, that with the larger z first; the rows are filled up to 64
-			// sections.
-			ASimJPTerrain& terrain = island->Get();
-			const unsigned int numSections = terrain.GetSizeX() / 16;
 			std::size_t numFences = 0;
-			for (unsigned int cellZ = 0; cellZ < numSections * 2; ++cellZ)
-				for (unsigned int cellX = 0; cellX < numSections * 2; ++cellX)
-				{
-					const unsigned int byte = cells[cellZ / 2 * 128 + cellX / 2 * 2 + 1 - cellZ % 2];
-					const unsigned int content = byte >> cellX % 2 * 4 & 0xF;
-					if (content == ASimJPTerrain::s_uiFence)
-						++numFences;
-					terrain.SetUIFlags(cellX * 8 + 4, cellZ * 8 + 4, content == ASimJPTerrain::s_uiFence ? content : 0);
-				}
-
+			auto island = LoadIsland(entry.path(),
+			                         [&](unsigned int content)
+			                         {
+				                         const bool isFence = content == ASimJPTerrain::s_uiFence;
+				                         numFences += isFence;
+				                         return isFence;
+			                         });
 			WallPark park("jpog_original_walls", std::move(island));
 			BufferFile file(original);
 			const bool isFirstVersion = original.size() == numFences;

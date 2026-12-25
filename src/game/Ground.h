@@ -39,6 +39,7 @@ enum RoadMaterial
 	ROAD_INVALID // where a road can't be
 };
 Toshi::TMaterial* GetRoadMaterial(RoadMaterial material);
+Toshi::TMaterial* GetSafariPointMaterial(); // while a safari's way is being built
 
 // Lights of the park's scene (AGameController::GetSceneGraphGroup).
 enum SceneLights

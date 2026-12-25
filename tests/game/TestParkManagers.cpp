@@ -192,15 +192,14 @@ void ATreeManager::ResetCacheRegion(unsigned int, unsigned int, unsigned int, un
 {
 }
 
-void ASafariNetworkManager::RemoveRoadDecal(unsigned int, unsigned int)
+void AVisSafariComponent::SwitchOffUserControlledState()
 {
+	jpog::test::g_apSwitchedOff.push_back(this);
 }
 
-Toshi::TVector2 ASafariNetworkManager::PlaceGate(unsigned int x, unsigned int z)
+Toshi::TManagedPtr<AUnitProxy> AVisSafariComponent::GetSafariJeep()
 {
-	const Toshi::TVector2 place(static_cast<float>(x), static_cast<float>(z));
-	jpog::test::g_aSafariGates.push_back(place);
-	return place;
+	return jpog::GetUnitProxy(*jpog::test::g_pSafariJeep);
 }
 
 signed char ALensFlareGroupParticles::Add(int type, const Toshi::TVector3& position, float angle)
@@ -232,6 +231,12 @@ void jpog::StopElectricFence(AElectricFenceParticles* particles)
 {
 	--test::g_iElectricFences;
 	delete particles;
+}
+
+void ATerrainSelection::AddUIFootPrint(unsigned int x, unsigned int z, eUIRot, float, const Toshi::TVector3&,
+                                       Toshi::TMaterial*)
+{
+	jpog::test::g_aFootPrints.emplace_back(static_cast<float>(x), static_cast<float>(z));
 }
 
 void ATerrainSelection::RefreshTerrainObjects()

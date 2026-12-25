@@ -1,6 +1,8 @@
 // What stands on the terrain. This part doesn't draw anything, so it works on all platforms.
 
 #include "simjpterrain/ASimJPTerrain.h"
+#include "toshi/kernel/math/TVector2.h"
+#include "toshi/kernel/math/TVector3.h"
 #include "toshi/terrain/THeightField.h"
 #include "toshi/terrain/TTerrainBuffers.h"
 #include "toshi/terrain/TTerrainSection.h"
@@ -10,6 +12,8 @@
 #include <iterator>
 
 using Toshi::THeightField;
+using Toshi::TVector2;
+using Toshi::TVector3;
 
 namespace
 {
@@ -66,7 +70,48 @@ bool AnyInRegion(const ASimJPTerrain& terrain, unsigned int left, unsigned int t
 	return false;
 }
 
+bool ClampCoordinate(float& value, unsigned int size)
+{
+	if (!(value >= 0.0f))
+	{
+		value = 0.0f;
+		return true;
+	}
+	if (value > static_cast<float>(size))
+	{
+		value = static_cast<float>(size);
+		return true;
+	}
+	return false;
+}
+
+bool ClampCoordinate(int& value, unsigned int size)
+{
+	const int clamped = std::clamp(value, 0, static_cast<int>(size));
+	const bool changed = clamped != value;
+	value = clamped;
+	return changed;
+}
+
 } // namespace
+
+bool ASimJPTerrain::ClampPositionToTerrain(int& x, int& z) const
+{
+	const bool changedX = ClampCoordinate(x, GetHeightField()->GetFieldSizeX());
+	return ClampCoordinate(z, GetHeightField()->GetFieldSizeZ()) || changedX;
+}
+
+bool ASimJPTerrain::ClampPositionToTerrain(TVector2& position) const
+{
+	const bool changedX = ClampCoordinate(position.x, GetHeightField()->GetFieldSizeX());
+	return ClampCoordinate(position.y, GetHeightField()->GetFieldSizeZ()) || changedX;
+}
+
+bool ASimJPTerrain::ClampPositionToTerrain(TVector3& position) const
+{
+	const bool changedX = ClampCoordinate(position.x, GetHeightField()->GetFieldSizeX());
+	return ClampCoordinate(position.z, GetHeightField()->GetFieldSizeZ()) || changedX;
+}
 
 const unsigned int ASimJPTerrain::s_uiNumBitsPerUI = 5;
 const unsigned int ASimJPTerrain::s_uiUIMask = 0x1F;
