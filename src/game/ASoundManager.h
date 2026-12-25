@@ -50,6 +50,9 @@ public:
 	bool SetPaused(int channel, bool isPaused);
 	bool StopSound(int channel);
 	int GetSound(int channel) const;
+	// Where the player hears the sounds from.
+	void SetListenerPosition(const Toshi::TVector3& position);
+	void SetListenerOrientation(const Toshi::TVector3& forward, const Toshi::TVector3& up);
 	enum VOICE : int;
 	enum VOICETYPE : int;
 	int PlayVoice(VOICE voice, VOICETYPE type);

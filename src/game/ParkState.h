@@ -7,6 +7,7 @@ namespace Toshi
 {
 class TLString;
 class TRandom;
+class TVector2;
 } // namespace Toshi
 
 class AFeatureInfo;
@@ -70,6 +71,10 @@ enum GameMovie
 void QueueGameEvent(GameEvent event);
 void QueueMovie(GameMovie movie, float delay);
 void ShowHintMessage(const Toshi::TLString& text); // AGUIGameHUD::SetHintMessage of the ADefaultState
+
+// The sizes of the GUI's screen (AGUISystem) and of the picture in pixels (ARenderer).
+Toshi::TVector2 GetGUIScreenSize();
+Toshi::TVector2 GetRenderScreenSize();
 
 void StopSound(int channel); // of the root task's ASoundManager
 

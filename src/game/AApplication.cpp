@@ -291,6 +291,20 @@ void jpog::IncrementLoadingProgress(float)
 {
 }
 
+TVector2 jpog::GetGUIScreenSize()
+{
+	const TGUIScreen* screen = GetGUIScreen();
+	return TVector2(static_cast<float>(screen->GetWidth()), static_cast<float>(screen->GetHeight()));
+}
+
+TVector2 jpog::GetRenderScreenSize()
+{
+	const TRenderInterface::DisplayParams* params =
+	    g_oTheApp.GetRootTask()->GetRenderInterface()->GetCurrentDisplayParams();
+	return TVector2(static_cast<float>(static_cast<int>(params->uiWidth)),
+	                static_cast<float>(static_cast<int>(params->uiHeight)));
+}
+
 void jpog::StopSound(int)
 {
 }

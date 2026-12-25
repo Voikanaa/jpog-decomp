@@ -20,8 +20,11 @@
 #include "game/ASteerInteraction.h"
 #include "game/ATerrainSelection.h"
 #include "game/ATreeManager.h"
+#include "game/AUnitSelection.h"
+#include "game/AWallManager.h"
 #include "game/AWeatherManager.h"
 #include "toshi/kernel/math/TQuaternion.h"
+#include "toshi/kernel/math/TVector4.h"
 
 #include <string>
 #include <vector>
@@ -42,6 +45,9 @@ inline std::vector<std::string> g_aTrees;          // that buildings have asked 
 inline std::vector<Toshi::TVector3> g_aGrownTrees; // those that stand in the park
 inline std::vector<float> g_aShakenTrees;          // how strongly units have moved trees
 inline int g_iBuildingsWithTrees = 0;
+inline AUnit* g_pSelectedUnit = nullptr;
+inline const AGeom* g_pFenceGeom = nullptr;
+inline Toshi::TVector4 g_oFeelerPosition; // of the vibrations
 
 template <class List> class TestControllers : public List
 {
@@ -82,6 +88,10 @@ struct ParkManagerAccess
 		AParkManager::m_pTerrainSelection = &selection;
 		AParkManager::m_pWeatherManager = &weather;
 		AParkManager::m_pTreeManager = &trees;
+		g_pSelectedUnit = nullptr;
+		AParkManager::m_pUnitSelection = &unitSelection;
+		g_pFenceGeom = nullptr;
+		AParkManager::m_pWallManager = &walls;
 		AParkManager::m_pParkTime = &time;
 		AParkManager::m_pParkStats = &statistics;
 		AParkManager::m_pParkEventSystem = &events;
@@ -108,6 +118,8 @@ struct ParkManagerAccess
 		AParkManager::m_pTerrainSelection = nullptr;
 		AParkManager::m_pWeatherManager = nullptr;
 		AParkManager::m_pTreeManager = nullptr;
+		AParkManager::m_pUnitSelection = nullptr;
+		AParkManager::m_pWallManager = nullptr;
 		AParkManager::m_pParkTime = nullptr;
 		AParkManager::m_pParkStats = nullptr;
 		AParkManager::m_pParkEventSystem = nullptr;
@@ -138,6 +150,8 @@ struct ParkManagerAccess
 	ATerrainSelection selection;
 	AWeatherManager weather;
 	ATreeManager trees;
+	AUnitSelection unitSelection;
+	AWallManager walls;
 	AParkTime time;
 	AParkStatistics statistics;
 	AParkEventSystem events;

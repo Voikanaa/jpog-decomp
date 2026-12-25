@@ -76,6 +76,17 @@ bool ASoundManager::SetVelocity(int channel, const Toshi::TVector3&)
 	return g_aChannels.count(channel) != 0;
 }
 
+void ASoundManager::SetListenerPosition(const Toshi::TVector3& position)
+{
+	jpog::test::g_oListener.position = position;
+}
+
+void ASoundManager::SetListenerOrientation(const Toshi::TVector3& forward, const Toshi::TVector3& up)
+{
+	jpog::test::g_oListener.forward = forward;
+	jpog::test::g_oListener.up = up;
+}
+
 bool ASoundManager::SetVolume(int channel, float volume)
 {
 	g_aChannels.at(channel).volume = volume;
