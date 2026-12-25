@@ -10,14 +10,15 @@ class ADummyTask : public Toshi::TTask
 {
 public:
 	ADummyTask();
+	ADummyTask(const ADummyTask&) = delete;
+	ADummyTask& operator=(const ADummyTask&) = delete;
+	~ADummyTask() override;
 
 	Toshi::TClass& GetClass() const override;
+	bool OnUpdate(float deltaTime) override;
 	void SetName(char* name);
 
 	static Toshi::TClass m_sClass;
-
-protected:
-	bool OnUpdate(float deltaTime) override;
 
 private:
 	static Toshi::TObject* TSTDCALL CreateObject();

@@ -194,14 +194,17 @@ TEST_SUITE("TTerrainInterface differential" * doctest::skip(TerrainInterfaceMiss
 				float z = Coordinate(random, sizeZ);
 				if (random.NextInt(0, 49) == 0)
 					x = std::numeric_limits<float>::quiet_NaN();
+				// On the far edge both read past the end of the sections.
+				const float lodX = x == sizeX ? std::nextafter(sizeX, 0.0f) : x;
+				const float lodZ = z == sizeZ ? std::nextafter(sizeZ, 0.0f) : z;
 				float theirs[4];
-				TVector3 theirVector(1.0f, 2.0f, 3.0f), theirLODVector(x, 5.0f, z);
+				TVector3 theirVector(1.0f, 2.0f, 3.0f), theirLODVector(lodX, 5.0f, lodZ);
 				{
 					GamePrecisionScope precision;
 					theirs[0] = heightInt(self, ix, iz);
 					theirs[1] = heightUInt(self, static_cast<unsigned int>(ix), static_cast<unsigned int>(iz));
 					theirs[2] = heightFloat(self, std::isnan(x) ? 1.0f : x, z);
-					theirs[3] = lodHeight(self, x, z);
+					theirs[3] = lodHeight(self, lodX, lodZ);
 					theirVector = TVector3(std::isnan(x) ? 1.0f : x, 7.0f, z);
 					heightVector(self, &theirVector);
 					lodHeightVector(self, &theirLODVector);
@@ -210,8 +213,8 @@ TEST_SUITE("TTerrainInterface differential" * doctest::skip(TerrainInterfaceMiss
 				CHECK(Bits(theirs[1]) ==
 				      Bits(ours.GetHeight(static_cast<unsigned int>(ix), static_cast<unsigned int>(iz))));
 				CHECK(Bits(theirs[2]) == Bits(ours.GetHeight(std::isnan(x) ? 1.0f : x, z)));
-				CHECK(Bits(theirs[3]) == Bits(ours.GetLODHeight(x, z)));
-				TVector3 ourVector(std::isnan(x) ? 1.0f : x, 7.0f, z), ourLODVector(x, 5.0f, z);
+				CHECK(Bits(theirs[3]) == Bits(ours.GetLODHeight(lodX, lodZ)));
+				TVector3 ourVector(std::isnan(x) ? 1.0f : x, 7.0f, z), ourLODVector(lodX, 5.0f, lodZ);
 				ours.GetHeight(ourVector);
 				ours.GetLODHeight(ourLODVector);
 				CHECK(Bits(theirVector.y) == Bits(ourVector.y));

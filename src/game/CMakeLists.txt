@@ -63,8 +63,12 @@ set(game_sources
   ACorporateInfo.cpp
   ACorporateInfo.h
   ActiveUnitInfo.h
+  ADebugMemUsage.cpp
+  ADebugMemUsage.h
   ADebugProfile.cpp
   ADebugProfile.h
+  ADeployArtifactServiceTarget.cpp
+  ADeployArtifactServiceTarget.h
   ADialogFieldManager.cpp
   ADialogFieldManager.h
   ADinoBehaviourLOD.cpp
@@ -95,6 +99,8 @@ set(game_sources
   ADrivesEnumeration.h
   ADriveTypes.cpp
   ADriveTypes.h
+  ADummyTask.cpp
+  ADummyTask.h
   AEnclosureAnalyser.h
   AEQualities.cpp
   AEQualities.h
@@ -118,6 +124,8 @@ set(game_sources
   AFossilHuntManager.h
   AFossilHuntRegion.cpp
   AFossilHuntRegion.h
+  AFrontEndController.cpp
+  AFrontEndController.h
   AFSM.cpp
   AFSM.h
   AFSMParser.cpp
@@ -143,11 +151,15 @@ set(game_sources
   ALiftAnimation.h
   ALinkedAnimation.cpp
   ALinkedAnimation.h
+  ALoadTimeProfiler.cpp
+  ALoadTimeProfiler.h
   ALocale.cpp
   ALocale.h
   ALocator.cpp
   ALocator.h
   ALODRoadSteer.h
+  AMainTask.cpp
+  AMainTask.h
   AModalDialogState.h
   AModel.cpp
   AModel.h
@@ -204,6 +216,8 @@ set(game_sources
   AResearchRequirement.h
   ARoadIntersection.cpp
   ARoadIntersection.h
+  ARoadPairInteraction.cpp
+  ARoadPairInteraction.h
   ARoadPoint.h
   ARoadSegment.cpp
   ARoadSegment.h
@@ -244,6 +258,8 @@ set(game_sources
   ATriggerManager.h
   AUnit.cpp
   AUnit.h
+  AUnitAesthetic.cpp
+  AUnitAesthetic.h
   AUnitBehaviour.cpp
   AUnitBehaviour.h
   AUnitBehaviourMgr.cpp
@@ -280,6 +296,8 @@ set(game_sources
   AUnitTraits.h
   AUnitTypeList.cpp
   AUnitTypeList.h
+  AVaccinateServiceTarget.cpp
+  AVaccinateServiceTarget.h
   AVersion.cpp
   AVersion.h
   AVisComponent.cpp
@@ -329,8 +347,6 @@ add_executable(jpog WIN32
   AApplication.h
   ABINKMoviePlayer.cpp
   ABINKMoviePlayer.h
-  ADummyTask.cpp
-  ADummyTask.h
   AFrontEndMainMenuState.cpp
   AFrontEndMainMenuState.h
   AFrontEndSplashState.cpp

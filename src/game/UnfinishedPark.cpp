@@ -177,6 +177,12 @@ void AUnitBuilding::SendDamageReminderEvent()
 	NotWritten("AUnitBuilding::SendDamageReminderEvent");
 }
 
+// ?GetWindObjectFacing@AWeatherManager@@QAEABVTQuaternion@Toshi@@XZ
+const Toshi::TQuaternion& AWeatherManager::GetWindObjectFacing()
+{
+	NotWritten("AWeatherManager::GetWindObjectFacing");
+}
+
 // ?GetCurrentWeather@AWeatherManager@@QAE?AW4WEATHERTYPE@1@XZ
 AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
 {

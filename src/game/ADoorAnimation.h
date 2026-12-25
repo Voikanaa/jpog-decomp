@@ -56,10 +56,7 @@ private:
 	void RaiseDoor();
 	void LowerDoor();
 
-	State GetState() const;
-	void SetState(State state);
-
-	unsigned int m_uiState : 2;
+	State m_eState : 2;
 	unsigned int m_bIsWaitedFor : 1; // "MakeWait": nobody enters before it is open
 	unsigned int m_bIsHeldOpen : 1;  // for the one who waits
 	unsigned char m_uiNumRequests = 0;

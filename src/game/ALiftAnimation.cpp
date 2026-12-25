@@ -27,21 +27,11 @@ float GetTime()
 
 } // namespace
 
-ALiftAnimation::ALiftAnimation() : m_uiState(STATE_LOWER), m_bHasJustStarted(false)
+ALiftAnimation::ALiftAnimation() : m_eState(STATE_LOWER), m_bHasJustStarted(false)
 {
 }
 
 ALiftAnimation::~ALiftAnimation() = default;
-
-ALiftAnimation::State ALiftAnimation::GetState() const
-{
-	return static_cast<State>(m_uiState);
-}
-
-void ALiftAnimation::SetState(State state)
-{
-	m_uiState = state;
-}
 
 void ALiftAnimation::Create(AUnitBuilding& building, int index, const PProperties* properties)
 {
@@ -77,7 +67,7 @@ bool ALiftAnimation::DoesSerialise()
 
 bool ALiftAnimation::Serialise(ASaveData& data)
 {
-	data.PutValue("State", static_cast<int>(m_uiState));
+	data.PutValue("State", static_cast<int>(m_eState));
 	data.PutValue("AnimJustStarted", static_cast<int>(m_bHasJustStarted));
 	data.PutValue("ArrivalLockTime", m_fStateTime);
 	data.PutValue("LockedUserCount", m_uiNumUsers);
@@ -88,7 +78,7 @@ bool ALiftAnimation::Deserialise(ASaveData& data)
 {
 	int value = 0;
 	data.GetValue("State", value);
-	m_uiState = value & 7;
+	m_eState = static_cast<State>(value & 7);
 	data.GetValue("AnimJustStarted", value);
 	m_bHasJustStarted = value & 1;
 	data.GetValue("ArrivalLockTime", m_fStateTime);
@@ -103,26 +93,26 @@ void ALiftAnimation::Update(float)
 		m_bHasJustStarted = false;
 		return;
 	}
-	switch (GetState())
+	switch (m_eState)
 	{
 	case STATE_RISING:
 	case STATE_SINKING:
 	{
-		const bool isRising = GetState() == STATE_RISING;
+		const bool isRising = m_eState == STATE_RISING;
 		if (isRising ? IsFinishedRaising() : IsFinishedLowering())
 		{
-			SetState(isRising ? STATE_ARRIVED_UPPER : STATE_ARRIVED_LOWER);
+			m_eState = isRising ? STATE_ARRIVED_UPPER : STATE_ARRIVED_LOWER;
 			m_fStateTime = GetTime() + m_fArrivalDelay;
 		}
 		break;
 	}
 	case STATE_ARRIVED_UPPER:
 		if (m_fStateTime < GetTime())
-			SetState(STATE_UPPER);
+			m_eState = STATE_UPPER;
 		break;
 	case STATE_ARRIVED_LOWER:
 		if (m_fStateTime < GetTime())
-			SetState(STATE_LOWER);
+			m_eState = STATE_LOWER;
 		break;
 	default:
 		break;
@@ -149,35 +139,31 @@ int ALiftAnimation::GetPathCodeForName(TPCString& name)
 	return -1;
 }
 
-bool ALiftAnimation::CanBoard() const
-{
-	return m_uiNumUsers < m_uiMaxUsers && m_fStateTime + m_fCloseTime > GetTime();
-}
-
 bool ALiftAnimation::CanPathUserEnter(AUnit&, int code)
 {
+	const bool canBoard = m_uiNumUsers < m_uiMaxUsers && m_fStateTime + m_fCloseTime > GetTime();
 	if (code == PATH_AT_LOWER)
 	{
-		if (GetState() == STATE_BOARDING_LOWER)
-			return CanBoard();
-		if (GetState() == STATE_UPPER)
+		if (m_eState == STATE_BOARDING_LOWER)
+			return canBoard;
+		if (m_eState == STATE_UPPER)
 			LowerLift();
-		return GetState() == STATE_LOWER || GetState() == STATE_ARRIVED_LOWER;
+		return m_eState == STATE_LOWER || m_eState == STATE_ARRIVED_LOWER;
 	}
 	if (code == PATH_AT_UPPER)
 	{
-		if (GetState() == STATE_BOARDING_UPPER)
-			return CanBoard();
-		if (GetState() == STATE_LOWER)
+		if (m_eState == STATE_BOARDING_UPPER)
+			return canBoard;
+		if (m_eState == STATE_LOWER)
 			RaiseLift();
-		return GetState() == STATE_UPPER || GetState() == STATE_ARRIVED_UPPER;
+		return m_eState == STATE_UPPER || m_eState == STATE_ARRIVED_UPPER;
 	}
 	return m_fStateTime + m_fMoveTime < GetTime();
 }
 
 bool ALiftAnimation::CanPathUserExit(AUnit&, int code)
 {
-	const State state = GetState();
+	const State state = m_eState;
 	if (code == PATH_TO_UPPER)
 		return state == STATE_UPPER || state == STATE_ARRIVED_UPPER || state == STATE_BOARDING_UPPER;
 	if (code == PATH_TO_LOWER)
@@ -187,12 +173,12 @@ bool ALiftAnimation::CanPathUserExit(AUnit&, int code)
 
 void ALiftAnimation::PathUserEnter(AUnit&, int code)
 {
-	const State state = GetState();
+	const State state = m_eState;
 	switch (code)
 	{
 	case PATH_AT_LOWER:
 	case PATH_AT_UPPER:
-		SetState(code == PATH_AT_LOWER ? STATE_BOARDING_LOWER : STATE_BOARDING_UPPER);
+		m_eState = code == PATH_AT_LOWER ? STATE_BOARDING_LOWER : STATE_BOARDING_UPPER;
 		m_fStateTime = GetTime();
 		++m_uiNumUsers;
 		break;
@@ -215,7 +201,7 @@ void ALiftAnimation::PathUserExit(AUnit&, int)
 
 void ALiftAnimation::RaiseLift()
 {
-	SetState(STATE_RISING);
+	m_eState = STATE_RISING;
 	m_bHasJustStarted = true;
 	PlayAnimation(m_sUpName, false, true);
 	m_uiNumUsers = 0;
@@ -223,7 +209,7 @@ void ALiftAnimation::RaiseLift()
 
 void ALiftAnimation::LowerLift()
 {
-	SetState(STATE_SINKING);
+	m_eState = STATE_SINKING;
 	m_bHasJustStarted = true;
 	PlayAnimation(m_sDownName, false, true);
 	m_uiNumUsers = 0;

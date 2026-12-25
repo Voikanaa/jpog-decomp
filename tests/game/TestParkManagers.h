@@ -15,6 +15,7 @@
 #include "game/AResearchManager.h"
 #include "game/ARoadNetwork.h"
 #include "game/AWeatherManager.h"
+#include "toshi/kernel/math/TQuaternion.h"
 
 #include <string>
 #include <vector>
@@ -30,6 +31,7 @@ inline std::vector<int> g_aEventDialogs; // the messages of the head office
 inline int g_iParkToggles = 0;
 inline float g_fRoadDensity = 0.0f;
 inline AWeatherManager::WEATHERTYPE g_eWeather = AWeatherManager::WEATHER_NORMAL;
+inline Toshi::TQuaternion g_oWindFacing;
 inline AUnitFactoryUnitType* g_pBinType = nullptr;
 
 template <class List> class TestControllers : public List

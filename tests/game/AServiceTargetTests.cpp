@@ -1,6 +1,8 @@
+#include "game/ADeployArtifactServiceTarget.h"
 #include "game/AQualities.h"
 #include "game/AServiceTarget.h"
 #include "game/ASteer.h"
+#include "game/AVaccinateServiceTarget.h"
 #include "game/AVisFoodData.h"
 #include "game/SaveFixture.h"
 #include "game/SpeciesPark.h"
@@ -59,6 +61,41 @@ TEST_CASE("AServiceTarget: a unit and its priorities")
 	park.units->DestroyAllUnits();
 	CHECK_FALSE(target.IsValid());
 	CHECK(target.GetTargetPos().x == 0.0f);
+}
+
+TEST_CASE("AVaccinateServiceTarget: a unit and vaccines")
+{
+	SpeciesPark park;
+	AUnit* unit = park.units->CreateUnit("raptor", TVector3(3.0f, 0.0f, 4.0f), TVector3::VEC_POSZ);
+	AVaccinateServiceTarget target(unit);
+	target.AddVaccine(DISEASE_TICKS);
+	target.AddVaccine(DISEASE_RABIES);
+	target.RemoveVaccine(DISEASE_TICKS);
+	CHECK(target.GetVaccinate(DISEASE_RABIES));
+	CHECK_FALSE(target.GetVaccinate(DISEASE_TICKS));
+	CHECK(target.IsValid());
+	CHECK(target.IsMatch(unit));
+
+	AVaccinateServiceTarget other(unit);
+	CHECK_FALSE(target.IsMatch(static_cast<AServiceTarget&>(other)));
+	jpog::test::CheckSaved<AServiceTarget>(target, other);
+	CHECK(target.IsMatch(static_cast<AServiceTarget&>(other)));
+	park.units->DestroyAllUnits();
+	CHECK_FALSE(target.IsValid());
+}
+
+TEST_CASE("ADeployArtifactServiceTarget: a place")
+{
+	const SpeciesPark park;
+	ADeployArtifactServiceTarget target(TVector3(1.0f, 2.0f, 3.0f), 4);
+	CHECK(target.GetArtifactType() == 4);
+	CHECK(target.IsValid());
+	CHECK_FALSE(target.IsUnitTarget());
+	CHECK_FALSE(target.IsMatch(static_cast<AServiceTarget&>(target)));
+	ADeployArtifactServiceTarget other;
+	jpog::test::CheckSaved<AServiceTarget>(target, other);
+	CHECK(other.GetTargetPos() == TVector3(1.0f, 2.0f, 3.0f));
+	CHECK(other.GetArtifactType() == 0); // isn't saved
 }
 
 TEST_CASE("AQualities: scores")

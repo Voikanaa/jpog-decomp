@@ -15,21 +15,11 @@ using Toshi::TSystem;
 
 JPOG_DEFINE_CLASS(ADoorAnimation, ABuildingAnimation)
 
-ADoorAnimation::ADoorAnimation() : m_uiState(STATE_CLOSED), m_bIsWaitedFor(false), m_bIsHeldOpen(false)
+ADoorAnimation::ADoorAnimation() : m_eState(STATE_CLOSED), m_bIsWaitedFor(false), m_bIsHeldOpen(false)
 {
 }
 
 ADoorAnimation::~ADoorAnimation() = default;
-
-ADoorAnimation::State ADoorAnimation::GetState() const
-{
-	return static_cast<State>(m_uiState);
-}
-
-void ADoorAnimation::SetState(State state)
-{
-	m_uiState = state;
-}
 
 void ADoorAnimation::Create(AUnitBuilding& building, int index, const PProperties* properties)
 {
@@ -66,7 +56,7 @@ bool ADoorAnimation::DoesSerialise()
 
 bool ADoorAnimation::Serialise(ASaveData& data)
 {
-	data.PutValue("State", static_cast<int>(m_uiState));
+	data.PutValue("State", static_cast<int>(m_eState));
 	data.PutValue("Requests", static_cast<int>(m_uiNumRequests));
 	return true;
 }
@@ -75,7 +65,7 @@ bool ADoorAnimation::Deserialise(ASaveData& data)
 {
 	int value = 0;
 	data.GetValue("State", value);
-	m_uiState = value & 3;
+	m_eState = static_cast<State>(value & 3);
 	data.GetValue("Requests", value);
 	m_uiNumRequests = static_cast<unsigned char>(value);
 	PlayAnimationInstant(value > 0 ? m_sOpenName : m_sCloseName);
@@ -84,19 +74,19 @@ bool ADoorAnimation::Deserialise(ASaveData& data)
 
 void ADoorAnimation::Update(float)
 {
-	if (GetState() == STATE_OPENING)
+	if (m_eState == STATE_OPENING)
 	{
 		if (!IsFinishedRaising())
 			return;
-		SetState(STATE_OPEN);
+		m_eState = STATE_OPEN;
 		if (m_bIsHeldOpen)
 			m_bIsHeldOpen = false;
 		else if (m_uiNumRequests == 0)
 			LowerDoor();
 	}
-	else if (GetState() == STATE_CLOSING && IsFinishedLowering())
+	else if (m_eState == STATE_CLOSING && IsFinishedLowering())
 	{
-		SetState(STATE_CLOSED);
+		m_eState = STATE_CLOSED;
 		if (m_uiNumRequests != 0)
 			RaiseDoor();
 	}
@@ -112,12 +102,12 @@ bool ADoorAnimation::CanPathUserEnter(AUnit&, int)
 {
 	if (!m_bIsWaitedFor)
 		return true;
-	if (GetState() == STATE_CLOSED)
+	if (m_eState == STATE_CLOSED)
 	{
 		m_bIsHeldOpen = true;
 		RaiseDoor();
 	}
-	return GetState() == STATE_OPEN;
+	return m_eState == STATE_OPEN;
 }
 
 bool ADoorAnimation::CanPathUserExit(AUnit&, int)
@@ -138,14 +128,14 @@ void ADoorAnimation::PathUserExit(AUnit&, int)
 void ADoorAnimation::RequestDoorOpen()
 {
 	++m_uiNumRequests;
-	if (m_uiNumRequests == 1 && GetState() == STATE_CLOSED)
+	if (m_uiNumRequests == 1 && m_eState == STATE_CLOSED)
 		RaiseDoor();
 }
 
 void ADoorAnimation::StopRequestingDoorOpen()
 {
 	--m_uiNumRequests;
-	if (m_uiNumRequests == 0 && GetState() == STATE_OPEN)
+	if (m_uiNumRequests == 0 && m_eState == STATE_OPEN)
 		LowerDoor();
 }
 
@@ -166,14 +156,14 @@ void ADoorAnimation::ForceDoorClosed()
 void ADoorAnimation::ForceDoorOpenRepeat()
 {
 	m_uiNumRequests = 0;
-	SetState(STATE_CLOSED);
+	m_eState = STATE_CLOSED;
 	RequestDoorOpen();
 }
 
 void ADoorAnimation::ForceDoorClosedRepeat()
 {
 	m_uiNumRequests = 1;
-	SetState(STATE_OPEN);
+	m_eState = STATE_OPEN;
 	StopRequestingDoorOpen();
 }
 
@@ -189,7 +179,7 @@ bool ADoorAnimation::IsFinishedLowering() const
 
 void ADoorAnimation::RaiseDoor()
 {
-	SetState(STATE_OPENING);
+	m_eState = STATE_OPENING;
 	PlayAnimation(m_sOpenName, false, true);
 	if (m_iOpenSound != -1)
 		ASoundManager::GetInstance()->PlaySound3D(m_iOpenSound, GetOwnerBuilding().GetSteer().GetPosition(), 0, 1.0f);
@@ -197,7 +187,7 @@ void ADoorAnimation::RaiseDoor()
 
 void ADoorAnimation::LowerDoor()
 {
-	SetState(STATE_CLOSING);
+	m_eState = STATE_CLOSING;
 	PlayAnimation(m_sCloseName, false, true);
 	if (m_iCloseSound != -1)
 		ASoundManager::GetInstance()->PlaySound3D(m_iCloseSound, GetOwnerBuilding().GetSteer().GetPosition(), 0, 1.0f);

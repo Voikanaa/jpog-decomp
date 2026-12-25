@@ -15,7 +15,11 @@ class AUnit;
 class AServiceTarget : public Toshi::TObject, public Toshi::TNodeList<AServiceTarget>::TNode
 {
 public:
-	enum TargetType : int;
+	enum TargetType : int // our names; more are not known yet
+	{
+		TARGET_VACCINATE = 6,
+		TARGET_DEPLOY_ARTIFACT = 11
+	};
 
 	AServiceTarget();
 	AServiceTarget(AUnit* unit, TargetType type, int basePriority, int numModPriorities);

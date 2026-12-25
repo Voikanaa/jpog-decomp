@@ -59,14 +59,10 @@ private:
 	bool IsFinishedRaising() const;
 	bool IsFinishedLowering() const;
 
-	State GetState() const;
-	void SetState(State state);
-	bool CanBoard() const;
-
 	static const float m_cfArrivalDelay;
 	static const int scm_MaxAllowedUsersInLift;
 
-	unsigned int m_uiState : 3;
+	State m_eState : 3;
 	unsigned int m_bHasJustStarted : 1; // the animation plays from the next update on
 	float m_fStateTime = 0.0f;          // when it arrives, or when the first user got on
 	unsigned char m_uiNumUsers = 0;
