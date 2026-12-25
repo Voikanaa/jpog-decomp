@@ -80,6 +80,12 @@ public:
 		return m_pProxy ? static_cast<AUnitBuilding*>(m_pProxy->GetUnit()) : nullptr;
 	}
 
+	static AUnitBuilding* GetSelected(PGUITableBox& table) // or null
+	{
+		const auto* row = static_cast<RowData*>(table.GetSelectedItem());
+		return row != nullptr ? row->GetBuilding() : nullptr;
+	}
+
 	TManagedPtr<AUnitProxy> m_pProxy;
 };
 
@@ -153,12 +159,6 @@ void AStructureSummaryDialog::UpdateFields()
 	AGameDialog::UpdateFields();
 }
 
-AUnitBuilding* AStructureSummaryDialog::GetSelected() const
-{
-	const auto* row = static_cast<RowData*>(m_pTable->GetSelectedItem());
-	return row != nullptr ? row->GetBuilding() : nullptr;
-}
-
 void AStructureSummaryDialog::SelectStructure(const AUnit* structure)
 {
 	TNodeList<PGUIRowData>& rows = *m_pTable->GetItemData();
@@ -174,7 +174,7 @@ void AStructureSummaryDialog::SelectStructure(const AUnit* structure)
 
 void AStructureSummaryDialog::RefreshTable()
 {
-	const AUnitBuilding* selected = GetSelected();
+	const AUnitBuilding* selected = RowData::GetSelected(*m_pTable);
 	m_pTable->RemoveAllItems();
 	m_pTable->RefreshItemList();
 
@@ -256,7 +256,7 @@ bool AStructureSummaryDialog::OnInfoAction()
 
 bool AStructureSummaryDialog::OnGotoAction()
 {
-	if (GetSelected() == nullptr)
+	if (RowData::GetSelected(*m_pTable) == nullptr)
 		return true;
 	const TManagedPtr<AUnitProxy> proxy = static_cast<RowData*>(m_pTable->GetSelectedItem())->m_pProxy;
 	jpog::GetRootStateController().GetCurrentGameState().ReturnToState(ADefaultState::m_sClass);

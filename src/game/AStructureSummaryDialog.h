@@ -55,7 +55,6 @@ protected:
 	JPOG_DECLARE_GAME_CLASS()
 
 	void Initialise();
-	AUnitBuilding* GetSelected() const; // or null
 
 	PGUITableBox* m_pTable = nullptr;
 	Toshi::TGUIWidgetAction* m_pInfoAction = nullptr;
