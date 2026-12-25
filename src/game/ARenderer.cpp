@@ -35,7 +35,7 @@ void DrawScene(TScene* scene, float deltaTime)
 
 void DrawGUI(float deltaTime)
 {
-	const AGUISystem* gui = AGUISystem::GetGUISystem();
+	AGUISystem* gui = AGUISystem::GetGUISystem();
 	if (gui->GetScene(0) != nullptr)
 		DrawScene(gui->GetScene(0), deltaTime);
 	// TODO(#21): the original draws its own 3D objects (the front end's models) in between.

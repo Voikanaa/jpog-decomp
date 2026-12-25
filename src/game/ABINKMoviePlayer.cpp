@@ -74,7 +74,7 @@ void ABINKMoviePlayer::InitializeVideoResource()
 		                      use32 ? TEXTUREFORMAT_A8R8G8B8 : TEXTUREFORMAT_A1R5G5B5, use32 ? 0x20 : 8);
 		texture->SetAddressModeMode(TTextureResource::ADDRESSMODE_CLAMP);
 		texture->Validate();
-		TSpriteMaterial* material = AGUISystem::GetGUISystem()->GetSpriteShader()->CreateMaterial(nullptr);
+		TSpriteMaterial* material = AGUISystem::GetGUISystem()->GetShader()->CreateMaterial(nullptr);
 		material->Create();
 		material->m_pTexture = texture;
 		material->SetBlendMode(TSpriteMaterial::BLEND_OPAQUE);
@@ -196,8 +196,8 @@ void ABINKMoviePlayer::Render()
 {
 	if (!m_bRender || !m_bFrameReady)
 		return;
-	const AGUISystem* gui = AGUISystem::GetGUISystem();
-	TSpriteShader* shader = gui->GetSpriteShader();
+	AGUISystem* gui = AGUISystem::GetGUISystem();
+	TSpriteShader* shader = gui->GetShader();
 	const float scaleX = static_cast<float>(gui->GetScreen()->GetWidth()) / kMovieWidth;
 	const float scaleY = static_cast<float>(gui->GetScreen()->GetHeight()) / kMovieHeight;
 	shader->SetColour(TGUIColour());

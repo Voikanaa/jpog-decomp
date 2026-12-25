@@ -138,6 +138,13 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "?GetInterface@TRenderInterface@")
 
 
+# Classes that the original has but doesn't export; they are known by their TClass and vtable.
+NOT_EXPORTED_CLASSES = ("@AHudElement@@", "@AWidgetHudElement@@", "@AHelpMessageHudElement@@", "??0AHudElement@@",
+                        "??0AWidgetHudElement@@", "??0AHelpMessageHudElement@@", "??1AHudElement@@",
+                        "??1AWidgetHudElement@@", "??1AHelpMessageHudElement@@", "??_7AHudElement@@",
+                        "??_7AWidgetHudElement@@", "??_7AHelpMessageHudElement@@")
+
+
 def original_exports(module):
     """All exported mangled names (functions and data)."""
     path = os.path.join(ROOT, "symbols", f"{module}.exports.csv")
@@ -226,7 +233,7 @@ def measure(build_dir):
                           and original_name(s) not in other_exports(module)
                           and not any(x in s for x in NOT_MODULE_SYMBOLS)
                           and not s.startswith(COMPILER_GENERATED)
-                          and not any(c in s for c in HEADER_ONLY_CLASSES)
+                          and not any(c in s for c in HEADER_ONLY_CLASSES + NOT_EXPORTED_CLASSES)
                           and "@jpog@@" not in s]  # our own helpers (namespace jpog)
         stats[module] = (implemented, len(counted))
         total += len(counted)

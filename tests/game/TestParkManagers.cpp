@@ -264,3 +264,7 @@ void AVibrationManager::SetFeelerPosition(const Toshi::TVector4& position)
 {
 	jpog::test::g_oFeelerPosition = position;
 }
+
+void AWeatherManager::SetAestheticsPaused(bool)
+{
+}

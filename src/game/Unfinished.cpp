@@ -14,12 +14,12 @@
 #include "game/AFossilHuntDialog.h"
 #include "game/AFossilMarketDialog.h"
 #include "game/AGUICommands.h"
-#include "game/AGUISystem.h"
 #include "game/AGameDialog.h"
 #include "game/AGameMenuState.h"
 #include "game/AHeadOfficeGameEventDialog.h"
 #include "game/AHeadOfficeObjectivesDialog.h"
 #include "game/AHeadOfficePerformanceDialog.h"
+#include "game/ALoadSaveState.h"
 #include "game/AMailReadingState.h"
 #include "game/AMissionController.h"
 #include "game/AModalDialogState.h"
@@ -32,7 +32,6 @@
 #include "game/ASaveData.h"
 #include "game/ASelectState.h"
 #include "game/AShootingUnitComponent.h"
-#include "game/AStartMenuState.h"
 #include "game/AStructureSummaryDialog.h"
 #include "game/ATerritoryDecalUpdate.h"
 #include "game/ATreeManager.h"
@@ -43,10 +42,10 @@
 #include "game/AUnitFood.h"
 #include "game/AUnitInfoState.h"
 #include "game/AUnitOrders.h"
-#include "game/AUnitOrdersState.h"
 #include "game/AUnitProxy.h"
 #include "game/AUnitTerritory.h"
 #include "game/AVisibleUnit.h"
+#include "game/AWindowsOptionsDialog.h"
 #include "pguicore/PGUIMenuTreeItemStyle.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/TLocale.h"
@@ -125,6 +124,10 @@ Toshi::TClass AHeadOfficeObjectivesDialog::m_sClass("AHeadOfficeObjectivesDialog
 // ?m_sClass@AResearchDialog@@2VTClass@Toshi@@A
 Toshi::TClass AResearchDialog::m_sClass("AResearchDialog", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
+// ?m_sClass@AWindowsOptionsDialog@@2VTClass@Toshi@@A
+Toshi::TClass AWindowsOptionsDialog::m_sClass("AWindowsOptionsDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
+                                              0x10000);
+
 // ?s_pInstance@AMissionController@@2PAV1@A
 AMissionController* AMissionController::s_pInstance = nullptr;
 
@@ -140,6 +143,18 @@ AGameMenuState::AGameMenuState(const Toshi::TPCString&)
 	NotWritten("AGameMenuState::AGameMenuState");
 }
 
+// ?CreateState@ALoadSaveState@@SGPAV1@I@Z
+ALoadSaveState* ALoadSaveState::CreateState(unsigned int)
+{
+	NotWritten("ALoadSaveState::CreateState");
+}
+
+// ?EndCurrentMission@AMissionController@@QAE_NXZ
+bool AMissionController::EndCurrentMission()
+{
+	NotWritten("AMissionController::EndCurrentMission");
+}
+
 // ??0AMailReadingState@@QAE@XZ
 AMailReadingState::AMailReadingState()
 {
@@ -150,12 +165,6 @@ AMailReadingState::AMailReadingState()
 APathLayingState::APathLayingState(ARoadPoint*)
 {
 	NotWritten("APathLayingState::APathLayingState");
-}
-
-// ??0AStartMenuState@@QAE@XZ
-AStartMenuState::AStartMenuState()
-{
-	NotWritten("AStartMenuState::AStartMenuState");
 }
 
 // ?IsFolderSetEmpty@AParkEventSystem@@QBE_NXZ
@@ -198,48 +207,6 @@ void AEnvironmentManager::AddToTerrainScore(unsigned int, unsigned int, unsigned
 void AEnvironmentManager::RecomputeTerrainScore(unsigned int, unsigned int)
 {
 	NotWritten("AEnvironmentManager::RecomputeTerrainScore");
-}
-
-// ?ActivateDialog@AGUISystem@@QAE_NPAVAGameDialog@@W4DialogLocation@1@@Z
-bool AGUISystem::ActivateDialog(AGameDialog*, DialogLocation)
-{
-	NotWritten("AGUISystem::ActivateDialog");
-}
-
-// ?DeactivateDialog@AGUISystem@@QAE_NPAVAGameDialog@@@Z
-bool AGUISystem::DeactivateDialog(AGameDialog*)
-{
-	NotWritten("AGUISystem::DeactivateDialog");
-}
-
-// ?GetDialogFieldManager@AGUISystem@@QBEPAVADialogFieldManager@@XZ
-ADialogFieldManager* AGUISystem::GetDialogFieldManager() const
-{
-	NotWritten("AGUISystem::GetDialogFieldManager");
-}
-
-// ?GetCachedBuildingDialog@AGUISystem@@QAEPAVAGameDialog@@PAVAUnitFactoryUnitType@@@Z
-AGameDialog* AGUISystem::GetCachedBuildingDialog(AUnitFactoryUnitType*)
-{
-	NotWritten("AGUISystem::GetCachedBuildingDialog");
-}
-
-// ?GetCachedGameDialog@AGUISystem@@QAEPAVAGameDialog@@PBVTClass@Toshi@@@Z
-AGameDialog* AGUISystem::GetCachedGameDialog(const Toshi::TClass*)
-{
-	NotWritten("AGUISystem::GetCachedGameDialog");
-}
-
-// ?GetCachedUnitDialog@AGUISystem@@QAEPAVAGameDialog@@PAVAUnitFactoryUnitType@@@Z
-AGameDialog* AGUISystem::GetCachedUnitDialog(AUnitFactoryUnitType*)
-{
-	NotWritten("AGUISystem::GetCachedUnitDialog");
-}
-
-// ?GetDiscMenuStyle@AGUISystem@@QAEPAVPGUIMenuTreeItemStyle@@XZ
-PGUIMenuTreeItemStyle* AGUISystem::GetDiscMenuStyle()
-{
-	NotWritten("AGUISystem::GetDiscMenuStyle");
 }
 
 // ?AddLocationEvent@AParkEventSystem@@QAEXHABVTVector3@Toshi@@@Z
@@ -470,12 +437,6 @@ void AUnitDinosaur::MusterUnit(const Toshi::TVector3&, const AUnit&, AUnitDinosa
 AUnitInfoState::AUnitInfoState(Toshi::TManagedPtr<AUnitProxy>)
 {
 	NotWritten("AUnitInfoState::AUnitInfoState");
-}
-
-// ??0AUnitOrdersState@@QAE@V?$TManagedPtr@VAUnitProxy@@@Toshi@@W4Type@AUnitOrder@@@Z
-AUnitOrdersState::AUnitOrdersState(Toshi::TManagedPtr<AUnitProxy>, AUnitOrder::Type)
-{
-	NotWritten("AUnitOrdersState::AUnitOrdersState");
 }
 
 // ?RefreshObject@AUnitArtifact@@QAEXXZ

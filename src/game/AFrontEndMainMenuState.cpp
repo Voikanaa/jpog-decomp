@@ -64,7 +64,7 @@ void AFrontEndMainMenuState::OnRemoval()
 
 void AFrontEndMainMenuState::OnActivate()
 {
-	ASoundManager::Pause();
+	ASoundManager::Pause(true);
 	AMusicManager* music = AMusicManager::GetInstance();
 	if (music->GetCurrentTrack() != kMenuMusic)
 		music->PlayTrack(kMenuMusic, AMusicManager::FADE_LENGTH);
@@ -77,7 +77,7 @@ void AFrontEndMainMenuState::OnActivate()
 
 void AFrontEndMainMenuState::OnDeactivate()
 {
-	ASoundManager::UnPause();
+	ASoundManager::UnPause(true);
 	m_oFocusListener.Disconnect();
 	m_oRolloverListener.Disconnect();
 	AGUISystem::GetGUISystem()->GetScreen()->RemoveWidget(m_pVersion);

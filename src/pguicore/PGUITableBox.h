@@ -2,6 +2,7 @@
 
 #include "pguicore/PGUIPanel.h"
 #include "pguicore/PGUIRowData.h"
+#include "pguicore/PGUIRowEvents.h"
 #include "toshi/gui/TGUIRectangle.h"
 #include "toshi/kernel/TEvent.h"
 #include "toshi/kernel/containers/TArray.h"
@@ -25,16 +26,6 @@ public:
 	{
 		STATE_SCROLLABLE_BACKWARD = 0x40,
 		STATE_SCROLLABLE_FORWARD = 0x80,
-	};
-	struct SelectionEvent // our name
-	{
-		PGUIRowData* m_pRow; // null for none
-	};
-	struct ActionEvent // likewise
-	{
-		PGUIRowData* m_pRow;
-		int m_iColumn; // -1 if it wasn't the pointer
-		int m_iAction; // 0 for the pointer, 2 for a button
 	};
 
 	PGUITableBox* Clone() const override;
@@ -70,8 +61,8 @@ public:
 	bool IsScrollableForward() const;
 
 	// The original has these inline only.
-	Toshi::TEmitter<PGUITableBox, SelectionEvent>* GetSelectionEmitter() { return &m_oSelectionEmitter; }
-	Toshi::TEmitter<PGUITableBox, ActionEvent>* GetActionEmitter() { return &m_oActionEmitter; }
+	Toshi::TEmitter<PGUITableBox, Toshi::PGUIRowChangeEvent>* GetRowChangeEmitter() { return &m_oRowChangeEmitter; }
+	Toshi::TEmitter<PGUITableBox, Toshi::PGUIRowSelectEvent>* GetRowSelectEmitter() { return &m_oRowSelectEmitter; }
 
 	PGUI_DECLARE_PROPERTY(columns)
 	PGUI_DECLARE_PROPERTY(selectionmode)
@@ -98,8 +89,8 @@ protected:
 	void SetFirstItem(PGUIRowData* row);
 
 private:
-	Toshi::TEmitter<PGUITableBox, SelectionEvent> m_oSelectionEmitter;
-	Toshi::TEmitter<PGUITableBox, ActionEvent> m_oActionEmitter;
+	Toshi::TEmitter<PGUITableBox, Toshi::PGUIRowChangeEvent> m_oRowChangeEmitter;
+	Toshi::TEmitter<PGUITableBox, Toshi::PGUIRowSelectEvent> m_oRowSelectEmitter;
 	int m_iColumnCount = 0;
 	Toshi::TNodeList<PGUIRowData> m_oRows;
 	Toshi::TGUIWidget** m_apStamps = nullptr; // null before Initialise

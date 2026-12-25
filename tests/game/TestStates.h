@@ -7,6 +7,7 @@
 #include <vector>
 
 class ADialogFieldManager;
+class AGUISystem;
 class AGameDialog;
 class ARootState;
 class PGUIDialog;
@@ -16,6 +17,7 @@ namespace Toshi
 class TClass;
 class TGUIWidget;
 class TInputDevice;
+class TRenderInterface;
 } // namespace Toshi
 
 namespace jpog::test
@@ -28,6 +30,9 @@ struct TestStates
 	int hudUpdates = 0;
 	int buttonUpdates = 0;
 	bool isPointerVisible = false;
+	AGUISystem* guiSystem = nullptr;
+	Toshi::TRenderInterface* renderer = nullptr;
+	int movieRenders = 0;
 	int repeatStops = 0;
 	int frontEndControllers = 0;
 	int gameControllers = 0;

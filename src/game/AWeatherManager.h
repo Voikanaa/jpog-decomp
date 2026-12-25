@@ -34,6 +34,8 @@ public:
 	Toshi::TEmitter<AWeatherManager, AWeatherChangedEvent>& GetWeatherChangeEmitter();
 	const Toshi::TQuaternion& GetWindObjectFacing(); // for models that turn with the wind
 
+	void SetAestheticsPaused(bool isPaused);
+
 	static void TSTDCALL SetScatteringNearFarOffset(float offset);
 	static float GetScatteringNearFarOffset() { return sm_fScatteringNearFarOffset; }
 

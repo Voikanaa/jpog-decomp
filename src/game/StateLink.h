@@ -3,6 +3,7 @@
 #include "game/AGUICommands.h"
 
 class ADialogFieldManager;
+class AGUISystem;
 class AGameDialog;
 class ARootState;
 class AToolbarHudElement;
@@ -14,6 +15,7 @@ class TClass;
 class TGUIInterface;
 class TGUIWidget;
 class TInputDevice;
+class TRenderInterface;
 } // namespace Toshi
 
 // What the game's states need of unfinished code: the GUI (AGUISystem), the input (AInputHandler) and the root task.
@@ -37,6 +39,10 @@ ADialogFieldManager* GetDialogFieldManager();
 Toshi::TGUIInterface* GetGUIInterface();
 void AddDialog(Toshi::TGUIWidget* dialog);
 void RemoveDialog(Toshi::TGUIWidget* dialog);
+
+AGUISystem* GetGameGUISystem(); // of the root task
+Toshi::TRenderInterface* GetRenderInterface();
+void RenderMovie(); // if there is one
 
 void StopKeyRepeats(); // of all input devices
 void UseController(Toshi::TInputDevice* controller);
