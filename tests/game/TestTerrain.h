@@ -58,6 +58,19 @@ public:
 		TerrainAccess::Set(Get(), &m_oField, m_pSections.get());
 	}
 
+	// As the game saves it.
+	explicit TestTerrain(const std::vector<std::uint8_t>& save) : m_oMemory(sizeof(ASimJPTerrain))
+	{
+		BufferFile file(save);
+		REQUIRE(m_oField.Deserialise(&file));
+		m_pSections = std::make_unique<Toshi::TTerrainSection[]>(std::size_t{m_oField.GetFieldSectionsX()} *
+		                                                         m_oField.GetFieldSectionsZ());
+		for (unsigned int z = 0; z < m_oField.GetFieldSectionsZ(); ++z)
+			for (unsigned int x = 0; x < m_oField.GetFieldSectionsX(); ++x)
+				m_pSections[x + z * m_oField.GetFieldSectionsX()].SetPos(x, z);
+		TerrainAccess::Set(Get(), &m_oField, m_pSections.get());
+	}
+
 	ASimJPTerrain& Get() { return m_oMemory.As<ASimJPTerrain>(); }
 
 	// From `x` on the ground is `height` higher than before.

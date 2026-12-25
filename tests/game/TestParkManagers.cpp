@@ -5,6 +5,9 @@
 #include "game/AUnit.h"
 #include "game/AVibrationManager.h"
 #include "game/TestVisitors.h"
+#include "game/UnitLink.h"
+
+#include <doctest/doctest.h>
 
 using jpog::test::g_aEvents;
 
@@ -193,6 +196,44 @@ void ASafariNetworkManager::RemoveRoadDecal(unsigned int, unsigned int)
 {
 }
 
+Toshi::TVector2 ASafariNetworkManager::PlaceGate(unsigned int x, unsigned int z)
+{
+	const Toshi::TVector2 place(static_cast<float>(x), static_cast<float>(z));
+	jpog::test::g_aSafariGates.push_back(place);
+	return place;
+}
+
+signed char ALensFlareGroupParticles::Add(int type, const Toshi::TVector3& position, float angle)
+{
+	jpog::test::g_aFlares.push_back({type, position, angle, false});
+	return static_cast<signed char>(jpog::test::g_aFlares.size() - 1);
+}
+
+void ALensFlareGroupParticles::Remove(int type, signed char number)
+{
+	if (number < 0)
+		return;
+	jpog::test::Flare& flare = jpog::test::g_aFlares[static_cast<std::size_t>(number)];
+	CHECK(flare.iType == type);
+	flare.bIsRemoved = true;
+}
+
+class AElectricFenceParticles
+{
+};
+
+AElectricFenceParticles* jpog::CreateElectricFence(const Toshi::TVector3&, int, bool)
+{
+	++test::g_iElectricFences;
+	return new AElectricFenceParticles;
+}
+
+void jpog::StopElectricFence(AElectricFenceParticles* particles)
+{
+	--test::g_iElectricFences;
+	delete particles;
+}
+
 void ATerrainSelection::RefreshTerrainObjects()
 {
 }
@@ -205,11 +246,6 @@ AUnit* AUnitSelection::GetSelectedUnit()
 void AUnitSelection::GetExactUnitPosition(AUnit* unit, Toshi::TVector3& position)
 {
 	position = unit->GetSteer().GetPosition();
-}
-
-const AGeom* AWallManager::GetCollisionGeom() const
-{
-	return jpog::test::g_pFenceGeom;
 }
 
 AVibrationManager* AVibrationManager::GetVibrationManager()

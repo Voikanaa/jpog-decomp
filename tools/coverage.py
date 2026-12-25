@@ -87,7 +87,7 @@ def superseded(module, name):
 
 
 # Helpers the compiler emits on its own (scalar/vector deleting destructors and the like); never our code.
-COMPILER_GENERATED = ("??_G", "??_E", "??_H", "??_I", "??_R", "??_9")  # + array constructors, RTTI, vcall thunks
+COMPILER_GENERATED = ("??_G", "??_E", "??_H", "??_I", "??_R", "??_9", "??__G")  # + arrays, RTTI, vcall thunks
 # Classes the original defines entirely inline (no exported members), so ours are header-only too.
 HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", "?$TEmitter@", "?$TListener@",
                        "?$TNodeList@", "?$TMap@", "?$TNodeTree@", "?$TComparator@", "Comparator@TPCString@",
@@ -130,7 +130,9 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "ABuildingParticlesNode@@", "AInteriorLink@@", "ATreeNode@ATreeManager@@",
                        "ALensFlareParticles@@", "ALensFlareGroupParticles@@", "0AUpgradeAccessor@@",
                        "APlayItem@AAuxAestheticComponent@@Q", "0ABlockPathNode@@", "0ARoadPathNode@@",
-                       "0ARoadAddonNode@ARoadPoint@@", "0ARoadSegmentRefNode@@", "1ARoadSegmentRefNode@@")
+                       "0ARoadAddonNode@ARoadPoint@@", "0ARoadSegmentRefNode@@", "1ARoadSegmentRefNode@@",
+                       "ARenderList@AWallManager@@", "AreaIterator@AWallManager@@A", "AreaIterator@AWallManager@@Q",
+                       "?GetInterface@TRenderInterface@")
 
 
 def original_exports(module):
@@ -141,7 +143,8 @@ def original_exports(module):
 
 
 # Library and compiler symbols that can appear in a module's library.
-NOT_MODULE_SYMBOLS = ("@std@@", "@std@@YA", "std@@YA_NUstrong_ordering@", "?fabs@@YAMM@Z", "?sqrt@@YAMM@Z",
+NOT_MODULE_SYMBOLS = ("@std@@", "@std@@YA", "std@@YA_NUstrong_ordering@", "std@@YA_NUpartial_ordering@",
+                      "?fabs@@YAMM@Z", "?sqrt@@YAMM@Z",
                       "?copysign@@YAMMM@Z", "??$isfinite@N@@", "?fpclassify@@YAHN@Z", "??_C@",
                       "__empty_global_delete", "??2@Y", "??3@Y", "??_U@Y", "??_V@Y")
 

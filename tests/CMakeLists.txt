@@ -73,6 +73,7 @@ add_executable(jpog_tests
   game/AVisitorAllTypesTests.cpp
   game/AVisitorDataTests.cpp
   game/AVisitorInterfaceTests.cpp
+  game/AWallManagerTests.cpp
   game/BuildingFixture.cpp
   game/CameraTests.cpp
   game/SaveFixture.h

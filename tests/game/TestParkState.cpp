@@ -138,6 +138,11 @@ void jpog::LoadMaterialLibrary(int library)
 	test::g_iMaterialLibrary = library;
 }
 
+void jpog::UnloadMaterialLibrary(int)
+{
+	test::g_iMaterialLibrary = -1;
+}
+
 bool jpog::IsNewPark()
 {
 	return true;

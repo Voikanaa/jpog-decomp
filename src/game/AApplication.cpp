@@ -204,6 +204,11 @@ void jpog::LoadMaterialLibrary(int library)
 	g_oTheApp.GetRootTask()->LoadMaterialLibrary(library);
 }
 
+void jpog::UnloadMaterialLibrary(int library)
+{
+	g_oTheApp.GetRootTask()->UnloadMaterialLibrary(library);
+}
+
 bool jpog::IsNewPark()
 {
 	return true;

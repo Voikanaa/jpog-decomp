@@ -4,6 +4,7 @@
 #include "game/ACleanerControllerList.h"
 #include "game/AGeom.h"
 #include "game/AHeadOfficeGameEventDialog.h"
+#include "game/ALensFlareGroupParticles.h"
 #include "game/AMissionController.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkManager.h"
@@ -15,8 +16,8 @@
 #include "game/AUnitProxy.h"
 #include "game/AUnitSelection.h"
 #include "game/AVibrationManager.h"
-#include "game/AWallManager.h"
 #include "game/AWeatherManager.h"
+#include "game/UnitLink.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/TEvent.h"
 #include "toshi/kernel/containers/TManagedPtr.h"
@@ -136,6 +137,12 @@ bool AParkManager::ToggleParkOpenClosed()
 	NotWritten("AParkManager::ToggleParkOpenClosed");
 }
 
+// ?PlaceGate@ASafariNetworkManager@@QAE?AVTVector2@Toshi@@II@Z
+Toshi::TVector2 ASafariNetworkManager::PlaceGate(unsigned int, unsigned int)
+{
+	NotWritten("ASafariNetworkManager::PlaceGate");
+}
+
 // ?RemoveRoadDecal@ASafariNetworkManager@@QAEXII@Z
 void ASafariNetworkManager::RemoveRoadDecal(unsigned int, unsigned int)
 {
@@ -228,12 +235,6 @@ void AVibrationManager::SetFeelerPosition(const Toshi::TVector4&)
 	NotWritten("AVibrationManager::SetFeelerPosition");
 }
 
-// ?GetCollisionGeom@AWallManager@@QBEPBVAGeom@@XZ
-const AGeom* AWallManager::GetCollisionGeom() const
-{
-	NotWritten("AWallManager::GetCollisionGeom");
-}
-
 // ?GetCurrentWeather@AWeatherManager@@QAE?AW4WEATHERTYPE@1@XZ
 AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
 {
@@ -262,4 +263,24 @@ float AWeatherManager::GetCurrentTemperature()
 float AWeatherManager::GetWindMagAtPos(float, float)
 {
 	NotWritten("AWeatherManager::GetWindMagAtPos");
+}
+
+AElectricFenceParticles* jpog::CreateElectricFence(const Toshi::TVector3&, int, bool)
+{
+	return nullptr;
+}
+
+void jpog::StopElectricFence(AElectricFenceParticles*)
+{
+	NotWritten("AParticleSystem::StopParticles");
+}
+
+signed char ALensFlareGroupParticles::Add(int, const Toshi::TVector3&, float)
+{
+	NotWritten("ALensFlareGroupParticles::Add");
+}
+
+void ALensFlareGroupParticles::Remove(int, signed char)
+{
+	NotWritten("ALensFlareGroupParticles::Remove");
 }

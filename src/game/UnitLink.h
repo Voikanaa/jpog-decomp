@@ -16,6 +16,7 @@ class TVector3;
 } // namespace Toshi
 
 class AAnimationSystem;
+class AElectricFenceParticles;
 class ALensFlareLocatorParticles;
 class ALensFlareParticles;
 class AUnit;
@@ -71,6 +72,11 @@ void ShowFloatingText(const Toshi::TLString& text, const Toshi::TGUIColour& colo
 ALensFlareParticles* CreateLensFlares();
 ALensFlareLocatorParticles* CreateLocatorLensFlares(); // CreateLensFlareLocatorParticles
 void StopLensFlares(ALensFlareParticles* flares);
+
+// AParticleSystem::CreateElectricFenceParticles: sparks at a section of a fence of one of three sizes; null if there
+// are too many. StopParticles deletes them.
+AElectricFenceParticles* CreateElectricFence(const Toshi::TVector3& position, int size, bool isAlongZ);
+void StopElectricFence(AElectricFenceParticles* particles);
 
 // What AParticleSystem::StopOwnedParticles does: ends the effects that belong to a unit.
 void StopOwnedParticles(AUnit& unit);
