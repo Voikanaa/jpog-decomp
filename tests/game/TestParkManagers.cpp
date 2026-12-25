@@ -1,9 +1,7 @@
 #include "game/TestParkManagers.h"
 
-#include "game/AHeadOfficeGameEventDialog.h"
 #include "game/ASteer.h"
 #include "game/AUnit.h"
-#include "game/AVibrationManager.h"
 #include "game/TestVisitors.h"
 #include "game/UnitLink.h"
 #include "simjpterrain/ASimJPTerrain.h"
@@ -47,6 +45,27 @@ AParkEventInfo* AParkEventSystem::GetParkEventInfo(int)
 {
 	static AParkEventInfo s_oInfo{};
 	return &s_oInfo;
+}
+
+bool AMissionController::EndCurrentMission()
+{
+	jpog::test::g_bMissionRunning = false;
+	return true;
+}
+
+int AMissionController::GetObjectiveCount() const
+{
+	return static_cast<int>(jpog::test::g_aObjectives.size());
+}
+
+bool AMissionController::IsObjectiveComplete(int objective) const
+{
+	return jpog::test::g_aObjectives[objective].isComplete;
+}
+
+Toshi::TLString AMissionController::GetObjectiveName(int objective)
+{
+	return Toshi::TSystem::GetLocale()->GetTemporary(Toshi::TWString(jpog::test::g_aObjectives[objective].name));
 }
 
 bool AMissionController::IsWorldBuilderGame()
@@ -161,7 +180,7 @@ const Toshi::TQuaternion& AWeatherManager::GetWindObjectFacing()
 	return jpog::test::g_oWindFacing;
 }
 
-void AHeadOfficeGameEventDialog::FadeInEvent(EventType type)
+void jpog::FadeInHeadOfficeEvent(int type)
 {
 	jpog::test::g_aEventDialogs.push_back(type);
 }
@@ -275,22 +294,6 @@ void AMinimap::Refresh(unsigned int left, unsigned int top, unsigned int right, 
 void ATreeManager::CalcSteepness(unsigned int, unsigned int)
 {
 	++jpog::test::g_iSteepnessUpdates;
-}
-
-AVibrationManager* AVibrationManager::GetVibrationManager()
-{
-	static AVibrationManager s_oManager;
-	return &s_oManager;
-}
-
-void AVibrationManager::AddVibration(const Toshi::TVector4&, float, float, float innerRadius, float, int)
-{
-	jpog::test::g_afVibrations.push_back(innerRadius);
-}
-
-void AVibrationManager::SetFeelerPosition(const Toshi::TVector4& position)
-{
-	jpog::test::g_oFeelerPosition = position;
 }
 
 void AWeatherManager::SetAestheticsPaused(bool)

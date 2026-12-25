@@ -51,6 +51,12 @@ paths:
   (`AMessagePopup`; test with `tests/game/PopupGui.h`). `AUnitDialog` and `AUnitBuildingDialog` show a unit's values.
   `AFrontEndOptionsState` shows the options (`AWindows*Dialog`: sound, video, screen size, keys; test with `tests/game/OptionsDialogs.h`). A table or list of
   `src/pguicore/` shows nothing new until `RefreshItemList`. A dialog's `Create` runs only once. `AParkManagerDialogState` goes through the park manager's dialogs.
+- **Dinopedia:** `ADinopediaState` shows an `ADinopediaDialog`, one state for each page that the player came through: menus, texts with
+  pages, points, popularity and the species of `Data/GUI/Dinoped.ini` (test with `DinopediaPark` in `DinopediaTests.cpp`). `PushButtonListener.h` connects buttons.
+- **Head office:** `AHeadOfficeDialogState` shows its dialogs (report, objectives) and the messages that fill the screen (`AHeadOfficeGameEventDialog`; finished code
+  asks for one with `jpog::FadeInHeadOfficeEvent`, which the tests replace). `ADissolveState` makes the screen black between two states. Test with `HeadOfficeTests.cpp`.
+- **Fossils:** `ADNAInventoryDialog` (sell, get the DNA) and `AFossilMarketDialog` (buy) share `DNAItemPanel.h`; `ADinoSummaryDialog` lists the park's species. Test with
+  `tests/game/SpeciesGui.h` (four species and the GUI system), as in `FossilDialogTests.cpp`.
 - **States with the camera:** `AFollowState` (a unit), `ADriveVehicleState` (the player steers it), `ADemoState` (tutorials), `ASelectState` (a unit is selected) and `AUnitInfoState` (its dialog). Test with
   `tests/game/ScrollingFixture.h`, whose cameras write down how they are moved.
 - **States that change the park:** `ABuildPlacementState` places a building; `AWallAddonPlacementState`, `AGatePlacementState`, `ARoadAddonPlacementState`, `AArtifactPlacementState` (lures) and `AFloraPlacementState` are like it. `APathLayingState`,
@@ -66,7 +72,7 @@ paths:
   `AMusicManager` (fmod; in `jpog_game`, test with the fake FMOD of `tests/game/TestFmod.h`), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's
   flags, so sounds and music are **silent while the window is not in front**; movies are not.
 - Without input the main menu shows about 2 min 45 s after the start (the intro is 2.5 min).
-- **Input:** `AInputHandler` (mouse and keyboard; no controllers yet, #82; `AInputMap` has the keys of `controls.ini` and `AGUICommands` the commands they give) →
+- **Input:** `AInputHandler` (mouse, keyboard and one controller, which `AVibrationManager` shakes, test with `tests/game/TestVibrations.h`; not tried with a real controller yet, #82; `AInputMap` has the keys of `controls.ini` and `AGUICommands` the commands they give) →
   `AGUISystem::NotifyInputEvent` → the current state's `ProcessInput`, then the screen. The devices
   work only while the window is in front. To test, throw events into
   `TInputInterface::GetInputEventEmitter()` in a temporary build: the mouse sends relative

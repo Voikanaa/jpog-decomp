@@ -110,8 +110,7 @@ TEST_SUITE("ATerraformPreset")
 					sum += park.GetHeight(x, z);
 			const float volume = (sum / static_cast<float>(count) - 0.1f) * 16.0f; // in cubes of 8, of which 4 x 4 fit
 			CHECK(static_cast<float>(cost) == doctest::Approx(volume * 5.0f).epsilon(0.03));
-			REQUIRE(jpog::test::g_afVibrations.size() == 1);
-			CHECK(jpog::test::g_afVibrations[0] == 32.0f);
+			CHECK(park.park.vibrations.GetInnerRadii() == std::vector<float>{32.0f});
 		}
 	}
 

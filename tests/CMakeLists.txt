@@ -95,6 +95,7 @@ add_executable(jpog_tests
   game/AUnitPopupTests.cpp
   game/AUnitSelectionTests.cpp
   game/AUnitTimerTests.cpp
+  game/AVibrationManagerTests.cpp
   game/AVisComponentTests.cpp
   game/AVisibleUnitTests.cpp
   game/AVisitorAllTypesTests.cpp
@@ -104,7 +105,10 @@ add_executable(jpog_tests
   game/BuildingFixture.cpp
   game/CameraFixture.h
   game/CameraTests.cpp
+  game/DinopediaTests.cpp
+  game/FossilDialogTests.cpp
   game/GuiSystem.h
+  game/HeadOfficeTests.cpp
   game/HudElementTests.cpp
   game/LayingStatesTests.cpp
   game/OptionsDialogs.h

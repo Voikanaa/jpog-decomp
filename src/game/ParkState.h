@@ -60,8 +60,15 @@ int FindMaterialLibrary(const char* name);
 const char* GetMaterialLibraryName(int library);
 void LoadMaterialLibrary(int library);
 void UnloadMaterialLibrary(int library);
+bool IsLoadedMaterialLibrary(int library);
+
+// Whether the park is drawn, if there is one (AGameController::SetParkVisible).
+void SetParkVisible(bool isVisible);
 
 bool IsNewPark(); // rather than a saved one (AGameController::sm_bInitializePark)
+
+// Shows a message of the head office (AHeadOfficeGameEventDialog::FadeInEvent with an EventType).
+void FadeInHeadOfficeEvent(int type);
 
 // The boxes of the head office's messages (AGameController::QueueGameEventPopup), and the movies between the game
 // (QueueMovie). Our names.

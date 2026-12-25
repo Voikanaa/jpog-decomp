@@ -3,6 +3,7 @@
 #include "game/ADummyTask.h"
 #include "game/AGUICommands.h"
 #include "game/AGUISystem.h"
+#include "game/AHeadOfficeGameEventDialog.h"
 #include "game/AInputMap.h"
 #include "game/ALocale.h"
 #include "game/AMusicManager.h"
@@ -242,9 +243,24 @@ void jpog::UnloadMaterialLibrary(int library)
 	g_oTheApp.GetRootTask()->UnloadMaterialLibrary(library);
 }
 
+bool jpog::IsLoadedMaterialLibrary(int library)
+{
+	return g_oTheApp.GetRootTask()->IsLoadedMaterialLibrary(library);
+}
+
+// There is no park yet.
+void jpog::SetParkVisible(bool)
+{
+}
+
 bool jpog::IsNewPark()
 {
 	return true;
+}
+
+void jpog::FadeInHeadOfficeEvent(int type)
+{
+	AHeadOfficeGameEventDialog::FadeInEvent(static_cast<AHeadOfficeGameEventDialog::EventType>(type));
 }
 
 bool jpog::IsMissionRunning()

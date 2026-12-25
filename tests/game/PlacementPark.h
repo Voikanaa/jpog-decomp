@@ -20,7 +20,6 @@ struct PlacementPark : ScrollingFixture
 	explicit PlacementPark(const char* folderName) : ScrollingFixture(folderName)
 	{
 		g_pTarget = &target;
-		g_afVibrations.clear();
 		ParkManagerAccess::SetBuildingAnimSys(&animations);
 		park.player.SetInitialMoney(1000);
 	}

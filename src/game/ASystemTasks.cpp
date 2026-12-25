@@ -26,7 +26,6 @@ using namespace Toshi;
 	{ \
 	}
 
-JPOG_PLACEHOLDER_TASK(AVibrationManager)
 JPOG_PLACEHOLDER_TASK(AMissionController)
 
 #undef JPOG_PLACEHOLDER_TASK

@@ -4,21 +4,14 @@
 #include "game/AActiveUnit.h"
 #include "game/AAnimBreakpoint.h"
 #include "game/ABuildingCamState.h"
-#include "game/ADNAInventoryDialog.h"
 #include "game/ADefaultState.h"
 #include "game/ADinoBehaviourLOD.h"
-#include "game/ADinopediaState.h"
 #include "game/ADrivesEnumeration.h"
 #include "game/AEnclosureAnalyser.h"
 #include "game/AEnvironmentManager.h"
 #include "game/AFossilHuntDialog.h"
-#include "game/AFossilMarketDialog.h"
 #include "game/AGUICommands.h"
 #include "game/AGameDialog.h"
-#include "game/AHeadOfficeDialogState.h"
-#include "game/AHeadOfficeGameEventDialog.h"
-#include "game/AHeadOfficeObjectivesDialog.h"
-#include "game/AHeadOfficePerformanceDialog.h"
 #include "game/ALoadSaveState.h"
 #include "game/AMailReadingState.h"
 #include "game/AMissionController.h"
@@ -77,14 +70,6 @@ namespace
 Toshi::TClass ADefaultState::m_sClass("ADefaultState", &AGameState::m_sClass, nullptr, nullptr, nullptr, nullptr,
                                       0x10000);
 
-// ?m_sClass@AHeadOfficeGameEventDialog@@2VTClass@Toshi@@A
-Toshi::TClass AHeadOfficeGameEventDialog::m_sClass("AHeadOfficeGameEventDialog", &AGameDialog::m_sClass, nullptr,
-                                                   nullptr, nullptr, nullptr, 0x10000);
-
-// ?m_sClass@AHeadOfficePerformanceDialog@@2VTClass@Toshi@@A
-Toshi::TClass AHeadOfficePerformanceDialog::m_sClass("AHeadOfficePerformanceDialog", &AGameDialog::m_sClass, nullptr,
-                                                     nullptr, nullptr, nullptr, 0x10000);
-
 // ?m_sClass@AParkGuestbookDialog@@2VTClass@Toshi@@A
 Toshi::TClass AParkGuestbookDialog::m_sClass("AParkGuestbookDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
                                              0x10000);
@@ -102,20 +87,8 @@ Toshi::TClass AUnitDinosaur::m_sClass("AUnitDinosaur", nullptr, nullptr, nullptr
 
 // ?m_sClass@AUnitInfoState@@2VTClass@Toshi@@A
 
-// ?m_sClass@ADNAInventoryDialog@@2VTClass@Toshi@@A
-Toshi::TClass ADNAInventoryDialog::m_sClass("ADNAInventoryDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                            0x10000);
-
 // ?m_sClass@AFossilHuntDialog@@2VTClass@Toshi@@A
 Toshi::TClass AFossilHuntDialog::m_sClass("AFossilHuntDialog", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
-
-// ?m_sClass@AFossilMarketDialog@@2VTClass@Toshi@@A
-Toshi::TClass AFossilMarketDialog::m_sClass("AFossilMarketDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                            0x10000);
-
-// ?m_sClass@AHeadOfficeObjectivesDialog@@2VTClass@Toshi@@A
-Toshi::TClass AHeadOfficeObjectivesDialog::m_sClass("AHeadOfficeObjectivesDialog", nullptr, nullptr, nullptr, nullptr,
-                                                    nullptr, 0x10000);
 
 // ?m_sClass@AResearchDialog@@2VTClass@Toshi@@A
 Toshi::TClass AResearchDialog::m_sClass("AResearchDialog", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
@@ -131,28 +104,12 @@ ABuildingCamState::ABuildingCamState(AUnit*)
 	NotWritten("ABuildingCamState::ABuildingCamState");
 }
 
-// ??0ADinopediaState@@QAE@XZ
-ADinopediaState::ADinopediaState()
-{
-	NotWritten("ADinopediaState::ADinopediaState");
-}
-
 // ??0AHeadOfficeDialogState@@QAE@PBD@Z
-AHeadOfficeDialogState::AHeadOfficeDialogState(const char*)
-{
-	NotWritten("AHeadOfficeDialogState::AHeadOfficeDialogState");
-}
 
 // ?CreateState@ALoadSaveState@@SGPAV1@I@Z
 ALoadSaveState* ALoadSaveState::CreateState(unsigned int)
 {
 	NotWritten("ALoadSaveState::CreateState");
-}
-
-// ?EndCurrentMission@AMissionController@@QAE_NXZ
-bool AMissionController::EndCurrentMission()
-{
-	NotWritten("AMissionController::EndCurrentMission");
 }
 
 // ??0AMailReadingState@@QAE@XZ

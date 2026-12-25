@@ -93,10 +93,11 @@ public:
 class GuiSystem : public StatePark
 {
 public:
-	explicit GuiSystem(const std::string& menus = "")
+	// `dialogs` is more for the `.gui` file.
+	explicit GuiSystem(const std::string& menus = "", const std::string& dialogs = "")
 	    : m_oFolder("jpog_gui_system"), m_oGui((SetGameFolder(m_oFolder.Get()), m_oFolder))
 	{
-		LoadFiles(m_oGui, m_oFolder, menus);
+		LoadFiles(m_oGui, m_oFolder, menus, dialogs);
 		g_pGuiInterface = m_oGui.m_pInterface;
 		g_pGuiScreen = m_oGui.m_pScreen;
 		m_pAccess = std::make_unique<GuiSystemAccess>(m_oGui);

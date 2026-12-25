@@ -120,6 +120,12 @@ void jpog::UseController(Toshi::TInputDevice* controller)
 	g_oStates.controller = controller;
 }
 
+Toshi::TEmitter<AInputHandler, AInputHandler::ControllerChangeEvent>* jpog::GetControllerChangeEmitter()
+{
+	static Toshi::TEmitter<AInputHandler, AInputHandler::ControllerChangeEvent> s_oEmitter(nullptr);
+	return &s_oEmitter;
+}
+
 AToolbarHudElement* jpog::CreateToolbar()
 {
 	return nullptr;

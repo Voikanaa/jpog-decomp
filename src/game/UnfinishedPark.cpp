@@ -3,7 +3,6 @@
 #include "game/AActualStaffControllerList.h"
 #include "game/ACleanerControllerList.h"
 #include "game/AGeom.h"
-#include "game/AHeadOfficeGameEventDialog.h"
 #include "game/ALensFlareGroupParticles.h"
 #include "game/AMinimap.h"
 #include "game/AMissionController.h"
@@ -13,7 +12,6 @@
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
 #include "game/AUnitProxy.h"
-#include "game/AVibrationManager.h"
 #include "game/AVisSafariComponent.h"
 #include "game/AWeatherManager.h"
 #include "game/UnitLink.h"
@@ -57,10 +55,28 @@ void ATreeManager::CalcSteepness(unsigned int, unsigned int)
 	NotWritten("ATreeManager::CalcSteepness");
 }
 
-// ?FadeInEvent@AHeadOfficeGameEventDialog@@SGXW4EventType@1@@Z
-void AHeadOfficeGameEventDialog::FadeInEvent(AHeadOfficeGameEventDialog::EventType)
+// ?EndCurrentMission@AMissionController@@QAE_NXZ
+bool AMissionController::EndCurrentMission()
 {
-	NotWritten("AHeadOfficeGameEventDialog::FadeInEvent");
+	NotWritten("AMissionController::EndCurrentMission");
+}
+
+// ?GetObjectiveCount@AMissionController@@QBEHXZ
+int AMissionController::GetObjectiveCount() const
+{
+	NotWritten("AMissionController::GetObjectiveCount");
+}
+
+// ?IsObjectiveComplete@AMissionController@@QBE_NH@Z
+bool AMissionController::IsObjectiveComplete(int) const
+{
+	NotWritten("AMissionController::IsObjectiveComplete");
+}
+
+// ?GetObjectiveName@AMissionController@@QAE?AVTLString@Toshi@@H@Z
+Toshi::TLString AMissionController::GetObjectiveName(int)
+{
+	NotWritten("AMissionController::GetObjectiveName");
 }
 
 // ?IsFossilGroundUnlocked@AMissionController@@QAE_NABVTPCString@Toshi@@@Z
@@ -228,24 +244,6 @@ void ATreeManager::RemoveBuildingTrees(Toshi::TQList<ATreeManager::ATreeNode>&)
 void ATreeManager::ResetCacheRegion(unsigned int, unsigned int, unsigned int, unsigned int, bool)
 {
 	NotWritten("ATreeManager::ResetCacheRegion");
-}
-
-// ?GetVibrationManager@AVibrationManager@@SGPAV1@XZ
-AVibrationManager* AVibrationManager::GetVibrationManager()
-{
-	NotWritten("AVibrationManager::GetVibrationManager");
-}
-
-// ?AddVibration@AVibrationManager@@QAEXABVTVector4@Toshi@@MMMMH@Z
-void AVibrationManager::AddVibration(const Toshi::TVector4&, float, float, float, float, int)
-{
-	NotWritten("AVibrationManager::AddVibration");
-}
-
-// ?SetFeelerPosition@AVibrationManager@@QAEXABVTVector4@Toshi@@@Z
-void AVibrationManager::SetFeelerPosition(const Toshi::TVector4&)
-{
-	NotWritten("AVibrationManager::SetFeelerPosition");
 }
 
 // ?SwitchOffUserControlledState@AVisSafariComponent@@QAEXXZ

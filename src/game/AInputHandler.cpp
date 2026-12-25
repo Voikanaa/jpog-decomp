@@ -3,7 +3,10 @@
 #include "game/AApplication.h"
 #include "game/AGUISystem.h"
 #include "game/AOptions.h"
+#include "game/ARootState.h"
+#include "game/ARootStateController.h"
 #include "game/Keyboard.h"
+#include "game/ParkState.h"
 #include "game/StateLink.h"
 #include "toshi/inputdx/TInputDXDevice.h"
 #include "toshi/kernel/TKernelInterface.h"
@@ -21,6 +24,7 @@ namespace
 
 TInputDXDeviceKeyboard* s_pKeyboard = nullptr;
 TInputInterface* s_pInput = nullptr;
+AInputHandler* s_pHandler = nullptr;
 
 } // namespace
 
@@ -41,9 +45,14 @@ void jpog::StopKeyRepeats()
 		s_pInput->StopAllRepeats();
 }
 
-// Not yet: controllers (#82).
-void jpog::UseController(TInputDevice*)
+void jpog::UseController(TInputDevice* controller)
 {
+	s_pHandler->SetController(static_cast<TInputDeviceController*>(controller));
+}
+
+TEmitter<AInputHandler, AInputHandler::ControllerChangeEvent>* jpog::GetControllerChangeEmitter()
+{
+	return s_pHandler->GetControllerChangeEmitter();
 }
 
 bool jpog::IsCommandDown(AGUICommands::eSimJPCommandEnum command)
@@ -62,8 +71,9 @@ bool jpog::IsCommandDown(AGUICommands::eSimJPCommandEnum command)
 	return false;
 }
 
-AInputHandler::AInputHandler()
+AInputHandler::AInputHandler() : m_oControllerEmitter(this)
 {
+	s_pHandler = this;
 	g_oTheApp.GetKernel()->LoadInterface(TCString("TInputDXInterface"));
 	m_pInputInterface = static_cast<TInputInterface*>(TClass::Find("TInputDXInterface", nullptr)->CreateObject());
 	m_pInputInterface->SetExclusiveMode(true);
@@ -72,6 +82,8 @@ AInputHandler::AInputHandler()
 AInputHandler::~AInputHandler()
 {
 	m_oInputListener.Disconnect();
+	m_oDeviceListener.Disconnect();
+	s_pHandler = nullptr;
 	s_pKeyboard = nullptr;
 	s_pInput = nullptr;
 	delete m_pInputInterface;
@@ -90,11 +102,14 @@ bool AInputHandler::OnCreate()
 	for (TInputDevice* device = devices.Begin(); device != devices.End(); device = device->Next())
 		if (device->IsA(TInputDeviceKeyboard::m_sClass))
 			s_pKeyboard = static_cast<TInputDXDeviceKeyboard*>(device);
+		else if (!m_pController && device->IsA(TInputDeviceController::m_sClass))
+			SetController(static_cast<TInputDeviceController*>(device));
 	m_pCommands = std::make_unique<AGUICommands>();
 	m_pInputMap = std::make_unique<AInputMap>();
 	m_pInputMap->DeserialiseOptions(*AOptions::GetOptions());
 	m_pInputMap->SerialiseOptions(*AOptions::GetOptions());
 	m_oInputListener.Connect(m_pInputInterface->GetInputEventEmitter(), this, OnInputEvent, 0);
+	m_oDeviceListener.Connect(m_pInputInterface->GetDeviceChangeEmitter(), this, OnDeviceChange, 0);
 	return true;
 }
 
@@ -105,10 +120,33 @@ bool AInputHandler::OnUpdate(float deltaTime)
 	return TTask::OnUpdate(deltaTime);
 }
 
+void AInputHandler::SetController(TInputDeviceController* controller)
+{
+	ControllerChangeEvent event{m_pController, controller};
+	m_pController = controller;
+	m_oControllerEmitter.Throw(&event);
+}
+
 bool TSTDCALL AInputHandler::OnInputEvent(AInputHandler* handler, TInputInterface*, TInputInterface::InputEvent* event)
 {
-	if (event->GetSource()->IsA(TInputDeviceMouse::m_sClass) || event->GetSource()->IsA(TInputDeviceKeyboard::m_sClass))
+	TInputDevice* source = event->GetSource();
+	if (!handler->m_pController && source->IsA(TInputDeviceController::m_sClass) &&
+	    jpog::GetRootStateController().GetCurrentGameState().ProcessLostInput(event, handler->m_pInputMap.get()))
+		return true;
+	if (source == handler->m_pController || source->IsA(TInputDeviceMouse::m_sClass) ||
+	    source->IsA(TInputDeviceKeyboard::m_sClass))
 		AGUISystem::GetGUISystem()->NotifyInputEvent(event, handler->m_pInputMap.get());
+	return true;
+}
+
+bool TSTDCALL AInputHandler::OnDeviceChange(AInputHandler* handler, TInputInterface*, TInputDeviceChangeEvent* event)
+{
+	TInputDevice* device = event->GetDevice();
+	if (event->GetType() == TInputDeviceChangeEvent::DEVICE_LOST && device == handler->m_pController)
+	{
+		handler->SetController(nullptr);
+		jpog::GetRootStateController().GetCurrentGameState().ProcessControllerLoss(device);
+	}
 	return true;
 }
 

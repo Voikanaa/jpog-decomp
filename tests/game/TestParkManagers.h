@@ -26,6 +26,7 @@
 #include "game/AVisSafariComponent.h"
 #include "game/AWallManager.h"
 #include "game/AWeatherManager.h"
+#include "game/TestVibrations.h"
 #include "toshi/kernel/math/TQuaternion.h"
 #include "toshi/kernel/math/TVector4.h"
 
@@ -40,7 +41,13 @@ inline std::vector<int> g_aEvents; // the numbers of the park's messages
 inline int g_iPauses = 0;          // how often the park was paused and not continued yet
 inline std::function<void(AAccessorCollection&)> g_fillParkAccessors; // the values that dialogs show
 inline bool g_bMissionSiteB = false;
-inline std::string g_sUnlockedGround; // by the mission
+struct Objective
+{
+	const char* name;
+	bool isComplete;
+};
+inline std::vector<Objective> g_aObjectives; // of the mission
+inline std::string g_sUnlockedGround;        // by the mission
 
 inline std::vector<int> g_aEventDialogs; // the messages of the head office
 inline AWeatherManager::WEATHERTYPE g_eWeather = AWeatherManager::WEATHER_NORMAL;
@@ -94,8 +101,6 @@ struct TerrainSelectionAccess
 };
 inline std::vector<const AVisSafariComponent*> g_apSwitchedOff;
 inline AUnit* g_pSafariJeep = nullptr;
-inline Toshi::TVector4 g_oFeelerPosition; // of the vibrations
-inline std::vector<float> g_afVibrations; // how large what shakes is
 
 template <class List> class TestControllers : public List
 {
@@ -228,6 +233,7 @@ struct ParkManagerAccess
 	AResearchManager research;
 	AParkInfo info;
 	AMissionController missions;
+	TestVibrationManager vibrations;
 };
 
 } // namespace jpog::test

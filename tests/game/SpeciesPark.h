@@ -141,9 +141,8 @@ private:
 	void WriteSpecies(const char* name, int dinoClass, int worth)
 	{
 		WriteUnit(folder, (std::string(name) + ".ini").c_str(),
-		          "Unit { TClass = TestUnit; VOCreation = SFX_ONCE; }\n"
-		          "DinoInfo { Rarity = 1; Flags = 1; Period = 1; Worth = " +
-		              std::to_string(worth) +
+		          "Unit { TClass = TestUnit; VOCreation = SFX_ONCE; ScreenName = Unit_" + std::string(name) +
+		              "; }\nDinoInfo { Rarity = 1; Flags = 1; Period = 1; Worth = " + std::to_string(worth) +
 		              "; Loc1 = 0; Loc2 = 30; Loc3 = 0; Loc4 = 70; Batch = 3; Class = " + std::to_string(dinoClass) +
 		              "; }\nTraits { LifeSpan = 2; }\n"
 		              "DNATraits { Aggression = 0.8; Playfulness = -1; Speed = 0.25; }\n");

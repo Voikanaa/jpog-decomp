@@ -1,5 +1,6 @@
 #pragma once
 
+#include "toshi/kernel/TLocale.h"
 #include "toshi/kernel/strings/TCStringPool.h"
 
 // Runs the missions (SimJP.exe). Not written yet: only what finished code uses.
@@ -11,6 +12,11 @@ public:
 	bool IsFossilGroundUnlocked(const Toshi::TPCString& ground);
 
 	bool EndCurrentMission();
+
+	// Of the current mission.
+	int GetObjectiveCount() const;
+	bool IsObjectiveComplete(int objective) const;
+	Toshi::TLString GetObjectiveName(int objective);
 
 	static AMissionController* s_pInstance;
 };

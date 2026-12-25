@@ -100,6 +100,7 @@ struct CameraPark
 
 TEST_CASE("ACamera: looks at the focal point from a distance")
 {
+	const jpog::test::TestVibrationManager vibrations;
 	ASoundManager sounds;
 	ADebugCamera camera;
 	CHECK(camera.GetDistance() == 50.0f);
@@ -184,13 +185,14 @@ TEST_CASE("ACamera: looks at the focal point from a distance")
 TEST_CASE("ACamera: the player hears and feels from there")
 {
 	ASoundManager sounds;
+	const jpog::test::TestVibrationManager vibrations;
 	ADebugCamera camera;
 	camera.OnUpdate(0.1f);
 	CheckVector(jpog::test::g_oListener.position, 500.0f, -32.0f, 456.69873f);
 	CheckVector(jpog::test::g_oListener.forward, 0.0f, 0.5f, 0.8660254f);
 	CheckVector(jpog::test::g_oListener.up, 0.0f, -0.8660254f, 0.5f);
-	CHECK(jpog::test::g_oFeelerPosition.y == Approx(-32.0f));
-	CHECK(jpog::test::g_oFeelerPosition.w == 1.0f);
+	CHECK(vibrations.GetFeelerPosition().y == Approx(-32.0f));
+	CHECK(vibrations.GetFeelerPosition().w == 1.0f);
 }
 
 TEST_CASE("ACamera: goes on from another camera")
