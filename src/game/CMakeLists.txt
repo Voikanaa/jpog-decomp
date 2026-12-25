@@ -53,6 +53,8 @@ set(game_sources
   ABehavoirSimLOD.h
   ABuildingAnimation.cpp
   ABuildingAnimation.h
+  ABuildingAnimationSystem.cpp
+  ABuildingAnimationSystem.h
   ABuildingCamState.h
   ABuildingExit.cpp
   ABuildingExit.h

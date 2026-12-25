@@ -27,7 +27,7 @@ public:
 		// Our names.
 		Toshi::TVector3 m_vPosition;
 		Toshi::TQuaternion m_oRotation;
-		int m_i24;
+		float m_fScale;
 		signed char m_iDirection; // 127 is half a turn
 		unsigned char m_uiType;
 	};
