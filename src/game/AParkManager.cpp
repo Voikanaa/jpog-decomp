@@ -512,7 +512,8 @@ void AParkManager::StopParkEmergencySiren()
 // The original draws from a copy of the game's random numbers, which stay as they are.
 void AParkManager::PlayEmergencyVO()
 {
-	Toshi::TRandom random(jpog::GetGameRandom());
+	Toshi::TRandom random;
+	random = jpog::GetGameRandom();
 	ASoundManager::GetInstance()->PlaySound(random.GetInt(0, 100) < 50 ? 0x219 : 0x21C);
 }
 
