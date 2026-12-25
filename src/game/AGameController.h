@@ -4,5 +4,7 @@
 class AGameController
 {
 public:
+	enum SCENEGRAPHMODELGROUPS : int; // see jpog::SceneLights
+
 	class MovieFinishedEvent;
 };

@@ -357,6 +357,8 @@ set(game_sources
   APlayerInfo.h
   APopupHudElement.cpp
   APopupHudElement.h
+  APositionArrow.cpp
+  APositionArrow.h
   APriceTagHudElement.cpp
   APriceTagHudElement.h
   APrim.cpp
@@ -420,6 +422,8 @@ set(game_sources
   AScrollingState.h
   ASecurityManager.cpp
   ASecurityManager.h
+  ASelectState.cpp
+  ASelectState.h
   ASeparateAnimation.cpp
   ASeparateAnimation.h
   AServiceTarget.cpp
@@ -452,6 +456,7 @@ set(game_sources
   AStructureSummaryDialog.h
   ATacMapCamera.cpp
   ATacMapCamera.h
+  ATacMapState.h
   ATarget.cpp
   ATarget.h
   ATargetController.cpp
@@ -509,6 +514,8 @@ set(game_sources
   AUnitHelicopterCommon.h
   AUnitIcons.cpp
   AUnitIcons.h
+  AUnitInfoState.cpp
+  AUnitInfoState.h
   AUnitManager.cpp
   AUnitManager.h
   AUnitNNManager.cpp

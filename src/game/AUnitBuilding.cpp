@@ -24,6 +24,7 @@
 #include "game/ASteer.h"
 #include "game/AStructureSummaryDialog.h"
 #include "game/AUnitAestheticBoostEffect.h"
+#include "game/AUnitDialog.h"
 #include "game/AUnitFactoryUnitType.h"
 #include "game/AUnitInfoState.h"
 #include "game/AUnitManager.h"
@@ -243,7 +244,7 @@ void AUnitBuilding::GetStats(Statistic* statistics, float* values, unsigned int*
 	ARootState& state = jpog::GetRootStateController().GetCurrentGameState();
 	if (state.IsA(AUnitInfoState::m_sClass))
 	{
-		if (AGameDialog* dialog = static_cast<AUnitInfoState&>(state).m_pDialog)
+		if (AGameDialog* dialog = static_cast<AUnitInfoState&>(state).GetActiveDialog())
 			dialog->ForceUpdateFields();
 	}
 }

@@ -17,8 +17,13 @@ public:
 	{
 		TYPE_ORDERS = 0x10, // in the orders menu
 		// These four are in the command menu.
-		TYPE_COMMAND = 0x20,
-		TYPE_COMMAND_LAST = 0x23
+		TYPE_COMMAND = 0x20,      // also on the third button
+		TYPE_COMMAND_4 = 0x22,    // on the fourth
+		TYPE_COMMAND_LAST = 0x23, // on the second
+		// On the buttons while the unit's dialog is there.
+		TYPE_DIALOG_3 = 0x40,
+		TYPE_DIALOG_4 = 0x42,
+		TYPE_DIALOG_2 = 0x43
 	};
 
 	// The unit's functions. The name is the original's.
@@ -68,6 +73,8 @@ public:
 	// The next one after `previous`, which can be null; null if there is none.
 	const AUnitOrder* FindOrder(AUnitOrder::Type type, const AUnitOrder* previous) const;
 	const AUnitOrder* FindOrder(const Toshi::TPCString& name, const AUnitOrder* previous) const;
+
+	bool IsEmpty() const { return m_oOrders.IsEmpty(); } // our name
 
 	AGUIMenuItem* GetCommandMenu();
 	AGUIMenuItem* GetOrderMenu(); // null without a command to open it

@@ -96,6 +96,39 @@ public:
 	explicit GuiSystem(const std::string& menus = "")
 	    : m_oFolder("jpog_gui_system"), m_oGui((SetGameFolder(m_oFolder.Get()), m_oFolder))
 	{
+		LoadFiles(m_oGui, m_oFolder, menus);
+		g_pGuiInterface = m_oGui.m_pInterface;
+		g_pGuiScreen = m_oGui.m_pScreen;
+		m_pAccess = std::make_unique<GuiSystemAccess>(m_oGui);
+		m_pStates = std::make_unique<StateStack>();
+		g_oStates.guiSystem = &GetSystem();
+		g_oStates.getDialog = [this](const char* name) { return GetSystem().GetSkuDialog(name); };
+		g_oStates.getGameDialog = [this](const Toshi::TClass* dialogClass)
+		{ return GetSystem().GetCachedGameDialog(dialogClass); };
+		GetSystem().SetupGUIMenus();
+		m_pState = new HudState();
+		(*m_pStates)->TransferControl(m_pState);
+	}
+	~GuiSystem()
+	{
+		// The states give their menus back before the system goes.
+		while (&GetStates().GetCurrentGameState() != m_pState)
+			GetStates().GetCurrentGameState().RemoveSelf();
+		AGUISystem* system = g_oStates.guiSystem;
+		system->FlushDialogCaches();
+		m_pStates.reset();
+		g_oStates.guiSystem = system;
+		m_pAccess.reset();
+		g_oStates = {};
+		g_pGuiInterface = nullptr;
+		g_pGuiScreen = nullptr;
+		g_iPauses = 0;
+	}
+
+	// The dialogs, menus and texts that the system needs; `dialogs` is more for the `.gui` file.
+	static void LoadFiles(TestGui& gui, const TemporaryFolder& folder, const std::string& menus = "",
+	                      const std::string& dialogs = "")
+	{
 		// Uses the classes that the text only names, or the linker drops them.
 		for (const Toshi::TClass* used : {&PGUIPushButton::m_sClass, &PGUIMenuDialog::m_sClass, &PGUIPanel::m_sClass,
 		                                  &PGUIStackLayout::m_sClass, &PGUIMenuBar::m_sClass})
@@ -123,43 +156,18 @@ public:
 		        Dialog("Skinned_WIN") + Dialog("BackgroundMask");
 		for (const char* name : {"First", "Second", "Third"})
 			text += Dialog(name);
-		REQUIRE(m_oGui.Load(text));
-		REQUIRE(m_oGui.m_oLastError == "");
+		text += dialogs;
+		REQUIRE(gui.Load(text));
+		REQUIRE(gui.m_oLastError == "");
 
-		std::filesystem::create_directories(m_oFolder.Get() / "Data/GUI");
-		std::ofstream(m_oFolder.Get() / "Data/GUI/StrtMenu.ini")
+		std::filesystem::create_directories(folder.Get() / "Data/GUI");
+		std::ofstream(folder.Get() / "Data/GUI/StrtMenu.ini")
 		    << "menu[Start] {\ncommand = LoadGame;\ncommand = SaveGame;\ncommand = Options;\ncommand = LeavePark;\n}\n";
-		std::ofstream(m_oFolder.Get() / "Data/GUI/MngrMenu.ini")
+		std::ofstream(folder.Get() / "Data/GUI/MngrMenu.ini")
 		    << "menu[ParkManager] {\nsubmenu[Toolbar] {\ncommand = Build;\ncommand = StartMenu;\n}\n}\n";
-		std::ofstream(m_oFolder.Get() / "Data/GUI/BldMenu.ini")
+		std::ofstream(folder.Get() / "Data/GUI/BldMenu.ini")
 		    << (menus.empty() ? "menu[Fences] {\ncommand = Fence;\ncommand = Gate;\n}\n" : menus);
-		LoadTexts();
-		g_pGuiInterface = m_oGui.m_pInterface;
-		g_pGuiScreen = m_oGui.m_pScreen;
-		m_pAccess = std::make_unique<GuiSystemAccess>(m_oGui);
-		m_pStates = std::make_unique<StateStack>();
-		g_oStates.guiSystem = &GetSystem();
-		g_oStates.getDialog = [this](const char* name) { return GetSystem().GetSkuDialog(name); };
-		g_oStates.getGameDialog = [this](const Toshi::TClass* dialogClass)
-		{ return GetSystem().GetCachedGameDialog(dialogClass); };
-		GetSystem().SetupGUIMenus();
-		m_pState = new HudState();
-		(*m_pStates)->TransferControl(m_pState);
-	}
-	~GuiSystem()
-	{
-		// The states give their menus back before the system goes.
-		while (&GetStates().GetCurrentGameState() != m_pState)
-			GetStates().GetCurrentGameState().RemoveSelf();
-		AGUISystem* system = g_oStates.guiSystem;
-		system->FlushDialogCaches();
-		m_pStates.reset();
-		g_oStates.guiSystem = system;
-		m_pAccess.reset();
-		g_oStates = {};
-		g_pGuiInterface = nullptr;
-		g_pGuiScreen = nullptr;
-		g_iPauses = 0;
+		LoadTexts(folder);
 	}
 
 	static std::string Style(const char* name, const char* widget)
@@ -190,10 +198,10 @@ public:
 	ARootStateController& GetStates() const { return *(*m_pStates).operator->(); }
 
 	// Menus with the same text would be the same menu.
-	void LoadTexts() const
+	static void LoadTexts(const TemporaryFolder& folder)
 	{
-		std::ofstream(m_oFolder.Get() / "locales.txt", std::ios::binary) << "English \"english.txt\";\n";
-		std::ofstream file(m_oFolder.Get() / "english.txt", std::ios::binary);
+		std::ofstream(folder.Get() / "locales.txt", std::ios::binary) << "English \"english.txt\";\n";
+		std::ofstream file(folder.Get() / "english.txt", std::ios::binary);
 		file << "\xFF\xFE";
 		for (const char* name : {"Start", "ParkManager", "ParkManager_Toolbar", "Fences"})
 		{

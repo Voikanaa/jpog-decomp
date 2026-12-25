@@ -621,7 +621,7 @@ bool AUnit::ExecuteOrder_Maintenance()
 	ARootState& state = jpog::GetRootStateController().GetCurrentGameState();
 	if (state.IsA(AUnitInfoState::m_sClass))
 	{
-		AGameDialog* dialog = static_cast<AUnitInfoState&>(state).m_pDialog;
+		AGameDialog* dialog = static_cast<AUnitInfoState&>(state).GetActiveDialog();
 		if (dialog && dialog->IsA(AUnitBuildingDialog::m_sClass))
 			static_cast<AUnitBuildingDialog*>(dialog)->ShowMaintenancePopup(false);
 	}

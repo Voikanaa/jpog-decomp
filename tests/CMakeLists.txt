@@ -60,6 +60,7 @@ add_executable(jpog_tests
   game/AParkTimeTests.cpp
   game/AParserTests.cpp
   game/APlayerInfoTests.cpp
+  game/APositionArrowTests.cpp
   game/APrimTests.cpp
   game/AResearchTests.cpp
   game/ARoadAddonInteractionTests.cpp
@@ -67,6 +68,7 @@ add_executable(jpog_tests
   game/ARootStateTests.cpp
   game/ASaveDataTests.cpp
   game/AScrollingStateTests.cpp
+  game/ASelectStateTests.cpp
   game/AServiceTargetTests.cpp
   game/AStaffControllerTests.cpp
   game/ASteerKinematics2DTests.cpp
