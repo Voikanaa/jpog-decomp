@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <doctest/doctest.h>
 #include <filesystem>
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -228,14 +229,17 @@ TEST_SUITE("Platform")
 		CHECK(std::string(buffer, 4) == "cdef");
 		FileClose(handle);
 
+		// More files, for the order of the listing.
+		for (const char* name : {"c.txt", "B.txt", "a_2.txt", "ab.txt", "a.txt"})
+			std::ofstream(directory / name) << "x";
 		FindEntry entry;
 		void* find = FindFirst((directory.string() + "\\*").c_str(), entry);
 		REQUIRE(find != FileInvalid());
 		std::vector<std::string> names{entry.name};
 		while (FindNext(find, entry))
 			names.emplace_back(entry.name);
-		CHECK(std::find(names.begin(), names.end(), "Data.TXT") != names.end());
-		CHECK(std::find(names.begin(), names.end(), ".") != names.end());
+		FindClose(find);
+		CHECK(names == std::vector<std::string>{".", "..", "a.txt", "ab.txt", "a_2.txt", "B.txt", "c.txt", "Data.TXT"});
 
 		CHECK(FileDelete(variant.c_str()));
 		CHECK(FileOpen(file.c_str(), FileAccess::Read, false) == FileInvalid());

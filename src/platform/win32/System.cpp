@@ -126,7 +126,6 @@ void* FindFirst(const char* pattern, FindEntry& entry)
 	return find;
 }
 
-// The original never closes the search handle.
 bool FindNext(void* find, FindEntry& entry)
 {
 	WIN32_FIND_DATAA data;
@@ -134,6 +133,11 @@ bool FindNext(void* find, FindEntry& entry)
 		return false;
 	ToEntry(data, entry);
 	return true;
+}
+
+void FindClose(void* find)
+{
+	::FindClose(find);
 }
 
 void QuerySystemInfo()
