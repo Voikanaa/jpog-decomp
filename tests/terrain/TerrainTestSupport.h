@@ -2,6 +2,7 @@
 
 // Shared by the terrain tests: an in-memory TFile and random serialised height fields.
 
+#include "render/GameFiles.h"
 #include "support/FloatCompare.h"
 #include "toshi/kernel/file/TFile.h"
 #include "toshi/terrain/THeightField.h"
@@ -53,13 +54,6 @@ public:
 	std::vector<uint8_t> data;
 	size_t position = 0;
 };
-
-template <typename T> void Append(std::vector<uint8_t>& out, T value)
-{
-	uint8_t bytes[sizeof(T)];
-	std::memcpy(bytes, &value, sizeof(T));
-	out.insert(out.end(), bytes, bytes + sizeof(T));
-}
 
 // A serialised field with random base heights and offsets.
 inline std::vector<uint8_t> RandomField(uint32_t sectionsX, uint32_t sectionsZ, uint32_t seed)

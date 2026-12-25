@@ -80,6 +80,16 @@ void jpog::DestroyDecal(Toshi::TTerrainDecal*)
 {
 }
 
+Toshi::TMaterial* jpog::GetRoadMaterial(RoadMaterial)
+{
+	return nullptr;
+}
+
+Toshi::TLightingNode* jpog::GetSceneLights(SceneLights)
+{
+	return nullptr;
+}
+
 bool jpog::IsLineObstructed(const Toshi::TVector3&, const Toshi::TVector3&, float*)
 {
 	return false;

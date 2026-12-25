@@ -127,7 +127,9 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "?RequestStateUpdate@AUnitSelection@@", "AGeneticMod@@Q", "AUnitIconNode@@Q",
                        "AUnitAnimIconNode@@Q",
                        "ABuildingParticlesNode@@", "AInteriorLink@@", "ATreeNode@ATreeManager@@",
-                       "ALensFlareParticles@@")
+                       "ALensFlareParticles@@", "ALensFlareGroupParticles@@", "0AUpgradeAccessor@@",
+                       "APlayItem@AAuxAestheticComponent@@Q", "0ABlockPathNode@@", "0ARoadPathNode@@",
+                       "0ARoadAddonNode@ARoadPoint@@", "0ARoadSegmentRefNode@@", "1ARoadSegmentRefNode@@")
 
 
 def original_exports(module):

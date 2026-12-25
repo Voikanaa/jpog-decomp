@@ -1,7 +1,6 @@
 #pragma once
 
-// A visitor, a building and an entrance for the tests of the park. The functions that aren't written yet return their
-// members (see TestParkManagers.cpp).
+// A visitor, a building and an entrance for the tests of the park.
 
 #include "game/ACommonBuildingComponent.h"
 #include "game/AParkEntranceComponent.h"
@@ -13,6 +12,7 @@
 #include "game/SpeciesPark.h"
 #include "toshi/kernel/math/TMath.h"
 
+#include <doctest/doctest.h>
 #include <string>
 #include <vector>
 
@@ -45,6 +45,38 @@ public:
 
 protected:
 	Toshi::TClass& GetSteerClass() const override { return AStationarySteer::m_sClass; }
+};
+
+// At the origin, with money and all functions of the visitors.
+class Guest : public TestVisitor
+{
+public:
+	Guest()
+	{
+		SwitchToSteering(new AStationarySteer());
+		REQUIRE(m_pSteer->Create(Toshi::TVector3(0.0f, 0.0f, 0.0f), *this, 0));
+		m_afDrives[DRIVE_SATISFACTION] = 0.5f;
+		m_afDrives[DRIVE_SECURITY] = 0.5f;
+		m_uiCash = 1000;
+	}
+	~Guest() override
+	{
+		delete m_pSteer;
+		m_pSteer = nullptr;
+	}
+
+	bool IsUnitDead() const override { return AVisitorInterface::IsUnitDead(); }
+	const ASteerTraits* GetUnitSteerTraits() override { return &m_oSteerTraits; }
+
+	using AVisitorInterface::IncreaseWanderRandomCount;
+	using AVisitorInterface::m_afDrives;
+	using AVisitorInterface::m_iState;
+	using AVisitorInterface::m_uiCash;
+	using AVisitorInterface::m_uiEntryFee;
+	using AVisitorInterface::m_uiIgnoreDinoTime;
+
+private:
+	ASteerTraits m_oSteerTraits;
 };
 
 // With a file of types: 0 has no special interest, 1 comes to see violent dinosaurs.
@@ -90,7 +122,18 @@ public:
 		component->SetHealth(Toshi::TMath::RoundToInt(static_cast<float>(component->GetMaxHealth()) * health));
 		AddComponent(*component);
 	}
-	~TestBuilding() override { DeleteComponents(); }
+	~TestBuilding() override
+	{
+		DeleteComponents();
+		delete m_pSteer;
+		m_pSteer = nullptr;
+	}
+	void PlaceAt(const Toshi::TVector3& position)
+	{
+		SwitchToSteering(new AStationarySteer());
+		REQUIRE(m_pSteer->Create(position, *this, 0));
+	}
+	const ASteerTraits* GetUnitSteerTraits() override { return &m_oSteerTraits; }
 
 	AFlock* GetFlock() const override { return nullptr; }
 	void SetFlock(AFlock*) override {}
@@ -105,13 +148,21 @@ private:
 		int m_iPopulation = 0;
 		int m_iCapacity = 0;
 	};
+
+	ASteerTraits m_oSteerTraits;
 };
 
+// Counts what it is asked to do.
 class TestEntrance : public AParkEntranceComponent
 {
 public:
-	bool m_bIsFree = true;
-	std::vector<unsigned int> m_aArrivals;
-	unsigned int m_uiEntryFee = 0;
+	void UpdateParkState(AParkManager::ParkState state) override { m_iParkState = state; }
+
+	int m_iNumArrivals = 0;
+	int m_iNumDepartures = 0;
 	int m_iParkState = -1;
+
+protected:
+	void StartArrival() override { ++m_iNumArrivals; }
+	void StartDeparture() override { ++m_iNumDepartures; }
 };

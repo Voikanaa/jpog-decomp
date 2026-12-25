@@ -14,6 +14,8 @@
 #include "game/APlayerInfo.h"
 #include "game/AResearchManager.h"
 #include "game/ARoadNetwork.h"
+#include "game/ASafariNetworkManager.h"
+#include "game/ATerrainSelection.h"
 #include "game/ATreeManager.h"
 #include "game/AWeatherManager.h"
 #include "toshi/kernel/math/TQuaternion.h"
@@ -30,10 +32,8 @@ inline std::string g_sUnlockedGround; // by the mission
 
 inline std::vector<int> g_aEventDialogs; // the messages of the head office
 inline int g_iParkToggles = 0;
-inline float g_fRoadDensity = 0.0f;
 inline AWeatherManager::WEATHERTYPE g_eWeather = AWeatherManager::WEATHER_NORMAL;
 inline Toshi::TQuaternion g_oWindFacing;
-inline AUnitFactoryUnitType* g_pBinType = nullptr;
 inline std::vector<std::string> g_aTrees; // that buildings have asked for, "group" or a name
 inline int g_iBuildingsWithTrees = 0;
 
@@ -61,7 +61,6 @@ struct ParkManagerAccess
 		g_aTrees.clear();
 		g_aToClean.clear();
 		g_iBuildingsWithTrees = 0;
-		g_fRoadDensity = 0.0f;
 		g_eWeather = AWeatherManager::WEATHER_NORMAL;
 		g_oRangers.Set(0, 0);
 		g_oCleaners.Set(0, 0);
@@ -69,6 +68,8 @@ struct ParkManagerAccess
 		AParkManager::m_pRoadNetwork = &roads;
 		g_bMissionSiteB = false;
 		g_sUnlockedGround.clear();
+		AParkManager::m_pSafariNetworkManager = &safaris;
+		AParkManager::m_pTerrainSelection = &selection;
 		AParkManager::m_pWeatherManager = &weather;
 		AParkManager::m_pTreeManager = &trees;
 		AParkManager::m_pParkTime = &time;
@@ -84,6 +85,8 @@ struct ParkManagerAccess
 	{
 		AParkManager::s_pThisObject = nullptr;
 		AParkManager::m_pRoadNetwork = nullptr;
+		AParkManager::m_pSafariNetworkManager = nullptr;
+		AParkManager::m_pTerrainSelection = nullptr;
 		AParkManager::m_pWeatherManager = nullptr;
 		AParkManager::m_pTreeManager = nullptr;
 		AParkManager::m_pParkTime = nullptr;
@@ -103,10 +106,15 @@ struct ParkManagerAccess
 	static void SetDNAManager(ADNAManager* manager) { AParkManager::m_pDNAManager = manager; }
 	static void SetFossilHuntManager(AFossilHuntManager* manager) { AParkManager::m_pFossilHuntManager = manager; }
 
+	static void SetRoadNetwork(ARoadNetwork* network) { AParkManager::m_pRoadNetwork = network; }
+	static void SetTerrain(ASimJPTerrain* terrain) { AParkManager::m_pSimJPTerrain = terrain; }
+
 	void SetParkState(AParkManager::ParkState state) { manager.m_eParkState = state; }
 
 	AParkManager manager;
 	ARoadNetwork roads;
+	ASafariNetworkManager safaris;
+	ATerrainSelection selection;
 	AWeatherManager weather;
 	ATreeManager trees;
 	AParkTime time;

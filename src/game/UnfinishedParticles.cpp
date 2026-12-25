@@ -2,6 +2,7 @@
 // the particle system (AParticleSystem), which is not written yet. Compiled as Unfinished.cpp is.
 
 #include "game/ABuildingParticles.h"
+#include "game/ALensFlareGroupParticles.h"
 #include "game/UnitLink.h"
 
 #include <cstdio>
@@ -82,4 +83,14 @@ ALensFlareParticles* jpog::CreateLensFlares()
 void jpog::StopLensFlares(ALensFlareParticles*)
 {
 	NotWritten("AParticleSystem::StopParticles");
+}
+
+signed char ALensFlareGroupParticles::Add(int, const Toshi::TVector3&, float)
+{
+	NotWritten("ALensFlareGroupParticles::Add");
+}
+
+void ALensFlareGroupParticles::Remove(int, signed char)
+{
+	NotWritten("ALensFlareGroupParticles::Remove");
 }

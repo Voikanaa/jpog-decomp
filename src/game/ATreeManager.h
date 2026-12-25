@@ -27,13 +27,14 @@ public:
 		// Our names.
 		Toshi::TVector3 m_vPosition;
 		Toshi::TQuaternion m_oRotation;
-		int m_i24;
+		float m_fScale;
 		signed char m_iDirection; // 127 is half a turn
 		unsigned char m_uiType;
 	};
 
 	// A tree between the corners; false if there is none.
 	bool GetType1PointInRegion(int left, int top, int right, int bottom, Toshi::TVector3& position);
+	void ResetCacheRegion(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom, bool);
 	void ReduceDensity(unsigned int x, unsigned int z, unsigned int amount);
 
 	// These give trees that aren't in the park yet, or null.

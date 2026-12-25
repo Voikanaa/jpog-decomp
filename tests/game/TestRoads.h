@@ -1,0 +1,70 @@
+#pragma once
+
+// A flat terrain of 8x8 cells with a road network, for a park with a unit manager. A folder with Data/RoadAdd.ini also
+// gives things that stand at the roads.
+
+#include "game/ABuildingExit.h"
+#include "game/ARoadNetwork.h"
+#include "game/ARoadPoint.h"
+#include "game/AUnitBuilding.h"
+#include "game/AUnitManager.h"
+#include "game/TestParkManagers.h"
+#include "game/TestTerrain.h"
+#include "game/UnitFiles.h"
+
+#include <memory>
+#include <string>
+
+namespace jpog::test
+{
+
+struct BuildingAccess
+{
+	static ATerrainFootprintObstructionData* LoadMask(AUnitBuilding& building)
+	{
+		return building.LoadObstructionMask(building.m_eFacing);
+	}
+	// Its only exit.
+	static void SetRoadPoint(AUnitBuilding& building, ARoadPoint* point)
+	{
+		building.m_pExits = new ABuildingExit[1];
+		building.m_iNumExits = 1;
+		building.m_pExits[0].SetRoadPoint(&building, point, true);
+	}
+};
+
+class TestRoads
+{
+public:
+	TestRoads(ParkManagerAccess& park, const TemporaryFolder& folder) : terrain(4), m_oPark(park)
+	{
+		for (const char* name : {"road", "bin", "bench"})
+			WriteUnit(folder, (std::string(name) + ".ini").c_str(),
+			          "Unit { TClass = TestUnit; }\nUnitSpecific { UnitsAllowed = 20; }\n");
+		ParkManagerAccess::SetTerrain(&terrain.Get());
+		network = std::make_unique<ARoadNetwork>();
+		ParkManagerAccess::SetRoadNetwork(network.get());
+		REQUIRE(network->Create());
+	}
+	~TestRoads()
+	{
+		AUnitManager::GetUnitManager()->DestroyAllUnits();
+		network.reset();
+		ParkManagerAccess::SetRoadNetwork(&m_oPark.roads);
+		ParkManagerAccess::SetTerrain(nullptr);
+	}
+
+	ARoadPoint* At(int x, int z) { return network->GetRoadPoint(x, z); }
+	void Build(float startX, float startZ, float endX, float endZ)
+	{
+		network->CreateRoad(Toshi::TVector2(startX, startZ), Toshi::TVector2(endX, endZ));
+	}
+
+	TestTerrain terrain;
+	std::unique_ptr<ARoadNetwork> network;
+
+private:
+	ParkManagerAccess& m_oPark;
+};
+
+} // namespace jpog::test
