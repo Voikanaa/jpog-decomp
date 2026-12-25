@@ -29,17 +29,21 @@ inline std::vector<std::string> SplitLines(const std::string& text)
 	return lines;
 }
 
-// What is between the braces of the first section with this name, without its indentation.
-inline std::vector<std::string> GetSection(const std::vector<std::string>& lines, const std::string& name)
+// What is between the braces of the first section with this name, without its indentation. With `firstLine` only a
+// section that starts with that line counts.
+inline std::vector<std::string> GetSection(const std::vector<std::string>& lines, const std::string& name,
+                                           const std::string& firstLine = std::string())
 {
-	const std::string start = name + " {";
-	const auto first =
-	    std::find_if(lines.begin(), lines.end(),
-	                 [&start](const std::string& line)
-	                 {
-		                 const std::size_t indent = line.find_first_not_of('\t');
-		                 return indent != std::string::npos && line.compare(indent, std::string::npos, start) == 0;
-	                 });
+	const auto isText = [](const std::string& line, const std::string& text)
+	{
+		const std::size_t indent = line.find_first_not_of('\t');
+		return indent != std::string::npos && line.compare(indent, std::string::npos, text) == 0;
+	};
+	auto first = lines.begin();
+	while (first != lines.end() &&
+	       !(isText(*first, name + " {") &&
+	         (firstLine.empty() || (first + 1 != lines.end() && isText(*(first + 1), firstLine)))))
+		++first;
 	std::vector<std::string> section;
 	if (first == lines.end())
 		return section;
@@ -72,10 +76,10 @@ inline bool HasCurrentVersions(const std::vector<std::string>& lines, const std:
 
 // Loads the first object of a class from each of the saves with `load` and expects that `save` writes the same.
 // Lines that match `ignored` can differ; saves with a line that matches `outdated` are only loaded. Gives the number of
-// saves that were compared; none if the game isn't there.
+// saves that were compared; none if the game isn't there. `firstLine` is that of GetSection.
 inline int CheckOriginalSaves(const std::string& className, const std::function<void(ASaveData&)>& load,
                               const std::function<void(ASaveData&)>& save, const std::string& ignored = "$^",
-                              const std::string& outdated = "$^")
+                              const std::string& outdated = "$^", const std::string& firstLine = std::string())
 {
 	const std::filesystem::path saves = std::filesystem::path(JPOG_ORIGINAL_DIR) / "Data/Missions/Islands";
 	if (!std::filesystem::exists(saves))
@@ -92,7 +96,7 @@ inline int CheckOriginalSaves(const std::string& className, const std::function<
 		std::stringstream content;
 		content << file.rdbuf();
 		const std::vector<std::string> lines = SplitLines(content.str());
-		const std::vector<std::string> section = GetSection(lines, className);
+		const std::vector<std::string> section = GetSection(lines, className, firstLine);
 		if (section.empty())
 			continue;
 		// A save with only this object.

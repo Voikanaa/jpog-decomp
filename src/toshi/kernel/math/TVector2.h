@@ -81,7 +81,7 @@ public:
 	static void TSTDCALL SubXZ(TVector3& result, const TVector3& vec3, const TVector2& offset);
 
 	TIMPORT_DATA static const TVector2 VEC_ZERO;
-	static const TVector2 VEC_POSX;
+	TIMPORT_DATA static const TVector2 VEC_POSX;
 	static const TVector2 VEC_POSY;
 	static const TVector2 VEC_NEGX;
 	TIMPORT_DATA static const TVector2 VEC_NEGY;

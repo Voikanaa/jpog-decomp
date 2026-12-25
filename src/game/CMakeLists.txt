@@ -20,6 +20,8 @@ set(game_sources
   AActiveUnitTargets.cpp
   AAdvisorSystem.cpp
   AAdvisorSystem.h
+  AAirSteer.cpp
+  AAirSteer.h
   AAnimatableObject.cpp
   AAnimatableObject.h
   AAnimatableObjectCreateData.cpp
@@ -158,6 +160,9 @@ set(game_sources
   AGUIMenuItem.h
   AHeadOfficePerformanceData.cpp
   AHeadOfficePerformanceData.h
+  AHelicopterSteer.cpp
+  AHelicopterSteer.h
+  AHelicopterSteerStates.cpp
   AHQualities.cpp
   AHQualities.h
   AInteriorNetwork.cpp
