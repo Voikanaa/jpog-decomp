@@ -187,7 +187,8 @@ TEST_SUITE("ARootState")
 		states->ReturnToState(AGameState::m_sClass); // it is there already
 		CHECK(TakeLog().empty());
 		// The exact one is looked for from the parent on.
-		CHECK(states->GetCurrentGameState().ReturnToExactState(AGameState::m_sClass) == &states->GetCurrentGameState());
+		const ARootState* reached = states->GetCurrentGameState().ReturnToExactState(AGameState::m_sClass);
+		CHECK(reached == &states->GetCurrentGameState());
 		CHECK(TakeLog() == "dQ-Q~QaP");
 
 		g_oStates.createMainMenu = [] { return new MenuState('M'); };
