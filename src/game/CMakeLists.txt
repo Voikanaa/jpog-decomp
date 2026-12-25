@@ -49,6 +49,8 @@ set(game_sources
   AAwardManager.h
   ABehavoirSimLOD.cpp
   ABehavoirSimLOD.h
+  ABuildingAnimation.cpp
+  ABuildingAnimation.h
   ABuildingCamState.h
   ABuildingExit.h
   ACollider2D.cpp
@@ -61,8 +63,12 @@ set(game_sources
   ACorporateInfo.cpp
   ACorporateInfo.h
   ActiveUnitInfo.h
+  ADebugMemUsage.cpp
+  ADebugMemUsage.h
   ADebugProfile.cpp
   ADebugProfile.h
+  ADeployArtifactServiceTarget.cpp
+  ADeployArtifactServiceTarget.h
   ADialogFieldManager.cpp
   ADialogFieldManager.h
   ADinoBehaviourLOD.cpp
@@ -83,6 +89,8 @@ set(game_sources
   ADNAItem.h
   ADNAManager.cpp
   ADNAManager.h
+  ADoorAnimation.cpp
+  ADoorAnimation.h
   ADrive.cpp
   ADrive.h
   ADriveGroups.cpp
@@ -91,6 +99,8 @@ set(game_sources
   ADrivesEnumeration.h
   ADriveTypes.cpp
   ADriveTypes.h
+  ADummyTask.cpp
+  ADummyTask.h
   AEnclosureAnalyser.h
   AEQualities.cpp
   AEQualities.h
@@ -114,6 +124,8 @@ set(game_sources
   AFossilHuntManager.h
   AFossilHuntRegion.cpp
   AFossilHuntRegion.h
+  AFrontEndController.cpp
+  AFrontEndController.h
   AFSM.cpp
   AFSM.h
   AFSMParser.cpp
@@ -135,11 +147,19 @@ set(game_sources
   AInteriorNetworkNames.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
+  ALiftAnimation.cpp
+  ALiftAnimation.h
+  ALinkedAnimation.cpp
+  ALinkedAnimation.h
+  ALoadTimeProfiler.cpp
+  ALoadTimeProfiler.h
   ALocale.cpp
   ALocale.h
   ALocator.cpp
   ALocator.h
   ALODRoadSteer.h
+  AMainTask.cpp
+  AMainTask.h
   AModalDialogState.h
   AModel.cpp
   AModel.h
@@ -196,6 +216,8 @@ set(game_sources
   AResearchRequirement.h
   ARoadIntersection.cpp
   ARoadIntersection.h
+  ARoadPairInteraction.cpp
+  ARoadPairInteraction.h
   ARoadPoint.h
   ARoadSegment.cpp
   ARoadSegment.h
@@ -203,8 +225,12 @@ set(game_sources
   ASaveData.h
   ASecurityManager.cpp
   ASecurityManager.h
+  ASeparateAnimation.cpp
+  ASeparateAnimation.h
   AServiceTarget.cpp
   AServiceTarget.h
+  ASimpleAnimation.cpp
+  ASimpleAnimation.h
   AStationarySteer.cpp
   AStationarySteer.h
   ASteer.cpp
@@ -226,8 +252,14 @@ set(game_sources
   ATransform.h
   ATreeDistribution.cpp
   ATreeDistribution.h
+  ATrigger.cpp
+  ATrigger.h
+  ATriggerManager.cpp
+  ATriggerManager.h
   AUnit.cpp
   AUnit.h
+  AUnitAesthetic.cpp
+  AUnitAesthetic.h
   AUnitBehaviour.cpp
   AUnitBehaviour.h
   AUnitBehaviourMgr.cpp
@@ -264,6 +296,8 @@ set(game_sources
   AUnitTraits.h
   AUnitTypeList.cpp
   AUnitTypeList.h
+  AVaccinateServiceTarget.cpp
+  AVaccinateServiceTarget.h
   AVersion.cpp
   AVersion.h
   AVisComponent.cpp
@@ -293,6 +327,7 @@ set(game_sources
   ParkState.h
   PrivateProfile.cpp
   PrivateProfile.h
+  SaveLists.h
   SaveSection.h
   UnitLink.h
   WeightedChoice.h
@@ -312,8 +347,6 @@ add_executable(jpog WIN32
   AApplication.h
   ABINKMoviePlayer.cpp
   ABINKMoviePlayer.h
-  ADummyTask.cpp
-  ADummyTask.h
   AFrontEndMainMenuState.cpp
   AFrontEndMainMenuState.h
   AFrontEndSplashState.cpp

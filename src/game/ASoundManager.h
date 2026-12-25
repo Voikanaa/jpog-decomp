@@ -39,6 +39,7 @@ public:
 		SAMPLES_UNITS = 2
 	};
 	bool LoadSection(int sampleClass, const char* name); // a directory of them, such as a species'
+	int PlaySound3D(int sound, const Toshi::TVector3& position);
 	int PlaySound3D(int sound, const Toshi::TVector3& position, unsigned int priority, float volume); // starts paused
 	bool SetVolume(int channel, float volume);
 	bool SetPitch(int channel, float pitch);

@@ -11,6 +11,8 @@ ADummyTask::ADummyTask()
 {
 }
 
+ADummyTask::~ADummyTask() = default;
+
 TClass& ADummyTask::GetClass() const
 {
 	return m_sClass;

@@ -11,6 +11,7 @@ add_executable(jpog_tests
   game/AAnimationDataTests.cpp
   game/AAnimationStateTests.cpp
   game/AAutosaveManagerTests.cpp
+  game/ABuildingAnimationTests.cpp
   game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
   game/ADinoDataTests.cpp
@@ -45,6 +46,7 @@ add_executable(jpog_tests
   game/ASteerTests.cpp
   game/AToshiAnimationSystemTests.cpp
   game/ATreeDistributionTests.cpp
+  game/ATriggerTests.cpp
   game/AUnitBehaviourTests.cpp
   game/AUnitComponentTests.cpp
   game/AUnitFactoryTests.cpp

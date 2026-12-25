@@ -109,7 +109,8 @@ Toshi::TClass AParkGuestbookDialog::m_sClass("AParkGuestbookDialog", nullptr, nu
                                              0x10000);
 
 // ?m_sClass@AUnitBuilding@@2VTClass@Toshi@@A
-Toshi::TClass AUnitBuilding::m_sClass("AUnitBuilding", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
+Toshi::TClass AUnitBuilding::m_sClass("AUnitBuilding", &AVisibleUnit::m_sClass, nullptr, nullptr, nullptr, nullptr,
+                                      0x10000);
 
 // ?m_sClass@AUnitBuildingDialog@@2VTClass@Toshi@@A
 Toshi::TClass AUnitBuildingDialog::m_sClass("AUnitBuildingDialog", nullptr, nullptr, nullptr, nullptr, nullptr,

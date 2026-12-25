@@ -82,6 +82,11 @@ AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
 	return jpog::test::g_eWeather;
 }
 
+const Toshi::TQuaternion& AWeatherManager::GetWindObjectFacing()
+{
+	return jpog::test::g_oWindFacing;
+}
+
 float ARoadNetwork::GetRoadDensityScore()
 {
 	return jpog::test::g_fRoadDensity;
