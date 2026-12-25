@@ -71,6 +71,11 @@ Toshi::TMaterial* jpog::GetRoadMaterial(RoadMaterial)
 	return nullptr;
 }
 
+Toshi::TMaterial* jpog::GetSafariPointMaterial()
+{
+	return nullptr;
+}
+
 Toshi::TLightingNode* jpog::GetSceneLights(SceneLights lights)
 {
 	return test::g_apSceneLights[lights];

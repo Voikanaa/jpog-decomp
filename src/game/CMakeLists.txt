@@ -298,8 +298,16 @@ set(game_sources
   ARoadPoint.h
   ARoadSegment.cpp
   ARoadSegment.h
+  ASafariNetwork.cpp
+  ASafariNetwork.h
+  ASafariNetworkManager.cpp
   ASafariNetworkManager.h
+  ASafariPath.cpp
+  ASafariPath.h
+  ASafariPoint.cpp
   ASafariPoint.h
+  ASafariSteer.cpp
+  ASafariSteer.h
   ASaveData.cpp
   ASaveData.h
   AScriptMoveManager.cpp

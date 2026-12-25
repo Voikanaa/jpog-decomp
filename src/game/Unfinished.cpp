@@ -19,7 +19,6 @@
 #include "game/AParkEventSystem.h"
 #include "game/AParkGuestbookDialog.h"
 #include "game/AParkManager.h"
-#include "game/ASafariPoint.h"
 #include "game/ASafariSteer.h"
 #include "game/ASaveData.h"
 #include "game/ASelectState.h"
@@ -246,28 +245,6 @@ void AParkManager::TriggerFenceBreakPopup()
 }
 
 // ??0ASafariPoint@@QAE@XZ
-ASafariPoint::ASafariPoint()
-{
-	NotWritten("ASafariPoint::ASafariPoint");
-}
-
-// ?BuildDecals@ASafariPoint@@QAEXXZ
-void ASafariPoint::BuildDecals()
-{
-	NotWritten("ASafariPoint::BuildDecals");
-}
-
-// ?Destroy@ASafariPoint@@QAEXXZ
-void ASafariPoint::Destroy()
-{
-	NotWritten("ASafariPoint::Destroy");
-}
-
-// ?SetPos@ASafariPoint@@QAEXAAVTVector2@Toshi@@@Z
-void ASafariPoint::SetPos(Toshi::TVector2&)
-{
-	NotWritten("ASafariPoint::SetPos");
-}
 
 // ?StartSteer@ASafariSteer@@QAEXXZ
 void ASafariSteer::StartSteer()

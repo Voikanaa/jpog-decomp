@@ -28,6 +28,7 @@ paths:
   `ACamera` and its subclasses (over the park, following a unit, free, the map's; test with `CameraPark` in `CameraTests.cpp`), `ACameraMove` (how missions move the camera; the curves are in `AHermiteTransition.cpp`) and `AScriptMoveManager`,
   `AWallManager` (fences; building, whole fences, saving and drawing have their own files; `WallNodes` keeps the parts,
   `WallRenderCache` what is drawn; test with `tests/game/WallPark.h`) and `APrimWallManagerPlugin` (their collision shape),
+  `ASafariNetwork` (a safari's way), its `ASafariPoint`s, `ASafariPath` (finds the way) and `ASafariNetworkManager` (all of them, and the gates; test with `SafariPark` in `SafariTests.cpp`, original parks with `tests/game/OriginalIsland.h`),
   `AParkTime` (the park's calendar; test saving with `tests/game/SaveFixture.h`). Expected values are worked
   out by hand from the disassembly, as SimJP.exe can't run in tests; `Data/Missions/Islands/*.sav` are text saves written
   by the original: their `[Class]` block has the version of every class, and

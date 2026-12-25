@@ -94,7 +94,7 @@ bool AWallManager::CreateWall(WALLSIZE size, TVector3 from, TVector3 to, float m
 		const bool isSafariPoint = AParkManager::GetTerrain()->IsSafariPoint(ToUnsigned(place.x), ToUnsigned(place.y));
 		CreateWallUnit(place, direction, direction, exits, isPaid);
 		CreatePostUnit(place, direction, direction, exits);
-		if (isSafariPoint)
+		if (isSafariPoint) // never: AWallBlockPath goes round those
 			PlaceGateOverSafariNetwork(place);
 	};
 	TVector2 place = start;

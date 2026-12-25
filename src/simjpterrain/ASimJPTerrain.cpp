@@ -32,29 +32,6 @@ ASimJPHeightField& GetGameHeightField(const ASimJPTerrain& terrain)
 	return *static_cast<ASimJPHeightField*>(terrain.GetHeightField());
 }
 
-bool ClampCoordinate(float& value, unsigned int size)
-{
-	if (!(value >= 0.0f))
-	{
-		value = 0.0f;
-		return true;
-	}
-	if (value > static_cast<float>(size))
-	{
-		value = static_cast<float>(size);
-		return true;
-	}
-	return false;
-}
-
-bool ClampCoordinate(int& value, unsigned int size)
-{
-	const int clamped = std::clamp(value, 0, static_cast<int>(size));
-	const bool changed = clamped != value;
-	value = clamped;
-	return changed;
-}
-
 } // namespace
 
 JPOG_DEFINE_CLASS_WITH_VERSION(ASimJPTerrain, TTerrainInterface, 0x20000)
@@ -364,24 +341,6 @@ void ASimJPTerrain::Copy(ASimJPHeightFieldGeneration* source)
 	InitializeGrass();
 	InitializeUIFlags();
 	Precache();
-}
-
-bool ASimJPTerrain::ClampPositionToTerrain(int& x, int& z) const
-{
-	const bool changedX = ClampCoordinate(x, GetHeightField()->GetFieldSizeX());
-	return ClampCoordinate(z, GetHeightField()->GetFieldSizeZ()) || changedX;
-}
-
-bool ASimJPTerrain::ClampPositionToTerrain(TVector2& position) const
-{
-	const bool changedX = ClampCoordinate(position.x, GetHeightField()->GetFieldSizeX());
-	return ClampCoordinate(position.y, GetHeightField()->GetFieldSizeZ()) || changedX;
-}
-
-bool ASimJPTerrain::ClampPositionToTerrain(TVector3& position) const
-{
-	const bool changedX = ClampCoordinate(position.x, GetHeightField()->GetFieldSizeX());
-	return ClampCoordinate(position.z, GetHeightField()->GetFieldSizeZ()) || changedX;
 }
 
 void ASimJPTerrain::GetHeightWithOffset(TVector3& position)
