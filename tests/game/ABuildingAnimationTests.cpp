@@ -44,11 +44,7 @@ struct Fixture : jpog::test::BuildingFixture
 	void Pass(float time)
 	{
 		park.time.IncrementTime(time, true);
-		AAnimatableObject* object = building->GetAnimatableObject();
-		renderer.BeginScene();
-		renderer.EndScene();
-		object->GetModelInstance()->GetSequence()->GetModelInstance()->GetSkeletonInstance()->UpdateTime(time);
-		object->UpdateAnims(0.0f, nullptr);
+		Animate(*building, time);
 		animation->Update(time);
 	}
 
