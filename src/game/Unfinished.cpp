@@ -104,10 +104,6 @@ ALoadSaveState* ALoadSaveState::CreateState(unsigned int)
 }
 
 // ??0AMailReadingState@@QAE@XZ
-AMailReadingState::AMailReadingState()
-{
-	NotWritten("AMailReadingState::AMailReadingState");
-}
 
 // ??0APathLayingState@@QAE@PAVARoadPoint@@@Z
 

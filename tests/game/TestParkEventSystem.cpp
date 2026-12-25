@@ -115,3 +115,30 @@ bool AParkEventSystem::IsFolderSetEmpty() const
 {
 	return true;
 }
+
+// There are no messages, so nothing is there to read or to delete.
+
+Toshi::TNodeList<AParkEventSystem::Folder>& AParkEventSystem::GetFolders()
+{
+	return m_oFolders;
+}
+
+int AParkEventSystem::CountUnreadMessages()
+{
+	return 0;
+}
+
+int AParkEventSystem::CountTotalMessages()
+{
+	return 0;
+}
+
+void AParkEventSystem::FindEventIndex(AParkEvent*, int& index, int& count)
+{
+	index = 0;
+	count = 0;
+}
+
+void AParkEventSystem::RemoveEvent(AParkEvent*)
+{
+}

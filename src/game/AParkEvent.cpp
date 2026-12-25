@@ -2,6 +2,7 @@
 
 #include "game/ACamera.h"
 #include "game/ACameraManager.h"
+#include "game/ALocale.h"
 #include "game/AModalDialogState.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkManager.h"
@@ -12,6 +13,7 @@
 #include "game/ParkState.h"
 #include "toshi/render/DefineClass.h"
 
+#include <array>
 #include <new>
 
 using Toshi::TClass;
@@ -167,6 +169,22 @@ bool AParkEventUnit::Deserialise(ASaveData& data)
 	AUnitManager::GetUnitManager()->UnitRetrieveByUID(static_cast<unsigned int>(unit), m_pUnit);
 	m_eAction = ACTION_GO_TO;
 	return true;
+}
+
+TLString AParkEvent::GetText() const
+{
+	constexpr int MAX_VALUES = 10;
+	if (m_iNumValues == 0)
+		return m_sMessage;
+	std::array<PPropertyValue, MAX_VALUES> values;
+	for (int i = 0; i < m_iNumValues; ++i)
+	{
+		// A list in Events.ini has the text for each number.
+		PPropertyValue& text = m_pInfo->m_aValues[i];
+		const bool isList = text.IsType(PPropertyValue::TYPE_ARRAY);
+		values[i] = isList ? text.GetArray()->GetValues()[m_pValues[i].GetInteger()] : m_pValues[i];
+	}
+	return ALocale::FormatTags(m_sMessage, m_iNumValues, values.data());
 }
 
 bool AParkEventUnit::CanDoAction(ActionType& type)

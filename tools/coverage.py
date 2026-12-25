@@ -147,6 +147,7 @@ NOT_EXPORTED_CLASSES = ("@AHudElement@@", "@AWidgetHudElement@@", "@AHelpMessage
                         "ParamData@AWindowsVideoOptionsDialog@@", "RowData@AWindowsControlsOptionsDialog@@",
     "@AParkEvent@@", "??0AParkEvent@@", "??1AParkEvent@@", "??_7AParkEvent@@", "AParkEventInfo@@QAE",
     "AParkEventFilter@@QAE", "Folder@AParkEventSystem@@QAE", "DelayedEvent@AParkEventSystem@@",
+    "@AParkEventHudElement@@", "??0AParkEventHudElement@@", "??1AParkEventHudElement@@", "??_7AParkEventHudElement@@",
     "@ASample@@", "??0ASample@@", "??1ASample@@", "??_7ASample@@", "ItemListData@ADNAInventoryDialog@@",
     "ItemListData@AFossilMarketDialog@@",
                         "AMusicAttrib@AMusicManager@@", "ADinoNotes@ADinopediaSpeciesListDialog@@QAE")

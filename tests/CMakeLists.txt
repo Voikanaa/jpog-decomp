@@ -255,16 +255,17 @@ endforeach()
 # The tests above replace these two classes, so the real ones have programs of their own.
 add_executable(sound_tests main.cpp game/FakeFmod.cpp game/FakeFmod.h game/SoundManagerTests.cpp
                            game/TestGameKernel.cpp game/TestGameKernel.h render/GameFiles.h)
-add_executable(park_event_tests main.cpp game/ParkEventTests.cpp)
+add_executable(park_event_tests main.cpp game/MailTests.cpp game/ParkEventTests.cpp)
 target_link_libraries(park_event_tests PRIVATE jpog_test_support)
 target_compile_definitions(park_event_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
 add_test(NAME game/SoundManagerTests.cpp COMMAND sound_tests)
-add_test(NAME game/ParkEventTests.cpp COMMAND park_event_tests)
+add_test(NAME game/ParkEventTests.cpp COMMAND park_event_tests "--source-file=*ParkEventTests.cpp")
+add_test(NAME game/MailTests.cpp COMMAND park_event_tests "--source-file=*MailTests.cpp")
 foreach(program sound_tests park_event_tests)
   target_include_directories(${program} PRIVATE .)
   target_link_libraries(${program} PRIVATE jpog_game doctest)
 endforeach()
-set_tests_properties(game/SoundManagerTests.cpp game/ParkEventTests.cpp PROPERTIES ENVIRONMENT
+set_tests_properties(game/SoundManagerTests.cpp game/MailTests.cpp game/ParkEventTests.cpp PROPERTIES ENVIRONMENT
   "TMP=${test_temp};TEMP=${test_temp};TMPDIR=${test_temp};LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/lsan.supp")
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   foreach(program jpog_test_support sound_tests park_event_tests)

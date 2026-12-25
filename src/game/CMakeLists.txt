@@ -348,6 +348,7 @@ set(game_sources
   ALODRoadSteer.h
   ALostControllerState.cpp
   ALostControllerState.h
+  AMailReadingState.cpp
   AMailReadingState.h
   AMainTask.cpp
   AMainTask.h
@@ -392,6 +393,8 @@ set(game_sources
   AParkEntranceComponent.h
   AParkEvent.cpp
   AParkEvent.h
+  AParkEventHudElement.cpp
+  AParkEventHudElement.h
   AParkEventSystem.cpp
   AParkEventSystem.h
   AParkGuestbookDialog.h

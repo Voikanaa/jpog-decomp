@@ -29,8 +29,8 @@ constexpr int CHANNEL_INDEX_MASK = 0xFFF; // the rest of a channel counts how of
 class ASoundManager : public Toshi::TTask
 {
 public:
-	enum VOICE : int;     // what is said
-	enum VOICETYPE : int; // by which advisor
+	enum VOICE : int;     // which advisor speaks
+	enum VOICETYPE : int; // what about
 	enum : unsigned int   // of PlaySound; our names
 	{
 		FLAG_START_PAUSED = 1,

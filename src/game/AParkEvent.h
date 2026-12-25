@@ -103,6 +103,7 @@ public:
 
 	AParkEventInfo& GetInfo() const { return *m_pInfo; }
 	const Toshi::TLString& GetMessageText() const { return m_sMessage; }
+	Toshi::TLString GetText() const;          // with its values; our name
 	float GetTime() const { return m_fTime; } // of the park
 	const PPropertyValue& GetValue(int index) const { return m_pValues[index]; }
 	const PPropertyValue* GetValues() const { return m_pValues; }
