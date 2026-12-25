@@ -43,6 +43,8 @@ public:
 	bool IsEnabled() const;
 	void SetEnabled(bool enabled);
 	void Throw(TGUIWidget* widget);
+	// Throws when the player uses the action. The original has it inline only.
+	TEmitter<TGUIWidgetAction, Event>* GetEmitter() { return &m_oEmitter; }
 
 private:
 	TGUI_DATA static TFreeList ms_oFreelist;

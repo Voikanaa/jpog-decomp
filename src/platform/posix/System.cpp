@@ -1,6 +1,8 @@
 #include "platform/System.h"
 
+#include <algorithm>
 #include <cerrno>
+#include <cstddef>
 #include <cstdio>
 #include <cstring>
 #include <ctime>
@@ -8,9 +10,11 @@
 #include <dlfcn.h>
 #include <fcntl.h>
 #include <string>
+#include <string_view>
 #include <strings.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <vector>
 
 namespace jpog::platform
 {
@@ -243,20 +247,31 @@ namespace
 
 struct Find
 {
-	DIR* dir;
-	std::string directory;
+	std::vector<FindEntry> entries;
+	std::size_t next = 0;
 };
 
-bool Next(Find& find, FindEntry& entry)
+unsigned char ToUpper(char c)
 {
-	const dirent* item = readdir(find.dir);
-	if (item == nullptr)
+	return static_cast<unsigned char>(c >= 'a' && c <= 'z' ? c - 'a' + 'A' : c);
+}
+
+// The order of NTFS, which the game's data rely on: by name without regard to case, "." and ".." first.
+bool ComesBefore(const FindEntry& a, const FindEntry& b)
+{
+	const auto isDots = [](const FindEntry& entry)
+	{ return std::strcmp(entry.name, ".") == 0 || std::strcmp(entry.name, "..") == 0; };
+	if (isDots(a) != isDots(b))
+		return isDots(a);
+	// NTFS compares capital letters, so "_" comes after them.
+	const auto isLess = [](char x, char y) { return ToUpper(x) < ToUpper(y); };
+	const std::string_view nameA(a.name);
+	const std::string_view nameB(b.name);
+	if (std::lexicographical_compare(nameA.begin(), nameA.end(), nameB.begin(), nameB.end(), isLess))
+		return true;
+	if (std::lexicographical_compare(nameB.begin(), nameB.end(), nameA.begin(), nameA.end(), isLess))
 		return false;
-	std::strncpy(entry.name, item->d_name, sizeof(entry.name) - 1);
-	entry.name[sizeof(entry.name) - 1] = '\0';
-	struct stat info;
-	entry.directory = stat((find.directory + "/" + item->d_name).c_str(), &info) == 0 && S_ISDIR(info.st_mode);
-	return true;
+	return nameA < nameB;
 }
 
 } // namespace
@@ -272,25 +287,35 @@ void* FindFirst(const char* pattern, FindEntry& entry)
 	DIR* dir = opendir(directory.c_str());
 	if (dir == nullptr)
 		return FileInvalid();
-	auto* find = new Find{dir, directory};
-	if (!Next(*find, entry))
+	auto* find = new Find;
+	while (const dirent* item = readdir(dir))
 	{
-		closedir(dir);
-		delete find;
-		return FileInvalid();
+		FindEntry& found = find->entries.emplace_back();
+		std::strncpy(found.name, item->d_name, sizeof(found.name) - 1);
+		found.name[sizeof(found.name) - 1] = '\0';
+		struct stat info;
+		found.directory = stat((directory + "/" + item->d_name).c_str(), &info) == 0 && S_ISDIR(info.st_mode);
 	}
-	return find;
+	closedir(dir);
+	std::sort(find->entries.begin(), find->entries.end(), ComesBefore);
+	if (FindNext(find, entry))
+		return find;
+	FindClose(find);
+	return FileInvalid();
 }
 
-// The listing is released when it runs out (the caller drops the handle then).
 bool FindNext(void* find, FindEntry& entry)
 {
 	auto* state = static_cast<Find*>(find);
-	if (Next(*state, entry))
-		return true;
-	closedir(state->dir);
-	delete state;
-	return false;
+	if (state->next == state->entries.size())
+		return false;
+	entry = state->entries[state->next++];
+	return true;
+}
+
+void FindClose(void* find)
+{
+	delete static_cast<Find*>(find);
 }
 
 // --- System ----------------------------------------------------------------------------------

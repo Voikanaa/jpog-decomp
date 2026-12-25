@@ -9,7 +9,6 @@
 #include "game/ADrivesEnumeration.h"
 #include "game/AEnclosureAnalyser.h"
 #include "game/AEnvironmentManager.h"
-#include "game/AFossilHuntDialog.h"
 #include "game/AGUICommands.h"
 #include "game/AGameDialog.h"
 #include "game/ALoadSaveState.h"
@@ -20,7 +19,6 @@
 #include "game/AParkGuestbookDialog.h"
 #include "game/AParkManager.h"
 #include "game/APathLayingState.h"
-#include "game/AResearchDialog.h"
 #include "game/ASafariSteer.h"
 #include "game/ASaveData.h"
 #include "game/AShootingUnitComponent.h"
@@ -86,12 +84,6 @@ Toshi::TClass AStructureSummaryDialog::m_sClass("AStructureSummaryDialog", nullp
 Toshi::TClass AUnitDinosaur::m_sClass("AUnitDinosaur", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
 // ?m_sClass@AUnitInfoState@@2VTClass@Toshi@@A
-
-// ?m_sClass@AFossilHuntDialog@@2VTClass@Toshi@@A
-Toshi::TClass AFossilHuntDialog::m_sClass("AFossilHuntDialog", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
-
-// ?m_sClass@AResearchDialog@@2VTClass@Toshi@@A
-Toshi::TClass AResearchDialog::m_sClass("AResearchDialog", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
 // ?m_sClass@AWindowsOptionsDialog@@2VTClass@Toshi@@A
 

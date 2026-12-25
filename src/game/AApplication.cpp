@@ -31,6 +31,7 @@
 #include "toshi/kernel/strings/TCStringPool.h"
 #include "toshi/kernel/strings/TWStringPool.h"
 #include "toshi/renderd3d/TIndexBlockResource.h"
+#include "toshi/renderd3d/TRenderD3DInterface.h"
 #include "toshi/renderd3d/TTextureResourceHAL.h"
 #include "toshi/renderd3d/TVertexBlockResource.h"
 
@@ -41,6 +42,11 @@ AApplication g_oTheApp;
 TKernelInterface* jpog::GetGameKernel()
 {
 	return g_oTheApp.GetKernel();
+}
+
+void* jpog::GetGameWindow()
+{
+	return static_cast<TRenderD3DInterface*>(TRenderInterface::GetInterface())->GetMSWindow()->GetHWND();
 }
 
 // Nothing to save yet, and no missions.

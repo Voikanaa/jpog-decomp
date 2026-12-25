@@ -55,8 +55,9 @@ bool DirectoryMake(const char* path);
 // The current working directory into `buffer`; false if it does not fit.
 bool WorkingDirectory(char* buffer, std::size_t size);
 
-// Directory listing of `pattern` (a directory followed by `\*`). Entries include "." and "..",
-// as on Windows. FindFirst returns FileInvalid() when nothing is found.
+// Directory listing of `pattern` (a directory followed by `\*`). Entries include "." and ".."
+// (first), and are sorted by name without regard to case, as on Windows (NTFS). FindFirst returns FileInvalid() when
+// nothing is found.
 struct FindEntry
 {
 	char name[260];
@@ -64,6 +65,7 @@ struct FindEntry
 };
 void* FindFirst(const char* pattern, FindEntry& entry);
 bool FindNext(void* find, FindEntry& entry);
+void FindClose(void* find);
 
 // --- System --------------------------------------------------------------------------------
 

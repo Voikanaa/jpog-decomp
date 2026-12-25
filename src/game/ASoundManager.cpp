@@ -1,53 +1,159 @@
 #include "game/ASoundManager.h"
 
-#include "game/AApplication.h"
 #include "game/AMusicManager.h"
 #include "game/AOptions.h"
-#include "game/ARootTask.h"
 #include "game/FmodApi.h"
+#include "game/GameKernel.h"
+#include "game/ParkState.h"
 #include "ppropertyparser/PProperties.h"
 #include "ppropertyparser/PPropertyReader.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/TKernelInterface.h"
 #include "toshi/kernel/TSystem.h"
-#include "toshi/kernel/strings/TCStringPool.h"
-#include "toshi/renderd3d/TRenderD3DInterface.h"
+#include "toshi/kernel/file/TFile.h"
+#include "toshi/kernel/math/TRandom.h"
 
+#include <initializer_list>
 #include <new>
 
 using namespace Toshi;
 
+TClass ASoundManager::m_sClass("ASoundManager", &TTask::m_sClass, CreateObject, CreateObjectInPlace, InitialiseStatic,
+                               DeinitialiseStatic, 0x10000);
+
+using SoundMap = TMap<TPCString, ASound::SFXID, TComparator<TPCString>>;
+SoundMap ASoundManager::s_oFileToEnum(SOUND_COUNT);
+SoundMap ASoundManager::s_oNameToEnum(SOUND_COUNT);
+
+ASoundManager* ASoundManager::s_pInstance;
+TFileSystem* ASoundManager::s_pFileSystem;
+ASoundManager::AChannel* ASoundManager::s_aChannels;
+ASample* ASoundManager::s_aSamples[SOUND_COUNT];
+char ASoundManager::s_aSoundStringBuffer[256];
+int ASoundManager::s_iPauseCount;
+int ASoundManager::s_iPauseChannel = -1;
+bool ASoundManager::s_bUseHardware = true;
+const int ASoundManager::s_ciWinHardwareChannels = 16;
+
+#define SFX(number) static_cast<ASound::SFXID>(number)
+ASound::SFXID ASoundManager::s_aVoices[8][10] = {
+    {SFX(212), SFX(216), SFX(216), SFX(220), SFX(224), SFX(229), SFX(231), SFX(-1), SFX(-1), SFX(-1)},
+    {SFX(243), SFX(250), SFX(250), SFX(258), SFX(263), SFX(264), SFX(272), SFX(-1), SFX(267), SFX(269)},
+    {SFX(289), SFX(293), SFX(293), SFX(297), SFX(302), SFX(306), SFX(309), SFX(-1), SFX(306), SFX(307)},
+    {SFX(317), SFX(321), SFX(321), SFX(325), SFX(329), SFX(325), SFX(-1), SFX(-1), SFX(-1), SFX(-1)},
+    {SFX(492), SFX(496), SFX(496), SFX(500), SFX(501), SFX(500), SFX(-1), SFX(-1), SFX(-1), SFX(-1)},
+    {SFX(557), SFX(562), SFX(562), SFX(570), SFX(574), SFX(570), SFX(590), SFX(-1), SFX(-1), SFX(-1)},
+    {SFX(648), SFX(652), SFX(652), SFX(658), SFX(658), SFX(658), SFX(673), SFX(-1), SFX(683), SFX(664)},
+    {SFX(382), SFX(398), SFX(398), SFX(406), SFX(414), SFX(406), SFX(417), SFX(-1), SFX(-1), SFX(-1)},
+};
+#undef SFX
+
 namespace
 {
 
-constexpr int kMixRate = 44100;
-constexpr int kSoftwareChannels = 32;
-constexpr int kStreamBuffer = 2000; // milliseconds
-constexpr int kMixBuffer = 100;     // milliseconds
-constexpr int kFlagLoop = 1;
-constexpr int kFlagStreamed = 2;
+constexpr int MIX_RATE = 44100;
+constexpr int SOFTWARE_CHANNELS = 32;
+constexpr int STREAM_BUFFER = 2000; // milliseconds
+constexpr int MIX_BUFFER = 100;     // milliseconds
+constexpr int FULL_VOLUME = 255;
+constexpr float PAN_CENTRE = 127.5f;
+constexpr const char* VOICE_DIRECTORY = "Data\\Sound\\Voice";
+
+constexpr const char* SPECIES[] = {"steg",   "camara", "cerato",  "dilopho", "dryo",    "brach",  "raptor",
+                                   "spino",  "trex",   "tricera", "acro",    "alberto", "allo",   "anky",
+                                   "carcha", "cory",   "edmont",  "galli",   "homalo",  "kentro", "ourano",
+                                   "pachy",  "para",   "styrac",  "toro"};
+
+constexpr unsigned int LIST_ANY = 0xFFFFFFF; // the flags that the original looks for files with
+constexpr unsigned int LIST_FILES = 1;
 
 const PPropertyValue* Find(const PProperties& properties, const char* name)
 {
 	return properties.GetProperty(TSystem::GetCStringPool()->Get(name));
 }
 
+bool IsNumber(const PPropertyValue* value)
+{
+	return value != nullptr && (value->IsType(PPropertyValue::TYPE_FLOAT) || value->IsType(PPropertyValue::TYPE_INT));
+}
+
+float GetNumber(const PPropertyValue& value)
+{
+	return value.IsType(PPropertyValue::TYPE_INT) ? static_cast<float>(value.GetInteger()) : value.GetFloat();
+}
+
+// What the block doesn't have stays as in the block before.
+void ReadSound(const PProperties& block, jpog::SoundConfig& sound)
+{
+	if (const PPropertyValue* directory = Find(block, "directory"))
+		sound.m_sDirectory = directory->GetTPCString();
+	if (const PPropertyValue* volume = Find(block, "volume"); IsNumber(volume))
+		sound.m_uiVolume = static_cast<unsigned char>(static_cast<int>(GetNumber(*volume) * 255.0f));
+	if (const PPropertyValue* distance = Find(block, "mindist"); IsNumber(distance))
+		sound.m_fMinDistance = GetNumber(*distance);
+	if (const PPropertyValue* distance = Find(block, "maxdist"); IsNumber(distance))
+		sound.m_fMaxDistanceSq = GetNumber(*distance) * GetNumber(*distance);
+	if (const PPropertyValue* priority = Find(block, "priority"))
+		sound.m_uiPriority = static_cast<unsigned char>(priority->GetInteger());
+	if (const PPropertyValue* flags = Find(block, "flags"))
+	{
+		if (flags->IsType(PPropertyValue::TYPE_UINT32))
+			sound.m_uiFlags = flags->GetUINT32();
+		else if (flags->IsType(PPropertyValue::TYPE_INT))
+			sound.m_uiFlags = static_cast<unsigned int>(flags->GetInteger());
+	}
+	if (const PPropertyValue* count = Find(block, "maxplaying"))
+		sound.m_uiMaxPlaying = static_cast<unsigned char>(count->GetInteger());
+	if (const PPropertyValue* count = Find(block, "samples"))
+		sound.m_uiSamples = static_cast<unsigned char>(count->GetInteger());
+}
+
+int FindSound(const SoundMap& sounds, const TPCString& name)
+{
+	const int index = sounds.FindFirst(name);
+	return index == -1 ? -1 : sounds[index].second;
+}
+
+// Calls `function` with each sample that a section has a file of.
+template <class Function>
+void ForEachSample(ASample::SAMPLECLASS sampleClass, const char* section, unsigned int flags, Function function)
+{
+	TFileSystem& files = const_cast<TFileSystem&>(*ASoundManager::GetFileSystem());
+	TCString path("Data\\Sound\\");
+	path += ASample::GetDirectory(sampleClass);
+	path += "\\";
+	path += section;
+	TCString file;
+	const TCString folder = files.MakeInternalPath(path);
+	for (bool isFound = files.GetFirstFile(folder, file, flags); isFound; isFound = files.GetNextFile(file, flags))
+	{
+		TCString name = file.Mid(0, file.Length() - 4);
+		name.MakeUpper();
+		if (name == "VSSVER")
+			continue;
+		const TPCString pooled = TSystem::GetCStringPool()->GetOptional(name);
+		if (pooled.IsEmpty())
+			continue;
+		const int sound = FindSound(ASoundManager::s_oFileToEnum, pooled);
+		if (sound != -1)
+			function(*ASoundManager::GetSample(sound));
+	}
+}
+
 } // namespace
 
-// The version is assumed, as for the placeholder tasks (ASystemTasks.h).
-TClass ASoundManager::m_sClass("ASoundManager", &TTask::m_sClass, CreateObject, CreateObjectInPlace, InitialiseStatic,
-                               DeinitialiseStatic, 0x10000);
-
-ASoundManager* ASoundManager::s_pInstance;
-int ASoundManager::s_iPauseCount;
-bool ASoundManager::s_bUseHardware = true;
-float ASoundManager::s_fSFXVolume = 1.0f;
-float ASoundManager::s_fVoiceVolume = 0.5f;
-float ASoundManager::s_fAmbientVolume = 1.0f;
-
 ASoundManager::ASoundManager()
+    : m_oListenerPosition(TVector3::VEC_ZERO), m_oListenerVelocity(TVector3::VEC_ZERO),
+      m_oListenerForward(TVector3::VEC_POSZ), m_oListenerUp(TVector3::VEC_NEGY),
+      m_pMusicManager(jpog::GetGameKernel()->GetScheduler()->CreateTask(AMusicManager::m_sClass, this))
 {
+	s_pFileSystem = TFileManager::GetFileManager()->FindFileSystem("local");
 	s_pInstance = this;
+}
+
+ASoundManager::~ASoundManager()
+{
+	s_pInstance = nullptr;
 }
 
 TClass& ASoundManager::GetClass() const
@@ -61,63 +167,71 @@ bool ASoundManager::OnCreate()
 	m_oOptionLoadListener.Connect(options->GetOptionLoadEmitter(), this, OnOptionLoad, 0);
 	DeserialiseOptions(*options);
 
-	auto* renderer = static_cast<TRenderD3DInterface*>(TRenderInterface::GetInterface());
-	// FMOD wants its settings before FSOUND_Init. The original makes some of these calls after it.
 	if (!s_bUseHardware)
 		FSOUND_SetMaxHardwareChannels(0);
-	FSOUND_SetBufferSize(kMixBuffer);
-	FSOUND_SetHWND(renderer->GetMSWindow()->GetHWND());
-	m_bInitialised = FSOUND_Init(kMixRate, kSoftwareChannels, 0) != 0;
-	FSOUND_Stream_SetBufferSize(kStreamBuffer);
-	FSOUND_SetSFXMasterVolume(255);
+	// As in the original, though FMOD wants the size of the mixing buffer and the window before FSOUND_Init.
+	FSOUND_Init(MIX_RATE, SOFTWARE_CHANNELS, 0);
+	FSOUND_Stream_SetBufferSize(STREAM_BUFFER);
+	FSOUND_SetBufferSize(MIX_BUFFER);
+	FSOUND_SetHWND(jpog::GetGameWindow());
+	FSOUND_SetSFXMasterVolume(FULL_VOLUME);
 
-	LoadConfig("Data/Sound/Sound.ini");
-	// The original creates it in the constructor.
-	g_oTheApp.GetKernel()->GetScheduler()->CreateTask(AMusicManager::m_sClass, this)->Create();
+	const int channels = FSOUND_GetMaxChannels();
+	s_aChannels = new AChannel[channels];
+	for (int i = 0; i < channels; ++i)
+		s_aChannels[i] = {-1, -1, MIX_RATE};
+	for (ASample*& sample : s_aSamples)
+		sample = nullptr;
+	LoadConfig("local:Data/Sound/Sound.ini");
+	m_pMusicManager->Create();
 	return TTask::OnCreate();
 }
 
-bool ASoundManager::OnUpdate(float)
+// The game's y axis points down, FMOD's up.
+bool ASoundManager::OnUpdate(float deltaTime)
 {
-	if (m_bInitialised)
-		FSOUND_Update();
-	return true;
+	ASample::UpdateVoice();
+	const float position[] = {m_oListenerPosition.x, -m_oListenerPosition.y, m_oListenerPosition.z};
+	const float velocity[] = {m_oListenerVelocity.x, -m_oListenerVelocity.y, m_oListenerVelocity.z};
+	FSOUND_3D_Listener_SetAttributes(position, velocity, m_oListenerForward.x, -m_oListenerForward.y,
+	                                 m_oListenerForward.z, m_oListenerUp.x, -m_oListenerUp.y, m_oListenerUp.z);
+	FSOUND_Update();
+	return TTask::OnUpdate(deltaTime);
 }
 
 void ASoundManager::OnDestroy()
 {
 	m_oOptionLoadListener.Disconnect();
-	// Frees the samples too.
-	if (m_bInitialised)
-		FSOUND_Close();
-	m_bInitialised = false;
-	m_aSounds.clear();
-	s_pInstance = nullptr;
+	FSOUND_Close(); // frees the samples too
+	delete[] s_aChannels;
+	s_aChannels = nullptr;
+	for (ASample*& sample : s_aSamples)
+	{
+		delete sample;
+		sample = nullptr;
+	}
+	// The original keeps the names, whose pool goes before they do.
+	s_oFileToEnum.Clear();
+	s_oNameToEnum.Clear();
 	TTask::OnDestroy();
 }
 
-bool TSTDCALL ASoundManager::OnOptionLoad(ASoundManager* manager, AOptions* options, AOptionLoadEvent*)
+void ASoundManager::OnChildDied(const TClass&, const TTask* child)
 {
-	manager->DeserialiseOptions(*options);
-	return true;
+	if (child == m_pMusicManager)
+		m_pMusicManager = nullptr;
 }
 
-bool ASoundManager::SerialiseOptions(AOptions& options)
+void ASoundManager::OnActivate()
 {
-	options.PutOption("SFXVolume", s_fSFXVolume);
-	options.PutOption("AmbientVolume", s_fAmbientVolume);
-	options.PutOption("VoiceVolume", s_fVoiceVolume);
-	options.PutOption("Hardware", s_bUseHardware);
-	return true;
+	if (m_pMusicManager != nullptr)
+		m_pMusicManager->Activate(true);
+	TTask::OnActivate();
 }
 
-bool ASoundManager::DeserialiseOptions(AOptions& options)
+void ASoundManager::OnDeactivate()
 {
-	options.GetOption("SFXVolume", s_fSFXVolume);
-	options.GetOption("AmbientVolume", s_fAmbientVolume);
-	options.GetOption("VoiceVolume", s_fVoiceVolume);
-	options.GetOption("Hardware", s_bUseHardware);
-	return true;
+	TTask::OnDeactivate();
 }
 
 bool ASoundManager::LoadConfig(const char* file)
@@ -126,149 +240,462 @@ bool ASoundManager::LoadConfig(const char* file)
 	PProperties properties;
 	if (!reader.Load(TCString(file), properties))
 		return false;
-	for (auto it = properties.Begin(); it != properties.End(); ++it)
+	const TPCString blockName = TSystem::GetCStringPool()->Get("Sound");
+	jpog::SoundConfig sound;
+	int number = 0;
+	for (auto it = properties.Begin(); it != properties.End() && number < SOUND_COUNT; ++it, ++number)
 	{
 		// Every entry counts, as the sounds are known by their place in the file.
-		Sound& sound = m_aSounds.emplace_back();
-		if (!(*it->GetName().GetName() == "Sound"))
+		if (it->GetName().GetName() != blockName)
 			continue;
-		const PProperties& entry = *it->GetValue()->GetProperties();
-		if (const PPropertyValue* filename = Find(entry, "filename"))
-			sound.oFilename = *filename->GetTPCString();
-		if (const PPropertyValue* directory = Find(entry, "directory"))
-			sound.oDirectory = *directory->GetTPCString();
-		if (const PPropertyValue* volume = Find(entry, "volume"))
-			sound.iVolume = static_cast<int>(volume->GetFloat() * 255.0f);
-		if (const PPropertyValue* flags = Find(entry, "flags"))
-			sound.iFlags = flags->GetInteger();
+		const PProperties& block = *it->GetValue()->GetProperties();
+		sound.m_eSound = static_cast<ASound::SFXID>(number);
+		s_oNameToEnum.Insert(it->GetName().GetSubName(), sound.m_eSound);
+		if (const PPropertyValue* name = Find(block, "filename"))
+		{
+			sound.m_sFileName = name->GetTPCString();
+			s_oFileToEnum.Insert(sound.m_sFileName, sound.m_eSound);
+		}
+		ReadSound(block, sound);
+		s_aSamples[number] = ASample::Create(sound);
+		s_aSamples[number]->m_uiFlags |= ASample::FLAG_UNLOADED;
 	}
 	return true;
 }
 
-// TODO(#21): the original also loads the generic dinosaur and world sounds, and picks one set of
-// world and people's sounds at random.
-void ASoundManager::LoadInitialSections()
+bool ASoundManager::LoadSection(ASample::SAMPLECLASS sampleClass, const char* name)
 {
-	if (!m_bInitialised)
-		return;
-	for (Sound& sound : m_aSounds)
-	{
-		if (!(sound.oDirectory == "GUI") || sound.pSample != nullptr || (sound.iFlags & kFlagStreamed) != 0)
-			continue;
-		TCString path;
-		path.Format("Data\\Sound\\GUI\\%s.wav", static_cast<const char*>(sound.oFilename));
-		const unsigned int loop = (sound.iFlags & kFlagLoop) != 0 ? FSOUND_LOOP_NORMAL : FSOUND_LOOP_OFF;
-		sound.pSample = FSOUND_Sample_Load(FSOUND_FREE, path, FSOUND_2D | loop, 0);
-	}
+	ForEachSample(sampleClass, name, LIST_ANY, [name](ASample& sample) { sample.Load(name); });
+	return true;
+}
+
+// An original bug: this stops at the first entry, which is the folder itself (".") and not a file. So the sections stay
+// loaded.
+bool ASoundManager::UnLoadSection(ASample::SAMPLECLASS sampleClass, const char* name)
+{
+	ForEachSample(sampleClass, name, LIST_FILES,
+	              [](ASample& sample)
+	              {
+		              sample.m_uiFlags |= ASample::FLAG_UNLOADED;
+		              sample.Unload();
+	              });
+	return true;
+}
+
+bool ASoundManager::LoadInitialSections()
+{
+	TRandom random;
+	random = jpog::GetGameRandom();
+	LoadSection(ASample::CLASS_GUI, "");
+	LoadSection(ASample::CLASS_DINO, "Generic");
+	LoadSection(ASample::CLASS_WORLD, "Generic");
+	TCString section;
+	section.Format("World0%d", random.GetInt(1, 5));
+	LoadSection(ASample::CLASS_WORLD, section.GetString(0));
+	section.Format("People0%d", random.GetInt(1, 3));
+	LoadSection(ASample::CLASS_PEOPLE, section.GetString(0));
+	return true;
+}
+
+bool ASoundManager::UnLoadInGameSections()
+{
+	for (const char* species : SPECIES)
+		UnLoadSection(ASample::CLASS_DINO, species);
+	return true;
 }
 
 int ASoundManager::PlaySound(int sound)
 {
-	if (sound < 0 || sound >= static_cast<int>(m_aSounds.size()) || m_aSounds[sound].pSample == nullptr)
+	return PlaySound(sound, 0, 1.0f);
+}
+
+int ASoundManager::PlaySound(int sound, unsigned int flags, float volume)
+{
+	if (sound < 0)
 		return -1;
-	const Sound& entry = m_aSounds[sound];
-	const int channel = FSOUND_PlaySoundEx(FSOUND_FREE, entry.pSample, nullptr, 1);
+	const ASound::SFXID picked = s_aSamples[sound]->PickSound(sound);
+	ASample& sample = *s_aSamples[picked];
+	const int channel = sample.Play(flags | FLAG_START_PAUSED);
 	if (channel == -1)
 		return -1;
-	FSOUND_SetVolume(channel, static_cast<int>(static_cast<float>(entry.iVolume) * s_fSFXVolume));
-	FSOUND_SetPaused(channel, 0);
+	s_aChannels[channel & jpog::CHANNEL_INDEX_MASK] = {picked, channel, sample.GetFrequency()};
+	SetVolume(channel, volume);
+	if ((flags & FLAG_START_PAUSED) == 0)
+		SetPaused(channel, false);
 	return channel;
 }
 
-// TODO(#116): the park's sounds. Until then no unit has any.
-bool ASoundManager::LoadSection(int, const char*)
+int ASoundManager::PlaySound3D(int sound, const TVector3& position)
 {
-	return false;
+	return PlaySound3D(sound, position, 0, 1.0f);
 }
 
-int ASoundManager::PlayVoice(VOICE, VOICETYPE)
+int ASoundManager::PlaySound3D(int sound, const TVector3& position, unsigned int flags, float volume)
 {
-	return -1;
+	if (sound < 0)
+		return -1;
+	float distanceSq = 0.0f;
+	if ((s_aSamples[sound]->m_uiFlags & ASample::FLAG_LOOP) == 0)
+		distanceSq = TVector3::DistanceSq(position, m_oListenerPosition);
+	if (distanceSq > s_aSamples[sound]->GetMaxDistanceSq())
+		return -1;
+	const int channel = PlaySound(sound, flags | FLAG_START_PAUSED, volume);
+	SetPosition(channel, position);
+	if ((flags & FLAG_START_PAUSED) == 0)
+		SetPaused(channel, false);
+	return channel;
 }
 
-int ASoundManager::PlaySound3D(int, const TVector3&, unsigned int, float)
+int ASoundManager::PlayVoice(VOICE voice, VOICETYPE type)
 {
-	return -1;
+	return PlaySound(s_aVoices[voice][type], 0, 1.0f);
 }
 
-int ASoundManager::PlaySound(int, unsigned int, float)
+bool ASoundManager::StopSound(int channel)
 {
-	return -1;
-}
-
-bool ASoundManager::SetPosition(int, const TVector3&)
-{
+	if (channel == -1)
+		return true;
+	AChannel& info = s_aChannels[channel & jpog::CHANNEL_INDEX_MASK];
+	if (info.m_iSound >= 0)
+		s_aSamples[info.m_iSound]->Stop();
+	FSOUND_StopSound(channel);
+	info.m_iSound = -1;
+	info.m_iChannel = -1;
 	return true;
 }
 
-void ASoundManager::SetListenerPosition(const TVector3&)
+void ASoundManager::StopVoice()
 {
+	ASample::EndVoice();
+	ASample::UpdateVoice();
 }
 
-void ASoundManager::SetListenerOrientation(const TVector3&, const TVector3&)
+void ASoundManager::StopSounds(ASample::SAMPLECLASS sampleClass)
 {
+	const int channels = FSOUND_GetMaxChannels();
+	for (int i = 0; i < channels; ++i)
+	{
+		const AChannel& info = s_aChannels[i];
+		if (info.m_iSound == -1 || s_aSamples[info.m_iSound]->m_eClass != sampleClass)
+			continue;
+		s_aSamples[info.m_iSound]->Stop();
+		FSOUND_StopSound(info.m_iChannel);
+	}
+	FSOUND_Update();
 }
 
-bool ASoundManager::SetVelocity(int, const TVector3&)
+void ASoundManager::StopAllSounds()
 {
+	for (ASample* sample : s_aSamples)
+		if (sample != nullptr) // the original needs all of them
+			sample->Stop();
+	const int channels = FSOUND_GetMaxChannels();
+	for (int i = 0; i < channels; ++i)
+		s_aChannels[i].m_iSound = -1;
+	FSOUND_StopSound(FSOUND_ALL);
+	FSOUND_Update();
+}
+
+int ASoundManager::GetSound(int channel) const
+{
+	return channel == -1 ? -1 : s_aChannels[channel & jpog::CHANNEL_INDEX_MASK].m_iSound;
+}
+
+// Of the first sound if nothing plays there. The original reads past the channels, as it doesn't mask the number.
+const TPCString& ASoundManager::GetSampleNameFromChannel(int channel) const
+{
+	const int sound = channel < 0 ? -1 : s_aChannels[channel & jpog::CHANNEL_INDEX_MASK].m_iSound;
+	return s_aSamples[sound == -1 ? 0 : sound]->m_sFileName;
+}
+
+bool ASoundManager::SetPosition(int channel, const TVector3& position)
+{
+	if (GetSound(channel < 0 ? -1 : channel) == -1)
+		return false;
+	const float place[] = {position.x, -position.y, position.z};
+	return FSOUND_3D_SetAttributes(channel, place, nullptr) != 0;
+}
+
+bool ASoundManager::SetVelocity(int channel, const TVector3& velocity)
+{
+	if (GetSound(channel < 0 ? -1 : channel) == -1)
+		return false;
+	const float speed[] = {velocity.x, -velocity.y, velocity.z};
+	return FSOUND_3D_SetAttributes(channel, nullptr, speed) != 0;
+}
+
+bool ASoundManager::SetVolume(int channel, float volume)
+{
+	if (const int sound = GetSound(channel < 0 ? -1 : channel); sound >= 0)
+		s_aSamples[sound]->SetVolume(channel, volume);
 	return true;
 }
 
-bool ASoundManager::SetVolume(int, float)
+float ASoundManager::GetVolume(int channel) const
 {
+	return channel < 0 ? 0.0f : static_cast<float>(FSOUND_GetVolume(channel)) / 255.0f;
+}
+
+bool ASoundManager::SetPaused(int channel, bool isPaused)
+{
+	if (const int sound = GetSound(channel < 0 ? -1 : channel); sound >= 0)
+		s_aSamples[sound]->SetPaused(channel, isPaused);
 	return true;
 }
 
-bool ASoundManager::SetPitch(int, float)
+bool ASoundManager::GetPaused(int channel) const
 {
-	return false;
+	return channel >= 0 && FSOUND_GetPaused(channel) != 0;
 }
 
-bool ASoundManager::SetPaused(int, bool)
+bool ASoundManager::SetPitch(int channel, float pitch)
 {
-	return true;
+	if (s_iPauseCount > 0 || channel < 0)
+		return false;
+	const int frequency = s_aChannels[channel & jpog::CHANNEL_INDEX_MASK].m_iFrequency;
+	return FSOUND_SetFrequency(channel, static_cast<int>(pitch * static_cast<float>(frequency))) != 0;
 }
 
-bool ASoundManager::StopSound(int)
+float ASoundManager::GetPitch(int channel) const
 {
-	return true;
+	if (channel < 0)
+		return 0.0f;
+	FSOUND_SAMPLE* sample = FSOUND_GetCurrentSample(channel);
+	if (sample == nullptr)
+		return 0.0f;
+	int frequency = 0;
+	FSOUND_Sample_GetDefaults(sample, &frequency, nullptr, nullptr, nullptr);
+	return static_cast<float>(FSOUND_GetFrequency(channel)) / static_cast<float>(frequency);
 }
 
-int ASoundManager::GetSound(int) const
+bool ASoundManager::SetPan(int channel, float pan)
 {
-	return -1;
+	return channel >= 0 && FSOUND_SetPan(channel, static_cast<int>((pan + 1.0f) * PAN_CENTRE)) != 0;
 }
 
-bool TSTDCALL ASoundManager::IsLoopingSample(int)
+float ASoundManager::GetPan(int channel) const
 {
-	return false;
+	return channel < 0 ? 0.0f : static_cast<float>(FSOUND_GetPan(channel)) / PAN_CENTRE + -1.0f;
 }
 
-int TSTDCALL ASoundManager::FindSampleByEnumName(const TPCString&)
+void ASoundManager::SetListenerPosition(const TVector3& position)
 {
-	return -1;
+	m_oListenerPosition = position;
 }
 
-int TSTDCALL ASoundManager::FindSampleByEnumName(const char*)
+void ASoundManager::SetListenerVelocity(const TVector3& velocity)
 {
-	return -1;
+	m_oListenerVelocity = velocity;
 }
 
-// The original also pauses the sounds that are playing, except the GUI's; we have no others.
-void TSTDCALL ASoundManager::Pause(bool)
+void ASoundManager::SetListenerOrientation(const TVector3& forward, const TVector3& up)
 {
+	m_oListenerForward = forward;
+	m_oListenerUp = up;
+}
+
+const TPCString& ASoundManager::GetSampleName(ASound::SFXID sound) const
+{
+	return s_aSamples[sound]->m_sFileName;
+}
+
+float ASoundManager::GetMinDistance(ASound::SFXID sound) const
+{
+	return s_aSamples[sound]->GetMinDistance();
+}
+
+ASample* TSTDCALL ASoundManager::GetSample(int sound)
+{
+	return s_aSamples[sound];
+}
+
+bool TSTDCALL ASoundManager::IsLoopingSample(int sound)
+{
+	return sound >= 0 && (s_aSamples[sound]->m_uiFlags & ASample::FLAG_LOOP) != 0;
+}
+
+int TSTDCALL ASoundManager::FindSampleByFilename(const char* name)
+{
+	return FindSound(s_oFileToEnum, TSystem::GetCStringPool()->Get(name));
+}
+
+int TSTDCALL ASoundManager::FindSampleByEnumName(const char* name)
+{
+	return FindSound(s_oNameToEnum, TSystem::GetCStringPool()->Get(name));
+}
+
+int TSTDCALL ASoundManager::FindSampleByEnumName(const TPCString& name)
+{
+	return FindSound(s_oNameToEnum, name);
+}
+
+// Voices end instead.
+void TSTDCALL ASoundManager::Pause(bool withMusic)
+{
+	if (s_pInstance == nullptr)
+		return;
+	if (s_iPauseCount == 0)
+	{
+		const int channels = FSOUND_GetMaxChannels();
+		for (int i = 0; i < channels; ++i)
+		{
+			AChannel& info = s_aChannels[i];
+			if (info.m_iSound == -1)
+				continue;
+			ASample& sample = *s_aSamples[info.m_iSound];
+			if (sample.m_eClass == ASample::CLASS_VOICE)
+			{
+				sample.Stop();
+				info.m_iSound = -1;
+			}
+			else if (sample.m_eClass != ASample::CLASS_GUI)
+				FSOUND_SetPaused(info.m_iChannel, 1);
+		}
+		if (withMusic)
+			AMusicManager::GetInstance()->PauseTrack();
+	}
 	++s_iPauseCount;
 }
 
-void TSTDCALL ASoundManager::UnPause(bool)
+void TSTDCALL ASoundManager::UnPause(bool withMusic)
 {
+	if (s_pInstance == nullptr)
+		return;
 	if (s_iPauseCount > 0)
 		--s_iPauseCount;
+	if (s_iPauseCount != 0)
+		return;
+	const int channels = FSOUND_GetMaxChannels();
+	for (int i = 0; i < channels; ++i)
+	{
+		const AChannel& info = s_aChannels[i];
+		if (info.m_iSound != -1 && (s_aSamples[info.m_iSound]->m_uiFlags & ASample::FLAG_PAUSED) == 0)
+			FSOUND_SetPaused(info.m_iChannel, 0);
+	}
+	if (withMusic)
+		AMusicManager::GetInstance()->ResumeTrack();
 }
 
-// TODO: only the GUI's sounds play so far, and those end by themselves.
-void ASoundManager::StopAllSounds()
+void TSTDCALL ASoundManager::ResetPause()
 {
+	s_iPauseCount = 0;
+	UnPause(true);
+}
+
+// The sounds that play now go back to their own volume.
+void TSTDCALL ASoundManager::UpdatePlayingVolumes(ASample::SAMPLECLASS sampleClass)
+{
+	const int channels = FSOUND_GetMaxChannels();
+	for (int i = 0; i < channels; ++i)
+	{
+		const AChannel& info = s_aChannels[i];
+		if (info.m_iSound != -1 && s_aSamples[info.m_iSound]->m_eClass == sampleClass)
+			s_aSamples[info.m_iSound]->SetVolume(info.m_iChannel, 1.0f);
+	}
+}
+
+float TSTDCALL ASoundManager::GetSFXVolume()
+{
+	return ASample::GetClassVolume(ASample::CLASS_NONE);
+}
+
+void TSTDCALL ASoundManager::SetSFXVolume(float volume)
+{
+	for (const ASample::SAMPLECLASS sampleClass :
+	     {ASample::CLASS_NONE, ASample::CLASS_GENERIC, ASample::CLASS_DINO, ASample::CLASS_PEOPLE, ASample::CLASS_GUI})
+	{
+		ASample::SetClassVolume(sampleClass, volume);
+		UpdatePlayingVolumes(sampleClass);
+	}
+}
+
+float TSTDCALL ASoundManager::GetVoiceVolume()
+{
+	return ASample::GetClassVolume(ASample::CLASS_VOICE);
+}
+
+void TSTDCALL ASoundManager::SetVoiceVolume(float volume)
+{
+	ASample::SetClassVolume(ASample::CLASS_VOICE, volume);
+	UpdatePlayingVolumes(ASample::CLASS_VOICE);
+}
+
+float TSTDCALL ASoundManager::GetAmbientVolume()
+{
+	return ASample::GetClassVolume(ASample::CLASS_WORLD);
+}
+
+void TSTDCALL ASoundManager::SetAmbientVolume(float volume)
+{
+	ASample::SetClassVolume(ASample::CLASS_WORLD, volume);
+	UpdatePlayingVolumes(ASample::CLASS_WORLD);
+}
+
+bool ASoundManager::SetPanSeparation(float separation)
+{
+	m_fPanSeparation = separation;
+	FSOUND_SetSpeakerMode(separation > 0.0f ? FSOUND_SPEAKERMODE_STEREO : FSOUND_SPEAKERMODE_MONO);
+	FSOUND_SetPanSeperation(separation);
+	const int channels = FSOUND_GetMaxChannels();
+	for (int i = 0; i < channels; ++i)
+		FSOUND_SetPan(i, FSOUND_GetPan(i));
+	return true;
+}
+
+float ASoundManager::GetPanSeparation() const
+{
+	return m_fPanSeparation;
+}
+
+bool TSTDCALL ASoundManager::SetHardwareMode(bool isUsed)
+{
+	s_bUseHardware = isUsed;
+	return true;
+}
+
+bool ASoundManager::SerialiseOptions(AOptions& options)
+{
+	options.PutOption("SFXVolume", GetSFXVolume());
+	options.PutOption("AmbientVolume", GetAmbientVolume());
+	options.PutOption("VoiceVolume", GetVoiceVolume());
+	options.PutOption("PanSeparation", GetPanSeparation());
+	options.PutOption("Hardware", s_bUseHardware);
+	return true;
+}
+
+bool ASoundManager::DeserialiseOptions(AOptions& options)
+{
+	float sfxVolume = GetSFXVolume();
+	float ambientVolume = GetAmbientVolume();
+	float voiceVolume = GetVoiceVolume();
+	float panSeparation = GetPanSeparation();
+	options.GetOption("SFXVolume", sfxVolume);
+	options.GetOption("AmbientVolume", ambientVolume);
+	options.GetOption("VoiceVolume", voiceVolume);
+	options.GetOption("PanSeparation", panSeparation);
+	options.GetOption("Hardware", s_bUseHardware);
+	SetSFXVolume(sfxVolume);
+	SetAmbientVolume(ambientVolume);
+	SetVoiceVolume(voiceVolume);
+	SetPanSeparation(panSeparation);
+	return true;
+}
+
+bool TSTDCALL ASoundManager::OnOptionLoad(ASoundManager* manager, AOptions* options, AOptionLoadEvent*)
+{
+	manager->DeserialiseOptions(*options);
+	manager->SerialiseOptions(*options);
+	return true;
+}
+
+void ASoundManager::SetLocale()
+{
+	ASample::SetVoiceDirectory(VOICE_DIRECTORY);
+}
+
+bool ASoundManager::IsReadyForMovie()
+{
+	return !ASample::IsVoiceWaiting() && static_cast<AMusicManager*>(m_pMusicManager)->IsReadyForMovie();
 }
 
 TObject* TSTDCALL ASoundManager::CreateObject()
@@ -287,45 +714,4 @@ void TSTDCALL ASoundManager::InitialiseStatic()
 
 void TSTDCALL ASoundManager::DeinitialiseStatic()
 {
-}
-
-float TSTDCALL ASoundManager::GetSFXVolume()
-{
-	return s_fSFXVolume;
-}
-
-void TSTDCALL ASoundManager::SetSFXVolume(float volume)
-{
-	s_fSFXVolume = volume;
-}
-
-float TSTDCALL ASoundManager::GetVoiceVolume()
-{
-	return s_fVoiceVolume;
-}
-
-void TSTDCALL ASoundManager::SetVoiceVolume(float volume)
-{
-	s_fVoiceVolume = volume;
-}
-
-float TSTDCALL ASoundManager::GetAmbientVolume()
-{
-	return s_fAmbientVolume;
-}
-
-void TSTDCALL ASoundManager::SetAmbientVolume(float volume)
-{
-	s_fAmbientVolume = volume;
-}
-
-bool TSTDCALL ASoundManager::IsHardwareMode()
-{
-	return s_bUseHardware;
-}
-
-bool TSTDCALL ASoundManager::SetHardwareMode(bool isUsed)
-{
-	s_bUseHardware = isUsed;
-	return true;
 }

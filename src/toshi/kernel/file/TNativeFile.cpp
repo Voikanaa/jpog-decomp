@@ -365,19 +365,21 @@ TNativeFileSystem::TNativeFileSystem(const char* name) : TFileSystem(name), m_hF
 	TFileManager::GetFileManager()->MountFileSystem(this);
 }
 
-TNativeFileSystem::TNativeFileSystem(const TNativeFileSystem& other) : TFileSystem(other), m_hFind(other.m_hFind)
+// The original copies the search too.
+TNativeFileSystem::TNativeFileSystem(const TNativeFileSystem& other) : TFileSystem(other), m_hFind(FileInvalid())
 {
 }
 
 TNativeFileSystem& TNativeFileSystem::operator=(TNativeFileSystem& other)
 {
 	TFileSystem::operator=(other);
-	m_hFind = other.m_hFind;
 	return *this;
 }
 
 TNativeFileSystem::~TNativeFileSystem()
 {
+	if (m_hFind != FileInvalid())
+		FindClose(m_hFind);
 	TFileManager::GetFileManager()->UnmountFileSystem(this);
 }
 
@@ -437,6 +439,8 @@ bool TNativeFileSystem::GetFirstFile(const TCString& path, TCString& name, unsig
 	const TCString last = path.Mid(path.Length() - 1, 1);
 	const bool endsWithSeparator = last.Compare("\\", -1) == 0 || last.Compare("/", -1) == 0;
 	pattern.Concat(endsWithSeparator ? "*" : "\\*", -1);
+	if (m_hFind != FileInvalid()) // the original never closes a search
+		FindClose(m_hFind);
 	FindEntry entry;
 	m_hFind = FindFirst(pattern.GetString(0), entry);
 	return m_hFind != FileInvalid() && Accept(entry, flags, name);
@@ -449,6 +453,7 @@ bool TNativeFileSystem::GetNextFile(TCString& name, unsigned int flags)
 	FindEntry entry;
 	if (!FindNext(m_hFind, entry))
 	{
+		FindClose(m_hFind);
 		m_hFind = FileInvalid();
 		return false;
 	}

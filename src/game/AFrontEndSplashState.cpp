@@ -97,6 +97,7 @@ bool AFrontEndSplashState::OnUpdate(float deltaTime)
 	const bool firstUpdate = m_eStep == Step::Licences && m_fTime == 0.0f;
 	if (m_eStep == Step::Licences && !firstUpdate && !m_bLoadedSound)
 	{
+		ASoundManager::GetInstance()->SetLocale();
 		ASoundManager::GetInstance()->LoadInitialSections();
 		m_bLoadedSound = true;
 	}

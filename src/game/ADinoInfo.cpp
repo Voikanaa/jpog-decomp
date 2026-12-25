@@ -224,7 +224,7 @@ void ADinoInfo::PutInSelectedSet()
 	if (m_uiIsSelected)
 		return;
 	m_uiIsSelected = 1;
-	ASoundManager::GetInstance()->LoadSection(ASoundManager::SAMPLES_UNITS, m_sTypeName.GetCString().GetString(0));
+	ASoundManager::GetInstance()->LoadSection(ASample::CLASS_DINO, m_sTypeName.GetCString().GetString(0));
 }
 
 void ADinoInfo::RemoveFromSelectedSet()

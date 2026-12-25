@@ -56,7 +56,8 @@ paths:
 - **Head office:** `AHeadOfficeDialogState` shows its dialogs (report, objectives) and the messages that fill the screen (`AHeadOfficeGameEventDialog`; finished code
   asks for one with `jpog::FadeInHeadOfficeEvent`, which the tests replace). `ADissolveState` makes the screen black between two states. Test with `HeadOfficeTests.cpp`.
 - **Fossils:** `ADNAInventoryDialog` (sell, get the DNA) and `AFossilMarketDialog` (buy) share `DNAItemPanel.h`; `ADinoSummaryDialog` lists the park's species. Test with
-  `tests/game/SpeciesGui.h` (four species and the GUI system), as in `FossilDialogTests.cpp`.
+  `tests/game/SpeciesGui.h` (four species and the GUI system), as in `FossilDialogTests.cpp`. `AResearchDialog` and `ADNAModificationDialog` (genes; nothing opens it) are in `ResearchDialogTests.cpp`,
+  `AFossilHuntDialog` with its maps (`AFossilHuntWorldMap`, `AFossilHuntGroundMap`) in `FossilHuntDialogTests.cpp`.
 - **States with the camera:** `AFollowState` (a unit), `ADriveVehicleState` (the player steers it), `ADemoState` (tutorials), `ASelectState` (a unit is selected) and `AUnitInfoState` (its dialog). Test with
   `tests/game/ScrollingFixture.h`, whose cameras write down how they are moved.
 - **States that change the park:** `ABuildPlacementState` places a building; `AWallAddonPlacementState`, `AGatePlacementState`, `ARoadAddonPlacementState`, `AArtifactPlacementState` (lures) and `AFloraPlacementState` are like it. `APathLayingState`,
@@ -68,8 +69,8 @@ paths:
   a widget needs. `WidgetText.h` sets texts. `AGUIRenderObject` shows a scene of its own in a dialog, `AGUIRenderModel` a unit's model.
 - **Menus:** `AMenuState` shows one (`AStartMenuState`, `AUnitOrdersState`, `AGameMenuState`: what the player can build, with an `ABuildPreviewPopup`). `AGUIMenu` loads the `*Menu.ini` files into `AGUIMenuItem`s (test with `AGUIMenuTests.cpp`); `AGUIInputContext` gives the screen's buttons and a pop-up menu
   the commands of the current state.
-- **Video and sound:** `ABINKMoviePlayer` (binkw32; its base `AMoviePlayer` is in `jpog_game`), `ASoundManager` (GUI sounds only) and
-  `AMusicManager` (fmod; in `jpog_game`, test with the fake FMOD of `tests/game/TestFmod.h`), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's
+- **Video and sound:** `ABINKMoviePlayer` (binkw32; its base `AMoviePlayer` is in `jpog_game`), `ASoundManager` with its `ASample`s (tested by `sound_tests` with
+  `tests/game/FakeFmod.h`; the other tests replace it: `TestSoundManager.h`) and `AMusicManager` (fmod; in `jpog_game`, test with `tests/game/TestFmod.h`), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's
   flags, so sounds and music are **silent while the window is not in front**; movies are not.
 - Without input the main menu shows about 2 min 45 s after the start (the intro is 2.5 min).
 - **Input:** `AInputHandler` (mouse, keyboard and one controller, which `AVibrationManager` shakes, test with `tests/game/TestVibrations.h`; not tried with a real controller yet, #82; `AInputMap` has the keys of `controls.ini` and `AGUICommands` the commands they give) →
