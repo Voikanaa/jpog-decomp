@@ -66,7 +66,8 @@ void AFrontEndSplashState::SetStep(Step step)
 	{
 		AMoviePlayer* player = g_oTheApp.GetRootTask()->GetMoviePlayer();
 		player->SetDoAudio(true);
-		player->StartMovie("Intro", false);
+		char movie[] = "Intro";
+		player->StartMovie(movie, false, nullptr, false);
 		GetHUDState().ClearBackgroundPicture();
 		break;
 	}

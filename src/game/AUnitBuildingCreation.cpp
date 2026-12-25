@@ -22,18 +22,15 @@
 #include "game/AWeatherManager.h"
 #include "game/Ground.h"
 #include "game/ParkState.h"
+#include "game/TreeBones.h"
 #include "game/UnitLink.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "simjpterrain/ASimJPTerrain.h"
 #include "simjpterrain/ATerrainFootprintObstructionData.h"
 #include "toshi/kernel/TSystem.h"
 #include "toshi/kernel/math/TMath.h"
-#include "toshi/kernel/math/TMatrix44.h"
 #include "toshi/kernel/math/TRandom.h"
 #include "toshi/render/TGFXFileObject.h"
-#include "toshi/render/TModel.h"
-#include "toshi/render/TSkeleton.h"
-#include "toshi/render/TSkeletonInstance.h"
 
 #include <bit>
 #include <cmath>
@@ -42,7 +39,6 @@
 using Toshi::TClass;
 using Toshi::TCString;
 using Toshi::TMath;
-using Toshi::TMatrix44;
 using Toshi::TPCString;
 using Toshi::TQuaternion;
 using Toshi::TVector2;
@@ -53,8 +49,7 @@ namespace
 
 // Our names.
 constexpr float FLARE_FADE_TIME = 5.0f;
-constexpr float TREE_DIRECTIONS = 127.0f; // in half a turn
-constexpr int EVENT_CLEAR = 0x95;         // ends the other events of the unit
+constexpr int EVENT_CLEAR = 0x95; // ends the other events of the unit
 
 int GetInteger(const char* name, const PProperties* properties)
 {
@@ -293,51 +288,29 @@ void AUnitBuilding::CreateBuildingAnimations(const PProperties* properties)
 
 void AUnitBuilding::CreateBuildingTrees()
 {
-	AModelInstanceData& model = *GetAnimatableObject()->GetModelInstance();
-	Toshi::TSkeletonInstance* instance = model.GetSequence()->GetModelInstance()->GetSkeletonInstance();
-	if (!instance)
-		return;
+	const std::vector<jpog::TreeBone> bones = jpog::FindTreeBones(*GetAnimatableObject()->GetModelInstance());
 	// The same building at the same place always gets the same trees.
 	const TVector3 position = GetSteer().GetPosition();
 	Toshi::TRandom random;
 	random.SetSeed((std::bit_cast<unsigned int>(position.x) << 16) |
 	               (std::bit_cast<unsigned int>(position.z) & 0xFFFF));
 
-	Toshi::TSkeleton& skeleton = *instance->GetSkeleton();
 	ATreeManager& trees = *AParkManager::GetTreeManager();
-	const TCString prefix("t_");
-	for (int i = 0; i < skeleton.GetBoneCount(); ++i)
+	for (const jpog::TreeBone& bone : bones)
 	{
-		const char* boneName = skeleton.GetBone(i)->GetResourceName().GetName();
-		if (prefix.CompareNoCase(boneName, prefix.Length()) != 0)
-			continue;
-		// Digits after the name make it unique.
-		int end = prefix.Length();
-		while (boneName[end] != '\0' && (boneName[end] < '0' || boneName[end] > '9'))
-			++end;
-		TCString name;
-		name.Copy(boneName + prefix.Length(), end - prefix.Length());
-
-		TMatrix44 transform;
-		model.GetSequence()->GetTransformObject()->GetLocalMatrix(transform);
-		TMatrix44 matrix;
-		matrix.Multiply(transform, jpog::GetBaseTransform(*skeleton.GetBone(i)));
-		const TVector3 treePosition(matrix(3, 0), matrix(3, 1), matrix(3, 2));
-		const ATreeManager::TREEGROUP group = trees.GetTreeGroupEnum(name);
+		const ATreeManager::TREEGROUP group = trees.GetTreeGroupEnum(bone.m_sTree);
 		ATreeManager::ATreeNode* tree =
 		    group == ATreeManager::TREEGROUP_NONE
-		        ? trees.CreateTreeNodeByTreeName(name, treePosition)
-		        : trees.CreateTreeNodeFromGroup(group, static_cast<unsigned int>(random.GetInt()), treePosition);
+		        ? trees.CreateTreeNodeByTreeName(bone.m_sTree, bone.m_oPosition)
+		        : trees.CreateTreeNodeFromGroup(group, static_cast<unsigned int>(random.GetInt()), bone.m_oPosition);
 		if (!tree)
 			continue;
 
-		float angle =
-		    static_cast<float>(std::atan2(static_cast<double>(matrix(0, 0)), static_cast<double>(matrix(0, 2))));
-		TMath::NormaliseAngle(angle);
-		tree->m_iDirection = static_cast<signed char>(TMath::RoundToInt(TREE_DIRECTIONS * TMath::ONEOVER_PI * angle));
+		tree->m_iDirection =
+		    static_cast<signed char>(TMath::RoundToInt(jpog::TREE_DIRECTIONS * TMath::ONEOVER_PI * bone.m_fAngle));
 		tree->m_oRotation.RotateAroundAxis(TVector3::VEC_POSZ,
-		                                   TMath::PI / TREE_DIRECTIONS * static_cast<float>(tree->m_iDirection));
-		tree->m_vPosition = treePosition;
+		                                   TMath::PI / jpog::TREE_DIRECTIONS * static_cast<float>(tree->m_iDirection));
+		tree->m_vPosition = bone.m_oPosition;
 		m_oTrees.PushFront(tree);
 	}
 }

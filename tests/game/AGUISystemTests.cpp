@@ -21,20 +21,20 @@ namespace
 class BoxElement : public AHudElement
 {
 public:
-	int GetWidth() override { return m_oPlace.iWidth; }
-	int GetHeight() override { return m_oPlace.iHeight; }
-	void GetPosition(int& x, int& y) override
+	int GetWidth() const override { return m_oPlace.iWidth; }
+	int GetHeight() const override { return m_oPlace.iHeight; }
+	void GetPosition(int& x, int& y) const override
 	{
 		x = m_oPlace.iX;
 		y = m_oPlace.iY;
 	}
-	void GetRectangle(TGUIRectangle& rectangle) override { rectangle = m_oPlace; }
+	void GetBBox(TGUIRectangle& rectangle) const override { rectangle = m_oPlace; }
 	void SetPosition(int x, int y) override
 	{
 		m_oPlace.iX = x;
 		m_oPlace.iY = y;
 	}
-	void SetFixedSize(int width, int height) override
+	void SetSize(int width, int height) override
 	{
 		m_oPlace.iWidth = width;
 		m_oPlace.iHeight = height;
@@ -44,7 +44,7 @@ public:
 	void SetPlace(int x, int y, int width, int height)
 	{
 		SetPosition(x, y);
-		SetFixedSize(width, height);
+		SetSize(width, height);
 	}
 	void CheckPlace(int x, int y, int width, int height) const
 	{
@@ -62,8 +62,7 @@ public:
 protected:
 	void Imp_Update(float) override { ++m_iUpdates; }
 	void Imp_UpdateAesthetics(float) override { ++m_iAestheticUpdates; }
-	void OnShow(bool isShown) override { m_aShown.push_back(isShown); }
-	void EnableInput(bool) override {}
+	void OnChangeVisibility(bool isShown) override { m_aShown.push_back(isShown); }
 
 private:
 	TGUIRectangle m_oPlace;

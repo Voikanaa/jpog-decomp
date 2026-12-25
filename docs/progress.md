@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 8373 | 61.3% |
-| **Total** | **20452** | **38** | **14910** | **73.0%** |
+| SimJP | 13680 | 12 | 8719 | 63.8% |
+| **Total** | **20452** | **38** | **15256** | **74.7%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,10 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-25: small parts of the GUI (#116): eleven elements of the HUD (weather, warnings, prices, mini games, the graph),
+  3D previews of units in dialogs, dialogs of units (repairs, cleaning, orders, vaccines, staff) and the states that follow
+  a unit, drive a vehicle, show a tutorial's camera movements and go through the park manager's dialogs. Finding: the
+  developers' tool `AGfxTuneStrata` names the terrain's fields that decide where sand, grass and rock begin.
 - 2026-12-25: the GUI system (#53, #116): all of `AGUISystem`, with the menus, the dialogs it keeps, the parts of the HUD, hints
   and fades, then the toolbar and the states of menus. In the running game the real start and build menus draw. Finding: a
   menu's state reads the item to select again before it opens the menu, as that forgets it.

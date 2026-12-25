@@ -24,12 +24,12 @@ public:
 	static Toshi::TClass m_sClass;
 
 	virtual bool Init();
-	virtual int GetWidth() = 0;
-	virtual int GetHeight() = 0;
-	virtual void GetPosition(int& x, int& y) = 0;
-	virtual void GetRectangle(Toshi::TGUIRectangle& rectangle) = 0;
+	virtual int GetWidth() const = 0;
+	virtual int GetHeight() const = 0;
+	virtual void GetPosition(int& x, int& y) const = 0;
+	virtual void GetBBox(Toshi::TGUIRectangle& rectangle) const = 0;
 	virtual void SetPosition(int x, int y) = 0;
-	virtual void SetFixedSize(int width, int height) = 0;
+	virtual void SetSize(int width, int height) = 0;
 	// The element is on the screen while it is both visible and enabled.
 	virtual void SetVisible(bool isVisible);
 	virtual void SetEnabled(bool isEnabled); // whether the state has this part
@@ -43,8 +43,7 @@ public:
 protected:
 	virtual void Imp_Update(float deltaTime);
 	virtual void Imp_UpdateAesthetics(float deltaTime); // only while it is shown
-	virtual void OnShow(bool isShown) = 0;
-	virtual void EnableInput(bool isEnabled) = 0;
+	virtual void OnChangeVisibility(bool isShown) = 0;
 
 private:
 	bool m_bVisible = false;
@@ -61,18 +60,18 @@ public:
 	Toshi::TClass& GetClass() const override;
 	static Toshi::TClass m_sClass;
 
-	int GetWidth() override;
-	int GetHeight() override;
-	void GetPosition(int& x, int& y) override;
-	void GetRectangle(Toshi::TGUIRectangle& rectangle) override;
+	int GetWidth() const override;
+	int GetHeight() const override;
+	void GetPosition(int& x, int& y) const override;
+	void GetBBox(Toshi::TGUIRectangle& rectangle) const override;
 	void SetPosition(int x, int y) override;
-	void SetFixedSize(int width, int height) override;
+	void SetSize(int width, int height) override;
 
 	Toshi::TGUIWidget* GetWidget() const { return m_pWidget; }
 
 protected:
-	void OnShow(bool isShown) override;
-	void EnableInput(bool isEnabled) override;
+	void OnChangeVisibility(bool isShown) override;
+	virtual void EnableInput(bool isEnabled);
 
 	// Shows a copy of a dialog, invisible at first.
 	void LoadWidget(const Toshi::TCString& name);

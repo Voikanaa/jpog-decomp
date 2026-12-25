@@ -51,13 +51,14 @@ ABINKMoviePlayer::~ABINKMoviePlayer()
 	FreeAudioResource();
 }
 
-void ABINKMoviePlayer::InitializeMoviePlayer()
+bool ABINKMoviePlayer::InitializeMoviePlayer()
 {
 	if (m_bInitialized)
-		return;
+		return false;
 	InitializeAudioResource();
 	InitializeVideoResource();
 	m_bInitialized = true;
+	return false;
 }
 
 void ABINKMoviePlayer::InitializeVideoResource()
@@ -96,15 +97,16 @@ void ABINKMoviePlayer::InitializeAudioResource()
 	BinkSetSoundSystem(BinkOpenDirectSound, reinterpret_cast<std::uintptr_t>(m_pDirectSound));
 }
 
-void ABINKMoviePlayer::ShutdownMoviePlayer()
+bool ABINKMoviePlayer::ShutdownMoviePlayer()
 {
 	if (!m_bInitialized)
-		return;
+		return false;
 	// The original leaves this to its callers; the movie must not outlive the sound device.
 	StopMovie();
 	FreeAudioResource();
 	FreeVideoResource();
 	m_bInitialized = false;
+	return false;
 }
 
 void ABINKMoviePlayer::FreeVideoResource()
@@ -125,7 +127,7 @@ void ABINKMoviePlayer::FreeAudioResource()
 	m_pDirectSound = nullptr;
 }
 
-bool ABINKMoviePlayer::StartMovie(const char* name, bool loop)
+bool ABINKMoviePlayer::StartMovie(char* name, bool isLooping, char*, bool)
 {
 	StopMovie();
 	// Bink takes the sound device when it opens the movie.
@@ -139,33 +141,36 @@ bool ABINKMoviePlayer::StartMovie(const char* name, bool loop)
 		return false;
 	if (!m_bDoAudio)
 		BinkSetSoundOnOff(m_pMovie, 0);
-	m_bLoop = loop;
+	m_bLoop = isLooping;
 	m_uiFrame = 0;
 	m_bRender = true;
 	return true;
 }
 
-void ABINKMoviePlayer::StopMovie()
+bool ABINKMoviePlayer::StopMovie()
 {
 	m_bFrameReady = false;
 	if (m_pMovie != nullptr)
 		BinkClose(m_pMovie);
 	m_pMovie = nullptr;
+	return false;
 }
 
-bool ABINKMoviePlayer::IsMoviePlaying() const
+bool ABINKMoviePlayer::IsMoviePlaying()
 {
 	return m_pMovie != nullptr;
 }
 
 // The original also sleeps for half a millisecond on average while it waits for the next frame.
-void ABINKMoviePlayer::Update(float)
+bool ABINKMoviePlayer::Update(float)
 {
 	if (m_pMovie == nullptr)
-		return;
+		return true;
 	BinkService(m_pMovie);
-	if (BinkWait(m_pMovie) == 0)
-		RenderToTiles();
+	if (BinkWait(m_pMovie) != 0)
+		return false;
+	RenderToTiles();
+	return true;
 }
 
 void ABINKMoviePlayer::RenderToTiles()
@@ -192,10 +197,10 @@ void ABINKMoviePlayer::RenderToTiles()
 	BinkNextFrame(m_pMovie);
 }
 
-void ABINKMoviePlayer::Render()
+bool ABINKMoviePlayer::Render()
 {
 	if (!m_bRender || !m_bFrameReady)
-		return;
+		return false;
 	AGUISystem* gui = AGUISystem::GetGUISystem();
 	TSpriteShader* shader = gui->GetShader();
 	const float scaleX = static_cast<float>(gui->GetScreen()->GetWidth()) / kMovieWidth;
@@ -210,4 +215,5 @@ void ABINKMoviePlayer::Render()
 		    static_cast<float>(tile.x + tile.width) * scaleX, static_cast<float>(tile.y + tile.height) * scaleY, kDepth,
 		    0.0f, 0.0f, static_cast<float>(tile.width) / kTileSize, static_cast<float>(tile.height) / kTileSize);
 	}
+	return true;
 }

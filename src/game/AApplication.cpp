@@ -252,6 +252,11 @@ bool jpog::IsMissionRunning()
 	return false;
 }
 
+bool jpog::IsMissionPaused()
+{
+	return false;
+}
+
 bool jpog::IsCheatMode()
 {
 	return false;

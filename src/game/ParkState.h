@@ -67,6 +67,7 @@ bool IsNewPark(); // rather than a saved one (AGameController::sm_bInitializePar
 // (QueueMovie). Our names.
 enum GameEvent
 {
+	GAME_EVENT_FATALITY = 0,
 	GAME_EVENT_MONEY_WARNING = 2
 };
 enum GameMovie
@@ -88,6 +89,7 @@ void PlayMusic(int music, float fadeLength);
 bool IsMusicPlaying();
 
 bool IsMissionRunning(); // of the AMissionController
+bool IsMissionPaused();  // while it shows a message
 bool IsCheatMode();      // of the ARootTask
 bool IsMoneyIgnored();   // everything is free (AGameController::DisableGameSystems with 2)
 // Whether the player turned a cheat on (ACheatActivator).

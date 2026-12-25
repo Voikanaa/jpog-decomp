@@ -1,5 +1,6 @@
 #include "game/TestStates.h"
 
+#include "game/AGUISystem.h"
 #include "game/StateLink.h"
 #include "game/TestParkState.h"
 #include "toshi/gui/TGUIWidget.h"
@@ -62,6 +63,8 @@ void jpog::ActivateDialog(AGameDialog* dialog)
 void jpog::DeactivateDialog(AGameDialog* dialog)
 {
 	std::erase(g_oStates.gameDialogs, dialog);
+	if (g_oStates.guiSystem) // a state may have shown it there
+		g_oStates.guiSystem->DeactivateDialog(dialog);
 }
 
 ADialogFieldManager* jpog::GetDialogFieldManager()

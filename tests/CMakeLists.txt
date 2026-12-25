@@ -10,6 +10,7 @@ add_executable(jpog_tests
   game/AAnimatableObjectTests.cpp
   game/AAnimationDataTests.cpp
   game/AAnimationStateTests.cpp
+  game/AAutoLoadingDataTests.cpp
   game/AAutosaveManagerTests.cpp
   game/ABuildingAnimationSystemTests.cpp
   game/ABuildingAnimationTests.cpp
@@ -21,17 +22,21 @@ add_executable(jpog_tests
   game/ADiseaseManagerTests.cpp
   game/ADNAManagerTests.cpp
   game/ADriveTests.cpp
+  game/ADriveVehicleStateTests.cpp
   game/AFeatureTests.cpp
   game/AFlockTests.cpp
+  game/AFollowStateTests.cpp
   game/AFossilHuntTests.cpp
   game/AFSMParserTests.cpp
   game/AGameDialogTests.cpp
   game/AGeomTemplateTests.cpp
   game/AGeomTests.cpp
+  game/AGraphHudElementTests.cpp
   game/AGraphicsDetailTests.cpp
   game/AGUIInputContextTests.cpp
   game/AGUIMatLibPictureTests.cpp
   game/AGUIMenuTests.cpp
+  game/AGUIRenderModelTests.cpp
   game/AGUISystemTests.cpp
   game/AHelicopterSteerTests.cpp
   game/AHelipadEntranceComponentTests.cpp
@@ -51,6 +56,7 @@ add_executable(jpog_tests
   game/AOptionsTests.cpp
   game/AParamTests.cpp
   game/AParkInfoTests.cpp
+  game/AParkManagerDialogStateTests.cpp
   game/AParkTimeTests.cpp
   game/AParserTests.cpp
   game/APlayerInfoTests.cpp
@@ -80,6 +86,7 @@ add_executable(jpog_tests
   game/AUnitIconsTests.cpp
   game/AUnitManagerTests.cpp
   game/AUnitNNPerceptionTests.cpp
+  game/AUnitPopupTests.cpp
   game/AUnitSelectionTests.cpp
   game/AUnitTimerTests.cpp
   game/AVisComponentTests.cpp
@@ -90,8 +97,9 @@ add_executable(jpog_tests
   game/AWallManagerTests.cpp
   game/BuildingFixture.cpp
   game/CameraFixture.h
-  game/GuiSystem.h
   game/CameraTests.cpp
+  game/GuiSystem.h
+  game/HudElementTests.cpp
   game/SafariTests.cpp
   game/SaveFixture.h
   game/SpeciesPark.h

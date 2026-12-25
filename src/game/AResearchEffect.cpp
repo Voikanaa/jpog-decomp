@@ -237,10 +237,8 @@ void AResearchVaccineFoundEffect::OnAvailable(AResearchItem*, bool)
 
 void AResearchVaccineFoundEffect::OnReceive(AResearchItem*, bool isNew)
 {
-	static const int DISEASE_TEXTS[DISEASE_COUNT] = {0, 0x3401, 0x3403, 0x3405, 0x3406, 0x3407, 0x3409};
-
 	if (isNew)
-		AddEvent(EVENT_VACCINE_FOUND, TSystem::GetLocale()->Get(DISEASE_TEXTS[m_uiDisease]));
+		AddEvent(EVENT_VACCINE_FOUND, TSystem::GetLocale()->Get(jpog::DISEASE_TEXTS[m_uiDisease]));
 	AUnitManager::GetUnitManager()->GetDiseaseManager()->FoundVaccine(static_cast<DISEASE_TYPES>(m_uiDisease));
 }
 

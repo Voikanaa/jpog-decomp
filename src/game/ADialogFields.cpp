@@ -8,6 +8,7 @@
 #include "game/AVisComponent.h"
 #include "game/StateLink.h"
 #include "game/UnitLink.h"
+#include "game/WidgetText.h"
 #include "pguicore/PGUIDialog.h"
 #include "pguicore/PGUIPanel.h"
 #include "pguicore/PGUIPushButton.h"
@@ -45,17 +46,6 @@ namespace
 TPCString Name(const char* name)
 {
 	return TSystem::GetCStringPool()->Get(name);
-}
-
-// A text of its own for a widget, which FormatText changes in place.
-void GiveText(TGUIWidget& widget)
-{
-	widget.SetParameter(0, TSystem::GetLocale()->GetVolatile(TWString("")));
-}
-
-template <class Value> void FormatText(const TGUIWidget& widget, const TWString& format, Value value)
-{
-	widget.GetParameter(0).GetTLString().GetVolatileString().Format(format.GetString(0), value);
 }
 
 } // namespace
@@ -102,7 +92,7 @@ ADialogLabelField::ADialogLabelField(const char* name, const unsigned short* for
 ADialogLabelField::~ADialogLabelField()
 {
 	if (m_pWidget)
-		GiveText(*m_pWidget);
+		jpog::GiveText(*m_pWidget);
 }
 
 bool ADialogLabelField::Deserialise(const char* name, const PProperties* properties)
@@ -127,7 +117,7 @@ void ADialogLabelField::Connect(AGameDialog* dialog)
 {
 	m_pDialog = dialog;
 	m_pWidget = dialog->GetGUIDialog()->FindNamedChild(m_sGUIName);
-	GiveText(*m_pWidget);
+	jpog::GiveText(*m_pWidget);
 }
 
 // A format has tags if the value is a number, and "%s" if it is a text.
@@ -141,7 +131,7 @@ void ADialogLabelField::UpdateImpl(const PPropertyValue& value, bool, bool)
 		if (hasFormat)
 			m_pWidget->SetParameter(0, ALocale::FormatTags(m_sFormat, value));
 		else
-			FormatText(*m_pWidget, "%f", static_cast<double>(value.GetFloat()));
+			jpog::FormatText(*m_pWidget, "%f", static_cast<double>(value.GetFloat()));
 		// Negative numbers look different.
 		m_pWidget->SetState(TGUIWidget::STATE_SELECTED, value.GetFloat() < 0.0f);
 		m_pWidget->InvalidateComponentCache(false);
@@ -153,14 +143,14 @@ void ADialogLabelField::UpdateImpl(const PPropertyValue& value, bool, bool)
 		else if (hasFormat)
 			m_pWidget->SetParameter(0, ALocale::FormatTags(m_sFormat, value));
 		else
-			FormatText(*m_pWidget, "%d", value.GetInteger());
+			jpog::FormatText(*m_pWidget, "%d", value.GetInteger());
 		m_pWidget->InvalidateComponentCache(false);
 	}
 	else if (type == PPropertyValue::TYPE_TLSTRING)
 	{
 		if (hasFormat)
-			FormatText(*m_pWidget, m_sFormat.GetLocalisedString(),
-			           value.GetTLString().GetLocalisedString().GetString(0));
+			jpog::FormatText(*m_pWidget, m_sFormat.GetLocalisedString(),
+			                 value.GetTLString().GetLocalisedString().GetString(0));
 		else
 			m_pWidget->SetParameter(0, value.GetTLString());
 		m_pWidget->SetStyle(m_pWidget->GetStyle()); // measures the text again
@@ -532,8 +522,8 @@ void ADialogVisibleDinosField::Connect(AGameDialog* dialog)
 		widgets.pDinoCount = find("DinoCount");
 		widgets.pIcon = find("DinoIcon");
 		widgets.pSpeciesCount = find("SpeciesCount");
-		GiveText(*widgets.pDinoCount);
-		GiveText(*widgets.pSpeciesCount);
+		jpog::GiveText(*widgets.pDinoCount);
+		jpog::GiveText(*widgets.pSpeciesCount);
 	}
 }
 
@@ -549,8 +539,8 @@ void ADialogVisibleDinosField::Update(AUnit* unit)
 	for (int i = 0; i < KIND_COUNT; ++i)
 	{
 		const Widgets& widgets = m_aWidgets[i];
-		FormatText(*widgets.pSpeciesCount, "%d", species[i]);
-		FormatText(*widgets.pDinoCount, "%d", dinosaurs[i]);
+		jpog::FormatText(*widgets.pSpeciesCount, "%d", species[i]);
+		jpog::FormatText(*widgets.pDinoCount, "%d", dinosaurs[i]);
 		const bool isAny = species[i] > 0;
 		widgets.pDinoCount->SetState(TGUIWidget::STATE_ENABLED, isAny);
 		widgets.pSpeciesCount->SetState(TGUIWidget::STATE_ENABLED, isAny);

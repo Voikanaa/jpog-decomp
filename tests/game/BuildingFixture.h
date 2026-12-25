@@ -3,10 +3,12 @@
 // A building whose model has animations and paths, in a park with a unit manager. Each animation takes 2 seconds.
 
 #include "game/AAnimatableObject.h"
+#include "game/AGUIMenuItem.h"
 #include "game/AModel.h"
 #include "game/AStationarySteer.h"
 #include "game/AUnitBuilding.h"
 #include "game/AUnitManager.h"
+#include "game/AUnitOrders.h"
 #include "game/AnimationFixture.h"
 #include "game/TestParkManagers.h"
 #include "game/TestRoads.h"
@@ -25,11 +27,20 @@ public:
 	Toshi::TClass& GetClass() const override;
 	AFlock* GetFlock() const override { return nullptr; }
 	void SetFlock(AFlock*) override {}
+	AUnitOrders* GetOrders() override { return m_pOrders ? m_pOrders : AUnitBuilding::GetOrders(); }
+	bool CountOrder() // can be an order's function
+	{
+		++m_iOrderCount;
+		return true;
+	}
 
 	using AUnitBuilding::AttachSafariPaths;
 	using AUnitBuilding::DetermineRelativeRoadPosition;
 
 	static Toshi::TClass m_sClass;
+
+	AUnitOrders* m_pOrders = nullptr; // instead of those of all buildings
+	int m_iOrderCount = 0;
 
 protected:
 	Toshi::TClass& GetSteerClass() const override { return AStationarySteer::m_sClass; }
@@ -44,6 +55,16 @@ private:
 };
 namespace jpog::test
 {
+
+// Orders that also delete their menus.
+struct TestOrders : AUnitOrders
+{
+	~TestOrders()
+	{
+		delete GetCommandMenu();
+		delete GetOrderMenu();
+	}
+};
 
 struct BuildingFixture : AnimationFixture
 {

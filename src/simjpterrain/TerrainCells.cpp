@@ -638,7 +638,7 @@ bool ASimJPTerrain::IsCloseToWater(float height)
 
 bool ASimJPTerrain::IsBetweenDeepWaterAndHills(float height)
 {
-	return height > m_fSeaFloorEnd && height < m_fSandEnd;
+	return height > m_fDeepWaterEnd && height < m_fHillStartingHeight;
 }
 
 bool ASimJPTerrain::IsHillsHeight(float height, float hills, float mountains)
@@ -721,21 +721,21 @@ float ASimJPTerrain::ComputeStrataPoint(unsigned int x, unsigned int z)
 	const int offsetZ = static_cast<int>(z) - sectionZ;
 	const float noise =
 	    static_cast<float>(m_oNoiseTexture.GetCurSectionTextureValue(sectionX, sectionZ, offsetX, offsetZ));
-	if (height < m_fSeaFloorEnd)
-		return m_fSeaFloorNoise * noise + m_fSeaFloor;
-	if (!(height >= m_fSandEnd))
-		return m_fSand;
-	if (height > m_fMountainsBegin)
+	if (height < m_fDeepWaterEnd)
+		return m_fDeepWaterScale * noise + m_fDeepWaterTranslate;
+	if (!(height >= m_fHillStartingHeight))
+		return m_fBeach;
+	if (height > m_fMountainStartingHeight)
 	{
-		const float share = (height - m_fMountainsBegin) / m_fMountainRange;
+		const float share = (height - m_fMountainStartingHeight) / m_fPureMountainHeight;
 		const float mountainNoise = static_cast<float>(
 		    m_oNoiseTexture.GetCurSectionTextureValue(sectionX * 2, sectionZ * 2, offsetX * 2, offsetZ * 2));
 		if (share < 1.0f)
-			return std::min((1.0f - share) * (m_fHillsNoise * noise + m_fHills) + m_fMountains +
-			                    mountainNoise * m_fMountainsNoise * share,
+			return std::min((1.0f - share) * (m_fHillScale * noise + m_fHillTranslate) + m_fMountainTranslate +
+			                    mountainNoise * m_fMountainScale * share,
 			                1.0f);
-		return std::min(mountainNoise * m_fMountainsNoise + m_fMountains, 1.0f);
+		return std::min(mountainNoise * m_fMountainScale + m_fMountainTranslate, 1.0f);
 	}
-	const float type = m_fHillsNoise * noise + m_fHills;
-	return height < m_fHillsBegin ? std::max((1.0f - (m_fHillsBegin - height)) * type, m_fSand) : type;
+	const float type = m_fHillScale * noise + m_fHillTranslate;
+	return height < m_fEndWaterBlend ? std::max((1.0f - (m_fEndWaterBlend - height)) * type, m_fBeach) : type;
 }

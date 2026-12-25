@@ -47,6 +47,8 @@ set(game_sources
   AAttachmentObject.cpp
   AAttachmentObject.h
   AAttachmentObjectTypeData.h
+  AAutoLoadingData.cpp
+  AAutoLoadingData.h
   AAutosaveManager.cpp
   AAutosaveManager.h
   AAuxAestheticComponent.cpp
@@ -100,6 +102,8 @@ set(game_sources
   ADebugMemUsage.h
   ADebugProfile.cpp
   ADebugProfile.h
+  ADemoState.cpp
+  ADemoState.h
   ADeployArtifactServiceTarget.cpp
   ADeployArtifactServiceTarget.h
   ADialogField.cpp
@@ -118,6 +122,8 @@ set(game_sources
   ADinoInfo.h
   ADinoList.cpp
   ADinoList.h
+  ADinoRampageHudElement.cpp
+  ADinoRampageHudElement.h
   ADinoVetControllerList.cpp
   ADinoVetControllerList.h
   ADirectivesList.cpp
@@ -139,6 +145,8 @@ set(game_sources
   ADrivesEnumeration.h
   ADriveTypes.cpp
   ADriveTypes.h
+  ADriveVehicleState.cpp
+  ADriveVehicleState.h
   ADummyTask.cpp
   ADummyTask.h
   AEnclosureAnalyser.h
@@ -148,14 +156,19 @@ set(game_sources
   AExperienceModifiers.h
   AFadeDist.cpp
   AFadeDist.h
+  AFatalityHudElement.cpp
+  AFatalityHudElement.h
   AFeatureInfo.cpp
   AFeatureInfo.h
+  AFenceBreakHudElement.cpp
+  AFenceBreakHudElement.h
   AFlock.cpp
   AFlock.h
   AFlockManager.cpp
   AFlockManager.h
   AFollowCamera.cpp
   AFollowCamera.h
+  AFollowState.cpp
   AFollowState.h
   AFossilHuntDialog.h
   AFossilHuntDigSite.cpp
@@ -194,6 +207,10 @@ set(game_sources
   AGeomTemplate.h
   AGeomTemplateInstance.cpp
   AGeomTemplateInstance.h
+  AGfxTuneStrata.cpp
+  AGfxTuneStrata.h
+  AGraphHudElement.cpp
+  AGraphHudElement.h
   AGUICommandList.inl
   AGUICommands.cpp
   AGUICommands.h
@@ -209,6 +226,10 @@ set(game_sources
   AGUIMenuItem.h
   AGUIPicture.cpp
   AGUIPicture.h
+  AGUIRenderModel.cpp
+  AGUIRenderModel.h
+  AGUIRenderObject.cpp
+  AGUIRenderObject.h
   AGUISystem.cpp
   AGUISystem.h
   AGUITempAudioContext.cpp
@@ -249,6 +270,8 @@ set(game_sources
   AInteriorSpecialPath.h
   AInteriorSpecialPathData.cpp
   AInteriorSpecialPathData.h
+  AJeepsLeftHUDElement.cpp
+  AJeepsLeftHUDElement.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
   ALensFlareGroupParticles.h
@@ -279,6 +302,10 @@ set(game_sources
   AMessagePopupState.h
   AMiniGameFollowCamera.cpp
   AMiniGameFollowCamera.h
+  AMiniGameMouseHudElement.cpp
+  AMiniGameMouseHudElement.h
+  AMiniGameMsgHudElement.cpp
+  AMiniGameMsgHudElement.h
   AMinimap.h
   AModalDialogState.cpp
   AModalDialogState.h
@@ -288,6 +315,8 @@ set(game_sources
   AModelRepos.h
   AMoveAnimationSet.cpp
   AMoveAnimationSet.h
+  AMoviePlayer.cpp
+  AMoviePlayer.h
   ANamedAnimation.cpp
   ANamedAnimation.h
   ANeuralNet.cpp
@@ -307,8 +336,12 @@ set(game_sources
   AParkInfo.h
   AParkManager.cpp
   AParkManager.h
+  AParkManagerDialogState.cpp
+  AParkManagerDialogState.h
   AParkStatistics.cpp
   AParkStatistics.h
+  AParkStatusHudElement.cpp
+  AParkStatusHudElement.h
   AParkTime.cpp
   AParkTime.h
   AParser.cpp
@@ -324,6 +357,8 @@ set(game_sources
   APlayerInfo.h
   APopupHudElement.cpp
   APopupHudElement.h
+  APriceTagHudElement.cpp
+  APriceTagHudElement.h
   APrim.cpp
   APrim.h
   APrimIntersection.cpp
@@ -427,6 +462,8 @@ set(game_sources
   ATerrainSelection.h
   AToolbarHudElement.cpp
   AToolbarHudElement.h
+  ATornadoHudElement.cpp
+  ATornadoHudElement.h
   AToshiAnimationSystem.cpp
   AToshiAnimationSystem.h
   ATransform.h
@@ -480,16 +517,24 @@ set(game_sources
   AUnitNNPerception.h
   AUnitOrders.cpp
   AUnitOrders.h
+  AUnitOrdersPopup.cpp
+  AUnitOrdersPopup.h
   AUnitOrdersState.cpp
   AUnitOrdersState.h
   AUnitProxy.cpp
   AUnitProxy.h
+  AUnitRangerDepotVaccineDialog.cpp
+  AUnitRangerDepotVaccineDialog.h
+  AUnitRepairPopup.cpp
+  AUnitRepairPopup.h
   AUnitRoadBuilding.cpp
   AUnitRoadBuilding.h
   AUnitSelection.cpp
   AUnitSelection.h
   AUnitStaff.cpp
   AUnitStaff.h
+  AUnitStaffDialog.cpp
+  AUnitStaffDialog.h
   AUnitStaticData.cpp
   AUnitStaticData.h
   AUnitTimer.cpp
@@ -550,11 +595,14 @@ set(game_sources
   AWallSceneNode.h
   AWallUnitNode.cpp
   AWallUnitNode.h
+  AWeatherHudElement.cpp
+  AWeatherHudElement.h
   AWindowsOptionsDialog.h
   AWorldCamera.cpp
   AWorldCamera.h
   ColourCorrection.h
   DeclareClass.h
+  DeclareWidget.h
   FlightControl.h
   GameKernel.h
   Ground.cpp
@@ -566,10 +614,13 @@ set(game_sources
   SaveLists.h
   SaveSection.h
   StateLink.h
+  TreeBones.cpp
+  TreeBones.h
   UnitLink.h
   WallNodes.cpp
   WallNodes.h
   WeightedChoice.h
+  WidgetText.h
 )
 add_library(jpog_game STATIC ${game_sources})
 target_link_libraries(jpog_game PUBLIC pguicore pguirenderer ppropertyparser simjpterrain toshi_kernel toshi_render toshi_terrain)
@@ -594,7 +645,6 @@ add_executable(jpog WIN32
   AInputHandler.h
   AMaterialLibraryFiles.cpp
   AMaterialLibraryFiles.h
-  AMoviePlayer.h
   AMusicManager.cpp
   AMusicManager.h
   AParticleSystem.cpp

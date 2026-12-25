@@ -60,7 +60,6 @@ struct ParkManagerAccess; // tests set the managers that they need
 class AParkManager : public Toshi::TTask
 {
 public:
-	class ParkStateEvent;
 	enum ISLAND_CREATION : int;
 	enum ParkState : int // our names
 	{
@@ -69,6 +68,12 @@ public:
 		PARK_OPEN,
 		PARK_STATE_3,
 		PARK_EMERGENCY
+	};
+	class ParkStateEvent
+	{
+	public:
+		ParkState m_eOldState; // our names
+		ParkState m_eNewState;
 	};
 
 	AParkManager();

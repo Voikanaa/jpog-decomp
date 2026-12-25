@@ -38,6 +38,9 @@ struct DiseasedUnit : public Toshi::TNodeList<DiseasedUnit>::TNode
 // A disease by its name in the game's data; the first one if there is none with it.
 DISEASE_TYPES ReadDisease(const PPropertyValue& name);
 
+// The numbers of the texts of their vaccines.
+inline constexpr int DISEASE_TEXTS[DISEASE_COUNT] = {0, 0x3401, 0x3403, 0x3405, 0x3406, 0x3407, 0x3409};
+
 } // namespace jpog
 
 // The diseases of the dinosaurs (SimJP.exe): lets them break out, and remembers which ones and which vaccines the
