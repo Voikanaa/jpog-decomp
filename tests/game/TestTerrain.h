@@ -9,6 +9,7 @@
 #include "toshi/terrain/TTerrainInterface.h"
 #include "toshi/terrain/TTerrainSection.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <doctest/doctest.h>
 #include <memory>
@@ -42,13 +43,14 @@ class TestTerrain
 {
 public:
 	// The size is in sections of 16x16.
-	explicit TestTerrain(unsigned int size)
-	    : m_oMemory(sizeof(ASimJPTerrain)), m_pSections(std::make_unique<Toshi::TTerrainSection[]>(size * size))
+	explicit TestTerrain(unsigned int size) : m_oMemory(sizeof(ASimJPTerrain))
 	{
+		const std::size_t numSections = std::size_t{size} * size;
+		m_pSections = std::make_unique<Toshi::TTerrainSection[]>(numSections);
 		std::vector<std::uint8_t> bytes;
 		Append<std::uint32_t>(bytes, size);
 		Append<std::uint32_t>(bytes, size);
-		bytes.resize(bytes.size() + 4 + size * size * (sizeof(float) + 16 * 16)); // all heights are 0
+		bytes.resize(bytes.size() + 4 + numSections * (sizeof(float) + 16 * 16)); // all heights are 0
 		BufferFile file(bytes);
 		REQUIRE(m_oField.Deserialise(&file));
 		for (unsigned int i = 0; i < size * size; ++i)
