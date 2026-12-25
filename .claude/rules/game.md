@@ -49,14 +49,17 @@ paths:
 - **Dialogs:** an `AGameDialog` is a dialog of the `.gui` files with `ADialogField`s: widgets that show a value of the game by the name in
   its `AAccessorCollection`, and that let the player change it. `AModalDialogState` shows one (test with `AGameDialogTests.cpp`), `AMessagePopupState` a question with buttons
   (`AMessagePopup`; test with `tests/game/PopupGui.h`). `AUnitDialog` and `AUnitBuildingDialog` show a unit's values.
-  A dialog's `Create` runs only once.
+  A dialog's `Create` runs only once. `AParkManagerDialogState` goes through the park manager's dialogs.
+- **States with the camera:** `AFollowState` (a unit), `ADriveVehicleState` (the player steers it), `ADemoState` (tutorials). Test with
+  `tests/game/ScrollingFixture.h`, whose cameras write down how they are moved.
 - **GUI system:** `AGUISystem` owns the screen, the menus, the dialogs on it and the HUD: a list of `AHudElement`s (`AWidgetHudElement` with a
-  widget, `APopupHudElement` for some seconds, `AToolbarHudElement`). Test with `tests/game/GuiSystem.h`, which has small dialogs in
+  widget, `APopupHudElement` for some seconds, `AToolbarHudElement`, small ones in `HudElementTests.cpp`, `AGraphHudElement`). Test with `tests/game/GuiSystem.h`, which has small dialogs in
   place of the game's; menus need texts there, as those with the same text are one menu.
-  `JPOG_DECLARE_GAME_CLASS` (`DeclareClass.h`) declares what a class with a `TClass` needs.
+  `JPOG_DECLARE_GAME_CLASS` (`DeclareClass.h`) declares what a class with a `TClass` needs, `JPOG_DECLARE_GAME_WIDGET` (`DeclareWidget.h`) what
+  a widget needs. `WidgetText.h` sets texts. `AGUIRenderObject` shows a scene of its own in a dialog, `AGUIRenderModel` a unit's model.
 - **Menus:** `AMenuState` shows one (`AStartMenuState`, `AUnitOrdersState`). `AGUIMenu` loads the `*Menu.ini` files into `AGUIMenuItem`s (test with `AGUIMenuTests.cpp`); `AGUIInputContext` gives the screen's buttons and a pop-up menu
   the commands of the current state.
-- **Video and sound:** `ABINKMoviePlayer` (binkw32), `ASoundManager` (GUI sounds only) and
+- **Video and sound:** `ABINKMoviePlayer` (binkw32; its base `AMoviePlayer` is in `jpog_game`), `ASoundManager` (GUI sounds only) and
   `AMusicManager` (fmod), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's
   flags, so sounds and music are **silent while the window is not in front**; movies are not.
 - Without input the main menu shows about 2 min 45 s after the start (the intro is 2.5 min).
