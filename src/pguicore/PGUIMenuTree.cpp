@@ -304,7 +304,7 @@ void PGUIMenuTree::BackMenu()
 		return;
 	}
 	PlayWidgetSound(*m_pInterface, *m_pScreen, "PGUIMenuTree", "exit");
-	CloseEvent event{CLOSE_CANCELLED};
+	TGUIActionEvent event{CLOSE_CANCELLED};
 	m_oCloseEmitter.Throw(&event);
 }
 
@@ -326,7 +326,7 @@ void PGUIMenuTree::SelectMenu()
 	PlayWidgetSound(*m_pInterface, *m_pScreen, "PGUIMenuTree", action.m_bAccepted ? "select" : "select_fail");
 	if (!action.m_bAccepted)
 		return;
-	CloseEvent close{CLOSE_ACTION};
+	TGUIActionEvent close{CLOSE_ACTION};
 	m_oCloseEmitter.Throw(&close);
 }
 
@@ -480,7 +480,7 @@ bool PGUIMenuTree::DoButtonPress(TInputInterface::InputEvent* event, int action)
 	{
 		if ((action & ACTION_POINTER) != 0 && isInMenu(m_pScreen->GetWidgetUnderPointer()))
 			return m_pScreen->DoButtonPress(event, action);
-		CloseEvent close{CLOSE_CANCELLED};
+		TGUIActionEvent close{CLOSE_CANCELLED};
 		m_oCloseEmitter.Throw(&close);
 		return true;
 	}

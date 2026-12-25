@@ -10,6 +10,7 @@
 #include <memory>
 
 class AGameDialog;
+class ADialogFieldManager;
 class AGUIMatLibPicture;
 class AGUITempSoundFactory;
 class AGUITextureFactory;
@@ -53,6 +54,19 @@ public:
 	// Scene 0 draws the screen, and scene 1 the rest of it if painting stopped halfway.
 	static constexpr int SCENE_COUNT = 2;
 	Toshi::TScene* GetScene(int index) const;
+
+	// Where a dialog appears. Our names.
+	enum DialogLocation : int
+	{
+		DIALOG_LARGE = 1,  // in the middle, up to 544x408
+		DIALOG_CENTER = 2, // in the middle, up to 544x295
+		DIALOG_RIGHT = 3,  // at the right edge, up to 272x295
+		DIALOG_POPUP = 4,  // in the middle, as large as it needs to be; the dialog below stays
+		DIALOG_SCREEN = 5  // in the middle, up to 640x480
+	};
+	bool ActivateDialog(AGameDialog* dialog, DialogLocation location);
+	bool DeactivateDialog(AGameDialog* dialog);
+	ADialogFieldManager* GetDialogFieldManager() const;
 
 	// The dialogs of units, which are kept; null if there is none.
 	AGameDialog* GetCachedGameDialog(const Toshi::TClass* dialogClass);

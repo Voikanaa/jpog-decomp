@@ -266,6 +266,7 @@ public:
 	bool IsEnabled() const;
 	bool IsFocused() const;
 	bool IsVisible() const;
+	TEmitter<TGUIWidget, TGUIWidgetInputEvent>* GetInputEmitter() { return &m_oInputEmitter; }
 	bool IsRollover() const;
 	bool IsSelected() const;
 	void AddStateSlave(TGUIWidget* slave, unsigned int mask);

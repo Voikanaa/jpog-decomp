@@ -102,8 +102,12 @@ set(game_sources
   ADebugProfile.h
   ADeployArtifactServiceTarget.cpp
   ADeployArtifactServiceTarget.h
+  ADialogField.cpp
+  ADialogField.h
   ADialogFieldManager.cpp
   ADialogFieldManager.h
+  ADialogFields.cpp
+  ADialogFields.h
   ADinoBehaviourLOD.cpp
   ADinoBehaviourLOD.h
   ADinoConstants.cpp
@@ -177,6 +181,8 @@ set(game_sources
   AFSM.h
   AFSMParser.cpp
   AFSMParser.h
+  AGameDialog.cpp
+  AGameDialog.h
   AGameMenuState.h
   AGameState.cpp
   AGameState.h
@@ -193,11 +199,16 @@ set(game_sources
   AGUICommands.h
   AGUIGameHUD.cpp
   AGUIGameHUD.h
+  AGUIInputContext.cpp
+  AGUIInputContext.h
+  AGUIMenu.cpp
+  AGUIMenu.h
   AGUIMenuItem.cpp
   AGUIMenuItem.h
   AHeadOfficeObjectivesDialog.h
   AHeadOfficePerformanceData.cpp
   AHeadOfficePerformanceData.h
+  AHeadOfficePerformanceDialog.h
   AHelicopterSteer.cpp
   AHelicopterSteer.h
   AHelicopterSteerStates.cpp
@@ -246,6 +257,7 @@ set(game_sources
   AMiniGameFollowCamera.cpp
   AMiniGameFollowCamera.h
   AMinimap.h
+  AModalDialogState.cpp
   AModalDialogState.h
   AModel.cpp
   AModel.h

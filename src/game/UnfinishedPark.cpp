@@ -124,6 +124,12 @@ void AParkEventSystem::AddUnitEvent(int, Toshi::TManagedPtr<AUnitProxy>)
 	NotWritten("AParkEventSystem::AddUnitEvent");
 }
 
+// ?FillAccessorCollection@AParkManager@@QAEXAAVAAccessorCollection@@@Z
+void AParkManager::FillAccessorCollection(AAccessorCollection&)
+{
+	NotWritten("AParkManager::FillAccessorCollection");
+}
+
 // ?Pause@AParkManager@@QAEX_N@Z
 void AParkManager::Pause(bool)
 {

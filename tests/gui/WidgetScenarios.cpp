@@ -296,7 +296,7 @@ void UseTable(Player& player, PGUITableBox& table)
 	player.Paint();
 }
 
-bool TSTDCALL OnSliderValue(void*, PGUISliderBar*, PPropertyValue* value)
+bool TSTDCALL OnSliderValue(void*, PGUISliderBar*, TGUIValueChangeEvent* value)
 {
 	Log("slider value %a\n", value->GetFloat());
 	return true;
@@ -306,7 +306,7 @@ void UseSlider(Player& player, PGUISliderBar& slider)
 {
 	Log("slider '%s' %a to %a step %a at %a\n", GetName(slider), slider.GetMinimumValue(), slider.GetMaximumValue(),
 	    slider.GetStepValue(), slider.GetCurrentValue());
-	TListener<void, PGUISliderBar, PPropertyValue> listener;
+	TListener<void, PGUISliderBar, TGUIValueChangeEvent> listener;
 	listener.Connect(slider.GetValueEmitter(), nullptr, OnSliderValue, 0);
 	slider.RequestFocus();
 	for (const int doodad : {RIGHT, DOWN, LEFT, UP, UP, WHEEL_UP, WHEEL_DOWN})
@@ -336,9 +336,9 @@ bool TSTDCALL OnMenuAction(void*, PGUIMenuTree*, PGUIMenuTree::ActionEvent* even
 	return true;
 }
 
-bool TSTDCALL OnMenuClose(void*, PGUIMenuTree* tree, PGUIMenuTree::CloseEvent* event)
+bool TSTDCALL OnMenuClose(void*, PGUIMenuTree* tree, TGUIActionEvent* event)
 {
-	Log("menu closes: %d, open %d\n", event->m_iReason, tree->IsInvoked());
+	Log("menu closes: %d, open %d\n", event->m_iAction, tree->IsInvoked());
 	if (tree->IsInvoked())
 		tree->CancelMenu();
 	return true;
@@ -411,7 +411,7 @@ void UseMenu(TGUIInterface& gui, TGUIScreen& screen, Player& player, const MenuN
 	PGUIMenuTreeItemStyle* style = tree->CreateMenuStyleGroup(names.m_szItem, names.m_szSelected, names.m_szNextItem,
 	                                                          names.m_szPrevious, names.m_szCurrent, names.m_szNext);
 	TListener<void, PGUIMenuTree, PGUIMenuTree::ActionEvent> action;
-	TListener<void, PGUIMenuTree, PGUIMenuTree::CloseEvent> close;
+	TListener<void, PGUIMenuTree, TGUIActionEvent> close;
 	TListener<void, PGUIMenuTree, PGUIMenuTree::SelectionEvent> selection;
 	action.Connect(tree->GetActionEmitter(), nullptr, OnMenuAction, 0);
 	close.Connect(tree->GetCloseEmitter(), nullptr, OnMenuClose, 0);

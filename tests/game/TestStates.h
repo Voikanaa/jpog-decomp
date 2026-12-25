@@ -6,11 +6,14 @@
 #include <string>
 #include <vector>
 
+class ADialogFieldManager;
+class AGameDialog;
 class ARootState;
 class PGUIDialog;
 
 namespace Toshi
 {
+class TClass;
 class TGUIWidget;
 class TInputDevice;
 } // namespace Toshi
@@ -34,6 +37,9 @@ struct TestStates
 	Toshi::TGUIWidget* screen = nullptr;                                      // where they are, or null
 	std::function<PGUIDialog*(const char*)> getDialog;                        // by its name
 	std::function<ARootState*()> createMainMenu;
+	std::function<AGameDialog*(const Toshi::TClass*)> getGameDialog;
+	ADialogFieldManager* fieldManager = nullptr;
+	std::vector<AGameDialog*> gameDialogs; // that are shown
 };
 inline TestStates g_oStates;
 

@@ -64,8 +64,11 @@ private:
 	static void TSTDCALL InitialiseStatic();
 	static void TSTDCALL DeinitialiseStatic();
 
+protected:
 	TGUIScreen* m_pScreen = nullptr;
 	TNodeList<ContextCommandInfo> m_oContextCommands;
+
+private:
 	TArray<InputMapping> m_oInputMappings; // by button
 };
 

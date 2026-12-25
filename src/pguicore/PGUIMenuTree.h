@@ -3,6 +3,7 @@
 #include "pguicore/PGUIClass.h"
 #include "pguicore/PGUIMenuTreeItem.h"
 #include "pguicore/PGUIMenuTreeItemStyle.h"
+#include "toshi/gui/TGUIActionEvent.h"
 #include "toshi/gui/TGUIDeserialisable.h"
 #include "toshi/gui/TGUIScreen.h"
 #include "toshi/kernel/TEvent.h"
@@ -17,14 +18,10 @@ class PGUIMenuTree : public Toshi::TGUIDeserialisable, public Toshi::TGUIInputMa
 	PGUI_DECLARE_CLASS_WITHOUT_INFO
 
 public:
-	struct ActionEvent // our names from here to the end of CloseEvent
+	struct ActionEvent // our names from here to the end of SelectionEvent
 	{
 		PGUIMenuTreeItem* m_pItem;
 		bool m_bAccepted; // a listener can set it to false, which keeps the menus open
-	};
-	struct CloseEvent
-	{
-		int m_iReason; // 0 after an action, 1 if the player went back or used something else
 	};
 	struct SelectionEvent
 	{
@@ -95,7 +92,8 @@ public:
 
 	// The original has these inline only.
 	Toshi::TEmitter<PGUIMenuTree, ActionEvent>* GetActionEmitter() { return &m_oActionEmitter; }
-	Toshi::TEmitter<PGUIMenuTree, CloseEvent>* GetCloseEmitter() { return &m_oCloseEmitter; }
+	// 0 after an action, 1 if the player went back or used something else.
+	Toshi::TEmitter<PGUIMenuTree, Toshi::TGUIActionEvent>* GetCloseEmitter() { return &m_oCloseEmitter; }
 	Toshi::TEmitter<PGUIMenuTree, SelectionEvent>* GetSelectionEmitter() { return &m_oSelectionEmitter; }
 
 protected:
@@ -126,7 +124,7 @@ private:
 	int m_iX = 0; // of the first menu; the original leaves these two undefined
 	int m_iY = 0;
 	Toshi::TEmitter<PGUIMenuTree, ActionEvent> m_oActionEmitter;
-	Toshi::TEmitter<PGUIMenuTree, CloseEvent> m_oCloseEmitter;
+	Toshi::TEmitter<PGUIMenuTree, Toshi::TGUIActionEvent> m_oCloseEmitter;
 	Toshi::TEmitter<PGUIMenuTree, SelectionEvent> m_oSelectionEmitter;
 };
 

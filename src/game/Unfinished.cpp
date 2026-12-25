@@ -17,8 +17,11 @@
 #include "game/AGUISystem.h"
 #include "game/AGameDialog.h"
 #include "game/AGameMenuState.h"
+#include "game/AHeadOfficeGameEventDialog.h"
 #include "game/AHeadOfficeObjectivesDialog.h"
+#include "game/AHeadOfficePerformanceDialog.h"
 #include "game/AMailReadingState.h"
+#include "game/AMessagePopup.h"
 #include "game/AMessagePopupState.h"
 #include "game/AMissionController.h"
 #include "game/AModalDialogState.h"
@@ -81,8 +84,17 @@ Toshi::TClass ADefaultState::m_sClass("ADefaultState", &AGameState::m_sClass, nu
 // ?m_sClass@AFollowState@@2VTClass@Toshi@@A
 Toshi::TClass AFollowState::m_sClass("AFollowState", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
-// ?m_sClass@AGameDialog@@2VTClass@Toshi@@A
-Toshi::TClass AGameDialog::m_sClass("AGameDialog", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
+// ?m_sClass@AHeadOfficeGameEventDialog@@2VTClass@Toshi@@A
+Toshi::TClass AHeadOfficeGameEventDialog::m_sClass("AHeadOfficeGameEventDialog", &AGameDialog::m_sClass, nullptr,
+                                                   nullptr, nullptr, nullptr, 0x10000);
+
+// ?m_sClass@AHeadOfficePerformanceDialog@@2VTClass@Toshi@@A
+Toshi::TClass AHeadOfficePerformanceDialog::m_sClass("AHeadOfficePerformanceDialog", &AGameDialog::m_sClass, nullptr,
+                                                     nullptr, nullptr, nullptr, 0x10000);
+
+// ?m_sClass@AMessagePopup@@2VTClass@Toshi@@A
+Toshi::TClass AMessagePopup::m_sClass("AMessagePopup", &AGameDialog::m_sClass, nullptr, nullptr, nullptr, nullptr,
+                                      0x10000);
 
 // ?m_sClass@AParkGuestbookDialog@@2VTClass@Toshi@@A
 Toshi::TClass AParkGuestbookDialog::m_sClass("AParkGuestbookDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
@@ -169,6 +181,18 @@ void ADinoBehaviourLOD::UpdateBehaviour(AActiveUnit*, ADrivesEnumeration::DRIVES
 	NotWritten("ADinoBehaviourLOD::UpdateBehaviour");
 }
 
+// ?GetClassIndividualCount@AEnclosureAnalyser@@QAEXQAH@Z
+void AEnclosureAnalyser::GetClassIndividualCount(int* const)
+{
+	NotWritten("AEnclosureAnalyser::GetClassIndividualCount");
+}
+
+// ?GetClassSpeciesCount@AEnclosureAnalyser@@QAEXQAH@Z
+void AEnclosureAnalyser::GetClassSpeciesCount(int* const)
+{
+	NotWritten("AEnclosureAnalyser::GetClassSpeciesCount");
+}
+
 // ?GetExperienceScore@AEnclosureAnalyser@@QAEMXZ
 float AEnclosureAnalyser::GetExperienceScore()
 {
@@ -185,6 +209,24 @@ void AEnvironmentManager::AddToTerrainScore(unsigned int, unsigned int, unsigned
 void AEnvironmentManager::RecomputeTerrainScore(unsigned int, unsigned int)
 {
 	NotWritten("AEnvironmentManager::RecomputeTerrainScore");
+}
+
+// ?ActivateDialog@AGUISystem@@QAE_NPAVAGameDialog@@W4DialogLocation@1@@Z
+bool AGUISystem::ActivateDialog(AGameDialog*, DialogLocation)
+{
+	NotWritten("AGUISystem::ActivateDialog");
+}
+
+// ?DeactivateDialog@AGUISystem@@QAE_NPAVAGameDialog@@@Z
+bool AGUISystem::DeactivateDialog(AGameDialog*)
+{
+	NotWritten("AGUISystem::DeactivateDialog");
+}
+
+// ?GetDialogFieldManager@AGUISystem@@QBEPAVADialogFieldManager@@XZ
+ADialogFieldManager* AGUISystem::GetDialogFieldManager() const
+{
+	NotWritten("AGUISystem::GetDialogFieldManager");
 }
 
 // ?GetCachedBuildingDialog@AGUISystem@@QAEPAVAGameDialog@@PAVAUnitFactoryUnitType@@@Z
@@ -217,12 +259,6 @@ AMessagePopupState::AMessagePopupState(const Toshi::TLString&, const Toshi::TLSt
                                        AGUICommands::eSimJPCommandEnum, AGUICommands::eSimJPCommandEnum, bool, float)
 {
 	NotWritten("AMessagePopupState::AMessagePopupState");
-}
-
-// ??0AModalDialogState@@QAE@PBVTClass@Toshi@@@Z
-AModalDialogState::AModalDialogState(const Toshi::TClass*)
-{
-	NotWritten("AModalDialogState::AModalDialogState");
 }
 
 // ?AddLocationEvent@AParkEventSystem@@QAEXHABVTVector3@Toshi@@@Z

@@ -13,4 +13,6 @@ public:
 	};
 
 	static void TSTDCALL FadeInEvent(EventType type);
+
+	static Toshi::TClass m_sClass;
 };
