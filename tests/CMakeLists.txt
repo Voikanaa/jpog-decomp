@@ -12,7 +12,6 @@ add_executable(jpog_tests
   game/AAnimationStateTests.cpp
   game/AAutosaveManagerTests.cpp
   game/ABuildingAnimationTests.cpp
-  game/AUnitBuildingTests.cpp
   game/ACollider2DTests.cpp
   game/AConstantsTests.cpp
   game/ADinoDataTests.cpp
@@ -49,16 +48,19 @@ add_executable(jpog_tests
   game/ATreeDistributionTests.cpp
   game/ATriggerTests.cpp
   game/AUnitBehaviourTests.cpp
+  game/AUnitBuildingTests.cpp
   game/AUnitComponentTests.cpp
   game/AUnitFactoryTests.cpp
   game/AUnitIconsTests.cpp
   game/AUnitManagerTests.cpp
   game/AUnitNNPerceptionTests.cpp
   game/AUnitTimerTests.cpp
+  game/AVisComponentTests.cpp
   game/AVisibleUnitTests.cpp
   game/AVisitorAllTypesTests.cpp
   game/AVisitorDataTests.cpp
   game/AVisitorInterfaceTests.cpp
+  game/BuildingFixture.cpp
   game/SaveFixture.h
   game/SpeciesPark.h
   game/TestActiveUnit.cpp
@@ -74,7 +76,6 @@ add_executable(jpog_tests
   game/TestUnit.h
   game/TestVisibleUnit.cpp
   game/UnfinishedGame.cpp
-  game/BuildingFixture.cpp
   game/UnitFiles.h
   ../src/game/AMaterialLibraryFiles.cpp
   ../src/game/AParticleSystem.cpp

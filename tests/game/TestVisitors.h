@@ -13,6 +13,7 @@
 #include "game/SpeciesPark.h"
 #include "toshi/kernel/math/TMath.h"
 
+#include <doctest/doctest.h>
 #include <string>
 #include <vector>
 
@@ -45,6 +46,38 @@ public:
 
 protected:
 	Toshi::TClass& GetSteerClass() const override { return AStationarySteer::m_sClass; }
+};
+
+// At the origin, with money and all functions of the visitors.
+class Guest : public TestVisitor
+{
+public:
+	Guest()
+	{
+		SwitchToSteering(new AStationarySteer());
+		REQUIRE(m_pSteer->Create(Toshi::TVector3(0.0f, 0.0f, 0.0f), *this, 0));
+		m_afDrives[DRIVE_SATISFACTION] = 0.5f;
+		m_afDrives[DRIVE_SECURITY] = 0.5f;
+		m_uiCash = 1000;
+	}
+	~Guest() override
+	{
+		delete m_pSteer;
+		m_pSteer = nullptr;
+	}
+
+	bool IsUnitDead() const override { return AVisitorInterface::IsUnitDead(); }
+	const ASteerTraits* GetUnitSteerTraits() override { return &m_oSteerTraits; }
+
+	using AVisitorInterface::IncreaseWanderRandomCount;
+	using AVisitorInterface::m_afDrives;
+	using AVisitorInterface::m_iState;
+	using AVisitorInterface::m_uiCash;
+	using AVisitorInterface::m_uiEntryFee;
+	using AVisitorInterface::m_uiIgnoreDinoTime;
+
+private:
+	ASteerTraits m_oSteerTraits;
 };
 
 // With a file of types: 0 has no special interest, 1 comes to see violent dinosaurs.

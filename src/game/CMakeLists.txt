@@ -43,6 +43,8 @@ set(game_sources
   AAttachmentObjectTypeData.h
   AAutosaveManager.cpp
   AAutosaveManager.h
+  AAuxAestheticComponent.cpp
+  AAuxAestheticComponent.h
   AAwardItem.cpp
   AAwardItem.h
   AAwardManager.cpp
@@ -326,6 +328,8 @@ set(game_sources
   AUnitTraits.h
   AUnitTypeList.cpp
   AUnitTypeList.h
+  AUpgradeAccessor.cpp
+  AUpgradeAccessor.h
   AVaccinateServiceTarget.cpp
   AVaccinateServiceTarget.h
   AVersion.cpp
@@ -334,6 +338,8 @@ set(game_sources
   AVisComponent.h
   AVisData.cpp
   AVisData.h
+  AVisFoodComponent.cpp
+  AVisFoodComponent.h
   AVisFoodData.cpp
   AVisFoodData.h
   AVisibleUnit.cpp
@@ -353,6 +359,14 @@ set(game_sources
   AVisitorTemptation.h
   AVisitorTypeInfo.cpp
   AVisitorTypeInfo.h
+  AVisRestComponent.cpp
+  AVisRestComponent.h
+  AVisShelterComponent.cpp
+  AVisShelterComponent.h
+  AVisShopComponent.cpp
+  AVisShopComponent.h
+  AVisWasteComponent.cpp
+  AVisWasteComponent.h
   GameKernel.h
   ParkState.h
   PrivateProfile.cpp

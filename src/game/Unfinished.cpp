@@ -48,7 +48,6 @@
 #include "game/AUnitProxy.h"
 #include "game/AUnitSelection.h"
 #include "game/AUnitTerritory.h"
-#include "game/AVisShelterComponent.h"
 #include "game/AVisibleUnit.h"
 #include "game/AVisitorTemptation.h"
 #include "game/AWallManager.h"
@@ -121,8 +120,6 @@ Toshi::TClass AUnitHelicopter::m_sClass("AUnitHelicopter", nullptr, nullptr, nul
 Toshi::TClass AUnitInfoState::m_sClass("AUnitInfoState", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
 // ?m_sClass@AVisShelterComponent@@2VTClass@Toshi@@A
-Toshi::TClass AVisShelterComponent::m_sClass("AVisShelterComponent", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                             0x10000);
 
 // ?s_pInstance@AMissionController@@2PAV1@A
 AMissionController* AMissionController::s_pInstance = nullptr;
