@@ -6,6 +6,7 @@
 #include "game/ARootStateController.h"
 #include "game/AUnitIcons.h"
 #include "game/AUnitSelection.h"
+#include "game/StateFixture.h"
 #include "game/TestGameKernel.h"
 #include "game/TestParkManagers.h"
 #include "game/TestParkState.h"
@@ -25,6 +26,7 @@
 using Commands = AGUICommands;
 using jpog::HudView;
 using jpog::test::g_oStates;
+using jpog::test::TestController;
 using Toshi::TInputInterface;
 
 namespace
@@ -101,53 +103,9 @@ std::string TakeLog()
 	return log;
 }
 
-// The commands and keys, without files.
-struct Keys
+struct StateFixture : jpog::test::StateFixture
 {
-	AGUICommands m_oCommands;
-	AOptions m_oOptions;
-	AInputMap m_oMap;
-};
-
-// The controller of the states with an empty stack, in a park.
-class StateFixture
-{
-public:
-	StateFixture()
-	{
-		g_oStates = {};
-		g_oLog.clear();
-		m_pController = static_cast<ARootStateController*>(
-		    m_oKernel->GetScheduler()->CreateTask(ARootStateController::m_sClass, nullptr));
-		m_pController->Create();
-	}
-	~StateFixture()
-	{
-		m_oKernel->GetScheduler()->DestroyTask(*m_pController);
-		m_oKernel->GetScheduler()->Update(); // deletes it, before the park's managers go
-		g_oStates = {};
-	}
-	ARootStateController* operator->() const { return m_pController; }
-	TestGameKernel m_oKernel;
-	jpog::test::ParkManagerAccess m_oManagers;
-	Keys m_oKeys;
-
-private:
-	ARootStateController* m_pController;
-};
-
-class TestController : public Toshi::TInputDeviceController
-{
-public:
-	bool Acquire() override { return true; }
-	bool Unacquire() override { return true; }
-	void Release() override {}
-	void Update(float) override {}
-	int ProcessEvents(InputEmitter&, float) override { return 0; }
-	int GetButtonCount() override { return 0; }
-	int GetAxisCount() override { return 0; }
-	int GetAxisInt(int, int) const override { return 0; }
-	float GetAxisFloat(int, int) const override { return 0.0f; }
+	StateFixture() { g_oLog.clear(); }
 };
 
 TInputInterface::InputEvent MakeEvent(int doodad, TInputInterface::EventType type)

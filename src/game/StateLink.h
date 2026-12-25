@@ -1,5 +1,7 @@
 #pragma once
 
+#include "game/AGUICommands.h"
+
 class ARootState;
 class AToolbarHudElement;
 class PGUIDialog;
@@ -28,6 +30,7 @@ void RemoveDialog(Toshi::TGUIWidget* dialog);
 
 void StopKeyRepeats(); // of all input devices
 void UseController(Toshi::TInputDevice* controller);
+bool IsCommandDown(AGUICommands::eSimJPCommandEnum command); // one of its keys on any device
 
 // The toolbar at the edge of the screen; can be null.
 AToolbarHudElement* CreateToolbar();

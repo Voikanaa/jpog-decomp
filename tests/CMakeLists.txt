@@ -52,6 +52,7 @@ add_executable(jpog_tests
   game/ARoadNetworkTests.cpp
   game/ARootStateTests.cpp
   game/ASaveDataTests.cpp
+  game/AScrollingStateTests.cpp
   game/AServiceTargetTests.cpp
   game/AStaffControllerTests.cpp
   game/ASteerKinematics2DTests.cpp
@@ -94,6 +95,8 @@ add_executable(jpog_tests
   game/TestParkState.h
   game/TestSoundManager.cpp
   game/TestStates.cpp
+  game/CameraFixture.h
+  game/StateFixture.h
   game/TestStates.h
   game/TestUnit.cpp
   game/TestUnit.h

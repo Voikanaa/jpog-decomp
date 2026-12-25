@@ -342,6 +342,8 @@ set(game_sources
   ASaveData.h
   AScriptMoveManager.cpp
   AScriptMoveManager.h
+  AScrollingState.cpp
+  AScrollingState.h
   ASecurityManager.cpp
   ASecurityManager.h
   ASeparateAnimation.cpp

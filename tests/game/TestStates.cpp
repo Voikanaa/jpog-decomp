@@ -53,6 +53,11 @@ void jpog::StopKeyRepeats()
 	++g_oStates.repeatStops;
 }
 
+bool jpog::IsCommandDown(AGUICommands::eSimJPCommandEnum command)
+{
+	return command == g_oStates.commandDown;
+}
+
 void jpog::UseController(Toshi::TInputDevice* controller)
 {
 	g_oStates.controller = controller;

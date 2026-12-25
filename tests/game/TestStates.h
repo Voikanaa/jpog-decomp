@@ -1,5 +1,7 @@
 #pragma once
 
+#include "game/AGUICommands.h"
+
 #include <functional>
 #include <string>
 #include <vector>
@@ -27,9 +29,10 @@ struct TestStates
 	int frontEndControllers = 0;
 	int gameControllers = 0;
 	Toshi::TInputDevice* controller = nullptr;
-	std::vector<Toshi::TGUIWidget*> dialogs;           // that are shown
-	Toshi::TGUIWidget* screen = nullptr;               // where they are, or null
-	std::function<PGUIDialog*(const char*)> getDialog; // by its name
+	AGUICommands::eSimJPCommandEnum commandDown = AGUICommands::COMMAND_NONE; // whose key is held
+	std::vector<Toshi::TGUIWidget*> dialogs;                                  // that are shown
+	Toshi::TGUIWidget* screen = nullptr;                                      // where they are, or null
+	std::function<PGUIDialog*(const char*)> getDialog;                        // by its name
 	std::function<ARootState*()> createMainMenu;
 };
 inline TestStates g_oStates;

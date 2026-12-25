@@ -8,6 +8,7 @@
 #include "game/APrimShapes.h"
 #include "game/ATarget.h"
 #include "game/AWorldCamera.h"
+#include "game/CameraFixture.h"
 #include "game/GameKernel.h"
 #include "game/OriginalIsland.h"
 #include "game/OriginalSaves.h"
@@ -23,6 +24,7 @@
 #include <string>
 
 using doctest::Approx;
+using jpog::test::CameraManagerFixture;
 using jpog::test::WallPark;
 using Toshi::TClass;
 using Toshi::TObject;
@@ -90,25 +92,6 @@ void CheckVector(const TVector3& vector, float x, float y, float z)
 	CHECK(vector.y == Approx(y));
 	CHECK(vector.z == Approx(z));
 }
-
-struct CameraManagerFixture : WallPark
-{
-	explicit CameraManagerFixture(const char* folderName) : WallPark(folderName)
-	{
-		cameras = static_cast<ACameraManager*>(GetScheduler().CreateTask(ACameraManager::m_sClass, nullptr));
-		REQUIRE(cameras->Create());
-		jpog::test::g_pCameraManager = cameras;
-	}
-	~CameraManagerFixture()
-	{
-		jpog::test::g_pCameraManager = nullptr;
-		GetScheduler().DestroyTask(*cameras);
-		GetScheduler().Update();
-	}
-	static Toshi::TScheduler& GetScheduler() { return *jpog::GetGameKernel()->GetScheduler(); }
-
-	ACameraManager* cameras;
-};
 
 } // namespace
 

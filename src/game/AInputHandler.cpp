@@ -46,6 +46,22 @@ void jpog::UseController(TInputDevice*)
 {
 }
 
+bool jpog::IsCommandDown(AGUICommands::eSimJPCommandEnum command)
+{
+	if (!s_pInput)
+		return false;
+	AInputMap& map = *AInputMap::GetInputMap();
+	auto position = map.FindInputMapping(command);
+	while (const int doodad = map.GetNextInputMapping(command, position))
+	{
+		TNodeList<TInputDevice>& devices = s_pInput->GetDevices();
+		for (TInputDevice* device = devices.Begin(); device != devices.End(); device = device->Next())
+			if (device->IsDown(doodad))
+				return true;
+	}
+	return false;
+}
+
 AInputHandler::AInputHandler()
 {
 	g_oTheApp.GetKernel()->LoadInterface(TCString("TInputDXInterface"));
