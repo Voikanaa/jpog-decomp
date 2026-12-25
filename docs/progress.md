@@ -39,6 +39,9 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-25: the GUI system (#53, #116): all of `AGUISystem`, with the menus, the dialogs it keeps, the parts of the HUD, hints
+  and fades, then the toolbar and the states of menus. In the running game the real start and build menus draw. Finding: a
+  menu's state reads the item to select again before it opens the menu, as that forgets it.
 - 2026-12-25: the buildings (#116): `AUnitBuilding` (creation from the unit's file, exits, health, doors, trees, saving),
   the paths inside them (`AInteriorNetwork`, `AInteriorPath` and its data, with queues and paths that wait for an
   animation), `ABuildingSteer`, which moves units along those paths, `ACommonBuildingComponent` (money, dirt, hiding
