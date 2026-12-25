@@ -90,6 +90,11 @@ AActualStaffControllerList* AParkManager::GetStaffControllerList(int index)
 	return lists[index];
 }
 
+void AParkManager::Pause(bool isSet)
+{
+	jpog::test::g_iPauses += isSet ? 1 : -1;
+}
+
 bool AParkManager::ToggleParkOpenClosed()
 {
 	++jpog::test::g_iParkToggles;

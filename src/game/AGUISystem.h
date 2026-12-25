@@ -13,6 +13,7 @@ class AGameDialog;
 class AGUIMatLibPicture;
 class AGUITempSoundFactory;
 class AGUITextureFactory;
+class AInputMap;
 class AUnitFactoryUnitType;
 class PGUIDialog;
 class PGUIMenuTreeItemStyle;
@@ -67,7 +68,7 @@ public:
 	void RemoveDialog(Toshi::TGUIWidget* dialog);
 
 	// Passes an event to the current state and the screen; false if neither used it.
-	bool NotifyInputEvent(Toshi::TInputInterface::InputEvent* event);
+	bool NotifyInputEvent(Toshi::TInputInterface::InputEvent* event, AInputMap* map);
 
 	// Reads the GUI's definitions and its material library.
 	void LoadMain();

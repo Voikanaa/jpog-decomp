@@ -36,6 +36,7 @@ namespace jpog::test
 {
 
 inline std::vector<int> g_aEvents; // the numbers of the park's messages
+inline int g_iPauses = 0;          // how often the park was paused and not continued yet
 inline bool g_bMissionSiteB = false;
 inline std::string g_sUnlockedGround; // by the mission
 

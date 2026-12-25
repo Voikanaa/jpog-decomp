@@ -2,7 +2,9 @@
 
 #include "game/AMaterialLibraryFiles.h"
 #include "game/AParkManager.h"
+#include "game/ARootStateController.h"
 #include "game/Ground.h"
+#include "game/Keyboard.h"
 #include "simjpterrain/APerlinNoise.h"
 #include "simjpterrain/ASimJPTerrain.h"
 #include "toshi/kernel/TLocale.h"
@@ -31,6 +33,19 @@ void jpog::SerialiseRootTask(ASaveData& data)
 void jpog::DeserialiseRootTask(ASaveData& data)
 {
 	test::g_fnRootTask(data);
+}
+
+Toshi::TLString jpog::GetLocalisedKeyName(int doodad)
+{
+	const auto label = test::g_oKeyLabels.find(doodad);
+	if (label == test::g_oKeyLabels.end())
+		return Toshi::TLString();
+	return Toshi::TSystem::GetLocale()->GetTemporary(Toshi::TWString(label->second.c_str()));
+}
+
+void jpog::SetCursorKeys(int set, int up, int down, int left, int right)
+{
+	test::g_aaiCursorKeys[static_cast<std::size_t>(set)] = {up, down, left, right};
 }
 
 // A test's key for "Jump" is called "KEY Jump".
@@ -231,5 +246,8 @@ ACameraManager* jpog::GetCameraManager()
 
 ARootStateController& jpog::GetRootStateController()
 {
-	std::abort(); // no test has the game's states
+	// Few tests have the game's states.
+	if (ARootStateController::GetRootStateController() == nullptr)
+		std::abort();
+	return *ARootStateController::GetRootStateController();
 }

@@ -30,6 +30,7 @@ add_executable(jpog_tests
   game/AGraphicsDetailTests.cpp
   game/AHelicopterSteerTests.cpp
   game/AHelipadEntranceComponentTests.cpp
+  game/AInputMapTests.cpp
   game/Airfield.cpp
   game/AKinematicsObstructionTests.cpp
   game/ALocaleTests.cpp
@@ -49,7 +50,9 @@ add_executable(jpog_tests
   game/AResearchTests.cpp
   game/ARoadAddonInteractionTests.cpp
   game/ARoadNetworkTests.cpp
+  game/ARootStateTests.cpp
   game/ASaveDataTests.cpp
+  game/AScrollingStateTests.cpp
   game/AServiceTargetTests.cpp
   game/AStaffControllerTests.cpp
   game/ASteerKinematics2DTests.cpp
@@ -91,6 +94,10 @@ add_executable(jpog_tests
   game/TestParkState.cpp
   game/TestParkState.h
   game/TestSoundManager.cpp
+  game/TestStates.cpp
+  game/CameraFixture.h
+  game/StateFixture.h
+  game/TestStates.h
   game/TestUnit.cpp
   game/TestUnit.h
   game/TestVisibleUnit.cpp
@@ -98,8 +105,6 @@ add_executable(jpog_tests
   game/UnitFiles.h
   ../src/game/AMaterialLibraryFiles.cpp
   ../src/game/AParticleSystem.cpp
-  ../src/game/ARootState.cpp
-  ../src/game/ARootStateController.cpp
   ../src/game/Unfinished.cpp
   ../src/game/UnfinishedParticles.cpp
   gui/GuiStandIns.h

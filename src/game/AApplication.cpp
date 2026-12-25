@@ -1,7 +1,9 @@
 #include "game/AApplication.h"
 
 #include "game/ADummyTask.h"
+#include "game/AGUICommands.h"
 #include "game/AGUISystem.h"
+#include "game/AInputMap.h"
 #include "game/ALocale.h"
 #include "game/AMusicManager.h"
 #include "game/AParkInfo.h"
@@ -176,9 +178,9 @@ AVisitorTypeInfo::VisitorExperienceType jpog::GetRandomVisitorExperienceType()
 	return AParkManager::GetParkInfo()->GetRandomVisitorExperienceType();
 }
 
-Toshi::TLString jpog::GetCommandKeyName(const TPCString&)
+Toshi::TLString jpog::GetCommandKeyName(const TPCString& command)
 {
-	return TLString();
+	return AInputMap::GetInputMap()->GetMappedName(AGUICommands::FindCommand(command));
 }
 
 float jpog::GetWaterHeight()

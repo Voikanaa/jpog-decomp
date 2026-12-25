@@ -1,6 +1,7 @@
 #pragma once
 
 #include "toshi/kernel/containers/SortedArray.h"
+#include "toshi/kernel/containers/TArray.h"
 
 namespace Toshi
 {
@@ -35,47 +36,47 @@ template <typename Key, typename Value, typename Comparator> class TMap
 public:
 	using TPair = TMap_TPair<Key, Value, Comparator>;
 
-	explicit TMap(int growSize, int capacity = 0) : m_oPairs(growSize, capacity) {}
-	TMap(const TMap& other) : m_oPairs(other.m_oPairs.growSize) { m_oPairs.CopyFrom(other.m_oPairs); }
-	TMap& operator=(const TMap& other)
-	{
-		m_oPairs.CopyFrom(other.m_oPairs);
-		return *this;
-	}
+	using Iterator = typename TArray<TPair>::Iterator;
 
-	int Count() const { return m_oPairs.count; }
+	explicit TMap(int growSize, int capacity = 0) : m_oPairs(growSize, capacity) {}
+
+	int Count() const { return m_oPairs.GetNumElements(); }
 	TPair& operator[](int index) { return m_oPairs[index]; }
 	const TPair& operator[](int index) const { return m_oPairs[index]; }
 
 	// Index after the last pair with `key`; `found` tells whether there is one.
-	int Search(const Key& key, bool& found) const { return m_oPairs.Search(key, ComparePair, found); }
+	int Search(const Key& key, bool& found) const
+	{
+		return jpog::kernel::SearchSorted(m_oPairs.Data(), Count(), key, ComparePair, found);
+	}
 	// Index of the first pair with `key`, or -1.
-	int FindFirst(const Key& key) const { return m_oPairs.FindFirst(key, ComparePair); }
+	int FindFirst(const Key& key) const
+	{
+		return jpog::kernel::FindFirstSorted(m_oPairs.Data(), Count(), key, ComparePair);
+	}
+	// The same as iterators.
+	Iterator Find(const Key& key) { return Iterator(FindFirst(key), &m_oPairs); }
+	Iterator Begin() { return Iterator(Count() == 0 ? -1 : 0, &m_oPairs); }
 
 	void Insert(const Key& key, const Value& value)
 	{
 		bool found = false;
-		const int index = Search(key, found);
-		m_oPairs.InsertSlots(index, 1);
-		m_oPairs[index].first = key;
-		m_oPairs[index].second = value;
+		TPair pair;
+		pair.first = key;
+		pair.second = value;
+		m_oPairs.Insert(Search(key, found), pair);
 	}
 
-	void RemoveAt(int index) { m_oPairs.RemoveAt(index); }
+	// As in the original there is no range check: -1 (not found) removes the first pair.
+	void RemoveAt(int index) { m_oPairs.RemoveAt(index < 0 ? 0 : index); }
 
 	// Drops all pairs and the array (the growth size stays).
-	void Clear()
-	{
-		delete[] m_oPairs.data;
-		m_oPairs.data = nullptr;
-		m_oPairs.capacity = 0;
-		m_oPairs.count = 0;
-	}
+	void Clear() { m_oPairs.Resize(0); }
 
 private:
 	static int ComparePair(const Key& key, const TPair& pair) { return Comparator::Compare(key, pair.first); }
 
-	jpog::kernel::SortedArray<TPair> m_oPairs;
+	TArray<TPair> m_oPairs;
 };
 
 } // namespace Toshi

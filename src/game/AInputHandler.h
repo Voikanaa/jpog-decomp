@@ -1,12 +1,15 @@
 #pragma once
 
 #include "common/abi.h"
+#include "game/AGUICommands.h"
+#include "game/AInputMap.h"
 #include "toshi/input/TInputDevice.h"
 #include "toshi/kernel/TScheduler.h"
 
+#include <memory>
+
 // Reads the mouse and keyboard and passes their events to the GUI and the current state
-// (SimJP.exe, no exported names), a task under Input. Not yet (#82): controllers, and AInputMap
-// with the keys of `controls.ini`.
+// (SimJP.exe, no exported names), a task under Input. Not yet (#82): controllers.
 class AInputHandler : public Toshi::TTask
 {
 public:
@@ -32,5 +35,7 @@ private:
 
 	Toshi::TInputInterface* m_pInputInterface; // original +0x24
 	Toshi::TListener<AInputHandler, Toshi::TInputInterface, Toshi::TInputInterface::InputEvent>
-	    m_oInputListener; // +0x58
+	    m_oInputListener;                      // +0x58
+	std::unique_ptr<AGUICommands> m_pCommands; // +0x50
+	std::unique_ptr<AInputMap> m_pInputMap;    // +0x54
 };

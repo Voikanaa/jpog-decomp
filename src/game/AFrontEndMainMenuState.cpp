@@ -32,6 +32,7 @@ TClass AFrontEndMainMenuState::m_sClass("AFrontEndMainMenuState", &AFrontEndDial
 AFrontEndMainMenuState::AFrontEndMainMenuState()
     : AFrontEndDialogState("FrontEndMainMenu"), m_pItemSelected(m_pDialog->FindNamedChild("ItemSelected"))
 {
+	SetAllowExit(false);
 	m_pItemSelected->SetParameter(kText, TLString());
 }
 
@@ -98,11 +99,11 @@ void AFrontEndMainMenuState::ShowVersion()
 
 // The original also counts the virtual stick, so the intro never plays again while the game has the
 // keyboard. We leave it out; the keys send their own events.
-bool AFrontEndMainMenuState::ProcessInput(const TInputInterface::InputEvent* event)
+bool AFrontEndMainMenuState::ProcessInput(const TInputInterface::InputEvent* event, AInputMap* map)
 {
 	if (event->GetDoodad() != TInputDeviceKeyboard::VIRTUAL_STICK)
 		m_fIdleTime = 0.0f;
-	return AFrontEndDialogState::ProcessInput(event);
+	return AFrontEndDialogState::ProcessInput(event, map);
 }
 
 bool AFrontEndMainMenuState::OnUpdate(float deltaTime)

@@ -4,25 +4,34 @@
 #include "game/AActiveUnit.h"
 #include "game/AAnimBreakpoint.h"
 #include "game/ABuildingCamState.h"
+#include "game/ADNAInventoryDialog.h"
 #include "game/ADefaultState.h"
 #include "game/ADinoBehaviourLOD.h"
 #include "game/ADrivesEnumeration.h"
 #include "game/AEnclosureAnalyser.h"
 #include "game/AEnvironmentManager.h"
 #include "game/AFollowState.h"
+#include "game/AFossilHuntDialog.h"
+#include "game/AFossilMarketDialog.h"
 #include "game/AGUICommands.h"
 #include "game/AGUISystem.h"
 #include "game/AGameDialog.h"
+#include "game/AGameMenuState.h"
+#include "game/AHeadOfficeObjectivesDialog.h"
+#include "game/AMailReadingState.h"
 #include "game/AMessagePopupState.h"
 #include "game/AMissionController.h"
 #include "game/AModalDialogState.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkGuestbookDialog.h"
 #include "game/AParkManager.h"
+#include "game/APathLayingState.h"
+#include "game/AResearchDialog.h"
 #include "game/ASafariSteer.h"
 #include "game/ASaveData.h"
 #include "game/ASelectState.h"
 #include "game/AShootingUnitComponent.h"
+#include "game/AStartMenuState.h"
 #include "game/AStructureSummaryDialog.h"
 #include "game/ATerritoryDecalUpdate.h"
 #include "game/ATreeManager.h"
@@ -66,7 +75,8 @@ namespace
 } // namespace
 
 // ?m_sClass@ADefaultState@@2VTClass@Toshi@@A
-Toshi::TClass ADefaultState::m_sClass("ADefaultState", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
+Toshi::TClass ADefaultState::m_sClass("ADefaultState", &AGameState::m_sClass, nullptr, nullptr, nullptr, nullptr,
+                                      0x10000);
 
 // ?m_sClass@AFollowState@@2VTClass@Toshi@@A
 Toshi::TClass AFollowState::m_sClass("AFollowState", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
@@ -96,6 +106,24 @@ Toshi::TClass AUnitDinosaur::m_sClass("AUnitDinosaur", nullptr, nullptr, nullptr
 // ?m_sClass@AUnitInfoState@@2VTClass@Toshi@@A
 Toshi::TClass AUnitInfoState::m_sClass("AUnitInfoState", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
+// ?m_sClass@ADNAInventoryDialog@@2VTClass@Toshi@@A
+Toshi::TClass ADNAInventoryDialog::m_sClass("ADNAInventoryDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
+                                            0x10000);
+
+// ?m_sClass@AFossilHuntDialog@@2VTClass@Toshi@@A
+Toshi::TClass AFossilHuntDialog::m_sClass("AFossilHuntDialog", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
+
+// ?m_sClass@AFossilMarketDialog@@2VTClass@Toshi@@A
+Toshi::TClass AFossilMarketDialog::m_sClass("AFossilMarketDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
+                                            0x10000);
+
+// ?m_sClass@AHeadOfficeObjectivesDialog@@2VTClass@Toshi@@A
+Toshi::TClass AHeadOfficeObjectivesDialog::m_sClass("AHeadOfficeObjectivesDialog", nullptr, nullptr, nullptr, nullptr,
+                                                    nullptr, 0x10000);
+
+// ?m_sClass@AResearchDialog@@2VTClass@Toshi@@A
+Toshi::TClass AResearchDialog::m_sClass("AResearchDialog", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
+
 // ?s_pInstance@AMissionController@@2PAV1@A
 AMissionController* AMissionController::s_pInstance = nullptr;
 
@@ -103,6 +131,36 @@ AMissionController* AMissionController::s_pInstance = nullptr;
 ABuildingCamState::ABuildingCamState(AUnit*)
 {
 	NotWritten("ABuildingCamState::ABuildingCamState");
+}
+
+// ??0AGameMenuState@@QAE@ABVTPCString@Toshi@@@Z
+AGameMenuState::AGameMenuState(const Toshi::TPCString&)
+{
+	NotWritten("AGameMenuState::AGameMenuState");
+}
+
+// ??0AMailReadingState@@QAE@XZ
+AMailReadingState::AMailReadingState()
+{
+	NotWritten("AMailReadingState::AMailReadingState");
+}
+
+// ??0APathLayingState@@QAE@PAVARoadPoint@@@Z
+APathLayingState::APathLayingState(ARoadPoint*)
+{
+	NotWritten("APathLayingState::APathLayingState");
+}
+
+// ??0AStartMenuState@@QAE@XZ
+AStartMenuState::AStartMenuState()
+{
+	NotWritten("AStartMenuState::AStartMenuState");
+}
+
+// ?IsFolderSetEmpty@AParkEventSystem@@QBE_NXZ
+bool AParkEventSystem::IsFolderSetEmpty() const
+{
+	NotWritten("AParkEventSystem::IsFolderSetEmpty");
 }
 
 // ?UpdateBehaviour@ADinoBehaviourLOD@@UAEXPAVAActiveUnit@@W4DRIVES_ENUMERATION@ADrivesEnumeration@@M@Z
