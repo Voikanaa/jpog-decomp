@@ -47,6 +47,8 @@ set(game_sources
   AAttachmentObject.cpp
   AAttachmentObject.h
   AAttachmentObjectTypeData.h
+  AAutoLoadingData.cpp
+  AAutoLoadingData.h
   AAutosaveManager.cpp
   AAutosaveManager.h
   AAuxAestheticComponent.cpp
@@ -143,6 +145,8 @@ set(game_sources
   ADrivesEnumeration.h
   ADriveTypes.cpp
   ADriveTypes.h
+  ADriveVehicleState.cpp
+  ADriveVehicleState.h
   ADummyTask.cpp
   ADummyTask.h
   AEnclosureAnalyser.h
@@ -203,6 +207,8 @@ set(game_sources
   AGeomTemplate.h
   AGeomTemplateInstance.cpp
   AGeomTemplateInstance.h
+  AGfxTuneStrata.cpp
+  AGfxTuneStrata.h
   AGraphHudElement.cpp
   AGraphHudElement.h
   AGUICommandList.inl
@@ -309,6 +315,8 @@ set(game_sources
   AModelRepos.h
   AMoveAnimationSet.cpp
   AMoveAnimationSet.h
+  AMoviePlayer.cpp
+  AMoviePlayer.h
   ANamedAnimation.cpp
   ANamedAnimation.h
   ANeuralNet.cpp
@@ -637,7 +645,6 @@ add_executable(jpog WIN32
   AInputHandler.h
   AMaterialLibraryFiles.cpp
   AMaterialLibraryFiles.h
-  AMoviePlayer.h
   AMusicManager.cpp
   AMusicManager.h
   AParticleSystem.cpp

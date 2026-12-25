@@ -18,13 +18,13 @@ class ABINKMoviePlayer : public AMoviePlayer
 public:
 	~ABINKMoviePlayer() override;
 
-	void InitializeMoviePlayer() override;
-	void ShutdownMoviePlayer() override;
-	void Update(float deltaTime) override;
-	bool StartMovie(const char* name, bool loop) override;
-	void StopMovie() override;
-	bool IsMoviePlaying() const override;
-	void Render() override;
+	bool InitializeMoviePlayer() override;
+	bool ShutdownMoviePlayer() override;
+	bool Update(float deltaTime) override;
+	bool StartMovie(char* name, bool isLooping, char* sound, bool isLocalised) override;
+	bool StopMovie() override;
+	bool IsMoviePlaying() override;
+	bool Render() override;
 
 private:
 	void InitializeVideoResource();
@@ -40,9 +40,6 @@ private:
 	TTextureResource* m_apTextures[TILE_COUNT] = {};
 	TSpriteMaterial* m_apMaterials[TILE_COUNT] = {};
 	unsigned int m_uiFrame = 0;
-	bool m_bInitialized = false;
-	bool m_bLoop = false;
-	bool m_bFrameReady = false;
 };
 
 } // namespace Toshi

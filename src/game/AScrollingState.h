@@ -43,7 +43,6 @@ private:
 	Toshi::TVector3 m_vCenter;
 	float m_fRadius;
 	bool m_bLockedToCenter = false;
-	int m_iUnused = 0; // our name; the original never sets it
 };
 
-JPOG_ASSERT_SIZE(AScrollingState, 0x64);
+JPOG_ASSERT_SIZE(AScrollingState, 0x60);

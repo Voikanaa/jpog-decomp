@@ -12,6 +12,11 @@ class TKernelInterface;
 
 class ASimJPHeightFieldGeneration;
 
+namespace jpog
+{
+struct StrataValues;
+}
+
 // The game's terrain (SimJPTerrain.dll): what the ground looks like, and what stands on it. Things are placed in "UI
 // cells" of 8 x 8 heights, four in each section, with 5 bits each in the section's flags. Positions are those of
 // heights; regions end before `right` and `bottom`.
@@ -182,6 +187,8 @@ public:
 	SIMJPTERRAIN_DATA static const unsigned int s_uiTerrainUIShift;
 
 private:
+	friend struct jpog::StrataValues; // the tool AGfxTuneStrata
+
 	static Toshi::TObject* TSTDCALL CreateObject();
 	static Toshi::TObject* TSTDCALL CreateObjectInPlace(void* memory);
 	static void TSTDCALL InitialiseStatic();
@@ -216,24 +223,24 @@ private:
 
 protected:
 	// The ground between 0 and 1: sea floor, sand, grass, rock. Heights in metres.
-	float m_fSeaFloorEnd = -3.0f;
-	float m_fHillsBegin = 1.0f;
+	float m_fDeepWaterEnd = -3.0f;
+	float m_fEndWaterBlend = 1.0f;
 	float m_fUnused670 = 6.0f;
-	float m_fSandEnd = 0.3f;
+	float m_fHillStartingHeight = 0.3f;
 	float m_fUnused678 = 0.3f;
-	float m_fMountainsBegin = 5.0f;
-	float m_fMountainRange = 21.18f; // from grass to rock
+	float m_fMountainStartingHeight = 5.0f;
+	float m_fPureMountainHeight = 21.18f; // from grass to rock
 	float m_fUnused684 = 0.0f;
-	float m_fSeaFloorNoise = 0.00019607844f;
-	float m_fSeaFloor = 0.0f;
-	float m_fSand = 0.1f;
+	float m_fDeepWaterScale = 0.00019607844f;
+	float m_fDeepWaterTranslate = 0.0f;
+	float m_fBeach = 0.1f;
 	float m_fUnused694 = 0.25f;
-	float m_fHillsNoise = 0.0018039217f;
-	float m_fHills = 0.12f;
+	float m_fHillScale = 0.0018039217f;
+	float m_fHillTranslate = 0.12f;
 	float m_fUnused6A0 = 0.15f;
 	float m_fUnused6A4 = 0.32f;
-	float m_fMountainsNoise = 0.0015686275f;
-	float m_fMountains = 0.7f;
+	float m_fMountainScale = 0.0015686275f;
+	float m_fMountainTranslate = 0.7f;
 	float m_fUnused6B0 = 0.8f;
 	float m_fUnused6B4 = 3.6f;
 	float m_fUnused6B8 = 0.2f;

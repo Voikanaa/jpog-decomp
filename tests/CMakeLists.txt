@@ -10,6 +10,7 @@ add_executable(jpog_tests
   game/AAnimatableObjectTests.cpp
   game/AAnimationDataTests.cpp
   game/AAnimationStateTests.cpp
+  game/AAutoLoadingDataTests.cpp
   game/AAutosaveManagerTests.cpp
   game/ABuildingAnimationSystemTests.cpp
   game/ABuildingAnimationTests.cpp
@@ -21,6 +22,7 @@ add_executable(jpog_tests
   game/ADiseaseManagerTests.cpp
   game/ADNAManagerTests.cpp
   game/ADriveTests.cpp
+  game/ADriveVehicleStateTests.cpp
   game/AFeatureTests.cpp
   game/AFlockTests.cpp
   game/AFollowStateTests.cpp

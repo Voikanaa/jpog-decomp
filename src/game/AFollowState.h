@@ -30,7 +30,9 @@ public:
 protected:
 	virtual void UpdateSelection(); // after another unit is selected
 
+	int m_iUnused60 = 0; // our names; the original never sets these two
 	Toshi::TManagedPtr<AUnitProxy> m_pUnit;
+	int m_iUnused68 = 0;
 };
 
-JPOG_ASSERT_SIZE(AFollowState, 0x68);
+JPOG_ASSERT_SIZE(AFollowState, 0x6C);

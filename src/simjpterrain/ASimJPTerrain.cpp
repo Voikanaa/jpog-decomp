@@ -128,9 +128,9 @@ void ASimJPTerrain::ComputeStrataBuffer(Toshi::TStrataFieldBuffer& buffer, unsig
                                         unsigned int lod, unsigned int)
 {
 	CacheSectionHeights(sectionX, sectionZ);
-	const float mountainScale = 1.0f / m_fMountainRange;
-	const float shoreScale = 1.0f / (m_fSandEnd - m_fSeaFloorEnd);
-	const float hillsScale = 1.0f / (m_fHillsBegin - m_fSandEnd);
+	const float mountainScale = 1.0f / m_fPureMountainHeight;
+	const float shoreScale = 1.0f / (m_fHillStartingHeight - m_fDeepWaterEnd);
+	const float hillsScale = 1.0f / (m_fEndWaterBlend - m_fHillStartingHeight);
 	const unsigned char* texture = m_oNoiseTexture.GetSectionTexture(sectionX, sectionZ);
 	const unsigned int step = 1u << lod;
 	const unsigned int width = GetHeightCacheWidth();
@@ -142,34 +142,34 @@ void ASimJPTerrain::ComputeStrataBuffer(Toshi::TStrataFieldBuffer& buffer, unsig
 			const float height = row[x];
 			const float noise = static_cast<float>(texture[z * SECTION_VERTICES + x]);
 			float type;
-			if (!(height >= m_fSandEnd))
+			if (!(height >= m_fHillStartingHeight))
 			{
-				type = noise * m_fSeaFloorNoise + m_fSeaFloor;
-				if (height > m_fSeaFloorEnd)
+				type = noise * m_fDeepWaterScale + m_fDeepWaterTranslate;
+				if (height > m_fDeepWaterEnd)
 				{
-					const float share = (height - m_fSeaFloorEnd) * shoreScale;
-					type = m_fSand * share + (1.0f - share) * type;
+					const float share = (height - m_fDeepWaterEnd) * shoreScale;
+					type = m_fBeach * share + (1.0f - share) * type;
 				}
 			}
-			else if (height > m_fMountainsBegin)
+			else if (height > m_fMountainStartingHeight)
 			{
-				const float share = (height - m_fMountainsBegin) * mountainScale;
+				const float share = (height - m_fMountainStartingHeight) * mountainScale;
 				type = 1.0f;
 				if (share < 1.0f)
 				{
 					const float mountainNoise = static_cast<float>(m_oNoiseTexture.GetCurSectionTextureValue(
 					    static_cast<int>(sectionX * 2), static_cast<int>(sectionZ * 2), static_cast<int>(x * 2),
 					    static_cast<int>(z * 2)));
-					type = std::min((1.0f - share) * (noise * m_fHillsNoise + m_fHills) +
-					                    share * (mountainNoise * m_fMountainsNoise + m_fMountains),
+					type = std::min((1.0f - share) * (noise * m_fHillScale + m_fHillTranslate) +
+					                    share * (mountainNoise * m_fMountainScale + m_fMountainTranslate),
 					                1.0f);
 				}
 			}
 			else
 			{
-				type = noise * m_fHillsNoise + m_fHills;
-				if (height < m_fHillsBegin)
-					type = std::max((height - m_fSandEnd) * hillsScale * type, m_fSand);
+				type = noise * m_fHillScale + m_fHillTranslate;
+				if (height < m_fEndWaterBlend)
+					type = std::max((height - m_fHillStartingHeight) * hillsScale * type, m_fBeach);
 			}
 			buffer.m_aui8Strata[z * SECTION_VERTICES + x] = static_cast<unsigned char>(Truncate(type * 253.0f));
 		}

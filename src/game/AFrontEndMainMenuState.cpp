@@ -120,7 +120,8 @@ bool AFrontEndMainMenuState::OnUpdate(float deltaTime)
 	if (!player->IsMoviePlaying())
 	{
 		player->SetDoAudio(false);
-		if (player->StartMovie("JPGtloop", true))
+		char movie[] = "JPGtloop";
+		if (player->StartMovie(movie, true, nullptr, false))
 			GetHUDState().ClearBackgroundPicture();
 	}
 	return AFrontEndDialogState::OnUpdate(deltaTime);
