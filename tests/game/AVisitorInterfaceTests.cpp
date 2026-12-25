@@ -26,6 +26,11 @@ public:
 		m_afDrives[DRIVE_SECURITY] = 0.5f;
 		m_uiCash = 1000;
 	}
+	~Guest() override
+	{
+		delete m_pSteer;
+		m_pSteer = nullptr;
+	}
 
 	bool IsUnitDead() const override { return AVisitorInterface::IsUnitDead(); }
 	const ASteerTraits* GetUnitSteerTraits() override { return &m_oSteerTraits; }
