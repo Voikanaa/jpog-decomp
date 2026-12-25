@@ -80,6 +80,16 @@ Toshi::TGUIInterface* jpog::GetGUIInterface()
 	return test::g_pGuiInterface;
 }
 
+void jpog::AddRenderObject(AGUIRenderObject* object, int)
+{
+	g_oStates.renderObjects.push_back(object);
+}
+
+void jpog::RemoveRenderObject(AGUIRenderObject* object)
+{
+	std::erase(g_oStates.renderObjects, object);
+}
+
 AGUISystem* jpog::GetGameGUISystem()
 {
 	return g_oStates.guiSystem;

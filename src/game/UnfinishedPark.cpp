@@ -154,12 +154,6 @@ ARangerControllerList* AParkManager::GetRangerControllerList()
 	NotWritten("AParkManager::GetRangerControllerList");
 }
 
-// ?ToggleParkOpenClosed@AParkManager@@QAE_NXZ
-bool AParkManager::ToggleParkOpenClosed()
-{
-	NotWritten("AParkManager::ToggleParkOpenClosed");
-}
-
 // ?CreateTreeNodeByTreeName@ATreeManager@@QAEPAVATreeNode@1@ABVTCString@Toshi@@ABVTVector3@4@@Z
 ATreeManager::ATreeNode* ATreeManager::CreateTreeNodeByTreeName(const Toshi::TCString&, const Toshi::TVector3&)
 {
@@ -320,4 +314,10 @@ signed char ALensFlareGroupParticles::Add(int, const Toshi::TVector3&, float)
 void ALensFlareGroupParticles::Remove(int, signed char)
 {
 	NotWritten("ALensFlareGroupParticles::Remove");
+}
+
+// ?GetLightAmbientStructures@AWeatherManager@@QAEXW4WEATHERTYPE@1@AAVTVector3@Toshi@@@Z
+void AWeatherManager::GetLightAmbientStructures(WEATHERTYPE, Toshi::TVector3&)
+{
+	NotWritten("AWeatherManager::GetLightAmbientStructures");
 }

@@ -67,7 +67,7 @@ bool AMissionController::IsFossilGroundUnlocked(const Toshi::TPCString& ground)
 AParkManager::AParkManager()
     : m_bIsDrawCollisionBoxesEnabled(false), m_bIsTimeCritical(false), m_fGameTimeScale(1.0f),
       m_fBuildingFlattenHeight(0.0f), m_i30(0), m_eParkState(PARK_CLOSED), m_pFloatHudElement(nullptr),
-      m_bPlayedOpenMovie(false), m_bIsNewGame(false), m_b86(false), m_bSaveAsMission(false),
+      m_iSirenChannel(-1), m_bPlayedOpenMovie(false), m_bIsNewGame(false), m_b86(false), m_bSaveAsMission(false),
       m_bRecievedVisitorFatalityWarning(false), m_oParkStateEvent(this)
 {
 }
@@ -102,15 +102,14 @@ void AParkManager::Pause(bool isSet)
 	jpog::test::g_iPauses += isSet ? 1 : -1;
 }
 
-bool AParkManager::ToggleParkOpenClosed()
-{
-	++jpog::test::g_iParkToggles;
-	return true;
-}
-
 AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
 {
 	return jpog::test::g_eWeather;
+}
+
+void AWeatherManager::GetLightAmbientStructures(WEATHERTYPE, Toshi::TVector3& colour)
+{
+	colour = Toshi::TVector3(0.25f, 0.5f, 0.75f);
 }
 
 float AWeatherManager::GetCurrentTemperature()

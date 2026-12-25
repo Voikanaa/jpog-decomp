@@ -345,11 +345,11 @@ void AGatePlacementState::MakeViewingVentRoadPointCursors()
 	const TVector3& wall = m_pWall->GetPosition();
 	TVector2& first = m_pRoadPoints[0];
 	TVector2& second = m_pRoadPoints[1];
-	if (std::abs(direction.x) > STRAIGHT || std::abs(direction.z) > STRAIGHT)
+	if (std::fabs(direction.x) > STRAIGHT || std::fabs(direction.z) > STRAIGHT)
 	{
 		first = TVector2(direction.x * 16.0f + wall.x, 16.0f * direction.z + wall.z);
 		second = first;
-		if (std::abs(direction.z) > STRAIGHT)
+		if (std::fabs(direction.z) > STRAIGHT)
 		{
 			first.x += -4.0f;
 			second.x += 4.0f;
@@ -390,7 +390,7 @@ void AGatePlacementState::MakeSafariDepotRoadPointCursors()
 	TVector2& point = m_pRoadPoints[0];
 	point = TVector2(place.x, place.z);
 	const float offset = m_bIsTurned ? -4.0f : 4.0f;
-	if (std::abs(direction.z) > STRAIGHT)
+	if (std::fabs(direction.z) > STRAIGHT)
 		point.x += offset;
 	else
 		point.y += offset;

@@ -187,6 +187,32 @@ TVector3 GetMiddle(const TVector3& start, const TVector3& end)
 
 } // namespace
 
+// The square around the target that the player shapes.
+struct jpog::TerraformSquare
+{
+	ATerraformPreset& state;
+
+	float GetSize() const { return state.m_afSizes[state.m_iSize]; }
+	void Select() const
+	{
+		const float halfSize = GetSize() * 0.5f;
+		state.m_vStart.x = -halfSize + state.m_vTarget.x;
+		state.m_vStart.z = -halfSize + state.m_vTarget.z;
+		state.m_vEnd.x = state.m_vTarget.x + halfSize;
+		state.m_vEnd.z = halfSize + state.m_vTarget.z;
+	}
+	void UpdateMountainHeight() const
+	{
+		state.m_fHeight =
+		    GetSize() / state.m_afSizes[ATerraformPreset::NUM_SIZES - 1] * ATerraformPreset::s_mfMountainHeight;
+	}
+	void ShowHint(int text) const
+	{
+		state.GetHUDState().SetHintMessage(Toshi::TSystem::GetLocale()->Get(text), 0.0f);
+		state.m_fHintTime = HINT_TIME;
+	}
+};
+
 // It needs a type.
 TObject* TSTDCALL ATerraformPreset::CreateObject()
 {
@@ -218,7 +244,7 @@ ATerraformPreset::ATerraformPreset(TERRAFORM_TYPE type) : m_eType(type)
 	case TERRAFORM_MOUNTAIN:
 		setSizes(Constants::TerraFormMountainLevel0Width, Constants::TerraFormMountainLevel1Width,
 		         Constants::TerraFormMountainLevel2Width);
-		UpdateMountainHeight();
+		jpog::TerraformSquare{*this}.UpdateMountainHeight();
 		break;
 	case TERRAFORM_HILL:
 		m_fHeight = s_mfHillHeight;
@@ -264,7 +290,7 @@ bool ATerraformPreset::ProcessCommand(AGUICommands::eSimJPCommandEnum command, T
 	{
 		m_iSize = size;
 		if (m_eType == TERRAFORM_MOUNTAIN)
-			UpdateMountainHeight();
+			jpog::TerraformSquare{*this}.UpdateMountainHeight();
 	};
 	switch (command)
 	{
@@ -279,7 +305,7 @@ bool ATerraformPreset::ProcessCommand(AGUICommands::eSimJPCommandEnum command, T
 			return true;
 		}
 		if (m_bPreset)
-			SelectSquare();
+			jpog::TerraformSquare{*this}.Select();
 		ClipSelection();
 		if (CanTerraform() && PayForTerraForm())
 			TerraformSelection();
@@ -333,7 +359,7 @@ bool ATerraformPreset::OnUpdate(float deltaTime)
 		else
 		{
 			m_vTarget = jpog::GetTarget()->GetTargettedTerrain();
-			const float halfSize = GetSize() * 0.5f;
+			const float halfSize = jpog::TerraformSquare{*this}.GetSize() * 0.5f;
 			left = -halfSize + m_vTarget.x;
 			top = -halfSize + m_vTarget.z;
 			right = m_vTarget.x + halfSize;
@@ -571,7 +597,7 @@ void ATerraformPreset::TerraformSelection()
 		create(s_mfLakeHeight, LAKE_SLOPE);
 		break;
 	case TERRAFORM_MOUNTAIN:
-		create(GetSize() / m_afSizes[NUM_SIZES - 1] * s_mfMountainHeight, mountainSlope);
+		create(jpog::TerraformSquare{*this}.GetSize() / m_afSizes[NUM_SIZES - 1] * s_mfMountainHeight, mountainSlope);
 		break;
 	case TERRAFORM_HILL:
 		create(s_mfHillHeight, mountainSlope);
@@ -627,19 +653,19 @@ bool ATerraformPreset::CanTerraform()
 			if (content == ASimJPTerrain::s_uiBuilding || content == ASimJPTerrain::s_uiFreeBuilding ||
 			    content >= ASimJPTerrain::s_uiFreeBuildingHighRectBL)
 			{
-				ShowHint(TEXT_BUILDING);
+				jpog::TerraformSquare{*this}.ShowHint(TEXT_BUILDING);
 			}
 			else if (content == ASimJPTerrain::s_uiSafariPoint)
 			{
 				if (m_eType == TERRAFORM_LAKE || m_eType == TERRAFORM_FLATTEN)
 					continue;
-				ShowHint(TEXT_SAFARI_POINT);
+				jpog::TerraformSquare{*this}.ShowHint(TEXT_SAFARI_POINT);
 			}
 			else if (content == ASimJPTerrain::s_uiRoad)
 			{
 				if (m_eType == TERRAFORM_FLATTEN)
 					continue;
-				ShowHint(TEXT_ROAD);
+				jpog::TerraformSquare{*this}.ShowHint(TEXT_ROAD);
 			}
 			ASoundManager::GetInstance()->PlaySound(SOUND_BLOCKED);
 			return false;
@@ -652,7 +678,7 @@ bool ATerraformPreset::PayForTerraForm()
 {
 	if (m_iCost < 0)
 	{
-		ShowHint(TEXT_IMPOSSIBLE);
+		jpog::TerraformSquare{*this}.ShowHint(TEXT_IMPOSSIBLE);
 		return false;
 	}
 	if (m_iCost == 0)
@@ -663,7 +689,7 @@ bool ATerraformPreset::PayForTerraForm()
 	APlayerInfo& player = *AParkManager::GetPlayerInfo();
 	if (m_iCost > player.GetPlayerMoney())
 	{
-		ShowHint(TEXT_NO_MONEY);
+		jpog::TerraformSquare{*this}.ShowHint(TEXT_NO_MONEY);
 		ASoundManager::GetInstance()->PlaySound(SOUND_NO_MONEY);
 		return false;
 	}
@@ -675,7 +701,7 @@ bool ATerraformPreset::RecheckForUnits(bool isWarning)
 {
 	ATerrainSelection& selection = *AParkManager::GetTerrainSelection();
 	selection.ClearTerraformObstructions();
-	SelectSquare();
+	jpog::TerraformSquare{*this}.Select();
 	const int left = static_cast<int>(m_vStart.x);
 	const int top = static_cast<int>(m_vStart.z);
 	const int right = static_cast<int>(m_vEnd.x);
@@ -703,28 +729,8 @@ bool ATerraformPreset::RecheckForUnits(bool isWarning)
 	}
 	if (isAnyoneThere && isWarning)
 	{
-		ShowHint(TEXT_UNITS);
+		jpog::TerraformSquare{*this}.ShowHint(TEXT_UNITS);
 		ASoundManager::GetInstance()->PlaySound(SOUND_BLOCKED);
 	}
 	return !isAnyoneThere;
-}
-
-void ATerraformPreset::SelectSquare()
-{
-	const float halfSize = GetSize() * 0.5f;
-	m_vStart.x = -halfSize + m_vTarget.x;
-	m_vStart.z = -halfSize + m_vTarget.z;
-	m_vEnd.x = m_vTarget.x + halfSize;
-	m_vEnd.z = halfSize + m_vTarget.z;
-}
-
-void ATerraformPreset::UpdateMountainHeight()
-{
-	m_fHeight = GetSize() / m_afSizes[NUM_SIZES - 1] * s_mfMountainHeight;
-}
-
-void ATerraformPreset::ShowHint(int text)
-{
-	GetHUDState().SetHintMessage(Toshi::TSystem::GetLocale()->Get(text), 0.0f);
-	m_fHintTime = HINT_TIME;
 }

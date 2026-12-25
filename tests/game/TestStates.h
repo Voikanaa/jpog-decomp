@@ -7,6 +7,7 @@
 #include <vector>
 
 class ADialogFieldManager;
+class AGUIRenderObject;
 class AGUISystem;
 class AGameDialog;
 class ARootState;
@@ -46,6 +47,7 @@ struct TestStates
 	std::function<ARootState*()> createMainMenu;
 	std::function<AGameDialog*(const Toshi::TClass*)> getGameDialog;
 	ADialogFieldManager* fieldManager = nullptr;
+	std::vector<AGUIRenderObject*> renderObjects;
 	std::vector<AGameDialog*> gameDialogs; // that are shown
 };
 inline TestStates g_oStates;

@@ -6,6 +6,7 @@
 namespace Toshi
 {
 class TQuaternion;
+class TVector3;
 } // namespace Toshi
 
 // The park's weather (SimJP.exe). Not written yet: only what finished code uses.
@@ -33,6 +34,8 @@ public:
 	float GetWindMagAtPos(float x, float z);
 	Toshi::TEmitter<AWeatherManager, AWeatherChangedEvent>& GetWeatherChangeEmitter();
 	const Toshi::TQuaternion& GetWindObjectFacing(); // for models that turn with the wind
+
+	void GetLightAmbientStructures(WEATHERTYPE weather, Toshi::TVector3& colour);
 
 	void SetAestheticsPaused(bool isPaused);
 

@@ -86,6 +86,91 @@ void ShowHint(const Toshi::TLString& text)
 
 } // namespace
 
+// The piece from the start to the target.
+struct jpog::SafariPathPreview
+{
+	ASafariLayingState& state;
+
+	bool IsAtEntry() const { return IsWithin(state.m_vTarget, state.m_vEntry, ENTRY_TOLERANCE); }
+
+	void Update() const
+	{
+		const auto x = static_cast<unsigned int>(TMath::RoundToInt(state.m_vTarget.x));
+		const auto z = static_cast<unsigned int>(TMath::RoundToInt(state.m_vTarget.y));
+		float height = 0.0f;
+		const bool isDeep = AParkManager::GetTerrain()->IsWater(x, z) && ASafariSteer::IsDeepWater(x, z, height);
+		TVector2 target = state.m_vTarget;
+		if (!isDeep &&
+		    state.m_oPath.Initialise(state.m_vStart, target, state.m_vEntry, ASafariNetwork::s_fMaxLengthScale,
+		                             state.m_uiDirection, state.m_uiEndDirection, IsAtEntry()))
+		{
+			state.SetFlag(ASafariLayingState::FLAG_HAS_PATH);
+			state.m_pCost->m_fRoad = static_cast<float>(state.m_oPath.GetLengthInUIBlocks()) *
+			                         AConstants::GetFloatConstant(AConstantTypes::JeepCostPerMeter);
+			const auto maxLength = static_cast<float>(AConstants::GetIntConstant(AConstantTypes::MaxSafariPathLength));
+			const float length = state.ComputePathLength();
+			if (length >= maxLength)
+			{
+				state.SetFlag(ASafariLayingState::FLAG_TOO_LONG);
+				state.RemoveFlag(ASafariLayingState::FLAG_HAS_PATH);
+				ShowHint(Toshi::TSystem::GetLocale()->Get(TEXT_TOO_LONG));
+			}
+			else
+			{
+				state.RemoveFlag(ASafariLayingState::FLAG_TOO_LONG);
+				ShowHint(ALocale::FormatTags(TEXT_LENGTH, PPropertyValue(ALocale::FormatDistanceLong(length)),
+				                             PPropertyValue(ALocale::FormatDistanceLong(maxLength))));
+			}
+			if (state.IsFlag(ASafariLayingState::FLAG_UNDONE))
+				state.SetFlag(ASafariLayingState::FLAG_TARGET_MOVED | ASafariLayingState::FLAG_PATH_CHANGED);
+		}
+		else
+		{
+			state.RemoveFlag(ASafariLayingState::FLAG_HAS_PATH);
+		}
+		state.RemoveFlag(ASafariLayingState::FLAG_UNDONE);
+	}
+
+	void Show() const
+	{
+		const TVector3& valid = AConstants::GetVector3Constant(AConstantTypes::DecalColourSafariPointValid);
+		const TVector3& invalid = AConstants::GetVector3Constant(AConstantTypes::DecalColourSafariPointInvalid);
+		if (state.IsFlag(ASafariLayingState::FLAG_SHOW_GATE) && state.IsFlag(ASafariLayingState::FLAG_HAS_PATH))
+			state.AddDecal(state.m_vGate,
+			               AConstants::GetVector3Constant(AConstantTypes::DecalColourSafariPointSingular));
+		if (state.m_vStart.IsEqual(state.m_vTarget))
+		{
+			state.MoveDecalsToEmptyList();
+			state.AddDecal(state.m_vStart, invalid);
+		}
+		else if (state.IsFlag(ASafariLayingState::FLAG_HAS_PATH))
+		{
+			state.m_oPath.Reset();
+			state.MoveDecalsToEmptyList();
+			do
+			{
+				if (!state.m_vStart.IsEqual(state.m_oPath.GetCurrent()))
+					state.AddDecal(state.m_oPath.GetCurrent(), valid);
+			} while (!state.m_oPath.Pop());
+		}
+		else
+		{
+			// A straight line.
+			TVector2 step = state.m_vTarget - state.m_vStart;
+			step.Normalise();
+			step.Multiply(CELL_SIZE);
+			state.MoveDecalsToEmptyList();
+			TVector2 position(state.m_vStart.x + step.x, state.m_vStart.y + step.y);
+			while (std::fabs(position.x + -state.m_vTarget.x) >= CELL_SIZE ||
+			       std::fabs(-state.m_vTarget.y + position.y) >= CELL_SIZE)
+			{
+				state.AddDecal(position, invalid);
+				position.Set(position.x + step.x, position.y + step.y);
+			}
+		}
+	}
+};
+
 // It needs a network.
 TObject* TSTDCALL ASafariLayingState::CreateObject()
 {
@@ -139,7 +224,8 @@ bool ASafariLayingState::ProcessCommand(AGUICommands::eSimJPCommandEnum command,
 			ASoundManager::GetInstance()->PlaySound(SOUND_BLOCKED);
 			return true;
 		}
-		m_pNetwork->CreateRoad(m_vStart, m_vTarget, m_vEntry, m_uiDirection, m_uiEndDirection, IsAtEntry());
+		m_pNetwork->CreateRoad(m_vStart, m_vTarget, m_vEntry, m_uiDirection, m_uiEndDirection,
+		                       jpog::SafariPathPreview{*this}.IsAtEntry());
 		m_vStart = m_vTarget;
 		m_uiDirection = m_pNetwork->GetLastKnownDir();
 		ASoundManager::GetInstance()->PlaySound(SOUND_PLACED);
@@ -191,9 +277,9 @@ bool ASafariLayingState::OnUpdate(float deltaTime)
 	m_vLastTarget = m_vTarget;
 
 	if (IsFlag(FLAG_TARGET_MOVED) || IsFlag(FLAG_UNDONE))
-		UpdatePath();
+		jpog::SafariPathPreview{*this}.Update();
 	RemoveFlag(FLAG_PATH_CHANGED);
-	ShowPath();
+	jpog::SafariPathPreview{*this}.Show();
 	return result;
 }
 
@@ -252,85 +338,6 @@ void ASafariLayingState::SetFlag(unsigned char flag)
 void ASafariLayingState::RemoveFlag(unsigned char flag)
 {
 	m_uiFlags = static_cast<unsigned char>(m_uiFlags & ~flag);
-}
-
-bool ASafariLayingState::IsAtEntry() const
-{
-	return IsWithin(m_vTarget, m_vEntry, ENTRY_TOLERANCE);
-}
-
-void ASafariLayingState::UpdatePath()
-{
-	const auto x = static_cast<unsigned int>(TMath::RoundToInt(m_vTarget.x));
-	const auto z = static_cast<unsigned int>(TMath::RoundToInt(m_vTarget.y));
-	float height = 0.0f;
-	const bool isDeep = AParkManager::GetTerrain()->IsWater(x, z) && ASafariSteer::IsDeepWater(x, z, height);
-	TVector2 target = m_vTarget;
-	if (!isDeep && m_oPath.Initialise(m_vStart, target, m_vEntry, ASafariNetwork::s_fMaxLengthScale, m_uiDirection,
-	                                  m_uiEndDirection, IsAtEntry()))
-	{
-		SetFlag(FLAG_HAS_PATH);
-		m_pCost->m_fRoad = static_cast<float>(m_oPath.GetLengthInUIBlocks()) *
-		                   AConstants::GetFloatConstant(AConstantTypes::JeepCostPerMeter);
-		const auto maxLength = static_cast<float>(AConstants::GetIntConstant(AConstantTypes::MaxSafariPathLength));
-		const float length = ComputePathLength();
-		if (length >= maxLength)
-		{
-			SetFlag(FLAG_TOO_LONG);
-			RemoveFlag(FLAG_HAS_PATH);
-			ShowHint(Toshi::TSystem::GetLocale()->Get(TEXT_TOO_LONG));
-		}
-		else
-		{
-			RemoveFlag(FLAG_TOO_LONG);
-			ShowHint(ALocale::FormatTags(TEXT_LENGTH, PPropertyValue(ALocale::FormatDistanceLong(length)),
-			                             PPropertyValue(ALocale::FormatDistanceLong(maxLength))));
-		}
-		if (IsFlag(FLAG_UNDONE))
-			SetFlag(FLAG_TARGET_MOVED | FLAG_PATH_CHANGED);
-	}
-	else
-	{
-		RemoveFlag(FLAG_HAS_PATH);
-	}
-	RemoveFlag(FLAG_UNDONE);
-}
-
-void ASafariLayingState::ShowPath()
-{
-	const TVector3& valid = AConstants::GetVector3Constant(AConstantTypes::DecalColourSafariPointValid);
-	const TVector3& invalid = AConstants::GetVector3Constant(AConstantTypes::DecalColourSafariPointInvalid);
-	if (IsFlag(FLAG_SHOW_GATE) && IsFlag(FLAG_HAS_PATH))
-		AddDecal(m_vGate, AConstants::GetVector3Constant(AConstantTypes::DecalColourSafariPointSingular));
-	if (m_vStart.IsEqual(m_vTarget))
-	{
-		MoveDecalsToEmptyList();
-		AddDecal(m_vStart, invalid);
-	}
-	else if (IsFlag(FLAG_HAS_PATH))
-	{
-		m_oPath.Reset();
-		MoveDecalsToEmptyList();
-		do
-		{
-			if (!m_vStart.IsEqual(m_oPath.GetCurrent()))
-				AddDecal(m_oPath.GetCurrent(), valid);
-		} while (!m_oPath.Pop());
-	}
-	else
-	{
-		// A straight line.
-		TVector2 step = m_vTarget - m_vStart;
-		step.Normalise();
-		step.Multiply(CELL_SIZE);
-		MoveDecalsToEmptyList();
-		TVector2 position(m_vStart.x + step.x, m_vStart.y + step.y);
-		while (std::fabs(position.x + -m_vTarget.x) >= CELL_SIZE || std::fabs(-m_vTarget.y + position.y) >= CELL_SIZE)
-		{
-			AddDecal(position, invalid);
-			position.Set(position.x + step.x, position.y + step.y);
-		}
-	}
 }
 
 void ASafariLayingState::AddDecal(TVector2& position, const TVector3& colour)
@@ -420,7 +427,7 @@ void ASafariLayingState::PlaceGate(const TVector2& position)
 void ASafariLayingState::AllocateCostStack()
 {
 	for (int i = 0; i < NUM_COSTS; ++i)
-		m_oCosts.InsertTail(new ACostNode);
+		m_oCosts.InsertTail(new jpog::SafariCost);
 }
 
 void ASafariLayingState::CostListPush()

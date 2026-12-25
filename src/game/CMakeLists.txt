@@ -77,6 +77,8 @@ set(game_sources
   ABuildingSteer.h
   ABuildPlacementState.cpp
   ABuildPlacementState.h
+  ABuildPreviewPopup.cpp
+  ABuildPreviewPopup.h
   ACamera.cpp
   ACamera.h
   ACameraManager.cpp
@@ -208,6 +210,7 @@ set(game_sources
   AFSMParser.h
   AGameDialog.cpp
   AGameDialog.h
+  AGameMenuState.cpp
   AGameMenuState.h
   AGameState.cpp
   AGameState.h

@@ -42,9 +42,8 @@ private:
 	{
 	public:
 		explicit ACursorNode(std::unique_ptr<AAnimatableObject> object);
-		~ACursorNode();
 
-		std::unique_ptr<AAnimatableObject> m_pObject;
+		AAnimatableObject* m_pObject; // ~AWallLayingState deletes it
 	};
 	using Cursors = Toshi::TNodeList<ACursorNode>;
 

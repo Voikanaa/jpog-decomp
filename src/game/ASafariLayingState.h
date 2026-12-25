@@ -17,6 +17,19 @@ namespace Toshi
 class TTerrainDecal;
 }
 
+namespace jpog
+{
+
+// What a piece of a safari's way costs.
+struct SafariCost : Toshi::TNodeList<SafariCost>::TNode
+{
+	float m_fGates = 0.0f;
+	float m_fRoad = 0.0f;
+};
+struct SafariPathPreview; // parts of ASafariLayingState
+
+} // namespace jpog
+
 // The player lays the way of a safari (SimJP.exe), piece by piece from the garage until it is back there. An arrow
 // shows where that is.
 class ASafariLayingState : public AScrollingState
@@ -40,13 +53,8 @@ public:
 	float ComputePathLength(); // with the piece that the player is choosing
 
 private:
-	// What each piece costs.
-	class ACostNode : public Toshi::TNodeList<ACostNode>::TNode
-	{
-	public:
-		float m_fGates = 0.0f;
-		float m_fRoad = 0.0f;
-	};
+	friend struct jpog::SafariPathPreview;
+
 	class ADecalNode : public Toshi::TNodeList<ADecalNode>::TNode
 	{
 	public:
@@ -93,11 +101,6 @@ private:
 	void UpdateGarageEntryHelper(float deltaTime);
 	void RenderGarageEntryHelper();
 
-	// Our names.
-	bool IsAtEntry() const;
-	void UpdatePath();
-	void ShowPath();
-
 	static const float m_fGateAnimationTime;
 
 	ASafariNetwork* m_pNetwork = nullptr;
@@ -116,9 +119,9 @@ private:
 	Toshi::TVector2 m_vGate{0.0f, 0.0f};
 	Toshi::TNodeList<ADecalNode> m_oDecals;
 	Toshi::TNodeList<ADecalNode> m_oFreeDecals;
-	Toshi::TNodeList<ACostNode> m_oCosts;
-	ACostNode* m_pTopCost = nullptr;
-	ACostNode* m_pCost = nullptr; // of the piece that the player is choosing; the same
-	bool m_bIsArrowValid = true;  // which lights it has
+	Toshi::TNodeList<jpog::SafariCost> m_oCosts;
+	jpog::SafariCost* m_pTopCost = nullptr;
+	jpog::SafariCost* m_pCost = nullptr; // of the piece that the player is choosing; the same
+	bool m_bIsArrowValid = true;         // which lights it has
 	std::unique_ptr<APositionArrow> m_pArrow;
 };

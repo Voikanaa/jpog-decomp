@@ -3,9 +3,12 @@
 #include "game/AAdvisorSystem.h"
 #include "game/AAutosaveManager.h"
 #include "game/ABlockPath.h"
+#include "game/ALocale.h"
+#include "game/AParkInfo.h"
 #include "game/AParkTime.h"
 #include "game/ARoadNetwork.h"
 #include "game/ASecurityManager.h"
+#include "game/ASoundManager.h"
 #include "game/ASteer.h"
 #include "game/ASteerInteraction.h"
 #include "game/ATreeManager.h"
@@ -14,11 +17,20 @@
 #include "game/AUnitManager.h"
 #include "game/AWallManager.h"
 #include "game/AWeatherManager.h"
+#include "game/GameKernel.h"
+#include "game/ParkState.h"
+#include "game/UnitLink.h"
+#include "ppropertyparser/PPropertyValue.h"
 #include "simjpterrain/ASimJPTerrain.h"
+#include "toshi/kernel/TLocale.h"
+#include "toshi/kernel/TSystem.h"
+#include "toshi/kernel/math/TRandom.h"
 #include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/math/TVector3.h"
 
 using Toshi::TEmitter;
+using Toshi::TLString;
+using Toshi::TSystem;
 using Toshi::TVector2;
 using Toshi::TVector3;
 
@@ -57,6 +69,25 @@ void DestroyBuildingAt(const TVector3& place)
 			manager.DestroyUnit(unit);
 			return;
 		}
+	}
+}
+
+constexpr int SOUND_SIREN = 7;
+
+constexpr int TEXT_START_EMERGENCY = 0x202D;
+constexpr int TEXT_END_EMERGENCY = 0x202E;
+constexpr int TEXT_QUESTION = 0x2035;
+constexpr int TEXT_HEADING = 0x2036;
+constexpr int TEXT_IMPOSSIBLE = 0x2037;
+constexpr int TEXT_IMPOSSIBLE_HEADING = 0x2038;
+
+void TellUnits(void (AUnit::*tell)(bool), bool value)
+{
+	Toshi::TNodeList<AUnit>& units = AUnitManager::GetUnitManager()->GetUnitList();
+	for (AUnit* unit = units.Begin(); unit != units.End(); unit = unit->Next())
+	{
+		if (!unit->IsDying())
+			(unit->*tell)(value);
 	}
 }
 
@@ -359,6 +390,130 @@ AParkManager::ParkState AParkManager::GetParkState() const
 bool AParkManager::IsEmergencyMode()
 {
 	return m_eParkState == PARK_EMERGENCY;
+}
+
+bool AParkManager::SetParkState(ParkState parkState)
+{
+	if (m_eParkState == parkState)
+		return false;
+	const ParkState oldState = m_eParkState;
+	m_eParkState = parkState;
+	m_pParkInfo->UpdateParkState(parkState);
+	if (m_eParkState == PARK_EMERGENCY)
+	{
+		TellUnits(&AUnit::OnParkEmergencyModeChange, true);
+		PlayEmergencyVO();
+		if (!jpog::IsMissionRunning() || !jpog::IsMissionAction(-1))
+			m_iSirenChannel = ASoundManager::GetInstance()->PlaySound(SOUND_SIREN);
+	}
+	if (oldState == PARK_EMERGENCY)
+	{
+		TellUnits(&AUnit::OnParkEmergencyModeChange, false);
+		StopParkEmergencySiren();
+	}
+	if (m_eParkState == PARK_STATE_3)
+		TellUnits(&AUnit::OnParkClosingChange, true);
+	if (oldState == PARK_STATE_3)
+		TellUnits(&AUnit::OnParkClosingChange, false);
+	if (!m_bPlayedOpenMovie && m_eParkState == PARK_OPEN)
+	{
+		m_b86 = true;
+		m_bPlayedOpenMovie = true;
+	}
+	ParkStateEvent event{oldState, m_eParkState};
+	m_oParkStateEvent.Throw(&event);
+	return true;
+}
+
+AParkManager::ParkState AParkManager::GetToggleParkOpenClosedState()
+{
+	return m_eParkState == PARK_OPEN ? PARK_STATE_3 : PARK_OPEN;
+}
+
+// The emergency can't begin in a closed park: the state stays.
+AParkManager::ParkState AParkManager::GetToggleParkEmergencyState()
+{
+	if (m_eParkState == PARK_OPEN || m_eParkState == PARK_STATE_3)
+		return PARK_EMERGENCY;
+	return m_eParkState == PARK_EMERGENCY ? PARK_OPEN : m_eParkState;
+}
+
+TLString AParkManager::GetParkStateDescriptionLabel(ParkState parkState)
+{
+	Toshi::TLocale* locale = TSystem::GetLocale();
+	switch (parkState)
+	{
+	case PARK_OPEN:
+		return locale->Get(0x2032);
+	case PARK_EMERGENCY:
+		return locale->Get(0x2031);
+	default:
+		return locale->Get(0x202F);
+	}
+}
+
+// What the player does to get there.
+TLString AParkManager::GetParkStateActionLabel(ParkState parkState)
+{
+	Toshi::TLocale* locale = TSystem::GetLocale();
+	switch (parkState)
+	{
+	case PARK_CLOSED:
+	case PARK_CLOSING:
+	case PARK_STATE_3:
+		return locale->Get(0x202B);
+	case PARK_EMERGENCY:
+		return locale->Get(TEXT_START_EMERGENCY);
+	default:
+		return locale->Get(0x202C);
+	}
+}
+
+bool AParkManager::GetToggleParkOpenClosedInfo(TLString& heading, TLString& question, TLString& action)
+{
+	const ParkState newState = GetToggleParkOpenClosedState();
+	const TLString description = GetParkStateDescriptionLabel(m_eParkState);
+	action = m_eParkState == PARK_EMERGENCY ? TSystem::GetLocale()->Get(TEXT_END_EMERGENCY)
+	                                        : GetParkStateActionLabel(newState);
+	heading = ALocale::FormatTags(TEXT_HEADING, PPropertyValue(action));
+	question = ALocale::FormatTags(TEXT_QUESTION, PPropertyValue(description), PPropertyValue(action));
+	return true;
+}
+
+bool AParkManager::GetToggleParkEmergencyInfo(TLString& heading, TLString& question, TLString& action)
+{
+	const bool isPossible = GetToggleParkEmergencyState() != m_eParkState;
+	action = TSystem::GetLocale()->Get(m_eParkState == PARK_EMERGENCY ? TEXT_END_EMERGENCY : TEXT_START_EMERGENCY);
+	const TLString description = GetParkStateDescriptionLabel(m_eParkState);
+	heading = ALocale::FormatTags(isPossible ? TEXT_HEADING : TEXT_IMPOSSIBLE_HEADING, PPropertyValue(action));
+	question = ALocale::FormatTags(isPossible ? TEXT_QUESTION : TEXT_IMPOSSIBLE, PPropertyValue(description),
+	                               PPropertyValue(action));
+	return isPossible;
+}
+
+bool AParkManager::ToggleParkOpenClosed()
+{
+	return SetParkState(GetToggleParkOpenClosedState());
+}
+
+bool AParkManager::ToggleParkEmergencyMode()
+{
+	return SetParkState(GetToggleParkEmergencyState());
+}
+
+void AParkManager::StopParkEmergencySiren()
+{
+	if (m_iSirenChannel == -1)
+		return;
+	ASoundManager::GetInstance()->StopSound(m_iSirenChannel);
+	m_iSirenChannel = -1;
+}
+
+// The original draws from a copy of the game's random numbers, which stay as they are.
+void AParkManager::PlayEmergencyVO()
+{
+	Toshi::TRandom random(jpog::GetGameRandom());
+	ASoundManager::GetInstance()->PlaySound(random.GetInt(0, 100) < 50 ? 0x219 : 0x21C);
 }
 
 void TSTDCALL AParkManager::SafePause(bool isSet)

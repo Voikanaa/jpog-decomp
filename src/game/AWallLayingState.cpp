@@ -121,13 +121,13 @@ float KeepInside(float value, float min, float max)
 TVector3 GetDirection(const TVector3& from, const TVector3& to)
 {
 	TVector3 direction(to.x - from.x, 0.0f, to.z - from.z);
-	direction.Divide(std::max(std::abs(direction.x), std::abs(direction.z)));
+	direction.Divide(std::max(std::fabs(direction.x), std::fabs(direction.z)));
 	return direction;
 }
 
 bool IsNear(const TVector3& a, const TVector3& b)
 {
-	return std::abs(a.x - b.x) < SECTION_LENGTH && std::abs(a.z - b.z) < SECTION_LENGTH;
+	return std::fabs(a.x - b.x) < SECTION_LENGTH && std::fabs(a.z - b.z) < SECTION_LENGTH;
 }
 
 // `isStart` for the end of the fence, where the original asks for less.
@@ -161,11 +161,9 @@ bool IsAnyoneInTheWay(const TVector3& position, const TClass* balloonClass, bool
 
 } // namespace
 
-AWallLayingState::ACursorNode::ACursorNode(std::unique_ptr<AAnimatableObject> object) : m_pObject(std::move(object))
+AWallLayingState::ACursorNode::ACursorNode(std::unique_ptr<AAnimatableObject> object) : m_pObject(object.release())
 {
 }
-
-AWallLayingState::ACursorNode::~ACursorNode() = default;
 
 // It needs a size.
 TObject* TSTDCALL AWallLayingState::CreateObject()
@@ -229,6 +227,7 @@ AWallLayingState::~AWallLayingState()
 		{
 			cursor->m_pObject->SetVisible(false);
 			cursor->m_pObject->SetRender(false, false);
+			delete cursor->m_pObject;
 		}
 		cursors->DeleteAll();
 	}
@@ -437,7 +436,7 @@ bool AWallLayingState::OnUpdate(float deltaTime)
 				TVector3 facing = step;
 				facing.Normalise();
 				const bool isDiagonal =
-				    std::abs(step.x) > TMath::FLOATEPSILON && std::abs(step.z) > TMath::FLOATEPSILON;
+				    std::fabs(step.x) > TMath::FLOATEPSILON && std::fabs(step.z) > TMath::FLOATEPSILON;
 				step.Multiply(SECTION_LENGTH * 0.5f);
 				for (unsigned int i = 0; i < ABlockPath::BlockSize(); i += CELL_SIZE)
 				{

@@ -31,6 +31,7 @@ add_executable(jpog_tests
   game/AFossilHuntTests.cpp
   game/AFSMParserTests.cpp
   game/AGameDialogTests.cpp
+  game/AGameMenuStateTests.cpp
   game/AGeomTemplateTests.cpp
   game/AGeomTests.cpp
   game/AGraphHudElementTests.cpp

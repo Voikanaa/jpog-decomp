@@ -43,7 +43,6 @@ inline bool g_bMissionSiteB = false;
 inline std::string g_sUnlockedGround; // by the mission
 
 inline std::vector<int> g_aEventDialogs; // the messages of the head office
-inline int g_iParkToggles = 0;
 inline AWeatherManager::WEATHERTYPE g_eWeather = AWeatherManager::WEATHER_NORMAL;
 inline float g_fWind = 0.0f;
 inline Toshi::TQuaternion g_oWindFacing;
@@ -124,7 +123,6 @@ struct ParkManagerAccess
 	{
 		g_aEvents.clear();
 		g_aEventDialogs.clear();
-		g_iParkToggles = 0;
 		g_aTrees.clear();
 		g_iBuildingsWithTrees = 0;
 		g_eWeather = AWeatherManager::WEATHER_NORMAL;

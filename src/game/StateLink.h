@@ -3,6 +3,7 @@
 #include "game/AGUICommands.h"
 
 class ADialogFieldManager;
+class AGUIRenderObject;
 class AGUISystem;
 class AGameDialog;
 class ARootState;
@@ -41,6 +42,9 @@ void AddDialog(Toshi::TGUIWidget* dialog);
 void RemoveDialog(Toshi::TGUIWidget* dialog);
 
 AGUISystem* GetGameGUISystem(); // of the root task
+// The renderer draws the object from then on; those with a smaller order come first.
+void AddRenderObject(AGUIRenderObject* object, int order);
+void RemoveRenderObject(AGUIRenderObject* object);
 Toshi::TRenderInterface* GetRenderInterface();
 void RenderMovie();                   // if there is one
 void SetMovieVisible(bool isVisible); // whether RenderMovie draws it

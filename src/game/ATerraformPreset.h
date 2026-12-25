@@ -5,6 +5,11 @@
 #include "game/DeclareClass.h"
 #include "toshi/kernel/math/TVector3.h"
 
+namespace jpog
+{
+struct TerraformSquare; // parts of ATerraformPreset
+}
+
 // The player makes lakes, mountains and hills, or levels the ground (SimJP.exe): squares of three sizes.
 class ATerraformPreset : public AScrollingState
 {
@@ -33,6 +38,8 @@ public:
 	void Render() override;
 
 private:
+	friend struct jpog::TerraformSquare;
+
 	static constexpr int NUM_SIZES = 3;
 
 	// -1 where it can't be. The steps between the heights that are compared have the length `stepX` and `stepZ`.
@@ -44,12 +51,6 @@ private:
 	bool PayForTerraForm();
 	// Shows the units in the way; false if there are any.
 	bool RecheckForUnits(bool isWarning);
-
-	// Our names. The square around the target, or the selection between the start and the end.
-	void SelectSquare();
-	void UpdateMountainHeight();
-	void ShowHint(int text);
-	float GetSize() const { return m_afSizes[m_iSize]; }
 
 	static const float s_mfLakeHeight;
 	static const float s_mfHillHeight;
