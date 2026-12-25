@@ -1,113 +1,103 @@
 #include "game/AGUIMatLibPicture.h"
 
-#include "game/AApplication.h"
-#include "game/AGUISystem.h"
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
-#include "game/ARootTask.h"
+#include "toshi/render/DefineClass.h"
 #include "toshi/render/TMaterialLibraryManager.h"
 #include "toshi/render/TRenderInterface.h"
-#include "toshi/render/TSpriteShader.h"
 
-using namespace Toshi;
+using Toshi::TClass;
+using Toshi::TCString;
+using Toshi::TObject;
+using Toshi::TRenderInterface;
 
-namespace
-{
+JPOG_DEFINE_CLASS(AGUIMatLibPicture, AGUIPicture)
 
-constexpr float kPictureWidth = 638.0f;
-constexpr float kPictureHeight = 447.0f;
-constexpr float kDepth = -10.0f;
-
-// Where each texture goes (AGUIPicture::split_rules). The textures overlap by a pixel.
-struct Tile
-{
-	float x0;
-	float x1;
-	float y0;
-	float y1;
-	float v1;
-};
-
-constexpr Tile kTiles[] = {
-    {0.0f, 256.0f, 0.0f, 256.0f, 1.0f},      {255.0f, 511.0f, 0.0f, 256.0f, 1.0f},
-    {510.0f, 638.0f, 0.0f, 256.0f, 1.0f},    {0.0f, 256.0f, 255.0f, 447.0f, 0.75f},
-    {255.0f, 511.0f, 255.0f, 447.0f, 0.75f}, {510.0f, 638.0f, 255.0f, 447.0f, 0.75f},
-};
-
-bool Use16BitTextures()
-{
-	AOptionLogic logic;
-	AOptionLogic::LMH quality;
-	logic.GetOption(AOptionLogic::OPTION_TEXTUREQUALITY, quality);
-	int screenDepth = 32;
-	g_oTheApp.GetRootTask()->GetOptions()->GetOption("ScreenDepth", screenDepth);
-	return screenDepth == 16 || !TRenderInterface::GetInterface()->Supports32BitTextures() ||
-	       quality != AOptionLogic::LMH_HIGH;
-}
-
-} // namespace
-
-AGUIMatLibPicture::AGUIMatLibPicture(TSpriteShader* shader) : m_pShader(shader)
+AGUIMatLibPicture::AGUIMatLibPicture()
 {
 }
 
 AGUIMatLibPicture::~AGUIMatLibPicture()
 {
-	Unload();
 }
 
-void AGUIMatLibPicture::SetFile(const TCString& file)
+void AGUIMatLibPicture::Flush()
 {
-	if (m_oFile == file)
+	if (m_sTiles == 0)
 		return;
-	Unload();
-	m_oFile = file;
-	if (!m_oFile.IsEmpty())
-		Load();
+	delete[] m_pTextures;
+	m_pTextures = nullptr;
+	m_sTextures = 0;
+	delete[] m_pTiles;
+	m_pTiles = nullptr;
+	m_sTiles = 0;
+	UnloadMaterialLibrary();
 }
 
-// `name.tml` has 32-bit textures and `name16.tml` 16-bit ones; the materials are `name_1` to `name_6`.
-void AGUIMatLibPicture::Load()
+void AGUIMatLibPicture::Cache()
 {
-	TMaterialLibraryManager* manager = TRenderInterface::GetInterface()->GetMaterialLibraryManager();
+	if (m_sTiles > 0 || m_oFile.GetString(0) == nullptr)
+		return;
+	m_sTiles = static_cast<short>(split_tile_count);
+	m_pTiles = new Tile[split_tile_count]();
+	m_sTextures = static_cast<short>(split_texture_count);
+	m_pTextures = new Texture[split_texture_count]();
+	LoadMaterialLibrary();
+	TCString material;
+	for (int i = 0; i < m_sTextures; ++i)
+	{
+		material.Format("%s_%d", m_oName.GetString(0), i + 1);
+		m_pTextures[i].m_pMaterial =
+		    TRenderInterface::GetInterface()->GetMaterialLibraryManager()->GetMaterial(material.GetString(0));
+		m_pTextures[i].m_iUnused = 0;
+	}
+	for (int i = 0; i < m_sTiles; ++i)
+	{
+		const SplitRule& rule = split_rules[i];
+		m_pTiles[i] = {rule.m_fX0, rule.m_fY0, rule.m_fX1,
+		               rule.m_fY1, rule.m_fU0, rule.m_fV0,
+		               rule.m_fU1, rule.m_fV1, &m_pTextures[rule.m_iTexture]};
+	}
+}
+
+void AGUIMatLibPicture::Create(Toshi::TSpriteShader* shader)
+{
+	m_pShader = shader;
+}
+
+void AGUIMatLibPicture::SetFile(const char* file)
+{
+	if (m_oFile != file)
+		Flush();
+	m_oFile = file;
+	if (m_oFile.IsEmpty())
+		return;
 	const int slash = m_oFile.FindReverse('/', -1);
 	const int dot = m_oFile.FindReverse('.', -1);
-	if (Use16BitTextures())
-	{
-		const TCString file16 = m_oFile.Mid(0, dot) + "16" + m_oFile.Mid(dot, m_oFile.Length() - dot);
-		m_uiLibrary = manager->LoadMaterialLibrary(file16);
-	}
-	if (m_uiLibrary == NOT_LOADED)
-		m_uiLibrary = manager->LoadMaterialLibrary(m_oFile);
-	const TCString name = m_oFile.Mid(slash + 1, dot - slash - 1);
-	for (int i = 0; i < TILE_COUNT; i++)
-	{
-		TCString material;
-		material.Format("%s_%d", static_cast<const char*>(name), i + 1);
-		m_apMaterials[i] = manager->GetMaterial(material);
-	}
+	m_oName = m_oFile.Mid(slash + 1, dot - slash - 1);
 }
 
-void AGUIMatLibPicture::Unload()
+void AGUIMatLibPicture::LoadMaterialLibrary()
 {
-	if (m_uiLibrary != NOT_LOADED)
-		TRenderInterface::GetInterface()->GetMaterialLibraryManager()->UnloadMaterialLibrary(m_uiLibrary);
+	TRenderInterface* renderer = TRenderInterface::GetInterface();
+	AOptionLogic logic;
+	int depth = 0; // the original doesn't set it
+	AOptionLogic::LMH quality = AOptionLogic::LMH_LOW;
+	AOptions::GetOptions()->GetOption("ScreenDepth", depth);
+	logic.GetOption(AOptionLogic::OPTION_TEXTUREQUALITY, quality);
+	const bool is16Bit = depth == 16 || !renderer->Supports32BitTextures() || quality != AOptionLogic::LMH_HIGH;
+	if (is16Bit)
+	{
+		const int dot = m_oFile.FindReverse('.', -1);
+		const TCString file = m_oFile.Mid(0, dot) + TCString("16") + m_oFile.Mid(dot, m_oFile.Length());
+		m_uiLibrary = renderer->GetMaterialLibraryManager()->LoadMaterialLibrary(file);
+	}
+	if (m_uiLibrary == NOT_LOADED || !is16Bit)
+		m_uiLibrary = renderer->GetMaterialLibraryManager()->LoadMaterialLibrary(m_oFile.GetString(0));
+}
+
+void AGUIMatLibPicture::UnloadMaterialLibrary()
+{
+	TRenderInterface::GetInterface()->GetMaterialLibraryManager()->UnloadMaterialLibrary(m_uiLibrary);
 	m_uiLibrary = NOT_LOADED;
-}
-
-void AGUIMatLibPicture::Render()
-{
-	if (m_uiLibrary == NOT_LOADED)
-		return;
-	const TGUIScreen* screen = AGUISystem::GetGUISystem()->GetScreen();
-	const float scaleX = static_cast<float>(screen->GetWidth()) / kPictureWidth;
-	const float scaleY = static_cast<float>(screen->GetHeight()) / kPictureHeight;
-	m_pShader->SetColour(TGUIColour());
-	for (int i = 0; i < TILE_COUNT; i++)
-	{
-		const Tile& tile = kTiles[i];
-		m_pShader->SetMaterial(static_cast<TSpriteMaterial*>(m_apMaterials[i]));
-		m_pShader->RenderTexturedRectangle(tile.x0 * scaleX - 0.5f, tile.y0 * scaleY - 0.5f, tile.x1 * scaleX - 0.5f,
-		                                   tile.y1 * scaleY - 0.5f, kDepth, 0.0f, 0.0f, 1.0f, tile.v1);
-	}
 }

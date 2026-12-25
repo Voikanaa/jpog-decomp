@@ -1,3 +1,4 @@
+#include "render/FakeAdapter.h"
 #include "render/FakeRenderer.h"
 #include "render/GameFiles.h"
 #include "render/OriginalRender.h"
@@ -12,83 +13,6 @@
 using namespace jpog::test;
 using namespace Toshi;
 using Device = TRenderAdapter::Mode::Device;
-
-namespace
-{
-
-class FakeMode;
-
-class FakeDevice : public Device
-{
-public:
-	FakeDevice(TRenderAdapter::Mode* mode, bool software) : m_pMode(mode), m_bSoftware(software) {}
-	TRenderAdapter::Mode* GetMode() const override { return m_pMode; }
-	int GetIndex() const override { return 0; }
-	const char* GetTypeString() const override { return m_bSoftware ? "REF" : "HAL"; }
-	bool IsSoftware() const override { return m_bSoftware; }
-	bool CanRenderWindowed() const override { return m_pMode->Is32Bit(); }
-	bool SupportsHardwareTransfomations() const override { return !m_bSoftware; }
-	bool IsDepthStencilFormatSupported(DEPTHSTENCILFORMAT format) const override
-	{
-		return format == DEPTHSTENCILFORMAT_D16_S0 || format == DEPTHSTENCILFORMAT_D24_S8;
-	}
-
-private:
-	TRenderAdapter::Mode* m_pMode;
-	bool m_bSoftware;
-};
-
-class FakeMode : public TRenderAdapter::Mode
-{
-public:
-	FakeMode(int index, unsigned int width, unsigned int height, bool is32Bit)
-	    : m_iIndex(index), m_uiWidth(width), m_uiHeight(height), m_bIs32Bit(is32Bit),
-	      m_aDevices{{this, true}, {this, false}}
-	{
-	}
-	TRenderAdapter* GetAdapter() const override { return nullptr; }
-	int GetIndex() const override { return m_iIndex; }
-	unsigned int GetWidth() const override { return m_uiWidth; }
-	unsigned int GetHeight() const override { return m_uiHeight; }
-	bool Is32Bit() const override { return m_bIs32Bit; }
-	bool Is16Bit() const override { return !m_bIs32Bit; }
-	unsigned int GetRefreshRate() const override { return 60; }
-	Device* GetDevice(int index) override { return &m_aDevices[index]; }
-
-private:
-	int m_iIndex;
-	unsigned int m_uiWidth;
-	unsigned int m_uiHeight;
-	bool m_bIs32Bit;
-	FakeDevice m_aDevices[2];
-};
-
-class FakeAdapter : public TRenderAdapter
-{
-public:
-	FakeAdapter()
-	{
-		GetModeList()->InsertTail(new FakeMode(0, 640, 480, false));
-		GetModeList()->InsertTail(new FakeMode(1, 640, 480, true));
-		GetModeList()->InsertTail(new FakeMode(2, 1024, 768, true));
-	}
-	int GetIndex() override { return 0; }
-	const TCString& GetDriver() override { return m_oDriver; }
-	const TCString& GetDescription() override { return m_oDescription; }
-	unsigned int GetProductID() override { return 1; }
-	unsigned int GetVersion() override { return 2; }
-	unsigned int GetSubVersion() override { return 3; }
-	unsigned int GetBuild() override { return 4; }
-	const Identifier* GetIdentifier() override { return &m_oIdentifier; }
-	int GetNumSupportedDevices() override { return 2; }
-
-private:
-	TCString m_oDriver{"driver.dll"};
-	TCString m_oDescription{"A card"};
-	Identifier m_oIdentifier{5, 6, 7, {8}};
-};
-
-} // namespace
 
 TEST_SUITE("TRenderInterface")
 {

@@ -217,6 +217,11 @@ bool jpog::IsMissionAction(int)
 	return false;
 }
 
+bool jpog::IsMissionTutorial(int)
+{
+	return false;
+}
+
 int jpog::FindMaterialLibrary(const char* name)
 {
 	return g_oTheApp.GetRootTask()->FindMaterialLibrary(name);

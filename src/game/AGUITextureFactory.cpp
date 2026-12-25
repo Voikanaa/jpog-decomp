@@ -4,7 +4,6 @@
 
 using namespace Toshi;
 
-// The version is assumed, as for the placeholder tasks (ASystemTasks.h).
 TClass AGUITextureFactory::m_sClass("AGUITextureFactory", &PGUITRTextureFactory::m_sClass, CreateObject,
                                     CreateObjectInPlace, InitialiseStatic, DeinitialiseStatic, 0x10000);
 

@@ -107,6 +107,11 @@ bool jpog::IsMissionAction(int)
 	return false;
 }
 
+bool jpog::IsMissionTutorial(int)
+{
+	return test::g_bMissionTutorial;
+}
+
 void jpog::CreateFootstepSplash(const Toshi::TVector3&, const Toshi::TVector3&)
 {
 }

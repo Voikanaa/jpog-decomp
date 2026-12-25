@@ -21,8 +21,6 @@
 #include "game/AHeadOfficeObjectivesDialog.h"
 #include "game/AHeadOfficePerformanceDialog.h"
 #include "game/AMailReadingState.h"
-#include "game/AMessagePopup.h"
-#include "game/AMessagePopupState.h"
 #include "game/AMissionController.h"
 #include "game/AModalDialogState.h"
 #include "game/AParkEventSystem.h"
@@ -40,7 +38,6 @@
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
 #include "game/AUnitArtifact.h"
-#include "game/AUnitBuildingDialog.h"
 #include "game/AUnitDinosaur.h"
 #include "game/AUnitFactoryUnitType.h"
 #include "game/AUnitFood.h"
@@ -92,10 +89,6 @@ Toshi::TClass AHeadOfficeGameEventDialog::m_sClass("AHeadOfficeGameEventDialog",
 Toshi::TClass AHeadOfficePerformanceDialog::m_sClass("AHeadOfficePerformanceDialog", &AGameDialog::m_sClass, nullptr,
                                                      nullptr, nullptr, nullptr, 0x10000);
 
-// ?m_sClass@AMessagePopup@@2VTClass@Toshi@@A
-Toshi::TClass AMessagePopup::m_sClass("AMessagePopup", &AGameDialog::m_sClass, nullptr, nullptr, nullptr, nullptr,
-                                      0x10000);
-
 // ?m_sClass@AParkGuestbookDialog@@2VTClass@Toshi@@A
 Toshi::TClass AParkGuestbookDialog::m_sClass("AParkGuestbookDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
                                              0x10000);
@@ -107,10 +100,6 @@ Toshi::TClass AShootingUnitComponent::m_sClass("AShootingUnitComponent", nullptr
 // ?m_sClass@AStructureSummaryDialog@@2VTClass@Toshi@@A
 Toshi::TClass AStructureSummaryDialog::m_sClass("AStructureSummaryDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
                                                 0x10000);
-
-// ?m_sClass@AUnitBuildingDialog@@2VTClass@Toshi@@A
-Toshi::TClass AUnitBuildingDialog::m_sClass("AUnitBuildingDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                            0x10000);
 
 // ?m_sClass@AUnitDinosaur@@2VTClass@Toshi@@A
 Toshi::TClass AUnitDinosaur::m_sClass("AUnitDinosaur", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
@@ -253,14 +242,6 @@ PGUIMenuTreeItemStyle* AGUISystem::GetDiscMenuStyle()
 	NotWritten("AGUISystem::GetDiscMenuStyle");
 }
 
-// ??0AMessagePopupState@@QAE@ABVTLString@Toshi@@0_NW4eSimJPCommandEnum@AGUICommands@@2221M@Z
-AMessagePopupState::AMessagePopupState(const Toshi::TLString&, const Toshi::TLString&, bool,
-                                       AGUICommands::eSimJPCommandEnum, AGUICommands::eSimJPCommandEnum,
-                                       AGUICommands::eSimJPCommandEnum, AGUICommands::eSimJPCommandEnum, bool, float)
-{
-	NotWritten("AMessagePopupState::AMessagePopupState");
-}
-
 // ?AddLocationEvent@AParkEventSystem@@QAEXHABVTVector3@Toshi@@@Z
 void AParkEventSystem::AddLocationEvent(int, const Toshi::TVector3&)
 {
@@ -399,12 +380,6 @@ void ATerritoryDecalUpdate::SetUpdateOn(AUnitTerritory&, float)
 void ATreeManager::ReduceDensity(unsigned int, unsigned int, unsigned int)
 {
 	NotWritten("ATreeManager::ReduceDensity");
-}
-
-// ?ShowMaintenancePopup@AUnitBuildingDialog@@QAEX_N@Z
-void AUnitBuildingDialog::ShowMaintenancePopup(bool)
-{
-	NotWritten("AUnitBuildingDialog::ShowMaintenancePopup");
 }
 
 // ?AddKillExpScore@AUnitDinosaur@@QAE_NHM_N@Z

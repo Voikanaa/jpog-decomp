@@ -201,10 +201,20 @@ set(game_sources
   AGUIGameHUD.h
   AGUIInputContext.cpp
   AGUIInputContext.h
+  AGUIMatLibPicture.cpp
+  AGUIMatLibPicture.h
   AGUIMenu.cpp
   AGUIMenu.h
   AGUIMenuItem.cpp
   AGUIMenuItem.h
+  AGUIPicture.cpp
+  AGUIPicture.h
+  AGUITempAudioContext.cpp
+  AGUITempAudioContext.h
+  AGUITempSoundFactory.cpp
+  AGUITempSoundFactory.h
+  AGUITextureFactory.cpp
+  AGUITextureFactory.h
   AHeadOfficeObjectivesDialog.h
   AHeadOfficePerformanceData.cpp
   AHeadOfficePerformanceData.h
@@ -254,6 +264,10 @@ set(game_sources
   AMailReadingState.h
   AMainTask.cpp
   AMainTask.h
+  AMessagePopup.cpp
+  AMessagePopup.h
+  AMessagePopupState.cpp
+  AMessagePopupState.h
   AMiniGameFollowCamera.cpp
   AMiniGameFollowCamera.h
   AMinimap.h
@@ -269,6 +283,8 @@ set(game_sources
   ANamedAnimation.h
   ANeuralNet.cpp
   ANeuralNet.h
+  AOptionLogic.cpp
+  AOptionLogic.h
   AOptions.cpp
   AOptions.h
   AParam.cpp
@@ -419,9 +435,13 @@ set(game_sources
   AUnitBuilding.cpp
   AUnitBuilding.h
   AUnitBuildingCreation.cpp
+  AUnitBuildingDialog.cpp
+  AUnitBuildingDialog.h
   AUnitBuildingInterior.cpp
   AUnitComponent.cpp
   AUnitComponent.h
+  AUnitDialog.cpp
+  AUnitDialog.h
   AUnitDinosaur.cpp
   AUnitDinosaur.h
   AUnitFactory.cpp
@@ -515,6 +535,7 @@ set(game_sources
   AWallUnitNode.h
   AWorldCamera.cpp
   AWorldCamera.h
+  ColourCorrection.h
   FlightControl.h
   GameKernel.h
   Ground.cpp
@@ -532,7 +553,7 @@ set(game_sources
   WeightedChoice.h
 )
 add_library(jpog_game STATIC ${game_sources})
-target_link_libraries(jpog_game PUBLIC pguicore ppropertyparser simjpterrain toshi_kernel toshi_render toshi_terrain)
+target_link_libraries(jpog_game PUBLIC pguicore pguirenderer ppropertyparser simjpterrain toshi_kernel toshi_render toshi_terrain)
 
 if(NOT JPOG_X86)
   return()
@@ -550,16 +571,8 @@ add_executable(jpog WIN32
   AFrontEndMainMenuState.h
   AFrontEndSplashState.cpp
   AFrontEndSplashState.h
-  AGUIMatLibPicture.cpp
-  AGUIMatLibPicture.h
   AGUISystem.cpp
   AGUISystem.h
-  AGUITempAudioContext.cpp
-  AGUITempAudioContext.h
-  AGUITempSoundFactory.cpp
-  AGUITempSoundFactory.h
-  AGUITextureFactory.cpp
-  AGUITextureFactory.h
   AInputHandler.cpp
   AInputHandler.h
   AMaterialLibraryFiles.cpp
@@ -567,8 +580,6 @@ add_executable(jpog WIN32
   AMoviePlayer.h
   AMusicManager.cpp
   AMusicManager.h
-  AOptionLogic.cpp
-  AOptionLogic.h
   AParticleSystem.cpp
   AParticleSystem.h
   ARenderer.cpp

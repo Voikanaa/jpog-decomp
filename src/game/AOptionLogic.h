@@ -71,6 +71,22 @@ public:
 		};
 	};
 
+	struct State // of all options, but not the water's reflection and whether there is a colour correction
+	{
+		AScreenRes m_oScreenRes;
+		LMH m_eTextureQuality;
+		LMH m_eTerrainDetail;
+		LMH m_eTerrainQuality;
+		LMH m_eModelQuality;
+		LMH m_eEffects;
+		LMH m_eDrawDistance;
+		bool m_bWindowed;
+		float m_fBrightness;
+		float m_fContrast;
+		float m_fGamma;
+		bool m_bGrass;
+	};
+
 	AOptionLogic();
 	~AOptionLogic() override;
 
@@ -84,10 +100,15 @@ public:
 	// The shaders the settings apply to; creates the terrain and grass shaders if they do not
 	// exist yet (the grass shader is then rendered before system resource 8).
 	void GetShaders(Toshi::TTerrainShader*& terrain, Toshi::TGrassShader*& grass, Toshi::TSkinShader*& skin);
+	void GetOptionMax(AOptionSetting& setting);
+	void GetCurrentOptionMax(AOptionSetting& setting);
 	// Fills in `setting`'s value and validity.
 	void OptionGet(AOptionSetting& setting);
 	// Applies `request`; `result` gets what was actually set. True when that is what was asked.
 	bool AttemptOptionSet(AOptionSetting& request, AOptionSetting& result);
+
+	void SaveOptions(State& state);
+	void LoadOptions(State& state);
 
 	bool SetOption(OPTION option, float value);
 	bool SetOption(OPTION option, AScreenRes& value);

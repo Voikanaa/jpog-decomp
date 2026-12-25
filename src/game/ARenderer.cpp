@@ -6,7 +6,9 @@
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
 #include "game/ARootTask.h"
+#include "game/ColourCorrection.h"
 #include "toshi/render/TScene.h"
+#include "toshi/renderd3d/TRenderD3DInterface.h"
 
 #include <new>
 
@@ -41,7 +43,30 @@ void DrawGUI(float deltaTime)
 		DrawScene(gui->GetScene(1), deltaTime);
 }
 
+class Direct3DColours : public jpog::ColourCorrection
+{
+public:
+	bool IsCapable() override { return Get()->IsCapableColourCorrection(); }
+	bool IsEnabled() override { return Get()->IsColourCorrection(); }
+	void Enable(bool enable) override { Get()->EnableColourCorrection(enable); }
+	float GetBrightness() const override { return Get()->GetBrightness(); }
+	void SetBrightness(float brightness) override { Get()->SetBrightness(brightness); }
+	float GetContrast() const override { return Get()->GetContrast(); }
+	void SetContrast(float contrast) override { Get()->SetContrast(contrast); }
+	float GetGamma() const override { return Get()->GetGamma(); }
+	void SetGamma(float gamma) override { Get()->SetGamma(gamma); }
+
+private:
+	static TRenderD3DInterface* Get() { return static_cast<TRenderD3DInterface*>(TRenderInterface::GetInterface()); }
+};
+
 } // namespace
+
+jpog::ColourCorrection& jpog::GetColourCorrection()
+{
+	static Direct3DColours s_oColours;
+	return s_oColours;
+}
 
 // So far only the GUI, with the movie behind it: the original also draws the world and the sky.
 bool ARenderer::OnUpdate(float deltaTime)
