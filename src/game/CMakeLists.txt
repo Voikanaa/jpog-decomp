@@ -173,6 +173,8 @@ set(game_sources
   AHelicopterSteer.cpp
   AHelicopterSteer.h
   AHelicopterSteerStates.cpp
+  AHelipadEntranceComponent.cpp
+  AHelipadEntranceComponent.h
   AHQualities.cpp
   AHQualities.h
   AInteriorNetwork.cpp
@@ -265,6 +267,8 @@ set(game_sources
   AResearchManager.h
   AResearchRequirement.cpp
   AResearchRequirement.h
+  ARoadAddonInteraction.cpp
+  ARoadAddonInteraction.h
   ARoadAddonType.cpp
   ARoadAddonType.h
   ARoadIntersection.cpp
@@ -314,6 +318,8 @@ set(game_sources
   AStructureSummaryDialog.h
   ATargetController.cpp
   ATargetController.h
+  ATerrainAnalyserComponent.cpp
+  ATerrainAnalyserComponent.h
   ATerrainSelection.h
   AToshiAnimationSystem.cpp
   AToshiAnimationSystem.h
@@ -348,6 +354,10 @@ set(game_sources
   AUnitFactoryUnitType.h
   AUnitHash.cpp
   AUnitHash.h
+  AUnitHelicopter.cpp
+  AUnitHelicopter.h
+  AUnitHelicopterCommon.cpp
+  AUnitHelicopterCommon.h
   AUnitIcons.cpp
   AUnitIcons.h
   AUnitManager.cpp

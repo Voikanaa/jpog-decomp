@@ -7,6 +7,8 @@ namespace Toshi
 class TSceneObject;
 } // namespace Toshi
 
+class AVisibleUnit;
+
 // The lights of a building or vehicle, which fade in and out (SimJP.exe). Not written yet: only what finished code
 // uses. Our names, since the original exports nothing of it.
 class ALensFlareParticles
@@ -68,4 +70,11 @@ protected:
 	Fade m_eHiding = FADE_DONE;
 	float m_fHidden = 0.0f;
 	float m_fHidingSpeed = 0.0f;
+};
+
+// Lights at the locators of a unit, which move with it.
+class ALensFlareLocatorParticles : public ALensFlareParticles
+{
+public:
+	virtual void AttachToUnit(AVisibleUnit& unit) = 0;
 };

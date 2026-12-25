@@ -60,6 +60,22 @@ int ASoundManager::PlaySound3D(int sound, const Toshi::TVector3&, unsigned int, 
 	return channel;
 }
 
+int ASoundManager::PlaySound(int sound, unsigned int priority, float volume)
+{
+	return PlaySound3D(sound, Toshi::TVector3(0.0f, 0.0f, 0.0f), priority, volume);
+}
+
+bool ASoundManager::SetPosition(int channel, const Toshi::TVector3& position)
+{
+	g_aChannels.at(channel).position = position;
+	return true;
+}
+
+bool ASoundManager::SetVelocity(int channel, const Toshi::TVector3&)
+{
+	return g_aChannels.count(channel) != 0;
+}
+
 bool ASoundManager::SetVolume(int channel, float volume)
 {
 	g_aChannels.at(channel).volume = volume;

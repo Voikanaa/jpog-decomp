@@ -2,7 +2,6 @@
 // file, the library jpog_game does not, so nothing here counts as done. Remove a function when the real one exists.
 
 #include "game/AActiveUnit.h"
-#include "game/AActualStaffControllerList.h"
 #include "game/AAnimBreakpoint.h"
 #include "game/ABuildingCamState.h"
 #include "game/ADefaultState.h"
@@ -24,7 +23,7 @@
 #include "game/ASafariSteer.h"
 #include "game/ASaveData.h"
 #include "game/ASelectState.h"
-#include "game/AServiceTarget.h"
+#include "game/AShootingUnitComponent.h"
 #include "game/AStructureSummaryDialog.h"
 #include "game/ATerritoryDecalUpdate.h"
 #include "game/ATreeManager.h"
@@ -32,7 +31,6 @@
 #include "game/AUnitBuildingDialog.h"
 #include "game/AUnitDinosaur.h"
 #include "game/AUnitFactoryUnitType.h"
-#include "game/AUnitHelicopter.h"
 #include "game/AUnitInfoState.h"
 #include "game/AUnitOrders.h"
 #include "game/AUnitOrdersState.h"
@@ -81,6 +79,10 @@ Toshi::TClass AGameDialog::m_sClass("AGameDialog", nullptr, nullptr, nullptr, nu
 Toshi::TClass AParkGuestbookDialog::m_sClass("AParkGuestbookDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
                                              0x10000);
 
+// ?m_sClass@AShootingUnitComponent@@2VTClass@Toshi@@A
+Toshi::TClass AShootingUnitComponent::m_sClass("AShootingUnitComponent", nullptr, nullptr, nullptr, nullptr, nullptr,
+                                               0x10000);
+
 // ?m_sClass@AStructureSummaryDialog@@2VTClass@Toshi@@A
 Toshi::TClass AStructureSummaryDialog::m_sClass("AStructureSummaryDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
                                                 0x10000);
@@ -91,16 +93,6 @@ Toshi::TClass AUnitBuildingDialog::m_sClass("AUnitBuildingDialog", nullptr, null
 
 // ?m_sClass@AUnitDinosaur@@2VTClass@Toshi@@A
 Toshi::TClass AUnitDinosaur::m_sClass("AUnitDinosaur", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
-
-// ?SetUpgradeEnable@AUnitHelicopterCommon@@QAEXH_N@Z
-void AUnitHelicopterCommon::SetUpgradeEnable(int, bool)
-{
-	NotWritten("AUnitHelicopterCommon::SetUpgradeEnable");
-}
-
-// ?m_sClass@AUnitHelicopter@@2VTClass@Toshi@@A
-Toshi::TClass AUnitHelicopter::m_sClass("AUnitHelicopter", &AUnitStaff::m_sClass, nullptr, nullptr, nullptr, nullptr,
-                                        0x10000);
 
 // ?m_sClass@AUnitInfoState@@2VTClass@Toshi@@A
 Toshi::TClass AUnitInfoState::m_sClass("AUnitInfoState", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);

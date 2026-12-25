@@ -1,7 +1,7 @@
 #include "game/AActualStaffController.h"
 #include "game/ACommonBuildingComponent.h"
 #include "game/AStationarySteer.h"
-#include "game/AUnitHelicopter.h"
+#include "game/AUnitHelicopterCommon.h"
 #include "game/AUnitProxy.h"
 #include "game/BuildingFixture.h"
 #include "game/OriginalSaves.h"
@@ -60,7 +60,14 @@ public:
 	int m_iReturns = 0;
 	int m_iJumps = 0;
 
+	// It can't fly.
+	void InitialiseUnit(const TVector3& position, const TVector3& facing) override
+	{
+		AUnit::InitialiseUnit(position, facing);
+	}
+
 protected:
+	bool OnCreate() override { return AVisibleUnit::OnCreate(); }
 	TClass& GetSteerClass() const override { return AStationarySteer::m_sClass; }
 	void LoadINX() override {}
 
@@ -444,7 +451,7 @@ TEST_SUITE("AActualStaffControllerList")
 		CHECK(rangers.IsBadWeather());
 		rangers.SetUpgrade(ARangerControllerList::UPGRADE_GYRO_STABILISER, true);
 		CHECK_FALSE(rangers.IsBadWeather());
-		jpog::test::g_eWeather = AWeatherManager::WEATHER_3;
+		jpog::test::g_eWeather = AWeatherManager::WEATHER_TORNADO;
 		CHECK(rangers.IsBadWeather());
 
 		const std::string text = SaveText(depots.folder, [&](ASaveData& data) { rangers.Serialise(data); });

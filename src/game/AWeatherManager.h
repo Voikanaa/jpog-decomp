@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common/abi.h"
+#include "toshi/kernel/TEvent.h"
 
 namespace Toshi
 {
@@ -16,11 +17,21 @@ public:
 		WEATHER_NORMAL,
 		WEATHER_LIGHT_RAIN,
 		WEATHER_HEAVY_RAIN,
-		WEATHER_3,
+		WEATHER_TORNADO,
 		WEATHER_HEAT
 	};
 
+	class AWeatherChangedEvent
+	{
+	public:
+		WEATHERTYPE m_eWeather;
+		float m_fTemperature;
+	};
+
 	WEATHERTYPE GetCurrentWeather();
+	float GetCurrentTemperature();
+	float GetWindMagAtPos(float x, float z);
+	Toshi::TEmitter<AWeatherManager, AWeatherChangedEvent>& GetWeatherChangeEmitter();
 	const Toshi::TQuaternion& GetWindObjectFacing(); // for models that turn with the wind
 
 	static void TSTDCALL SetScatteringNearFarOffset(float offset);

@@ -1,18 +1,19 @@
 // The same as Unfinished.cpp, for functions of the park that the tests have doubles of (TestParkManagers.cpp).
 
 #include "game/AActualStaffControllerList.h"
+#include "game/ACleanerControllerList.h"
 #include "game/AHeadOfficeGameEventDialog.h"
 #include "game/AMissionController.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkManager.h"
+#include "game/ARangerControllerList.h"
 #include "game/ASafariNetworkManager.h"
-#include "game/AServiceTarget.h"
 #include "game/ATerrainSelection.h"
 #include "game/ATreeManager.h"
-#include "game/AUnit.h"
 #include "game/AUnitProxy.h"
 #include "game/AWeatherManager.h"
 #include "ppropertyparser/PPropertyValue.h"
+#include "toshi/kernel/TEvent.h"
 #include "toshi/kernel/containers/TManagedPtr.h"
 #include "toshi/kernel/containers/TQList.h"
 #include "toshi/kernel/math/TQuaternion.h"
@@ -105,16 +106,16 @@ void AParkEventSystem::AddUnitEvent(int, Toshi::TManagedPtr<AUnitProxy>)
 	NotWritten("AParkEventSystem::AddUnitEvent");
 }
 
-// ?GetCleanerControllerList@AParkManager@@QAEPAVACleanerControllerList@@XZ
-ACleanerControllerList* AParkManager::GetCleanerControllerList()
-{
-	NotWritten("AParkManager::GetCleanerControllerList");
-}
-
 // ?GetStaffControllerList@AParkManager@@QAEPAVAActualStaffControllerList@@H@Z
 AActualStaffControllerList* AParkManager::GetStaffControllerList(int)
 {
 	NotWritten("AParkManager::GetStaffControllerList");
+}
+
+// ?GetCleanerControllerList@AParkManager@@QAEPAVACleanerControllerList@@XZ
+ACleanerControllerList* AParkManager::GetCleanerControllerList()
+{
+	NotWritten("AParkManager::GetCleanerControllerList");
 }
 
 // ?GetRangerControllerList@AParkManager@@QAEPAVARangerControllerList@@XZ
@@ -203,8 +204,26 @@ AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
 	NotWritten("AWeatherManager::GetCurrentWeather");
 }
 
+// ?GetWeatherChangeEmitter@AWeatherManager@@QAEAAV?$TEmitter@VAWeatherManager@@VAWeatherChangedEvent@1@@Toshi@@XZ
+Toshi::TEmitter<AWeatherManager, AWeatherManager::AWeatherChangedEvent>& AWeatherManager::GetWeatherChangeEmitter()
+{
+	NotWritten("AWeatherManager::GetWeatherChangeEmitter");
+}
+
 // ?GetWindObjectFacing@AWeatherManager@@QAEABVTQuaternion@Toshi@@XZ
 const Toshi::TQuaternion& AWeatherManager::GetWindObjectFacing()
 {
 	NotWritten("AWeatherManager::GetWindObjectFacing");
+}
+
+// ?GetCurrentTemperature@AWeatherManager@@QAEMXZ
+float AWeatherManager::GetCurrentTemperature()
+{
+	NotWritten("AWeatherManager::GetCurrentTemperature");
+}
+
+// ?GetWindMagAtPos@AWeatherManager@@QAEMMM@Z
+float AWeatherManager::GetWindMagAtPos(float, float)
+{
+	NotWritten("AWeatherManager::GetWindMagAtPos");
 }

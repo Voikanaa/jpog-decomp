@@ -28,6 +28,8 @@ add_executable(jpog_tests
   game/AGeomTests.cpp
   game/AGraphicsDetailTests.cpp
   game/AHelicopterSteerTests.cpp
+  game/AHelipadEntranceComponentTests.cpp
+  game/Airfield.cpp
   game/AKinematicsObstructionTests.cpp
   game/ALocaleTests.cpp
   game/ALocatorTests.cpp
@@ -44,6 +46,8 @@ add_executable(jpog_tests
   game/APlayerInfoTests.cpp
   game/APrimTests.cpp
   game/AResearchTests.cpp
+  game/ARoadAddonInteractionTests.cpp
+  game/ATerrainAnalyserComponentTests.cpp
   game/ARoadNetworkTests.cpp
   game/ASaveDataTests.cpp
   game/AServiceTargetTests.cpp
@@ -58,6 +62,7 @@ add_executable(jpog_tests
   game/AUnitBuildingTests.cpp
   game/AUnitComponentTests.cpp
   game/AUnitFactoryTests.cpp
+  game/AUnitHelicopterTests.cpp
   game/AUnitIconsTests.cpp
   game/AUnitManagerTests.cpp
   game/AUnitNNPerceptionTests.cpp

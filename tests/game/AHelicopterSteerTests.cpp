@@ -1,74 +1,20 @@
 #include "game/ABalloonSteer.h"
-#include "game/AConstants.h"
-#include "game/AHelicopterSteer.h"
-#include "game/AStationarySteer.h"
 #include "game/AUnitBuilding.h"
-#include "game/AUnitHelicopter.h"
-#include "game/BuildingFixture.h"
+#include "game/Airfield.h"
 #include "game/OriginalSaves.h"
-#include "game/TestParkState.h"
-#include "game/TestTerrain.h"
 #include "toshi/kernel/math/TMath.h"
-#include "toshi/render/DefineClass.h"
 
 #include <algorithm>
 #include <cmath>
 #include <doctest/doctest.h>
 #include <functional>
 
-using jpog::test::ParkManagerAccess;
-using Toshi::TClass;
+using jpog::test::Airfield;
+using jpog::test::CRUISE;
+using jpog::test::TestHelicopter;
 using Toshi::TMath;
-using Toshi::TObject;
 using Toshi::TVector2;
 using Toshi::TVector3;
-
-class TestHelicopter : public AUnitHelicopterCommon
-{
-public:
-	TestHelicopter() { m_uiFlags |= FLAG_HELICOPTER; }
-
-	TClass& GetClass() const override;
-	AFlock* GetFlock() const override { return nullptr; }
-	void SetFlock(AFlock*) override {}
-	bool UserHasControl() const override { return m_bUserControl; }
-	bool AssignTask(const AServiceTarget*) override { return false; }
-	bool IsIdle() const override { return false; }
-	void CmdReturnToDepot(bool) override {}
-
-	static TClass m_sClass;
-	bool m_bUserControl = false;
-
-protected:
-	TClass& GetSteerClass() const override { return AHelicopterSteer::m_sClass; }
-	void LoadINX() override {}
-
-private:
-	static TObject* TSTDCALL CreateObject();
-	static TObject* TSTDCALL CreateObjectInPlace(void* memory);
-	static void TSTDCALL InitialiseStatic();
-	static void TSTDCALL DeinitialiseStatic();
-};
-
-JPOG_DEFINE_CLASS(TestHelicopter, AUnitStaff)
-
-class TestBalloon : public TestHelicopter
-{
-public:
-	TClass& GetClass() const override;
-	static TClass m_sClass;
-
-protected:
-	TClass& GetSteerClass() const override { return ABalloonSteer::m_sClass; }
-
-private:
-	static TObject* TSTDCALL CreateObject();
-	static TObject* TSTDCALL CreateObjectInPlace(void* memory);
-	static void TSTDCALL InitialiseStatic();
-	static void TSTDCALL DeinitialiseStatic();
-};
-
-JPOG_DEFINE_CLASS(TestBalloon, TestHelicopter)
 
 struct jpog::test::AirSteerAccess
 {
@@ -110,49 +56,6 @@ namespace
 {
 
 constexpr float STEP = 0.1f;
-constexpr float CRUISE = -26.0f; // 22 above the ground, and half of the band of 8
-
-// The ranger helicopter's values, over a flat island of 128x128.
-struct Airfield : jpog::test::BuildingFixture
-{
-	Airfield() : BuildingFixture("jpog_helicopter_tests"), terrain(8)
-	{
-		ParkManagerAccess::SetTerrain(&terrain.Get());
-		const std::string constants =
-		    "FloatConstants { HelicopterTimeLandToIdle = 4; HelicopterTimeIdleToTakeoff = 2; }\n";
-		folder.Write("Data/Constant.ini", jpog::test::Bytes(constants.begin(), constants.end()));
-		AConstants::Initialise();
-		for (const std::string name : {"rgrcopt.ini", "viscopt.ini", "other.ini", "balloon.ini"})
-			jpog::test::WriteUnit(
-			    folder, name.c_str(),
-			    std::string("Unit { TClass = ") + (name == "balloon.ini" ? "TestBalloon" : "TestHelicopter") +
-			        "; }\nAnimations { Model = tower; }\n"
-			        "Traits { Mass = 6000.0; Radius = 12.0; Speed = 30.0; NHRate = 1.5; Arrival = 32.0; }\n"
-			        "UnitSpecific { UnitsAllowed = 20; MaxForceForwards = 300000; MaxForceRight = 300000; "
-			        "MaxForceUp = 50000; MaxForceDown = 50000; MaxAccelPosRot = 5; MaxAccelNegRot = 5; "
-			        "RotationalDamping = 5; ElevateArrivalDistUp = 5; ElevateArrivalDistDown = 6; MaxSpeedUp = 15; "
-			        "MaxSpeedDown = 15; CrossSectionalArea_Side = 800; CrossSectionalArea_Front = 150; "
-			        "CrossSectionalArea_Top = 500; DragCoeff_Side = 1.2; DragCoeff_Front = 0.2; DragCoeff_Top = 0.9; "
-			        "}\n");
-	}
-	~Airfield()
-	{
-		manager->DestroyAllUnits();
-		jpog::test::g_fnGroundHeight = nullptr;
-		ParkManagerAccess::SetTerrain(nullptr);
-	}
-
-	TestHelicopter& Create(const TVector3& position, const char* type = "rgrcopt",
-	                       const TVector3& facing = TVector3(1.0f, 0.0f, 0.0f))
-	{
-		AUnit* unit = manager->CreateUnit(type, position, facing);
-		REQUIRE(unit);
-		return static_cast<TestHelicopter&>(*unit);
-	}
-	static AHelicopterSteer& Steer(TestHelicopter& unit) { return static_cast<AHelicopterSteer&>(unit.GetSteer()); }
-
-	jpog::test::TestTerrain terrain;
-};
 
 // Until it has arrived or `seconds` are over; returns the time.
 float Fly(ASteer& steer, float seconds, const std::function<void()>& check = [] {})
@@ -409,7 +312,7 @@ TEST_SUITE("AHelicopterSteer" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 		CHECK(Access::Priority(steer, ranger) == 4);
 		CHECK(Access::Priority(steer, visitors) == 3);
 		CHECK(Access::Priority(steer, other) == 0x7fffffff);
-		other.m_bUserControl = true;
+		other.SetState(2);
 		CHECK(Access::Priority(steer, other) == 2);
 		CHECK(Access::Priority(steer, field.CreateBuilding("")) == 5);
 

@@ -81,6 +81,16 @@ struct BuildingFixture : AnimationFixture
 		return static_cast<AnimatedBuilding&>(*unit);
 	}
 
+	// Lets time pass for the animations of a unit's model.
+	void Animate(AVisibleUnit& unit, float time)
+	{
+		AAnimatableObject* object = unit.GetAnimatableObject();
+		renderer.BeginScene();
+		renderer.EndScene();
+		object->GetModelInstance()->GetSequence()->GetModelInstance()->GetSkeletonInstance()->UpdateTime(time);
+		object->UpdateAnims(0.0f, nullptr);
+	}
+
 	std::string footprint = "FootprintX = 4; FootprintY = 2;"; // in blocks of the terrain
 	ASoundManager sounds;
 	ParkManagerAccess park;

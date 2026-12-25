@@ -16,6 +16,7 @@ class TVector3;
 } // namespace Toshi
 
 class AAnimationSystem;
+class ALensFlareLocatorParticles;
 class ALensFlareParticles;
 class AUnit;
 class ASecurityCameraComponent;
@@ -68,6 +69,7 @@ void ShowFloatingText(const Toshi::TLString& text, const Toshi::TGUIColour& colo
 
 // AParticleSystem::CreateLensFlareParticles, null if there are too many, and StopParticles, which deletes them.
 ALensFlareParticles* CreateLensFlares();
+ALensFlareLocatorParticles* CreateLocatorLensFlares(); // CreateLensFlareLocatorParticles
 void StopLensFlares(ALensFlareParticles* flares);
 
 // What AParticleSystem::StopOwnedParticles does: ends the effects that belong to a unit.

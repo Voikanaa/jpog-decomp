@@ -175,6 +175,21 @@ int ASoundManager::PlaySound3D(int, const TVector3&, unsigned int, float)
 	return -1;
 }
 
+int ASoundManager::PlaySound(int, unsigned int, float)
+{
+	return -1;
+}
+
+bool ASoundManager::SetPosition(int, const TVector3&)
+{
+	return true;
+}
+
+bool ASoundManager::SetVelocity(int, const TVector3&)
+{
+	return true;
+}
+
 bool ASoundManager::SetVolume(int, float)
 {
 	return true;
