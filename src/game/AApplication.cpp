@@ -348,6 +348,11 @@ AFeatureInfo& jpog::GetFeatureInfo()
 	return *g_oTheApp.GetRootTask()->GetFeatureInfo();
 }
 
+bool jpog::AreParkEventsDisabled()
+{
+	return false;
+}
+
 bool jpog::IsLoadingGame()
 {
 	return false;

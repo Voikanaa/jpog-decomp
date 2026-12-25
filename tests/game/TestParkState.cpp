@@ -3,8 +3,10 @@
 #include "game/AMaterialLibraryFiles.h"
 #include "game/AParkManager.h"
 #include "game/ARootStateController.h"
+#include "game/AUnitProxy.h"
 #include "game/Ground.h"
 #include "game/Keyboard.h"
+#include "game/UnitLink.h"
 #include "simjpterrain/APerlinNoise.h"
 #include "simjpterrain/ASimJPTerrain.h"
 #include "toshi/kernel/TLocale.h"
@@ -138,6 +140,24 @@ bool jpog::IsLineObstructed(const Toshi::TVector3&, const Toshi::TVector3&, floa
 AFeatureInfo& jpog::GetFeatureInfo()
 {
 	return test::g_oFeatures;
+}
+
+jpog::ColourCorrection& jpog::GetColourCorrection()
+{
+	return test::g_oColours;
+}
+
+bool jpog::AlertCameraOfBreakout(ASecurityCameraComponent& camera, const Toshi::TVector2&,
+                                 const Toshi::TManagedPtr<AUnitProxy>& unit)
+{
+	++camera.m_iAlerts;
+	camera.m_pUnit = unit.Get();
+	return camera.m_bSees;
+}
+
+bool jpog::AreParkEventsDisabled()
+{
+	return test::g_bNoParkEvents;
 }
 
 bool jpog::IsLoadingGame()

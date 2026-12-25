@@ -8,45 +8,6 @@
 
 #include <doctest/doctest.h>
 
-using jpog::test::g_aEvents;
-
-AParkEventSystem* AParkEventSystem::GetParkEventSystem()
-{
-	return AParkManager::GetParkEventSystem();
-}
-
-void AParkEventSystem::AddEvent(int event, bool, unsigned int, float)
-{
-	g_aEvents.push_back(event);
-}
-
-void AParkEventSystem::AddEvent(int event, const PPropertyValue&, bool, unsigned int, float)
-{
-	g_aEvents.push_back(event);
-}
-
-void AParkEventSystem::AddEvent(int event, const PPropertyValue&, const PPropertyValue&, bool, unsigned int, float)
-{
-	g_aEvents.push_back(event);
-}
-
-void AParkEventSystem::AddEvent(int event, const PPropertyValue&, const PPropertyValue&, const PPropertyValue&, bool,
-                                unsigned int, float)
-{
-	g_aEvents.push_back(event);
-}
-
-void AParkEventSystem::AddUnitEvent(int event, Toshi::TManagedPtr<AUnitProxy>)
-{
-	g_aEvents.push_back(event);
-}
-
-AParkEventInfo* AParkEventSystem::GetParkEventInfo(int)
-{
-	static AParkEventInfo s_oInfo{};
-	return &s_oInfo;
-}
-
 bool AMissionController::EndCurrentMission()
 {
 	jpog::test::g_bMissionRunning = false;

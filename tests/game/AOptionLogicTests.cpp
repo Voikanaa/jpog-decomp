@@ -2,6 +2,7 @@
 #include "game/AOptions.h"
 #include "game/ColourCorrection.h"
 #include "game/SwitchShaders.h"
+#include "game/TestParkState.h"
 #include "render/FakeAdapter.h"
 #include "render/FakeRenderer.h"
 
@@ -13,35 +14,13 @@ using jpog::test::SwitchTerrainShader;
 namespace
 {
 
-class FakeColours : public jpog::ColourCorrection
-{
-public:
-	bool IsCapable() override { return m_bCapable; }
-	bool IsEnabled() override { return m_bEnabled; }
-	void Enable(bool enable) override { m_bEnabled = enable && m_bCapable; }
-	float GetBrightness() const override { return m_fBrightness; }
-	void SetBrightness(float brightness) override { m_fBrightness = brightness; }
-	float GetContrast() const override { return m_fContrast; }
-	void SetContrast(float contrast) override { m_fContrast = contrast; }
-	float GetGamma() const override { return m_fGamma; }
-	void SetGamma(float gamma) override { m_fGamma = gamma; }
-
-	bool m_bCapable = true;
-	bool m_bEnabled = false;
-	float m_fBrightness = 0.5f;
-	float m_fContrast = 0.5f;
-	float m_fGamma = 0.5f;
-};
-
-FakeColours g_oColours;
-
 struct OptionFixture
 {
 	OptionFixture()
 	{
 		jpog::test::UseSwitchShaders();
 		REQUIRE(m_oRenderer.CreateSystemResources());
-		g_oColours = FakeColours();
+		jpog::test::g_oColours = jpog::test::FakeColours();
 		SwitchTerrainShader::s_bCapable = true;
 	}
 	~OptionFixture()
@@ -65,11 +44,6 @@ struct OptionFixture
 };
 
 } // namespace
-
-jpog::ColourCorrection& jpog::GetColourCorrection()
-{
-	return g_oColours;
-}
 
 TEST_SUITE("AOptionLogic")
 {
@@ -116,7 +90,7 @@ TEST_SUITE("AOptionLogic")
 		CHECK(GetMax(Options::OPTION_TERRAINQUALITY).eLMH == Options::LMH_HIGH);
 		CHECK(GetMax(Options::OPTION_GAMMA).fValue == 1.0f);
 		CHECK(GetMax(Options::OPTION_GAMMA).bValid);
-		g_oColours.m_bCapable = false;
+		jpog::test::g_oColours.m_bCapable = false;
 		CHECK_FALSE(GetMax(Options::OPTION_COLOURCORRECTION).bValid);
 		CHECK_FALSE(GetMax(Options::OPTION_GRASS).bValid);
 		CHECK(GetMax(Options::OPTION_WATERREFLECTION).bValid);
@@ -157,8 +131,8 @@ TEST_SUITE("AOptionLogic")
 		Options::LMH quality = Options::LMH_HIGH;
 		m_oLogic.GetOption(Options::OPTION_TEXTUREQUALITY, quality);
 		CHECK(quality == Options::LMH_LOW);
-		CHECK(g_oColours.m_fContrast == 0.25f);
-		CHECK(g_oColours.m_fBrightness == 0.5f);
+		CHECK(jpog::test::g_oColours.m_fContrast == 0.25f);
+		CHECK(jpog::test::g_oColours.m_fBrightness == 0.5f);
 		bool isGrass = false;
 		m_oLogic.GetOption(Options::OPTION_GRASS, isGrass);
 		CHECK(isGrass);

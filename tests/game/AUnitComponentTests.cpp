@@ -8,6 +8,7 @@
 #include "game/AVisData.h"
 #include "game/AVisitorTypeInfo.h"
 #include "game/TestGameKernel.h"
+#include "game/TestParkState.h"
 #include "game/TestUnit.h"
 #include "game/UnitFiles.h"
 #include "game/UnitLink.h"
@@ -20,23 +21,6 @@
 #include <vector>
 
 using jpog::test::Pooled;
-
-// Stands in for the camera, which isn't reimplemented yet.
-class ASecurityCameraComponent
-{
-public:
-	bool m_bSees = false;
-	int m_iAlerts = 0;
-	AUnitProxy* m_pUnit = nullptr;
-};
-
-bool jpog::AlertCameraOfBreakout(ASecurityCameraComponent& camera, const Toshi::TVector2&,
-                                 const Toshi::TManagedPtr<AUnitProxy>& unit)
-{
-	++camera.m_iAlerts;
-	camera.m_pUnit = unit.Get();
-	return camera.m_bSees;
-}
 
 namespace
 {

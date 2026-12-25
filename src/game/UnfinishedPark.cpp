@@ -6,7 +6,6 @@
 #include "game/ALensFlareGroupParticles.h"
 #include "game/AMinimap.h"
 #include "game/AMissionController.h"
-#include "game/AParkEventSystem.h"
 #include "game/AParkManager.h"
 #include "game/ARangerControllerList.h"
 #include "game/ATreeManager.h"
@@ -95,49 +94,6 @@ bool AMissionController::IsMissionSiteB(int) const
 bool AMissionController::IsWorldBuilderGame()
 {
 	NotWritten("AMissionController::IsWorldBuilderGame");
-}
-
-// ?GetParkEventInfo@AParkEventSystem@@QAEPAVAParkEventInfo@@H@Z
-AParkEventInfo* AParkEventSystem::GetParkEventInfo(int)
-{
-	NotWritten("AParkEventSystem::GetParkEventInfo");
-}
-
-// ?GetParkEventSystem@AParkEventSystem@@SGPAV1@XZ
-AParkEventSystem* AParkEventSystem::GetParkEventSystem()
-{
-	NotWritten("AParkEventSystem::GetParkEventSystem");
-}
-
-// ?AddEvent@AParkEventSystem@@QAEXH_NIM@Z
-void AParkEventSystem::AddEvent(int, bool, unsigned int, float)
-{
-	NotWritten("AParkEventSystem::AddEvent");
-}
-
-// ?AddEvent@AParkEventSystem@@QAEXHABVPPropertyValue@@_NIM@Z
-void AParkEventSystem::AddEvent(int, const PPropertyValue&, bool, unsigned int, float)
-{
-	NotWritten("AParkEventSystem::AddEvent");
-}
-
-// ?AddEvent@AParkEventSystem@@QAEXHABVPPropertyValue@@0_NIM@Z
-void AParkEventSystem::AddEvent(int, const PPropertyValue&, const PPropertyValue&, bool, unsigned int, float)
-{
-	NotWritten("AParkEventSystem::AddEvent");
-}
-
-// ?AddEvent@AParkEventSystem@@QAEXHABVPPropertyValue@@00_NIM@Z
-void AParkEventSystem::AddEvent(int, const PPropertyValue&, const PPropertyValue&, const PPropertyValue&, bool,
-                                unsigned int, float)
-{
-	NotWritten("AParkEventSystem::AddEvent");
-}
-
-// ?AddUnitEvent@AParkEventSystem@@QAEXHV?$TManagedPtr@VAUnitProxy@@@Toshi@@@Z
-void AParkEventSystem::AddUnitEvent(int, Toshi::TManagedPtr<AUnitProxy>)
-{
-	NotWritten("AParkEventSystem::AddUnitEvent");
 }
 
 // ?FillAccessorCollection@AParkManager@@QAEXAAVAAccessorCollection@@@Z
