@@ -161,7 +161,8 @@ bool AGameDialog::OnActivate()
 	if (m_iVoice < 0 || isSilent)
 		return true;
 	const float time = jpog::GetGameKernel()->GetSystemTimer()->GetCurrent();
-	Toshi::TRandom random = jpog::GetGameRandom(); // a copy, as in the original
+	Toshi::TRandom random;
+	random = jpog::GetGameRandom(); // a copy, as in the original
 	Voice voice = VOICE_GREETING;
 	if (m_fLastVoiceTime > 0.0f)
 	{
