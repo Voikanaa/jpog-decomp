@@ -143,4 +143,10 @@ JPOG_ASSERT_SIZE(TCStringPool, 16);
 
 TCString TSTDCALL operator+(const TCString& string, const TPCString& other);
 
+template <typename T> struct TComparator;
+template <> struct TComparator<TPCString> // of a TMap
+{
+	static int Compare(const TPCString& a, const TPCString& b) { return a.Compare(b); }
+};
+
 } // namespace Toshi

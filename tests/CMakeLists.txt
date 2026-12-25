@@ -244,6 +244,18 @@ foreach(source ${test_sources})
   endif()
 endforeach()
 
+# The real ASoundManager, which the tests above replace.
+add_executable(sound_tests main.cpp game/FakeFmod.cpp game/FakeFmod.h game/SoundManagerTests.cpp
+                           game/TestGameKernel.cpp game/TestGameKernel.h render/GameFiles.h)
+target_include_directories(sound_tests PRIVATE .)
+target_link_libraries(sound_tests PRIVATE jpog_game doctest)
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  target_compile_options(sound_tests PRIVATE "-Wno-#warnings")
+endif()
+add_test(NAME game/SoundManagerTests.cpp COMMAND sound_tests)
+set_tests_properties(game/SoundManagerTests.cpp PROPERTIES ENVIRONMENT
+  "TMP=${test_temp};TEMP=${test_temp};TMPDIR=${test_temp};LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/lsan.supp")
+
 # Every dialog of the game, with the original TGuiInterface.dll and PGUICore.dll and with ours.
 if(JPOG_X86)
   add_executable(gui_comparison gui/GuiComparison.cpp gui/GuiStandIns.h gui/Player.h gui/WidgetScenarios.cpp

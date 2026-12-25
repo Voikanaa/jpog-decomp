@@ -69,8 +69,8 @@ paths:
   a widget needs. `WidgetText.h` sets texts. `AGUIRenderObject` shows a scene of its own in a dialog, `AGUIRenderModel` a unit's model.
 - **Menus:** `AMenuState` shows one (`AStartMenuState`, `AUnitOrdersState`, `AGameMenuState`: what the player can build, with an `ABuildPreviewPopup`). `AGUIMenu` loads the `*Menu.ini` files into `AGUIMenuItem`s (test with `AGUIMenuTests.cpp`); `AGUIInputContext` gives the screen's buttons and a pop-up menu
   the commands of the current state.
-- **Video and sound:** `ABINKMoviePlayer` (binkw32; its base `AMoviePlayer` is in `jpog_game`), `ASoundManager` (GUI sounds only) and
-  `AMusicManager` (fmod; in `jpog_game`, test with the fake FMOD of `tests/game/TestFmod.h`), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's
+- **Video and sound:** `ABINKMoviePlayer` (binkw32; its base `AMoviePlayer` is in `jpog_game`), `ASoundManager` with its `ASample`s (tested by `sound_tests` with
+  `tests/game/FakeFmod.h`; the other tests replace it: `TestSoundManager.h`) and `AMusicManager` (fmod; in `jpog_game`, test with `tests/game/TestFmod.h`), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's
   flags, so sounds and music are **silent while the window is not in front**; movies are not.
 - Without input the main menu shows about 2 min 45 s after the start (the intro is 2.5 min).
 - **Input:** `AInputHandler` (mouse, keyboard and one controller, which `AVibrationManager` shakes, test with `tests/game/TestVibrations.h`; not tried with a real controller yet, #82; `AInputMap` has the keys of `controls.ini` and `AGUICommands` the commands they give) →

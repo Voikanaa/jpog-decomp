@@ -479,6 +479,8 @@ set(game_sources
   ASafariPoint.h
   ASafariSteer.cpp
   ASafariSteer.h
+  ASample.cpp
+  ASample.h
   ASaveData.cpp
   ASaveData.h
   AScriptMoveManager.cpp
@@ -496,6 +498,8 @@ set(game_sources
   ASimpleAnimation.cpp
   ASimpleAnimation.h
   ASound.h
+  ASoundManager.cpp
+  ASoundManager.h
   AStaffController.cpp
   AStaffController.h
   AStartMenuState.cpp
@@ -753,8 +757,6 @@ add_executable(jpog WIN32
   ARenderer.h
   ARootTask.cpp
   ARootTask.h
-  ASoundManager.cpp
-  ASoundManager.h
   ASystemTasks.cpp
   ASystemTasks.h
   AWeatherManager.cpp

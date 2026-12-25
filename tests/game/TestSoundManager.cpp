@@ -13,14 +13,38 @@ Toshi::TClass ASoundManager::m_sClass("ASoundManager", &Toshi::TTask::m_sClass, 
 ASoundManager* ASoundManager::s_pInstance;
 int ASoundManager::s_iPauseCount;
 bool ASoundManager::s_bUseHardware = true;
-float ASoundManager::s_fSFXVolume = 1.0f;
-float ASoundManager::s_fVoiceVolume = 0.5f;
-float ASoundManager::s_fAmbientVolume = 1.0f;
+
+namespace
+{
+
+float s_fSFXVolume = 1.0f;
+float s_fVoiceVolume = 0.5f;
+float s_fAmbientVolume = 1.0f;
+
+} // namespace
 
 ASoundManager::ASoundManager()
+    : m_oListenerPosition(0.0f, 0.0f, 0.0f), m_oListenerVelocity(0.0f, 0.0f, 0.0f),
+      m_oListenerForward(0.0f, 0.0f, 1.0f), m_oListenerUp(0.0f, -1.0f, 0.0f), m_pMusicManager(nullptr)
 {
 	s_pInstance = this;
 	g_aChannels.clear();
+}
+
+ASoundManager::~ASoundManager() = default;
+
+void ASoundManager::OnChildDied(const Toshi::TClass&, const Toshi::TTask*)
+{
+}
+
+void ASoundManager::OnActivate()
+{
+	TTask::OnActivate();
+}
+
+void ASoundManager::OnDeactivate()
+{
+	TTask::OnDeactivate();
 }
 
 Toshi::TClass& ASoundManager::GetClass() const
@@ -43,7 +67,7 @@ void ASoundManager::OnDestroy()
 	TTask::OnDestroy();
 }
 
-bool ASoundManager::LoadSection(int, const char* name)
+bool ASoundManager::LoadSection(ASample::SAMPLECLASS, const char* name)
 {
 	jpog::test::g_aSections.push_back(name);
 	return true;
@@ -182,11 +206,6 @@ float TSTDCALL ASoundManager::GetAmbientVolume()
 void TSTDCALL ASoundManager::SetAmbientVolume(float volume)
 {
 	s_fAmbientVolume = volume;
-}
-
-bool TSTDCALL ASoundManager::IsHardwareMode()
-{
-	return s_bUseHardware;
 }
 
 bool TSTDCALL ASoundManager::SetHardwareMode(bool isUsed)
