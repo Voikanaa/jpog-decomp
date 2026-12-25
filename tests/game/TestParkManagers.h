@@ -2,8 +2,9 @@
 
 // The parts of the park that are not reimplemented yet, for the tests: they remember what the game code asks of them.
 
-#include "game/AActualStaffControllerList.h"
+#include "game/ACleanerControllerList.h"
 #include "game/ACorporateInfo.h"
+#include "game/ADinoVetControllerList.h"
 #include "game/AFossilHuntManager.h"
 #include "game/AMissionController.h"
 #include "game/AParkEventSystem.h"
@@ -12,6 +13,7 @@
 #include "game/AParkStatistics.h"
 #include "game/AParkTime.h"
 #include "game/APlayerInfo.h"
+#include "game/ARangerControllerList.h"
 #include "game/AResearchManager.h"
 #include "game/ARoadNetwork.h"
 #include "game/ASafariNetworkManager.h"
@@ -48,10 +50,15 @@ public:
 		this->m_iNumControllers = controllers;
 		this->m_iTotalNumStaff = staff;
 	}
+	void Clear()
+	{
+		Set(0, 0);
+		this->m_oTargets.DeleteAll();
+	}
 };
 inline TestControllers<ARangerControllerList> g_oRangers;
 inline TestControllers<ACleanerControllerList> g_oCleaners;
-inline std::vector<AUnit*> g_aToClean; // the staff's targets
+inline TestControllers<ADinoVetControllerList> g_oVets;
 
 // Sets the park's managers, and removes them again.
 struct ParkManagerAccess
@@ -62,11 +69,8 @@ struct ParkManagerAccess
 		g_aEventDialogs.clear();
 		g_iParkToggles = 0;
 		g_aTrees.clear();
-		g_aToClean.clear();
 		g_iBuildingsWithTrees = 0;
 		g_eWeather = AWeatherManager::WEATHER_NORMAL;
-		g_oRangers.Set(0, 0);
-		g_oCleaners.Set(0, 0);
 		AParkManager::s_pThisObject = &manager;
 		AParkManager::m_pRoadNetwork = &roads;
 		g_bMissionSiteB = false;
@@ -85,8 +89,16 @@ struct ParkManagerAccess
 		AParkManager::m_pParkInfo = &info;
 		AMissionController::s_pInstance = &missions;
 	}
+	// Before the unit manager goes, as they refer to units.
+	static void ClearStaffLists()
+	{
+		g_oRangers.Clear();
+		g_oCleaners.Clear();
+		g_oVets.Clear();
+	}
 	~ParkManagerAccess()
 	{
+		ClearStaffLists();
 		AParkManager::s_pThisObject = nullptr;
 		AParkManager::m_pRoadNetwork = nullptr;
 		AParkManager::m_pSafariNetworkManager = nullptr;

@@ -1,6 +1,5 @@
 // What visitors do and think: their states, panic, the way back to the roads, rescue and orders.
 
-#include "game/AActualStaffControllerList.h"
 #include "game/AAnimatableObject.h"
 #include "game/AAttachmentObject.h"
 #include "game/AConstants.h"
@@ -13,6 +12,7 @@
 #include "game/AParkInfo.h"
 #include "game/AParkManager.h"
 #include "game/AParkTime.h"
+#include "game/ARangerControllerList.h"
 #include "game/ARoadNetwork.h"
 #include "game/ARoadPoint.h"
 #include "game/ARootStateController.h"
@@ -1069,7 +1069,7 @@ bool AVisitorInterface::ExecuteOrder_Passport()
 bool AVisitorInterface::IsOrderAllowed_Rescue()
 {
 	ARangerControllerList* rangers = AParkManager::GetParkManager()->GetRangerControllerList();
-	if (rangers->GetNumControllers() <= 0 || !rangers->m_bCanRescue)
+	if (rangers->GetNumControllers() <= 0 || !rangers->HaveUpgrade(ARangerControllerList::UPGRADE_AUTO_PILOT))
 		return false;
 	switch (m_iState)
 	{

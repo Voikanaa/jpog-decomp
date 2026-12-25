@@ -42,18 +42,6 @@ AParkEventInfo* AParkEventSystem::GetParkEventInfo(int)
 	return &s_oInfo;
 }
 
-void AActualStaffControllerList::RemoveServiceTarget(AUnit* unit)
-{
-	std::erase(jpog::test::g_aToClean, unit);
-}
-
-AServiceTarget* AActualStaffControllerList::UpdateServiceTarget(AUnit* unit, AServiceTarget::TargetType)
-{
-	RemoveServiceTarget(unit);
-	jpog::test::g_aToClean.push_back(unit);
-	return nullptr;
-}
-
 bool AMissionController::IsWorldBuilderGame()
 {
 	return true;
@@ -89,15 +77,17 @@ ACleanerControllerList* AParkManager::GetCleanerControllerList()
 	return &jpog::test::g_oCleaners;
 }
 
+AActualStaffControllerList* AParkManager::GetStaffControllerList(int index)
+{
+	AActualStaffControllerList* const lists[] = {&jpog::test::g_oCleaners, &jpog::test::g_oRangers,
+	                                             &jpog::test::g_oVets};
+	return lists[index];
+}
+
 bool AParkManager::ToggleParkOpenClosed()
 {
 	++jpog::test::g_iParkToggles;
 	return true;
-}
-
-int AActualStaffControllerList::NumUnclaimedTargets() const
-{
-	return m_iTotalNumStaff + 1;
 }
 
 AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()

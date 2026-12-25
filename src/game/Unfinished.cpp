@@ -92,20 +92,21 @@ Toshi::TClass AUnitBuildingDialog::m_sClass("AUnitBuildingDialog", nullptr, null
 // ?m_sClass@AUnitDinosaur@@2VTClass@Toshi@@A
 Toshi::TClass AUnitDinosaur::m_sClass("AUnitDinosaur", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
+// ?SetUpgradeEnable@AUnitHelicopterCommon@@QAEXH_N@Z
+void AUnitHelicopterCommon::SetUpgradeEnable(int, bool)
+{
+	NotWritten("AUnitHelicopterCommon::SetUpgradeEnable");
+}
+
 // ?m_sClass@AUnitHelicopter@@2VTClass@Toshi@@A
-Toshi::TClass AUnitHelicopter::m_sClass("AUnitHelicopter", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
+Toshi::TClass AUnitHelicopter::m_sClass("AUnitHelicopter", &AUnitStaff::m_sClass, nullptr, nullptr, nullptr, nullptr,
+                                        0x10000);
 
 // ?m_sClass@AUnitInfoState@@2VTClass@Toshi@@A
 Toshi::TClass AUnitInfoState::m_sClass("AUnitInfoState", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
 // ?s_pInstance@AMissionController@@2PAV1@A
 AMissionController* AMissionController::s_pInstance = nullptr;
-
-// ?AddServiceTarget@AActualStaffControllerList@@QAEXPAVAServiceTarget@@@Z
-void AActualStaffControllerList::AddServiceTarget(AServiceTarget*)
-{
-	NotWritten("AActualStaffControllerList::AddServiceTarget");
-}
 
 // ??0ABuildingCamState@@QAE@PAVAUnit@@@Z
 ABuildingCamState::ABuildingCamState(AUnit*)

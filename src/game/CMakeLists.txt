@@ -18,8 +18,14 @@ set(game_sources
   AActiveUnitMovement.cpp
   AActiveUnitState.cpp
   AActiveUnitTargets.cpp
+  AActualStaffController.cpp
+  AActualStaffController.h
+  AActualStaffControllerList.cpp
+  AActualStaffControllerList.h
   AAdvisorSystem.cpp
   AAdvisorSystem.h
+  AAirSteer.cpp
+  AAirSteer.h
   AAnimatableObject.cpp
   AAnimatableObject.h
   AAnimatableObjectCreateData.cpp
@@ -49,6 +55,8 @@ set(game_sources
   AAwardItem.h
   AAwardManager.cpp
   AAwardManager.h
+  ABalloonSteer.cpp
+  ABalloonSteer.h
   ABehavoirSimLOD.cpp
   ABehavoirSimLOD.h
   ABlockPath.cpp
@@ -63,6 +71,8 @@ set(game_sources
   ABuildingParticles.h
   ABuildingSteer.cpp
   ABuildingSteer.h
+  ACleanerControllerList.cpp
+  ACleanerControllerList.h
   ACollider2D.cpp
   ACollider2D.h
   ACommonBuildingComponent.cpp
@@ -96,6 +106,8 @@ set(game_sources
   ADinoInfo.h
   ADinoList.cpp
   ADinoList.h
+  ADinoVetControllerList.cpp
+  ADinoVetControllerList.h
   ADirectivesList.cpp
   ADirectivesList.h
   ADiseaseManager.cpp
@@ -158,6 +170,9 @@ set(game_sources
   AGUIMenuItem.h
   AHeadOfficePerformanceData.cpp
   AHeadOfficePerformanceData.h
+  AHelicopterSteer.cpp
+  AHelicopterSteer.h
+  AHelicopterSteerStates.cpp
   AHQualities.cpp
   AHQualities.h
   AInteriorNetwork.cpp
@@ -240,6 +255,8 @@ set(game_sources
   AQualities.h
   ARandomAnimations.cpp
   ARandomAnimations.h
+  ARangerControllerList.cpp
+  ARangerControllerList.h
   AResearchEffect.cpp
   AResearchEffect.h
   AResearchItem.cpp
@@ -274,6 +291,8 @@ set(game_sources
   AServiceTarget.h
   ASimpleAnimation.cpp
   ASimpleAnimation.h
+  AStaffController.cpp
+  AStaffController.h
   AStationarySteer.cpp
   AStationarySteer.h
   ASteer.cpp
@@ -345,6 +364,7 @@ set(game_sources
   AUnitRoadBuilding.h
   AUnitSelection.cpp
   AUnitSelection.h
+  AUnitStaff.cpp
   AUnitStaff.h
   AUnitStaticData.cpp
   AUnitStaticData.h
@@ -393,6 +413,7 @@ set(game_sources
   AVisShopComponent.h
   AVisWasteComponent.cpp
   AVisWasteComponent.h
+  FlightControl.h
   GameKernel.h
   ParkState.h
   PrivateProfile.cpp

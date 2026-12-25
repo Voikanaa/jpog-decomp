@@ -322,7 +322,6 @@ TEST_SUITE("AParkInfo")
 		VisitorPark park;
 		AParkInfo& info = park.park.info;
 		info.Create();
-		jpog::test::g_oRangers.Set(1, 1);
 		InPark<TestVisitor> first(park, 0.5f, 0.25f, 1.0f, 200u);
 		InPark<TestVisitor> second(park, 1.0f, 0.75f, 0.5f, 200u);
 		InPark<TestBuilding> half(park, park.units->GetUnitType("steg"), 4, 8, 0.5f);
@@ -330,6 +329,8 @@ TEST_SUITE("AParkInfo")
 		info.VisitorEnteredPark(*first);
 		info.VisitorEnteredPark(*second);
 		info.VisitorChangedThought(0, 3, *first); // the other thinks nothing
+		jpog::test::g_oRangers.UpdateServiceTarget(&*first, AServiceTarget::TARGET_VACCINATE);
+		jpog::test::g_oRangers.UpdateServiceTarget(&*second, AServiceTarget::TARGET_VACCINATE);
 
 		info.SetAverageSec(0.0f);
 		park.park.time.IncrementTime(1.0f, true);

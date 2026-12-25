@@ -38,24 +38,6 @@ namespace
 
 } // namespace
 
-// ?UpdateServiceTarget@AActualStaffControllerList@@QAEPAVAServiceTarget@@PAVAUnit@@W4TargetType@2@@Z
-AServiceTarget* AActualStaffControllerList::UpdateServiceTarget(AUnit*, AServiceTarget::TargetType)
-{
-	NotWritten("AActualStaffControllerList::UpdateServiceTarget");
-}
-
-// ?NumUnclaimedTargets@AActualStaffControllerList@@QBEHXZ
-int AActualStaffControllerList::NumUnclaimedTargets() const
-{
-	NotWritten("AActualStaffControllerList::NumUnclaimedTargets");
-}
-
-// ?RemoveServiceTarget@AActualStaffControllerList@@QAEXPAVAUnit@@@Z
-void AActualStaffControllerList::RemoveServiceTarget(AUnit*)
-{
-	NotWritten("AActualStaffControllerList::RemoveServiceTarget");
-}
-
 // ?FadeInEvent@AHeadOfficeGameEventDialog@@SGXW4EventType@1@@Z
 void AHeadOfficeGameEventDialog::FadeInEvent(AHeadOfficeGameEventDialog::EventType)
 {
@@ -127,6 +109,12 @@ void AParkEventSystem::AddUnitEvent(int, Toshi::TManagedPtr<AUnitProxy>)
 ACleanerControllerList* AParkManager::GetCleanerControllerList()
 {
 	NotWritten("AParkManager::GetCleanerControllerList");
+}
+
+// ?GetStaffControllerList@AParkManager@@QAEPAVAActualStaffControllerList@@H@Z
+AActualStaffControllerList* AParkManager::GetStaffControllerList(int)
+{
+	NotWritten("AParkManager::GetStaffControllerList");
 }
 
 // ?GetRangerControllerList@AParkManager@@QAEPAVARangerControllerList@@XZ
