@@ -317,6 +317,9 @@ const ADinoPerception::APUnitAnalysisCacheData* ADinoPerception::GetClosestWater
 		return nullptr;
 	}
 
+	if (terrain == nullptr) // not in the original, which always has one
+		return nullptr;
+
 	const int visual = static_cast<int>(self.GetTrait(TRAIT_VISUAL));
 	ACreatureSteer& steer = static_cast<ACreatureSteer&>(GetSteer(self));
 	const TVector3 position = steer.GetPosition();
