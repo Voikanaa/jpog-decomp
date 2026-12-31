@@ -366,6 +366,8 @@ set(game_sources
   AMessagePopup.h
   AMessagePopupState.cpp
   AMessagePopupState.h
+  AMiniGameController.cpp
+  AMiniGameController.h
   AMiniGameFollowCamera.cpp
   AMiniGameFollowCamera.h
   AMiniGameMouseHudElement.cpp
@@ -375,6 +377,13 @@ set(game_sources
   AMiniGameState.cpp
   AMiniGameState.h
   AMinimap.h
+  AMission.h
+  AMissionController.cpp
+  AMissionController.h
+  AMissionFSM.cpp
+  AMissionFSM.h
+  AMissionParser.cpp
+  AMissionParser.h
   AModalDialogState.cpp
   AModalDialogState.h
   AModel.cpp
@@ -566,6 +575,8 @@ set(game_sources
   ATerrainSelection.h
   ATerritoryDecalUpdate.cpp
   ATerritoryDecalUpdate.h
+  ATimeLeftHudElement.cpp
+  ATimeLeftHudElement.h
   AToolbarHudElement.cpp
   AToolbarHudElement.h
   ATornadoHudElement.cpp

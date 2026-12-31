@@ -66,6 +66,7 @@ public:
 	bool DeserialiseOptions(AOptions& options);
 
 private:
+	friend class AMissionController;
 	friend struct jpog::MusicTracks;
 
 	// Bits, some of which stay set together with others.

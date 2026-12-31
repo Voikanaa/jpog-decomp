@@ -128,6 +128,7 @@ struct AMissionFSMTransition : public AMissionFSMAction
 	AParams m_oSecondArguments;
 	Compare m_fnCompare;
 	AMissionFSMState* m_pState;
+	int m_i3C = 0; // unused
 	Toshi::TNodeList<AMissionFSMAction> m_oActions;
 };
 
