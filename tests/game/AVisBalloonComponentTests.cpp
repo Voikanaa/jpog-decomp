@@ -12,6 +12,7 @@
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/render/DefineClass.h"
 
+#include <algorithm>
 #include <doctest/doctest.h>
 #include <string>
 

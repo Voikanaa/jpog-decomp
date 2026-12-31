@@ -13,6 +13,7 @@
 #include <doctest/doctest.h>
 #include <memory>
 #include <string>
+#include <vector>
 
 using jpog::test::Pooled;
 using Toshi::TClass;
@@ -90,15 +91,13 @@ public:
 // Like the versions of the real rides: without a minor one a save has another value.
 JPOG_DEFINE_CLASS_WITH_VERSION(TestRide, AVisRideComponent, 0x10001)
 
-struct GuestMap
-{
-	AUIDMap m_oMap;
-};
+using UIDMaps = std::vector<std::unique_ptr<AUIDMap>>;
+UIDMaps* g_pGuests = nullptr; // one for each guest. The lists of the ride still point at those that have gone
 
-class RideGuest : private GuestMap, public Guest
+class RideGuest : public Guest
 {
 public:
-	RideGuest() { m_oMap.Store(*this, m_pProxy); }
+	RideGuest() { g_pGuests->emplace_back(std::make_unique<AUIDMap>())->Store(*this, m_pProxy); }
 	void MoveVisitorToTerrain(TVector2& position, bool) override { m_vPlace = position; }
 	void UnitHasExitedBuilding(AUnit&, LeaveBuildingReason reason) override { m_iReason = static_cast<int>(reason); }
 
@@ -110,6 +109,7 @@ struct Fixture : VisitorPark
 {
 	Fixture()
 	{
+		g_pGuests = &guests;
 		park.info.Create();
 		jpog::test::WriteUnit(folder, "ride.ini",
 		                      "Unit { TClass = TestUnit; }\nBuilding { MaxCapacity = 8; }\nTraits { Health = 1000; }\n"
@@ -121,6 +121,9 @@ struct Fixture : VisitorPark
 		ride.Initialise(*building, type->GetProperties());
 	}
 
+	~Fixture() { g_pGuests = nullptr; }
+
+	UIDMaps guests;
 	AUnitFactoryUnitType* type = nullptr;
 	std::unique_ptr<TestBuilding> building;
 	TestRide ride;

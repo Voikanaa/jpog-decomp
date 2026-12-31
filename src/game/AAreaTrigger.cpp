@@ -140,7 +140,7 @@ void AAreaTrigger::AddEdge(ALensFlareParticles* particles, const TVector2& start
 		return;
 	const TVector2 middle = (start + end) / 2.0f;
 	particles->SetPosition(TVector3(middle.x, -jpog::GetGroundHeight(middle.x, middle.y), middle.y));
-	const int last = static_cast<int>(std::lrint(length / sm_cfMetersPerLight));
+	const int last = static_cast<int>(std::lrint(static_cast<double>(length / sm_cfMetersPerLight)));
 	for (int i = 0; i <= last; ++i)
 	{
 		// The original divides by zero for an edge that is too short for two lights.

@@ -4,6 +4,9 @@
 #include "game/ASafariNetworkManager.h"
 #include "game/ASafariPath.h"
 #include "game/ASafariPoint.h"
+#include "game/AUnitFactoryUnitType.h"
+#include "game/AVisSafariComponent.h"
+#include "game/BuildingFixture.h"
 #include "game/OriginalIsland.h"
 #include "game/OriginalSaves.h"
 #include "game/WallPark.h"
@@ -358,6 +361,32 @@ TEST_SUITE("Safari")
 		CHECK((count == 5 || !std::filesystem::exists(ORIGINAL_ISLANDS)));
 		if (network)
 			manager.RemoveNetwork(network); // while there is a terrain
+	}
+
+	TEST_CASE("loads and saves the original's buildings")
+	{
+		SafariPark park("jpog_safari_component_saves", std::make_unique<jpog::test::TestTerrain>(63));
+		park.folder.Write("Data/Models/garage.tmd", jpog::test::MakeModel(jpog::test::MakeSkeleton()));
+		jpog::test::WriteUnit(park.folder, "garage.ini",
+		                      "Unit { TClass = AnimatedBuilding; FootprintX = 1; FootprintY = 1; }\n"
+		                      "Animations { Model = garage; }\n"
+		                      "Building { NumBuildingAnimations = 1; Anim[0] { Type = ADoorAnimation; Num = 2; } }\n");
+		AUnit* garage =
+		    park.manager->CreateUnit("garage", Toshi::TVector3(64.0f, 0.0f, 64.0f), Toshi::TVector3::VEC_POSX);
+		REQUIRE(garage);
+		std::unique_ptr<AVisSafariComponent> component;
+		// The saves were made before the points had the flag 0x80. The units and the names aren't here.
+		const int count = jpog::test::CheckOriginalSaves(
+		    "AVisSafariComponent",
+		    [&](ASaveData& data)
+		    {
+			    component = std::make_unique<AVisSafariComponent>();
+			    component->AUnitComponent::Initialise(*garage, garage->GetTypeInfo()->GetProperties());
+			    CHECK(static_cast<AUnitComponent&>(*component).Deserialise(data));
+		    },
+		    [&](ASaveData& data) { CHECK(static_cast<AUnitComponent&>(*component).Serialise(data)); },
+		    "^(\\t*UnitPtr|AttractionName) = |^\\t+Flags = 65u;$");
+		CHECK((count == 5 || !std::filesystem::exists(ORIGINAL_ISLANDS)));
 	}
 #endif
 }
