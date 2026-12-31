@@ -266,6 +266,18 @@ foreach(source ${test_sources})
   endif()
 endforeach()
 
+# MSVC spends most of a test's compile time on these headers. The other compilers read every header, so
+# they still find a missing #include. sccache can't keep files that use a precompiled header: CI compiles
+# these again in every run, which takes less time than the ones that a usual change invalidates.
+if(MSVC)
+  foreach(program jpog_tests jpog_test_support)
+    target_precompile_headers(${program} PRIVATE <algorithm> <array> <chrono> <cmath> <cstdint> <cstring>
+      <filesystem> <fstream> <functional> <memory> <random> <string> <vector> <doctest/doctest.h>)
+    set_target_properties(${program} PROPERTIES DISABLE_PRECOMPILE_HEADERS OFF CXX_COMPILER_LAUNCHER "")
+  endforeach()
+  set_source_files_properties(main.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON) # it has doctest itself
+endif()
+
 # The tests above replace these classes, so the real ones have programs of their own.
 add_executable(sound_tests main.cpp game/FakeFmod.cpp game/FakeFmod.h game/SoundManagerTests.cpp
                            game/TestGameKernel.cpp game/TestGameKernel.h render/GameFiles.h)

@@ -34,6 +34,8 @@ paths:
   GitHub backend (one entry per object file, which hits the upload rate limit). `caches.yml` deletes
   outdated archives after each run (GitHub keeps 10 GB for the repository). CI turns precompiled
   headers off and embeds debug info on Windows, because sccache can cache neither PCH nor PDBs.
+  Exception: the tests with MSVC use one and no sccache (`tests/CMakeLists.txt`), as their headers were 80% of the
+  build time. Sccache "misses" about 200 files in every Linux run: CMake's checks for SDL, not our code.
 - The pre-commit hook (`.githooks/`) runs `check_repo.py --staged`, `format.py --check`,
   `ruff check tools`.
 - `tools/coverage.py`: map new libs in its `MODULES` list; exports our design replaces go in its

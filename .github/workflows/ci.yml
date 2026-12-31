@@ -77,7 +77,7 @@ jobs:
       # as its own cache entry and loses many to the upload rate limit. caches.yml deletes the
       # outdated ones: GitHub keeps 10 GB for the whole repository.
       SCCACHE_DIR: ${{ github.workspace }}/.cache/sccache
-      SCCACHE_CACHE_SIZE: 700M
+      SCCACHE_CACHE_SIZE: 500M
       SCCACHE_CACHE_MULTIARCH: "1" # macOS builds universal binaries, not cached by default
       CMAKE_C_COMPILER_LAUNCHER: sccache
       CMAKE_CXX_COMPILER_LAUNCHER: sccache
