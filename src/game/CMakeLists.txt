@@ -42,6 +42,8 @@ set(game_sources
   AAnimationSystem.h
   AAnimBreakpoint.cpp
   AAnimBreakpoint.h
+  AAnimParticleLibrary.cpp
+  AAnimParticleLibrary.h
   AArtifactPlacementState.cpp
   AArtifactPlacementState.h
   AAttachedTransform.cpp

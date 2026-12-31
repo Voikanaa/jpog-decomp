@@ -37,6 +37,7 @@ add_executable(jpog_tests
   game/AAnimatableObjectTests.cpp
   game/AAnimationDataTests.cpp
   game/AAnimationStateTests.cpp
+  game/AAnimParticleLibraryTests.cpp
   game/AAutoLoadingDataTests.cpp
   game/AAutosaveManagerTests.cpp
   game/ABuildingAnimationSystemTests.cpp
