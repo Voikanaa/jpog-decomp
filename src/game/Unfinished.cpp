@@ -3,11 +3,9 @@
 
 #include "game/AAnimBreakpoint.h"
 #include "game/AAreaTrigger.h"
-#include "game/AAvoidBeaconComponent.h"
 #include "game/ABuildingCamState.h"
 #include "game/ACollider2D.h"
 #include "game/ADefaultState.h"
-#include "game/ADinoLureComponent.h"
 #include "game/ADissolveState.h"
 #include "game/AEnvironmentManager.h"
 #include "game/AGameState.h"
@@ -59,19 +57,12 @@ namespace
 
 } // namespace
 
-// ?m_sClass@AAvoidBeaconComponent@@2VTClass@Toshi@@A
-Toshi::TClass AAvoidBeaconComponent::m_sClass("AAvoidBeaconComponent", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                              0x10000);
-
 // ?m_sClass@ADefaultState@@2VTClass@Toshi@@A
 Toshi::TClass ADefaultState::m_sClass("ADefaultState", &AGameState::m_sClass, nullptr, nullptr, nullptr, nullptr,
                                       0x10000);
 
 // ?sm_bChangeCameraOnActivate@ADefaultState@@0_NA
 bool ADefaultState::sm_bChangeCameraOnActivate = true;
-
-// ?m_sClass@ADinoLureComponent@@2VTClass@Toshi@@A
-Toshi::TClass ADinoLureComponent::m_sClass("ADinoLureComponent", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
 // ?m_sClass@AHatcheryComponent@@2VTClass@Toshi@@A
 Toshi::TClass AHatcheryComponent::m_sClass("AHatcheryComponent", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
@@ -108,18 +99,6 @@ ACollider2D& AAreaTrigger::GetAreaTrigger()
 const Toshi::TVector2& AAreaTrigger::GetTargetPos() const
 {
 	NotWritten("AAreaTrigger::GetTargetPos");
-}
-
-// ?IsDamaged@AAvoidBeaconComponent@@QBE_NXZ
-bool AAvoidBeaconComponent::IsDamaged() const
-{
-	NotWritten("AAvoidBeaconComponent::IsDamaged");
-}
-
-// ?SetInstantRecharge@AAvoidBeaconComponent@@QAEX_N@Z
-void AAvoidBeaconComponent::SetInstantRecharge(bool)
-{
-	NotWritten("AAvoidBeaconComponent::SetInstantRecharge");
 }
 
 // ??0ABuildingCamState@@QAE@PAVAUnit@@@Z
@@ -379,22 +358,4 @@ ACloudParticles* AParticleSystem::CreateClouds(const Toshi::TVector3&, float, fl
 APuffCloudParticles* AParticleSystem::CreatePuffCloudParticles(const Toshi::TVector3&, float, bool)
 {
 	NotWritten("AParticleSystem::CreatePuffCloudParticles");
-}
-
-// ?CreateAvoidanceBeconParticles@AParticleSystem@@QAEPAVAAvoidanceBeconParticles@@ABVTVector3@Toshi@@@Z
-AAvoidanceBeconParticles* AParticleSystem::CreateAvoidanceBeconParticles(const Toshi::TVector3&)
-{
-	NotWritten("AParticleSystem::CreateAvoidanceBeconParticles");
-}
-
-// ?CreateWaterSplashParticles@AParticleSystem@@QAEPAVAAvoidanceBeconParticles@@ABVTVector3@Toshi@@@Z
-AAvoidanceBeconParticles* AParticleSystem::CreateWaterSplashParticles(const Toshi::TVector3&)
-{
-	NotWritten("AParticleSystem::CreateWaterSplashParticles");
-}
-
-// ?CreateMusterPulseParticles@AParticleSystem@@QAEPAVAMusterPulseParticles@@XZ
-AMusterPulseParticles* AParticleSystem::CreateMusterPulseParticles()
-{
-	NotWritten("AParticleSystem::CreateMusterPulseParticles");
 }

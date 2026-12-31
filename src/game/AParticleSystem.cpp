@@ -4,6 +4,7 @@
 #include "game/AAnimatableObject.h"
 #include "game/AAnimatableObjectCreateData.h"
 #include "game/AAnimationSystem.h"
+#include "game/AAvoidanceBeconParticles.h"
 #include "game/ABloodParticles.h"
 #include "game/ACamera.h"
 #include "game/ACameraManager.h"
@@ -11,6 +12,7 @@
 #include "game/ALensFlareGroupParticles.h"
 #include "game/ALensFlareLocatorParticles.h"
 #include "game/AModel.h"
+#include "game/AMusterPulseParticles.h"
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
 #include "game/AParticles.h"
@@ -739,6 +741,38 @@ ASparkParticles* AParticleSystem::CreateSparkParticles(const TVector3& position,
 	                                           }));
 }
 
+AAvoidanceBeconParticles* AParticleSystem::CreateAvoidanceBeconParticles(const TVector3& position)
+{
+	return static_cast<AAvoidanceBeconParticles*>(Start(SYSTEM_AVOIDANCE_BEACON,
+	                                                    [&](AParticles* rings)
+	                                                    {
+		                                                    rings->SetNumParticles(2);
+		                                                    rings->SetMaterial(MATERIAL_WAVE);
+		                                                    rings->SetPosition(position);
+		                                                    rings->Initialize();
+	                                                    }));
+}
+
+AAvoidanceBeconParticles* AParticleSystem::CreateWaterSplashParticles(const TVector3& position)
+{
+	return static_cast<AAvoidanceBeconParticles*>(Start(SYSTEM_AVOIDANCE_BEACON,
+	                                                    [&](AParticles* particles)
+	                                                    {
+		                                                    auto* ring =
+		                                                        static_cast<AAvoidanceBeconParticles*>(particles);
+		                                                    ring->SetNumParticles(1);
+		                                                    ring->SetMaterial(MATERIAL_WAVE);
+		                                                    ring->SetPosition(position);
+		                                                    ring->SetSplash(true);
+		                                                    ring->Initialize();
+	                                                    }));
+}
+
+AMusterPulseParticles* AParticleSystem::CreateMusterPulseParticles()
+{
+	return static_cast<AMusterPulseParticles*>(Start(SYSTEM_MUSTER_PULSE, [](AParticles*) {})); // see Pulse
+}
+
 ALensFlareParticles* AParticleSystem::CreateLensFlareParticles()
 {
 	return static_cast<ALensFlareParticles*>(Start(SYSTEM_LENS_FLARE, StartFlares));
@@ -957,6 +991,10 @@ std::unique_ptr<AParticles> AParticleSystem::MakeParticles(SYSTEM type)
 		return std::make_unique<AFireParticles>();
 	case SYSTEM_SPLASH:
 		return std::make_unique<ASplashParticles>();
+	case SYSTEM_AVOIDANCE_BEACON:
+		return std::make_unique<AAvoidanceBeconParticles>();
+	case SYSTEM_MUSTER_PULSE:
+		return std::make_unique<AMusterPulseParticles>();
 	case SYSTEM_LENS_FLARE:
 		return std::make_unique<ALensFlareParticles>();
 	case SYSTEM_LENS_FLARE_GROUP:

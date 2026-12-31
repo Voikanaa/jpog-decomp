@@ -33,11 +33,14 @@ public:
 	void SetEmission(EmitSpeed speed, float seconds);
 	void SetColours(const Toshi::TVector4& start, const Toshi::TVector4& end);
 	void SetStartColour(const Toshi::TVector4& colour) { m_vStartColour = colour; }
+	void SetEndColour(const Toshi::TVector4& colour) { m_vEndColour = colour; }
 	void SetPause(float seconds) { m_fPause = seconds; } // before looping particles start again
 
 	// What is added to these values by chance.
 	void SetStartSizeRandom(float size) { m_fStartSizeRandom = size; }
 	void SetLifeLostRandom(float life) { m_fLifeLostRandom = life; }
+	void SetDirectionRandom(float direction) { m_fDirectionRandom = direction; }
+	void SetForceRandom(float force) { m_fForceRandom = force; }
 	void SetForceRandoms(float direction, float force, float weight);
 
 	void SetOwner(AUnit* unit); // see AParticleSystem::StopOwnedParticles; the locator is forgotten with the unit
@@ -50,6 +53,7 @@ public:
 	void SetLooping(bool isLooping) { SetFlag(FLAG_LOOPING, isLooping); }           // all start again together
 	void SetConstant(bool isConstant) { SetFlag(FLAG_CONSTANT, isConstant); }       // each starts again when it ends
 	void SetChangingColour(bool changes) { SetFlag(FLAG_CHANGES_COLOUR, changes); } // or only the first one
+	void SetOnTheWay(bool isOnTheWay) { SetFlag(FLAG_ON_THE_WAY, isOnTheWay); }     // starts anywhere on the way
 	bool IsLooping() const { return HasFlag(FLAG_LOOPING); }
 	bool IsConstant() const { return HasFlag(FLAG_CONSTANT); }
 	float GetEmitTime() const { return m_fEmitTime; }
@@ -64,7 +68,7 @@ protected:
 		FLAG_CHANGES_COLOUR = 0x10,
 		FLAG_LOOPING = 0x20,
 		FLAG_CONSTANT = 0x40,
-		FLAG_ON_THE_WAY = 0x80 // starts anywhere on the way; nothing is known to set it
+		FLAG_ON_THE_WAY = 0x80
 	};
 
 	void SetFlag(Flags flag, bool isSet);

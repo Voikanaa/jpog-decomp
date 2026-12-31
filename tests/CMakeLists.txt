@@ -47,8 +47,10 @@ add_executable(jpog_tests
   game/AAnimParticleLibraryTests.cpp
   game/AAutoLoadingDataTests.cpp
   game/AAutosaveManagerTests.cpp
+  game/AAvoidBeaconComponentTests.cpp
   game/ABuildingAnimationSystemTests.cpp
   game/ABuildingAnimationTests.cpp
+  game/ABuildingParticlesTests.cpp
   game/ABuildPlacementStateTests.cpp
   game/ACameraMoveTests.cpp
   game/ACollider2DTests.cpp
@@ -56,6 +58,7 @@ add_executable(jpog_tests
   game/ACreatureSteerTests.cpp
   game/ACreditsStateTests.cpp
   game/ADinoDataTests.cpp
+  game/ADinoLureComponentTests.cpp
   game/ADinoMoveStateTests.cpp
   game/ADinoPerceptionTests.cpp
   game/ADiseaseManagerTests.cpp
@@ -162,7 +165,6 @@ add_executable(jpog_tests
   game/ParkDialogTests.cpp
   game/ParkGui.h
   game/ParticleSystemTests.cpp
-  game/VisibleUnitEffectsTests.cpp
   game/PhotoAlbumTests.cpp
   game/PlacementStatesTests.cpp
   game/ResearchDialogTests.cpp
@@ -175,6 +177,7 @@ add_executable(jpog_tests
   game/TestMissionController.cpp
   game/TestParkEventSystem.cpp
   game/UnitFiles.h
+  game/VisibleUnitEffectsTests.cpp
   gui/GuiStandIns.h
   gui/PGUICoreTests.cpp
   gui/Player.h
