@@ -72,9 +72,9 @@ struct EffectPark : jpog::test::ParticlePark
 	{
 		EffectUnit::m_sClass.InitialiseStatic();
 		jpog::test::WriteUnit(folder, "raptor.ini", UNIT);
-		jpog::test::SkeletonOptions options = jpog::test::VisiblePark::Options();
-		options.boneNames[1] = "D_Head";
-		folder.Write("Data/Models/raptor.tmd", jpog::test::MakeModel(jpog::test::MakeSkeleton(options)));
+		jpog::test::SkeletonOptions skeleton = jpog::test::VisiblePark::Options();
+		skeleton.boneNames[1] = "D_Head";
+		folder.Write("Data/Models/raptor.tmd", jpog::test::MakeModel(jpog::test::MakeSkeleton(skeleton)));
 		for (const char* name : {"Medium_Splash", "Large_Splash", "Dust"})
 			g_aParticleSettings[name].m_uiFlags = Library::SETTING_OFFSET_IN_WORLD;
 		CreateSystem();
