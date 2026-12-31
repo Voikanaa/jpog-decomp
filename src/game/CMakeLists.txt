@@ -387,8 +387,10 @@ set(game_sources
   AMissionFSM.h
   AMissionFunctions.cpp
   AMissionMessages.cpp
+  AMissionPark.cpp
   AMissionParser.cpp
   AMissionParser.h
+  AMissionUnits.cpp
   AMissionWorld.cpp
   AModalDialogState.cpp
   AModalDialogState.h
