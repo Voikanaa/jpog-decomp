@@ -24,6 +24,8 @@ public:
 	void OnDeactivate() override;
 	bool ParentAllowed(ARootState& parent) override; // all
 
+	AGameDialog* GetDialog() const { return m_pDialog; } // our name
+
 protected:
 	AGameDialog* m_pDialog; // the GUI system keeps it
 

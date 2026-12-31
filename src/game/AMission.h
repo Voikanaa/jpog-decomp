@@ -351,6 +351,11 @@ private:
 	static float GetVarFloat(const AParams& arguments, int index, const AParams& variables);
 	static AUnit* GetVarUnit(const AParams& arguments, int index, const AParams& variables); // null if there is none
 
+	// Whether a message can open now. If not, the result says whether the player closed the last one since then: a
+	// script calls the function until it gives true. Our name.
+	bool CanOpenDialog(bool& wasClosed);
+	void OpenPopup(AMessagePopupState* popup); // our name
+	static AGUIGameHUD& GetCurrentHUD();       // our name
 	bool DisplayDialog(const Toshi::TLString& heading, Toshi::TLString text);
 	bool DisplayFaceDialog(const Toshi::TLString& heading, Toshi::TLString text, const Toshi::TCString& face,
 	                       eMissionDialog dialog);

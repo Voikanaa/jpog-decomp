@@ -22,6 +22,12 @@ public:
 		WEATHER_HEAT
 	};
 
+	enum WEATHERSEASON : int // our names
+	{
+		SEASON_DRY,
+		SEASON_WET
+	};
+
 	class AWeatherChangedEvent
 	{
 	public:
@@ -37,6 +43,9 @@ public:
 
 	void GetLightAmbientStructures(WEATHERTYPE weather, Toshi::TVector3& colour);
 
+	void SetWeather(WEATHERTYPE weather);
+	void SetWeatherProbability(WEATHERTYPE weather, WEATHERSEASON season, signed char percent);
+	void LockCurrentWeatherType(bool isLocked);
 	void SetAestheticsPaused(bool isPaused);
 
 	static void TSTDCALL SetScatteringNearFarOffset(float offset);

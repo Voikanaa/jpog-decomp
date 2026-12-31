@@ -66,6 +66,7 @@ public:
 	bool DeserialiseOptions(AOptions& options);
 
 private:
+	friend class AMission;
 	friend class AMissionController;
 	friend struct jpog::MusicTracks;
 

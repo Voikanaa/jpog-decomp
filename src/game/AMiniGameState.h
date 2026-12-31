@@ -38,6 +38,8 @@ public:
 
 	Toshi::TEmitter<AMiniGameState, MiniGameEvent>& GetMiniGameEvent();
 	AUnit* GetOwner() const; // the car or the helicopter
+	bool IsShooting();
+	bool IsTakingPhoto();
 	void EnableFadeIn();
 	void SetGenericDestinationTarget(const Toshi::TManagedPtr<AUnitProxy>& target); // on the radar
 

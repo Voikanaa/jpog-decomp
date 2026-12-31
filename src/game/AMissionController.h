@@ -97,7 +97,7 @@ public:
 	bool RestartCurrentMission(); // when it has ended
 	bool PauseCurrentMission();   // does nothing
 	void Pause(bool isPaused);    // its messages; counts
-	bool IsPaused() { return s_iPauseCount > 0; }
+	static bool IsPaused() { return s_iPauseCount > 0; }
 	void Flush(); // the objectives, messages and fossil grounds
 	const Toshi::TLString& GetCurMissionName() const { return m_pMissions[m_iCurrentMission].m_oName; }
 	Toshi::TLString GetCurMissionIntroMsg() const { return m_oIntroMessage; }

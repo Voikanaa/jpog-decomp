@@ -295,6 +295,7 @@ set(game_sources
   AGUITempSoundFactory.h
   AGUITextureFactory.cpp
   AGUITextureFactory.h
+  AHatcheryComponent.h
   AHeadOfficeDialogState.cpp
   AHeadOfficeDialogState.h
   AHeadOfficeGameEventDialog.cpp
@@ -377,13 +378,18 @@ set(game_sources
   AMiniGameState.cpp
   AMiniGameState.h
   AMinimap.h
+  AMission.cpp
   AMission.h
   AMissionController.cpp
   AMissionController.h
+  AMissionDinosaurs.cpp
   AMissionFSM.cpp
   AMissionFSM.h
+  AMissionFunctions.cpp
+  AMissionMessages.cpp
   AMissionParser.cpp
   AMissionParser.h
+  AMissionWorld.cpp
   AModalDialogState.cpp
   AModalDialogState.h
   AModel.cpp
@@ -445,6 +451,7 @@ set(game_sources
   APhotoAlbum.h
   APhotoAnalyserComponent.cpp
   APhotoAnalyserComponent.h
+  APhotoAnalyserDialog.h
   APlayerInfo.cpp
   APlayerInfo.h
   APopupHudElement.cpp
@@ -518,6 +525,7 @@ set(game_sources
   ASaveData.h
   AScriptMoveManager.cpp
   AScriptMoveManager.h
+  AScriptMoveState.h
   AScrollingState.cpp
   AScrollingState.h
   ASecurityManager.cpp
@@ -590,6 +598,8 @@ set(game_sources
   ATrigger.h
   ATriggerManager.cpp
   ATriggerManager.h
+  ATutorialPopup.cpp
+  ATutorialPopup.h
   AUnit.cpp
   AUnit.h
   AUnitAesthetic.cpp
