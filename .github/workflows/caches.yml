@@ -1,0 +1,49 @@
+name: Caches
+
+# Deletes the compiler caches that ci.yml no longer reads, so that the repository stays below
+# GitHub's 10 GB and the ones in use are not evicted: all but the newest of each job and branch, and
+# those of closed pull requests. It runs from main and never checks out or runs a pull request's code.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  actions: write # delete caches
+  pull-requests: read
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  clean:
+    name: Delete outdated compiler caches
+    runs-on: ubuntu-latest
+    steps:
+      - shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json, os, re, subprocess
+
+          REPO = f"repos/{os.environ['GITHUB_REPOSITORY']}"
+
+          def api(*args):
+              return subprocess.run(["gh", "api", *args], check=True, capture_output=True, text=True).stdout
+
+          def lines(path, query):
+              return api("--paginate", path, "--jq", query).splitlines()
+
+          open_pulls = {f"refs/pull/{n}/merge" for n in lines(f"{REPO}/pulls?state=open&per_page=100", ".[].number")}
+          caches = [json.loads(line) for line in lines(
+              f"{REPO}/actions/caches?key=sccache-&per_page=100", ".actions_caches[] | {id, ref, key, created_at}")]
+          seen = set()
+          for cache in sorted(caches, key=lambda c: c["created_at"], reverse=True):
+              job = (cache["ref"], re.sub(r"-\d+-\d+$", "", cache["key"]))  # without the run and its attempt
+              is_closed = cache["ref"].startswith("refs/pull/") and cache["ref"] not in open_pulls
+              if job in seen or is_closed:
+                  print("delete", cache["ref"], cache["key"])
+                  # Another run may have deleted it already.
+                  subprocess.run(["gh", "api", "-X", "DELETE", f"{REPO}/actions/caches/{cache['id']}"])
+              seen.add(job)

@@ -40,7 +40,7 @@ jobs:
           # Manual and scheduled runs, new branches and force pushes (no usable base) build
           # everything. Only list files here that no build, test or coverage check reads.
           skip='\.md$|^docs/|^LICENSE$|^\.claude/|^\.githooks/|^\.clang-format$|^\.editorconfig$'
-          skip+='|^\.github/(ISSUE_TEMPLATE/|dependabot\.yml$|workflows/(checks|codeql)\.yml$)'
+          skip+='|^\.github/(ISSUE_TEMPLATE/|dependabot\.yml$|workflows/(caches|checks|codeql)\.yml$)'
           skip+='|^(pyproject\.toml|uv\.lock|requirements-dev\.txt)$|^tools/ghidra/'
           skip+='|^tools/(check_repo|decomp_show|dump_exports|dump_vtables|fetch_ffmpeg|format)\.py$'
           skip+='|^tools/(ghidra_export|resolve_imports|x87_expr)\.py$'
@@ -74,9 +74,10 @@ jobs:
       CC: ${{ matrix.cc }}
       CXX: ${{ matrix.cxx }}
       # One archive per job instead of sccache's GitHub backend, which uploads every object file
-      # as its own cache entry and loses many to the upload rate limit.
+      # as its own cache entry and loses many to the upload rate limit. caches.yml deletes the
+      # outdated ones: GitHub keeps 10 GB for the whole repository.
       SCCACHE_DIR: ${{ github.workspace }}/.cache/sccache
-      SCCACHE_CACHE_SIZE: 500M
+      SCCACHE_CACHE_SIZE: 700M
       SCCACHE_CACHE_MULTIARCH: "1" # macOS builds universal binaries, not cached by default
       CMAKE_C_COMPILER_LAUNCHER: sccache
       CMAKE_CXX_COMPILER_LAUNCHER: sccache
@@ -91,7 +92,7 @@ jobs:
           restore-keys: sccache-${{ matrix.preset }}-${{ matrix.cc }}-
       - name: Install Ninja and platform headers (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && grep -v '^#' tools/linux-packages.txt | xargs sudo apt-get install -y
+        run: sudo apt-get update && grep -v '^#' tools/linux-packages.txt | xargs sudo apt-get install -y --no-install-recommends
       - name: The setup script for contributors works
         if: matrix.preset == 'linux-debug'
         run: python tools/setup.py
@@ -137,8 +138,9 @@ jobs:
             extra="$extra -DJPOG_SHADERC=$(ls .cache/shaderc/shaderc*)"
           fi
           python tools/build.py ${{ matrix.preset }} --keep-going -DJPOG_WERROR=ON $extra
+      # Also when the build failed or was cancelled, so that the next push compiles less.
       - name: Compiler cache statistics
-        if: success() || failure()
+        if: always()
         id: sccache
         shell: bash
         run: |
@@ -147,7 +149,7 @@ jobs:
           echo "writes=$writes" >> "$GITHUB_OUTPUT"
           sccache --stop-server
       - name: Save the compiler cache
-        if: (success() || failure()) && steps.sccache.outputs.writes > 0
+        if: always() && steps.sccache.outputs.writes > 0
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/sccache
@@ -167,7 +169,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Install tools
-        run: sudo apt-get update && grep -v '^#' tools/linux-packages.txt | xargs sudo apt-get install -y clang-tidy
+        run: sudo apt-get update && grep -v '^#' tools/linux-packages.txt | xargs sudo apt-get install -y --no-install-recommends clang-tidy
       - name: Configure
         run: cmake --preset linux-debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
       - name: clang-tidy
