@@ -26,7 +26,6 @@
 #include "game/AUnit.h"
 #include "game/AUnitArtifact.h"
 #include "game/AUnitDinosaurDebugDialog.h"
-#include "game/AUnitMaintenanceState.h"
 #include "game/AUnitProxy.h"
 #include "game/AUnitVaccinationOrderPopup.h"
 #include "game/AVisRideComponent.h"
@@ -249,12 +248,6 @@ void ATreeManager::ReduceDensity(unsigned int, unsigned int, unsigned int)
 void AUnitArtifact::RefreshObject()
 {
 	NotWritten("AUnitArtifact::RefreshObject");
-}
-
-// ??0AUnitMaintenanceState@@QAE@V?$TManagedPtr@VAUnitProxy@@@Toshi@@@Z
-AUnitMaintenanceState::AUnitMaintenanceState(Toshi::TManagedPtr<AUnitProxy>)
-{
-	NotWritten("AUnitMaintenanceState::AUnitMaintenanceState");
 }
 
 // ?GetState@AVisSafariComponent@@QBE?AW4SafariState@1@XZ

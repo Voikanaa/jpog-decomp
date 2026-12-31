@@ -11,10 +11,12 @@
 #include "game/ASafariNetwork.h"
 #include "game/ASafariNetworkManager.h"
 #include "game/ASafariPoint.h"
+#include "game/AUnitMaintenanceState.h"
 #include "game/AUnitSelection.h"
 #include "game/AWallLayingState.h"
 #include "game/AWallManager.h"
 #include "game/AWallUnitNode.h"
+#include "game/GuiSystem.h"
 #include "game/PlacementPark.h"
 #include "game/PopupGui.h"
 #include "game/RoadStatePark.h"
@@ -581,6 +583,105 @@ TEST_SUITE("ADemolishState")
 		CHECK(hut->GetCommonBuildingComponent()->GetHealth() == 80);
 		CHECK(park.Press(state, Commands::COMMAND_REPAIR));
 		CHECK(hut->GetCommonBuildingComponent()->GetHealth() == 90);
+	}
+}
+
+TEST_SUITE("AUnitMaintenanceState")
+{
+	// With the GUI system, for the dialogs.
+	struct MaintenancePark : DemolitionPark
+	{
+		explicit MaintenancePark(const char* folderName) : DemolitionPark(folderName), gui(folder)
+		{
+			GuiSystem::LoadFiles(gui, folder, "", GetDialogs());
+			access = std::make_unique<jpog::test::GuiSystemAccess>(gui);
+			jpog::test::g_pGuiInterface = gui.m_pInterface;
+			jpog::test::g_pGuiScreen = gui.m_pScreen;
+			auto& links = jpog::test::g_oStates;
+			links.guiSystem = &access->m_oSystem;
+			links.getDialog = [this](const char* name) { return access->m_oSystem.GetSkuDialog(name); };
+			links.getGameDialog = [this](const Toshi::TClass* dialogClass)
+			{ return access->m_oSystem.GetCachedGameDialog(dialogClass); };
+			access->m_oSystem.SetupGUIMenus();
+		}
+		~MaintenancePark()
+		{
+			while (!IsCurrent(*m_pState))
+				m_oStates->GetCurrentGameState().RemoveSelf();
+			access->m_oSystem.FlushDialogCaches();
+			access.reset();
+			auto& links = jpog::test::g_oStates;
+			links.guiSystem = nullptr;
+			links.getDialog = nullptr;
+			links.getGameDialog = nullptr;
+			jpog::test::g_pGuiInterface = nullptr;
+			jpog::test::g_pGuiScreen = nullptr;
+		}
+		static std::string GetDialogs()
+		{
+			std::string text = GuiSystem::Dialog("AUnitRepairPopup") +
+			                   GuiSystem::Widget("PGUIDialog", "RepairCost", "Label") +
+			                   GuiSystem::Dialog("AMessagePopup");
+			for (const char* name : {"Heading", "Message", "ButtonBox"})
+				text += GuiSystem::Widget("PGUIDialog", name, "Label");
+			for (const char* name : {"Button1", "Button2", "Button3", "Button4"})
+				text += GuiSystem::Widget("PGUIPushButton", name, "CurrentItem");
+			return text;
+		}
+		AUnitMaintenanceState& Maintain(AUnit& unit)
+		{
+			return Start(new AUnitMaintenanceState(jpog::GetUnitProxy(unit)));
+		}
+		void Demolish(AUnitMaintenanceState& state, const char* button)
+		{
+			CHECK(state.ProcessCommand(Commands::COMMAND_DEMOLISH, nullptr));
+			REQUIRE(IsAsking());
+			Toshi::TGUIActionEvent event{};
+			Toshi::TGUIWidget* widget = access->m_oSystem.GetSkuDialog("AMessagePopup")->FindNamedChild(button);
+			static_cast<PGUIButton*>(widget)->GetActionEmitter()->Throw(&event);
+		}
+
+		using GuiSystem = jpog::test::GuiSystem;
+		jpog::test::TestGui gui;
+		std::unique_ptr<jpog::test::GuiSystemAccess> access;
+	};
+
+	TEST_CASE("a building")
+	{
+		MaintenancePark park("jpog_maintain_building");
+		auto* hut = static_cast<AUnitBuilding*>(
+		    park.manager->CreateUnit("hut", TVector3(80.0f, 0.0f, 80.0f), TVector3(0.0f, 0.0f, 1.0f)));
+		REQUIRE(hut != nullptr);
+		for (const unsigned int x : {76, 84})
+			park.terrain->Get().SetUIFlags(x, 84, ASimJPTerrain::s_uiBuilding);
+		auto& state = park.Maintain(*hut);
+		CHECK(GetButton(state, 0) == Commands::COMMAND_BACK);
+		CHECK(GetButton(state, 1) == Commands::COMMAND_NONE);
+		CHECK(GetButton(state, 2) == Commands::COMMAND_REPAIR);
+
+		hut->GetCommonBuildingComponent()->SetHealth(20); // of 100
+		CHECK(state.ProcessCommand(Commands::COMMAND_REPAIR, nullptr));
+		CHECK(hut->GetCommonBuildingComponent()->GetHealth() == 70);
+
+		park.Demolish(state, "Button2"); // no
+		CHECK(park.IsCurrent(state));
+		CHECK_FALSE(hut->IsDying());
+		park.Demolish(state, "Button1");
+		CHECK(hut->IsDying());
+		CHECK(park.terrain->Get().GetUIFlags(76, 84) == 0);
+		CHECK(park.terrain->Get().GetUIFlags(84, 84) == 0);
+	}
+
+	TEST_CASE("a gate, which leaves a gap")
+	{
+		MaintenancePark park("jpog_maintain_gate");
+		REQUIRE(park.Build(52.0f, 28.0f, 76.0f, 28.0f));
+		REQUIRE(park.walls->ChangeWallIntoAddon(&park.WallAt(64, 28), AWallManager::WALLADDON_GATE, false, nullptr));
+		const int count = park.walls->GetWallCount();
+		park.Demolish(park.Maintain(*park.walls->GetAddonAtPos(64, 28)->GetAddonUnit()), "Button1");
+		CHECK(park.walls->GetAddonAtPos(64, 28) == nullptr);
+		CHECK(park.walls->GetWallCount() == count); // without gates
+		CHECK(park.walls->GetWall(64, 28, WALLDIR_POSZ, true) == nullptr);
 	}
 }
 #endif

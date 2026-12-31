@@ -55,6 +55,14 @@ JPOG_ASSERT_SIZE(ARoadPairInteraction, 0x30);
 class ARoadPairInteractionNode : public AVisitorInteractionNode
 {
 public:
+	enum AnimType : int // our names
+	{
+		ANIM_HAPPY, // only after a visitor has seen a dinosaur
+		ANIM_SAD,
+		ANIM_NONE,
+		ANIM_COUNT = ANIM_NONE
+	};
+
 	ARoadPairInteractionNode();
 	ARoadPairInteractionNode(const ARoadPairInteractionNode& other);
 	~ARoadPairInteractionNode() override;
@@ -65,21 +73,13 @@ public:
 
 	static Toshi::TClass m_sClass;
 
-private:
-	enum AnimType : int // our names
-	{
-		ANIM_HAPPY, // only after a visitor has seen a dinosaur
-		ANIM_SAD,
-		ANIM_NONE,
-		ANIM_COUNT = ANIM_NONE
-	};
+	static AnimType TSTDCALL GetVisitorAnimType(AVisitorInterface* visitor);
 
+private:
 	static Toshi::TObject* TSTDCALL CreateObject();
 	static Toshi::TObject* TSTDCALL CreateObjectInPlace(void* memory);
 	static void TSTDCALL InitialiseStatic();
 	static void TSTDCALL DeinitialiseStatic();
-
-	static AnimType TSTDCALL GetVisitorAnimType(AVisitorInterface* visitor);
 
 	ANamedAnimation m_aAnimations[ANIM_COUNT];
 	ANamedAnimation m_aOtherAnimations[ANIM_COUNT];

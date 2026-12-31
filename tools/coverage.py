@@ -208,6 +208,10 @@ NOT_EXPORTED_CLASSES = ("@AHudElement@@", "@AWidgetHudElement@@", "@AHelpMessage
                         "UnitCache@ADinoPerception@@", "??0ATerritoryDecal@@", "??1ATerritoryDecal@@",
                         "??_7ATerritoryDecal@@", "@ATimeLeftHudElement@@", "??0ATimeLeftHudElement@@",
                         "??1ATimeLeftHudElement@@", "??_7ATimeLeftHudElement@@", "??0AMissionFnPtrWrapper@@",
+                        "@AVisitorDinoAnimInteractionNode@@", "??0AVisitorDinoAnimInteractionNode@@",
+                        "??1AVisitorDinoAnimInteractionNode@@", "??_7AVisitorDinoAnimInteractionNode@@",
+                        "@ASingleVisitorAnimInteractionNode@@", "??0ASingleVisitorAnimInteractionNode@@",
+                        "??1ASingleVisitorAnimInteractionNode@@", "??_7ASingleVisitorAnimInteractionNode@@",
                         "HintInfo@AMission@@", "MissionInfo@AMissionController@@QAE",
                         "AObjectiveInfo@AMissionController@@QAE")
 
