@@ -53,6 +53,7 @@ add_executable(jpog_tests
   game/ADNAManagerTests.cpp
   game/ADriveTests.cpp
   game/ADriveVehicleStateTests.cpp
+  game/AEnclosureAnalyserTests.cpp
   game/AFeatureTests.cpp
   game/AFlockTests.cpp
   game/AFollowStateTests.cpp
