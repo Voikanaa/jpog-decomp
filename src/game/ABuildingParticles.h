@@ -43,6 +43,7 @@ public:
 	void SetRender(bool isRendered);
 
 	Type GetType() const; // only with settings
+	const char* GetSettingsName() const;
 	bool HasSettings() const { return m_iSettings >= 0; }
 	AParticles* GetParticles() const { return m_pParticles; }
 

@@ -315,6 +315,11 @@ ABuildingParticles::Type ABuildingParticles::GetType() const
 	return g_aSettings[m_iSettings].type;
 }
 
+const char* ABuildingParticles::GetSettingsName() const
+{
+	return g_aSettings[m_iSettings].name.c_str();
+}
+
 bool ABuildingParticles::IsWaitingForAestheticEffect() const
 {
 	return (m_uiFlags & FLAG_LINKED_TO_AESTHETIC_EFFECT) != 0 && (m_uiFlags & FLAG_AESTHETIC_EFFECT_ACTIVE) == 0;

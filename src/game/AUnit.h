@@ -54,7 +54,12 @@ public:
 	enum AUnitHashException : int;
 	enum AUnitLOD : int; // level of detail; 0 is the nearest
 	enum LeaveBuildingReason : int;
-	enum LureType : int;
+	enum LureType : int // our names, after the overrides in Units.dll
+	{
+		LURE_CARNIVORES,
+		LURE_HERBIVORES,
+		LURE_NONE
+	};
 	enum Statistic : int;
 	enum UnitHealType : int;
 	enum UnitHurtType : int;

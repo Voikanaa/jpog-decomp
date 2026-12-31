@@ -144,6 +144,8 @@ set(game_sources
   ADinoInfo.h
   ADinoList.cpp
   ADinoList.h
+  ADinoLureComponent.cpp
+  ADinoLureComponent.h
   ADinoMoveState.cpp
   ADinoMoveState.h
   ADinopediaDialog.cpp

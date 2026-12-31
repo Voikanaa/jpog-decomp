@@ -193,7 +193,7 @@ NOT_EXPORTED_CLASSES = ("@AHudElement@@", "@AWidgetHudElement@@", "@AHelpMessage
     "@AAvoidanceBeconParticles@@", "??0AAvoidanceBeconParticles@@", "??1AAvoidanceBeconParticles@@",
     "??_7AAvoidanceBeconParticles@@",
     "@ABuildingParticles@@", "??0ABuildingParticles@@", "??1ABuildingParticles@@",
-    "?StopEmitting@AAvoidBeaconComponent@",
+    "?StopEmitting@AAvoidBeaconComponent@", "?SetParticlesActive@ADinoLureComponent@",
     "@AMusterPulseParticles@@", "??0AMusterPulseParticles@@", "??1AMusterPulseParticles@@",
     "??_7AMusterPulseParticles@@",
     "?FillParams@AAnimParticleSetting@",

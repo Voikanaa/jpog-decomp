@@ -6,7 +6,6 @@
 #include "game/ABuildingCamState.h"
 #include "game/ACollider2D.h"
 #include "game/ADefaultState.h"
-#include "game/ADinoLureComponent.h"
 #include "game/ADissolveState.h"
 #include "game/AEnvironmentManager.h"
 #include "game/AGameState.h"
@@ -64,9 +63,6 @@ Toshi::TClass ADefaultState::m_sClass("ADefaultState", &AGameState::m_sClass, nu
 
 // ?sm_bChangeCameraOnActivate@ADefaultState@@0_NA
 bool ADefaultState::sm_bChangeCameraOnActivate = true;
-
-// ?m_sClass@ADinoLureComponent@@2VTClass@Toshi@@A
-Toshi::TClass ADinoLureComponent::m_sClass("ADinoLureComponent", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
 // ?m_sClass@AHatcheryComponent@@2VTClass@Toshi@@A
 Toshi::TClass AHatcheryComponent::m_sClass("AHatcheryComponent", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
