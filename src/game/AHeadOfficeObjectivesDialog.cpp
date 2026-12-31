@@ -84,7 +84,7 @@ void AHeadOfficeObjectivesDialog::UpdateFields()
 void AHeadOfficeObjectivesDialog::RegenerateObjectives()
 {
 	m_pTable->RemoveAllItems();
-	AMissionController& missions = *AMissionController::s_pInstance;
+	AMissionController& missions = *AMissionController::GetInstance();
 	const int count = missions.GetObjectiveCount();
 	for (int i = 0; i < count; ++i)
 	{

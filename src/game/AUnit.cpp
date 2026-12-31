@@ -589,7 +589,7 @@ bool AUnit::ExecuteOrder_Info()
 bool AUnit::IsOrderAllowed_Orders()
 {
 	if (IsDinosaur())
-		return !IsUnitDead() && !AMissionController::s_pInstance->IsMissionSiteB(-1);
+		return !IsUnitDead() && !AMissionController::GetInstance()->IsMissionSiteB(-1);
 	return HasAllowedOrder(*this);
 }
 

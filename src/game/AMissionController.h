@@ -106,7 +106,7 @@ public:
 	void SetMissionParameters(int count, PPropertyValue* values); // makes the message at the start
 	AMusic::MUSICID GetFlybyMusic();
 
-	int GetObjectiveCount() const { return m_iObjectiveCount; }
+	int GetObjectiveCount() const;
 	void SetObjectiveCount(int count); // also gets their texts
 	bool IsObjectiveComplete(int objective) const;
 	void SetObjectiveStatus(int objective, bool isComplete);

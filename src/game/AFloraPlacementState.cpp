@@ -324,7 +324,7 @@ void AFloraPlacementState::PlaceTrees(unsigned int x, unsigned int z, TREETYPE t
 	const int sizeZ = static_cast<int>(GetHeightField().GetFieldSizeZ());
 	const int cost = GetCost(type == TREETYPE_PALEO);
 	const unsigned int sameTree = type == TREETYPE_PALEO ? ASimJPTerrain::s_uiPaleoTree : ASimJPTerrain::s_uiModernTree;
-	const bool isSiteB = AMissionController::s_pInstance->IsMissionSiteB(-1);
+	const bool isSiteB = AMissionController::GetInstance()->IsMissionSiteB(-1);
 	const auto getX = [x](int column) { return static_cast<int>(x) + (column - 1) * CELL_SIZE; };
 	const auto getZ = [z](int row) { return static_cast<int>(z) + (row - 1) * CELL_SIZE; };
 

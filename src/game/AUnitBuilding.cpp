@@ -707,7 +707,7 @@ bool AUnitBuilding::IsDamagedStopWorking()
 
 void AUnitBuilding::HurtUnit(float amount, UnitHurtType, AUnit*)
 {
-	if (AMissionController::s_pInstance->IsMissionSiteB(-1))
+	if (AMissionController::GetInstance()->IsMissionSiteB(-1))
 		return;
 	ChangeHealth(-(amount < 0.0f ? GetCommonBuildingComponent()->GetMaxHealth() : TMath::RoundToInt(amount)));
 	if (IsDamagedStopWorking())

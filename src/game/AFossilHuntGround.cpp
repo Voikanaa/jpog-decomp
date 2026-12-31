@@ -551,7 +551,7 @@ bool AFossilHuntGround::Deserialise(ASaveData& data)
 		else if (m_iMaterialLibrary != -1 && m_iMaterialLibrary != AMaterialLibraryFiles::COUNT)
 			m_sMaterialLibraryName = pool->Get(jpog::GetMaterialLibraryName(m_iMaterialLibrary));
 	}
-	if (AMissionController::s_pInstance->IsFossilGroundUnlocked(m_sName))
+	if (AMissionController::GetInstance()->IsFossilGroundUnlocked(m_sName))
 		m_bUnlocked = true;
 	TCString textureName(m_sTextureName.GetCString());
 	ConvertTextureName(textureName);

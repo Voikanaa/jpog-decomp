@@ -474,8 +474,7 @@ AParam AMission::SetAllSafariDepotsAutoSpawn(const AParams&, AParams&)
 // The argument is the angle in degrees to the front of the building, 0 without one.
 AParam AMission::ResetDeadJeeps(const AParams& arguments, AParams&)
 {
-	const float angle =
-	    arguments.NumParams() > 0 ? Toshi::TMath::PI / 180.0f * arguments.GetParam(0).GetFloat() : 0.0f;
+	const float angle = arguments.NumParams() > 0 ? Toshi::TMath::PI / 180.0f * arguments.GetParam(0).GetFloat() : 0.0f;
 	ForEachSafariDepot([&](AUnit& depot)
 	                   { GetComponent<AVisSafariComponent>(depot)->SpawnDeadJeepInFrontOfDepot(angle); });
 	return true;

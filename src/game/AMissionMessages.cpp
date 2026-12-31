@@ -328,10 +328,9 @@ AParam AMission::ShowTutorialMessageNow(const AParams& arguments, AParams&)
 		return true;
 	}
 	AMissionController& controller = *AMissionController::GetInstance();
-	auto* popup = new AMessagePopupState(controller.GetObjectiveName(objective - 1),
-	                                     controller.GetObjectiveDescription(objective - 1, description - 1), false,
-	                                     &ATutorialPopup::m_sClass, BUTTON_OK, BUTTON_NONE, BUTTON_NONE, BUTTON_NONE,
-	                                     false, POPUP_TIME);
+	auto* popup = new AMessagePopupState(
+	    controller.GetObjectiveName(objective - 1), controller.GetObjectiveDescription(objective - 1, description - 1),
+	    false, &ATutorialPopup::m_sClass, BUTTON_OK, BUTTON_NONE, BUTTON_NONE, BUTTON_NONE, false, POPUP_TIME);
 	auto& tutorial = *static_cast<ATutorialPopup*>(popup->GetDialog());
 	if (arguments.NumParams() > 2 && !arguments.GetParam(2).GetString().IsEmpty())
 		tutorial.SetFace(arguments.GetParam(2).GetString());

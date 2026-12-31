@@ -1093,7 +1093,7 @@ void AParkInfo::SetParkOpened(const int& month, const int& year)
 
 void AParkInfo::SendInitialMail()
 {
-	AMissionController& missions = *AMissionController::s_pInstance;
+	AMissionController& missions = *AMissionController::GetInstance();
 	if (!missions.IsWorldBuilderGame())
 		return;
 	if (missions.IsMissionSiteB(-1))
@@ -1115,7 +1115,7 @@ void AParkInfo::SendInitialMail()
 
 void AParkInfo::SendHintMail()
 {
-	AMissionController& missions = *AMissionController::s_pInstance;
+	AMissionController& missions = *AMissionController::GetInstance();
 	if (!missions.IsWorldBuilderGame() || missions.IsMissionSiteB(-1))
 		return;
 	AParkEventSystem& events = *AParkManager::GetParkEventSystem();

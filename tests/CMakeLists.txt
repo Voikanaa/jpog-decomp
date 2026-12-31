@@ -21,7 +21,7 @@ add_library(jpog_test_support OBJECT
   ../src/game/AMaterialLibraryFiles.cpp
   ../src/game/AParticleSystem.cpp
   ../src/game/Unfinished.cpp
-  ../src/game/UnfinishedParticles.cpp
+  ../src/game/UnfinishedInternal.cpp
 )
 target_include_directories(jpog_test_support PRIVATE .)
 target_link_libraries(jpog_test_support PRIVATE jpog_game doctest)
@@ -162,6 +162,7 @@ add_executable(jpog_tests
   game/StateFixture.h
   game/TargetTests.cpp
   game/TerraformPresetTests.cpp
+  game/TestMissionController.cpp
   game/TestParkEventSystem.cpp
   game/UnitFiles.h
   gui/GuiStandIns.h
@@ -268,7 +269,7 @@ endforeach()
 # The tests above replace these two classes, so the real ones have programs of their own.
 add_executable(sound_tests main.cpp game/FakeFmod.cpp game/FakeFmod.h game/SoundManagerTests.cpp
                            game/TestGameKernel.cpp game/TestGameKernel.h render/GameFiles.h)
-add_executable(park_event_tests main.cpp game/MailTests.cpp game/ParkEventTests.cpp)
+add_executable(park_event_tests main.cpp game/MailTests.cpp game/ParkEventTests.cpp game/TestMissionController.cpp)
 target_link_libraries(park_event_tests PRIVATE jpog_test_support)
 target_compile_definitions(park_event_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
 add_test(NAME game/SoundManagerTests.cpp COMMAND sound_tests)

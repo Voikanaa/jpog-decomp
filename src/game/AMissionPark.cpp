@@ -85,8 +85,8 @@ AParam AMission::GetExperienceRating(const AParams& arguments, AParams&)
 	{
 		if (unit->IsDying() || !unit->IsBuilding() || type != unit->GetTypeInfo()->GetTypeName())
 			continue;
-		const auto* component = static_cast<const AVisComponent*>(
-		    static_cast<AVisibleUnit*>(unit)->GetComponent(AVisComponent::m_sClass));
+		const auto* component =
+		    static_cast<const AVisComponent*>(static_cast<AVisibleUnit*>(unit)->GetComponent(AVisComponent::m_sClass));
 		const AHQualities* qualities = component ? component->GetDinoHabitatQualities() : nullptr;
 		if (!qualities) // the original only checks it for one quality
 			continue;
@@ -168,7 +168,7 @@ AParam AMission::GetParkMode(const AParams& arguments, AParams&)
 AParam AMission::SetParkOpen(const AParams& arguments, AParams&)
 {
 	return AParkManager::GetParkManager()->SetParkState(arguments.GetParam(0).GetBool() ? AParkManager::PARK_OPEN
-	                                                                                   : AParkManager::PARK_CLOSING);
+	                                                                                    : AParkManager::PARK_CLOSING);
 }
 
 AParam AMission::OpenPark(const AParams& arguments, AParams&)

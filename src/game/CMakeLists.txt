@@ -822,8 +822,6 @@ add_executable(jpog WIN32
   ARenderer.h
   ARootTask.cpp
   ARootTask.h
-  ASystemTasks.cpp
-  ASystemTasks.h
   AWeatherManager.cpp
   AWeatherManager.h
   BinkApi.h
@@ -833,7 +831,7 @@ add_executable(jpog WIN32
   Memory.cpp
   Unfinished.cpp
   UnfinishedPark.cpp
-  UnfinishedParticles.cpp
+  UnfinishedInternal.cpp
   StateLink.cpp
 )
 # Like SimJP.exe, jpog.exe links the engine modules it uses directly (our kernel DLL replaces the

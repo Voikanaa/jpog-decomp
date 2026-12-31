@@ -94,7 +94,7 @@ ARootState& GetState()
 
 bool IsSiteB()
 {
-	return AMissionController::s_pInstance->IsMissionSiteB(-1);
+	return AMissionController::GetInstance()->IsMissionSiteB(-1);
 }
 
 bool IsParkClosed()

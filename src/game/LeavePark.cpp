@@ -28,6 +28,6 @@ void jpog::AnswerLeaveParkQuestion(const AMessagePopupState::ResponseEvent& answ
 	if (answer.m_eCommand != AGUICommands::COMMAND_YES)
 		return current.RemoveSelf();
 	if (IsMissionRunning())
-		AMissionController::s_pInstance->EndCurrentMission();
+		AMissionController::GetInstance()->EndCurrentMission();
 	current.ReturnToFrontEnd();
 }

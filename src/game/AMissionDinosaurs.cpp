@@ -63,8 +63,7 @@ AUnit* GetUnit(const AUnitProxyNode& node)
 }
 
 // Calls the function for each dinosaur until it gives false.
-template <typename Function>
-void ForEachDinosaur(Function function)
+template <typename Function> void ForEachDinosaur(Function function)
 {
 	Toshi::TNodeList<AUnitProxyNode>& nodes =
 	    AUnitManager::GetUnitManager()->GetTypeLookupList(AUnitManager::LIST_DINOSAURS);
@@ -92,8 +91,7 @@ int CountSpecies(bool carnivores)
 	return count;
 }
 
-template <typename Predicate>
-int CountDinosaurUnits(Predicate predicate)
+template <typename Predicate> int CountDinosaurUnits(Predicate predicate)
 {
 	Toshi::TNodeList<AUnit>& units = AUnitManager::GetUnitManager()->GetUnitList();
 	int count = 0;
@@ -424,8 +422,8 @@ AParam AMission::IsSedated(const AParams& arguments, AParams&)
 	ForEachDinosaur(
 	    [&](const AUnitDinosaur& dinosaur)
 	    {
-		    isSedated = dinosaur.GetDinoInfo()->GetTypeName() == type &&
-		                dinosaur.GetCurrentDrive() == AActiveUnit::VAR_SEDATE;
+		    isSedated =
+		        dinosaur.GetDinoInfo()->GetTypeName() == type && dinosaur.GetCurrentDrive() == AActiveUnit::VAR_SEDATE;
 		    return !isSedated;
 	    });
 	return isSedated;

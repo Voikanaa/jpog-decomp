@@ -369,7 +369,7 @@ private:
 	AMiniGameState* CreateMiniGame(eMiniGame game, bool fadeIn);
 	void SetMusterArrowTarget(const Toshi::TVector2& position); // our name
 	void SetJeepSetting(const char* name, int count);           // our name
-	AUnit* FindUnit(const Toshi::TPCString& type) const; // the first one
+	AUnit* FindUnit(const Toshi::TPCString& type) const;        // the first one
 	bool IsSpeciesInSet(int set, const ADinoInfo* species) const;
 	bool AddPhotoRequirementDinosaur(const Toshi::TCString& species, const int& count);
 	bool AddPhotoRequirementDinosaurInState(const Toshi::TCString& species, const Toshi::TCString& state,

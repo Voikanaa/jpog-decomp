@@ -83,9 +83,14 @@ bool AMission::Create(AMissionFSM* machine)
 	m_oPhotoStates.Insert(pool.Get("Sleeping"), APhotoAlbum::DINO_IMAGE_SLEEPING);
 	m_oPhotoStates.Insert(pool.Get("Idle"), APhotoAlbum::DINO_IMAGE_IDLE);
 
-	static const char* const s_aszMenuItems[] = {"ParkManager_Build",   "ParkManager_Manager", "ParkManager_Dinosaurs",
-	                                             "ParkManager_Actions", "Build",               "Manager",
-	                                             "Dinosaurs",           "Actions"};
+	static const char* const s_aszMenuItems[] = {"ParkManager_Build",
+	                                             "ParkManager_Manager",
+	                                             "ParkManager_Dinosaurs",
+	                                             "ParkManager_Actions",
+	                                             "Build",
+	                                             "Manager",
+	                                             "Dinosaurs",
+	                                             "Actions"};
 	AGUIMenu* menu = gui.GetMenu();
 	for (int i = 0; i < 8; ++i)
 		m_apMenuItems[i] = menu->FindItemByCommand(pool.Get(s_aszMenuItems[i]), true);
@@ -109,6 +114,16 @@ bool AMission::Update()
 	if (m_bIsHintVisible && !m_oCurrentHint.IsOver())
 		ShowHint(*m_oCurrentHint);
 	return true;
+}
+
+bool AMission::IsSerialiseable()
+{
+	return true;
+}
+
+bool AMission::IsVictorious()
+{
+	return m_pState == m_pMachine->m_pFinal;
 }
 
 bool AMission::Serialise(ASaveData& data)
@@ -334,7 +349,8 @@ bool AMission::OnHelpInfo(AMission* mission, AMessagePopupState* popup, AMessage
 
 bool AMission::OnTransitionEnd(AMission* mission, ADissolveState*, ADissolveState::ADissolveEvent* event)
 {
-	if ((mission->m_uiFlags & FLAG_TRANSITION_RUNNING) && event->m_eType == ADissolveState::ADissolveEvent::DISSOLVE_END)
+	if ((mission->m_uiFlags & FLAG_TRANSITION_RUNNING) &&
+	    event->m_eType == ADissolveState::ADissolveEvent::DISSOLVE_END)
 		mission->m_uiFlags =
 		    (mission->m_uiFlags & ~static_cast<unsigned int>(FLAG_TRANSITION_RUNNING)) | FLAG_TRANSITION_ENDED;
 	return true;

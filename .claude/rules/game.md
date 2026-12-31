@@ -39,7 +39,7 @@ paths:
   task) and `UnitLink.h` (the animation system, units' links to unfinished classes), and defined by jpog.exe (`AApplication.cpp`) and by the tests (`tests/game/Test*.cpp`).
 - Large classes land in parts: the header declares the whole class, and `Unfinished.cpp` (jpog.exe and the tests only, so it never
   counts) has a loud stub for each function that finished code calls but that is not written yet. Delete the stub with the real function.
-  `UnfinishedParticles.cpp` has what SimJP.exe doesn't export. `AAnimParticleLibrary` has the settings of particle effects; the tests remember
+  `UnfinishedInternal.cpp` has what SimJP.exe doesn't export. `AAnimParticleLibrary` has the settings of particle effects; the tests remember
   the particles that finished code creates (`tests/game/TestParticles.h`).
   `UnfinishedPark.cpp` has the same for the park's managers, which the tests replace with ones that remember what was asked (`tests/game/TestParkManagers.h`, `TestVisitors.h`).
 - `tests/game/TestTerrain.h`: a flat terrain for tests of what stands on it. It has no vtable (#66), so nothing virtual works, and

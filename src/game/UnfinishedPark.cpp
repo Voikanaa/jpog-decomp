@@ -1,11 +1,11 @@
 // The same as Unfinished.cpp, for functions of the park that the tests have doubles of (TestParkManagers.cpp).
 
+#include "game/AAccessor.h"
 #include "game/AActualStaffControllerList.h"
 #include "game/ACleanerControllerList.h"
 #include "game/AGeom.h"
 #include "game/ALensFlareGroupParticles.h"
 #include "game/AMinimap.h"
-#include "game/AMissionController.h"
 #include "game/AParkManager.h"
 #include "game/APhotoAlbum.h"
 #include "game/ARangerControllerList.h"
@@ -14,6 +14,7 @@
 #include "game/AUnitProxy.h"
 #include "game/AVisRideComponent.h"
 #include "game/AVisSafariComponent.h"
+#include "game/AVisibleUnit.h"
 #include "game/AWeatherManager.h"
 #include "game/UnitLink.h"
 #include "ppropertyparser/PPropertyValue.h"
@@ -50,66 +51,6 @@ void AMinimap::Refresh(unsigned int, unsigned int, unsigned int, unsigned int)
 	NotWritten("AMinimap::Refresh");
 }
 
-// ?CalcSteepness@ATreeManager@@QAEXII@Z
-void ATreeManager::CalcSteepness(unsigned int, unsigned int)
-{
-	NotWritten("ATreeManager::CalcSteepness");
-}
-
-// ?EndCurrentMission@AMissionController@@QAE_NXZ
-bool AMissionController::EndCurrentMission()
-{
-	NotWritten("AMissionController::EndCurrentMission");
-}
-
-// ?GetObjectiveCount@AMissionController@@QBEHXZ
-int AMissionController::GetObjectiveCount() const
-{
-	NotWritten("AMissionController::GetObjectiveCount");
-}
-
-// ?IsObjectiveComplete@AMissionController@@QBE_NH@Z
-bool AMissionController::IsObjectiveComplete(int) const
-{
-	NotWritten("AMissionController::IsObjectiveComplete");
-}
-
-// ?GetObjectiveName@AMissionController@@QAE?AVTLString@Toshi@@H@Z
-Toshi::TLString AMissionController::GetObjectiveName(int)
-{
-	NotWritten("AMissionController::GetObjectiveName");
-}
-
-// ?IsFossilGroundUnlocked@AMissionController@@QAE_NABVTPCString@Toshi@@@Z
-bool AMissionController::IsFossilGroundUnlocked(const Toshi::TPCString&)
-{
-	NotWritten("AMissionController::IsFossilGroundUnlocked");
-}
-
-// ?IsMissionSiteB@AMissionController@@QBE_NH@Z
-bool AMissionController::IsMissionSiteB(int) const
-{
-	NotWritten("AMissionController::IsMissionSiteB");
-}
-
-// ?IsWorldBuilderGame@AMissionController@@QAE_NXZ
-bool AMissionController::IsWorldBuilderGame()
-{
-	NotWritten("AMissionController::IsWorldBuilderGame");
-}
-
-// ?FillAccessorCollection@AParkManager@@QAEXAAVAAccessorCollection@@@Z
-void AParkManager::FillAccessorCollection(AAccessorCollection&)
-{
-	NotWritten("AParkManager::FillAccessorCollection");
-}
-
-// ?Pause@AParkManager@@QAEX_N@Z
-void AParkManager::Pause(bool)
-{
-	NotWritten("AParkManager::Pause");
-}
-
 // ?GetStaffControllerList@AParkManager@@QAEPAVAActualStaffControllerList@@H@Z
 AActualStaffControllerList* AParkManager::GetStaffControllerList(int)
 {
@@ -126,6 +67,36 @@ ACleanerControllerList* AParkManager::GetCleanerControllerList()
 ARangerControllerList* AParkManager::GetRangerControllerList()
 {
 	NotWritten("AParkManager::GetRangerControllerList");
+}
+
+// ?FillAccessorCollection@AParkManager@@QAEXAAVAAccessorCollection@@@Z
+void AParkManager::FillAccessorCollection(AAccessorCollection&)
+{
+	NotWritten("AParkManager::FillAccessorCollection");
+}
+
+// ?Pause@AParkManager@@QAEX_N@Z
+void AParkManager::Pause(bool)
+{
+	NotWritten("AParkManager::Pause");
+}
+
+// ?IsPhotoAlbumDialogEnabled@APhotoAlbum@@QAE_NXZ
+bool APhotoAlbum::IsPhotoAlbumDialogEnabled()
+{
+	NotWritten("APhotoAlbum::IsPhotoAlbumDialogEnabled");
+}
+
+// ?AdjustPenalty@APhotoAlbum@@QAEXABM_N@Z
+void APhotoAlbum::AdjustPenalty(const float&, bool)
+{
+	NotWritten("APhotoAlbum::AdjustPenalty");
+}
+
+// ?ResetAlbum@APhotoAlbum@@QAEX_N@Z
+void APhotoAlbum::ResetAlbum(bool)
+{
+	NotWritten("APhotoAlbum::ResetAlbum");
 }
 
 // ?CreateTreeNodeByTreeName@ATreeManager@@QAEPAVATreeNode@1@ABVTCString@Toshi@@ABVTVector3@4@@Z
@@ -172,30 +143,28 @@ void ATreeManager::ApplyAnimation(unsigned int, unsigned int, ATreeManager::TREE
 	NotWritten("ATreeManager::ApplyAnimation");
 }
 
-// ?RemoveBuildingTrees@ATreeManager@@QAEXAAV?$TQList@VATreeNode@ATreeManager@@@Toshi@@@Z
+// ?CalcSteepness@ATreeManager@@QAEXII@Z
+void ATreeManager::CalcSteepness(unsigned int, unsigned int)
+{
+	NotWritten("ATreeManager::CalcSteepness");
+}
+
+// ?PlaceTrees@ATreeManager@@QAEXIIW4TREETYPE@1@@Z
 void ATreeManager::PlaceTrees(unsigned int, unsigned int, ATreeManager::TREETYPE)
 {
 	NotWritten("ATreeManager::PlaceTrees");
 }
 
-void ATreeManager::RemoveTrees(unsigned int, unsigned int)
-{
-	NotWritten("ATreeManager::RemoveTrees");
-}
-
-void ATreeManager::SetInvalidColour(unsigned int, unsigned int)
-{
-	NotWritten("ATreeManager::SetInvalidColour");
-}
-
-void ATreeManager::ResetInvalidColour()
-{
-	NotWritten("ATreeManager::ResetInvalidColour");
-}
-
+// ?RemoveBuildingTrees@ATreeManager@@QAEXAAV?$TQList@VATreeNode@ATreeManager@@@Toshi@@@Z
 void ATreeManager::RemoveBuildingTrees(Toshi::TQList<ATreeManager::ATreeNode>&)
 {
 	NotWritten("ATreeManager::RemoveBuildingTrees");
+}
+
+// ?RemoveTrees@ATreeManager@@QAEXII@Z
+void ATreeManager::RemoveTrees(unsigned int, unsigned int)
+{
+	NotWritten("ATreeManager::RemoveTrees");
 }
 
 // ?ResetCacheRegion@ATreeManager@@QAEXIIII_N@Z
@@ -204,22 +173,16 @@ void ATreeManager::ResetCacheRegion(unsigned int, unsigned int, unsigned int, un
 	NotWritten("ATreeManager::ResetCacheRegion");
 }
 
-// ?SwitchOffUserControlledState@AVisSafariComponent@@QAEXXZ
-void AVisSafariComponent::SwitchOffUserControlledState()
+// ?ResetInvalidColour@ATreeManager@@QAEXXZ
+void ATreeManager::ResetInvalidColour()
 {
-	NotWritten("AVisSafariComponent::SwitchOffUserControlledState");
+	NotWritten("ATreeManager::ResetInvalidColour");
 }
 
-// ?GetSafariJeep@AVisSafariComponent@@UAE?AV?$TManagedPtr@VAUnitProxy@@@Toshi@@XZ
-Toshi::TManagedPtr<AUnitProxy> AVisSafariComponent::GetSafariJeep()
+// ?SetInvalidColour@ATreeManager@@QAEXII@Z
+void ATreeManager::SetInvalidColour(unsigned int, unsigned int)
 {
-	NotWritten("AVisSafariComponent::GetSafariJeep");
-}
-
-// ?SetGarageDoorState@AVisSafariComponent@@QAEX_N@Z
-void AVisSafariComponent::SetGarageDoorState(bool)
-{
-	NotWritten("AVisSafariComponent::SetGarageDoorState");
+	NotWritten("ATreeManager::SetInvalidColour");
 }
 
 // ?IsUnitRescued@AVisRideComponent@@QAE_NPAVAVisibleUnit@@@Z
@@ -228,28 +191,16 @@ bool AVisRideComponent::IsUnitRescued(AVisibleUnit*)
 	NotWritten("AVisRideComponent::IsUnitRescued");
 }
 
-// ?IsPhotoAlbumDialogEnabled@APhotoAlbum@@QAE_NXZ
-bool APhotoAlbum::IsPhotoAlbumDialogEnabled()
+// ?SetGarageDoorState@AVisSafariComponent@@QAEX_N@Z
+void AVisSafariComponent::SetGarageDoorState(bool)
 {
-	NotWritten("APhotoAlbum::IsPhotoAlbumDialogEnabled");
+	NotWritten("AVisSafariComponent::SetGarageDoorState");
 }
 
-// ?AdjustPenalty@APhotoAlbum@@QAEXABM_N@Z
-void APhotoAlbum::AdjustPenalty(const float&, bool)
+// ?SwitchOffUserControlledState@AVisSafariComponent@@QAEXXZ
+void AVisSafariComponent::SwitchOffUserControlledState()
 {
-	NotWritten("APhotoAlbum::AdjustPenalty");
-}
-
-// ?ResetAlbum@APhotoAlbum@@QAEX_N@Z
-void APhotoAlbum::ResetAlbum(bool)
-{
-	NotWritten("APhotoAlbum::ResetAlbum");
-}
-
-// ?SetAestheticsPaused@AWeatherManager@@QAEX_N@Z
-void AWeatherManager::SetAestheticsPaused(bool)
-{
-	NotWritten("AWeatherManager::SetAestheticsPaused");
+	NotWritten("AVisSafariComponent::SwitchOffUserControlledState");
 }
 
 // ?GetCurrentWeather@AWeatherManager@@QAE?AW4WEATHERTYPE@1@XZ
@@ -282,14 +233,22 @@ float AWeatherManager::GetWindMagAtPos(float, float)
 	NotWritten("AWeatherManager::GetWindMagAtPos");
 }
 
-AElectricFenceParticles* jpog::CreateElectricFence(const Toshi::TVector3&, int, bool)
+// ?GetLightAmbientStructures@AWeatherManager@@QAEXW4WEATHERTYPE@1@AAVTVector3@Toshi@@@Z
+void AWeatherManager::GetLightAmbientStructures(AWeatherManager::WEATHERTYPE, Toshi::TVector3&)
 {
-	return nullptr;
+	NotWritten("AWeatherManager::GetLightAmbientStructures");
 }
 
-void jpog::StopElectricFence(AElectricFenceParticles*)
+// ?SetAestheticsPaused@AWeatherManager@@QAEX_N@Z
+void AWeatherManager::SetAestheticsPaused(bool)
 {
-	NotWritten("AParticleSystem::StopParticles");
+	NotWritten("AWeatherManager::SetAestheticsPaused");
+}
+
+// ?GetSafariJeep@AVisSafariComponent@@UAE?AV?$TManagedPtr@VAUnitProxy@@@Toshi@@XZ
+Toshi::TManagedPtr<AUnitProxy> AVisSafariComponent::GetSafariJeep()
+{
+	NotWritten("AVisSafariComponent::GetSafariJeep");
 }
 
 signed char ALensFlareGroupParticles::Add(int, const Toshi::TVector3&, float)
@@ -302,8 +261,12 @@ void ALensFlareGroupParticles::Remove(int, signed char)
 	NotWritten("ALensFlareGroupParticles::Remove");
 }
 
-// ?GetLightAmbientStructures@AWeatherManager@@QAEXW4WEATHERTYPE@1@AAVTVector3@Toshi@@@Z
-void AWeatherManager::GetLightAmbientStructures(WEATHERTYPE, Toshi::TVector3&)
+AElectricFenceParticles* jpog::CreateElectricFence(const Toshi::TVector3&, int, bool)
 {
-	NotWritten("AWeatherManager::GetLightAmbientStructures");
+	return nullptr;
+}
+
+void jpog::StopElectricFence(AElectricFenceParticles*)
+{
+	NotWritten("AParticleSystem::StopParticles");
 }

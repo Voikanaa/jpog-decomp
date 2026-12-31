@@ -103,8 +103,8 @@ AParam AMission::AttractionExisits(const AParams& arguments, AParams&)
 	{
 		if (unit->IsDying() || !unit->IsBuilding() || !IsOfType(*unit, type))
 			continue;
-		auto* component = static_cast<AVisComponent*>(
-		    static_cast<AVisibleUnit*>(unit)->GetComponent(AVisComponent::m_sClass));
+		auto* component =
+		    static_cast<AVisComponent*>(static_cast<AVisibleUnit*>(unit)->GetComponent(AVisComponent::m_sClass));
 		if (component && component->GetAttractionNameIndex() == attraction)
 			return true;
 	}

@@ -26,7 +26,7 @@ class ARootStateController;
 // allocates the game's systems and OnCreate brings them up.
 //
 // So far the options, the constants, the renderer (with its material library manager), ARenderer
-// and the subsystem tasks in the original order (some are placeholders, ASystemTasks.h), the movie
+// and the subsystem tasks in the original order, the movie
 // player and the front end's first state (issue #21).
 // The layout is not the original's.
 class ARootTask : public Toshi::TTask

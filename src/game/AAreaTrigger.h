@@ -8,5 +8,9 @@ class AAreaTrigger : public ATrigger
 {
 public:
 	const Toshi::TVector2& GetTargetPos() const;
-	ACollider2D& GetAreaTrigger(); // private in the original
+
+private:
+	friend class AMission;
+
+	ACollider2D& GetAreaTrigger();
 };

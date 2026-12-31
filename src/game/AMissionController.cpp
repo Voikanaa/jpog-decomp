@@ -552,6 +552,11 @@ void AMissionController::SetObjectiveStatus(int objective, bool isComplete)
 		m_pObjectives[objective].m_bIsComplete = isComplete;
 }
 
+int AMissionController::GetObjectiveCount() const
+{
+	return m_iObjectiveCount;
+}
+
 void AMissionController::SetObjectiveCount(int count)
 {
 	m_iObjectiveCount = count;

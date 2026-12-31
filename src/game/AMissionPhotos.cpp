@@ -118,9 +118,8 @@ AParam AMission::HasCompletedRequirement(const AParams& arguments, AParams& vari
 		       taken >= arguments.GetParam(2).GetInt32();
 	}
 	if (IsKind(arguments, sm_sTakenPhotoOfDinosaurInState))
-		return IsPhotoRequirementMetDinosaurInState(arguments.GetParam(1).GetString(),
-		                                            arguments.GetParam(2).GetString(),
-		                                            arguments.GetParam(3).GetInt32());
+		return IsPhotoRequirementMetDinosaurInState(
+		    arguments.GetParam(1).GetString(), arguments.GetParam(2).GetString(), arguments.GetParam(3).GetInt32());
 	if (IsKind(arguments, sm_sLastPhotoWasOfDinosaur) && GetAlbum().PhotoCount() > 0)
 	{
 		int count = 0;
@@ -135,7 +134,8 @@ AParam AMission::TakenPhotoOfDinosaur(const AParams& arguments, AParams&)
 {
 	const auto state = m_oPhotoStates.Find(GetPooled(arguments.GetParam(0)));
 	int taken = 0;
-	if (state.IsOver() || !GetAlbum().HasTakenPhotoOfDinosaur(state->second, taken)) // the original doesn't check the name
+	if (state.IsOver() ||
+	    !GetAlbum().HasTakenPhotoOfDinosaur(state->second, taken)) // the original doesn't check the name
 		return false;
 	return taken >= arguments.GetParam(1).GetInt32();
 }

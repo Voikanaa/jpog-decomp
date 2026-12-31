@@ -17,7 +17,7 @@ public:
 
 	SafariState GetState() const;
 	void SpawnDeadJeepInFrontOfDepot(float angle); // a new car; the angle to the building's front
-	void SwitchOffUserControlledState(); // the player no longer drives its car
+	void SwitchOffUserControlledState();           // the player no longer drives its car
 	Toshi::TManagedPtr<AUnitProxy> GetSafariJeep();
 	void SetGarageDoorState(bool isOpen);
 };
