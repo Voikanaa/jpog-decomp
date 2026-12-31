@@ -13,6 +13,7 @@
 #include "game/AParkInfo.h"
 #include "game/AParkManager.h"
 #include "game/AParkTime.h"
+#include "game/AParticleSystem.h"
 #include "game/APlayerInfo.h"
 #include "game/ARootTask.h"
 #include "game/ASteerTraits.h"
@@ -173,8 +174,9 @@ Toshi::TVector3 jpog::GetCameraPosition()
 	return Toshi::TVector3::VEC_ZERO;
 }
 
-void jpog::StopOwnedParticles(AUnit&)
+void jpog::StopOwnedParticles(AUnit& unit)
 {
+	GetParticleSystem()->StopOwnedParticles(&unit);
 }
 
 void jpog::ShowFloatingText(const Toshi::TLString&, const Toshi::TGUIColour&, const Toshi::TVector3&, float, float)
@@ -229,7 +231,7 @@ bool jpog::IsMissionAction(int mission)
 	return AMissionController::GetInstance()->IsMissionAction(mission);
 }
 
-// Particles need the particle system (AParticleSystem), which is not written yet. Nothing shows any without a setting.
+// These effects of the particle system (AParticleSystem) are not written yet. Nothing shows any without a setting.
 AAnimParticleLibrary::AAnimParticleSetting* jpog::FindParticleSetting(const Toshi::TCString&)
 {
 	return nullptr;

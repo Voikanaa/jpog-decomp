@@ -1,0 +1,220 @@
+#include "game/AAnimatableObject.h"
+#include "game/ACamera.h"
+#include "game/AModel.h"
+#include "game/AOptions.h"
+#include "game/AParticleSystem.h"
+#include "game/ARopeParticles.h"
+#include "game/AShellParticles.h"
+#include "game/AWorldCamera.h"
+#include "game/CameraFixture.h"
+#include "game/SwitchShaders.h"
+#include "game/TestStates.h"
+#include "render/FakeRenderer.h"
+#include "toshi/render/TRenderContext.h"
+
+#include <cmath>
+#include <doctest/doctest.h>
+#include <filesystem>
+#include <string>
+#include <vector>
+
+using jpog::test::FakeSysMesh;
+using Toshi::TPlane;
+using Toshi::TVector3;
+
+namespace
+{
+
+jpog::test::Bytes ToBytes(const std::string& text)
+{
+	return {text.begin(), text.end()};
+}
+
+// A park with particles, at the default detail (low).
+struct ParticlePark : jpog::test::CameraManagerFixture
+{
+	ParticlePark()
+	    : CameraManagerFixture("ParticleSystem"), context(renderer), oldContext(renderer.GetCurrentRenderContext())
+	{
+		for (const char* model :
+		     {"bird02", "fish", "object01", "object02", "object03", "object04", "object05", "object06", "object07",
+		      "object08", "object09", "object10", "object11", "object12", "object14", "object15", "GunShell"})
+			folder.Write((std::string("Data/Models/") + model + ".tmd").c_str(),
+			             jpog::test::MakeModel(jpog::test::MakeSkeleton()));
+		std::filesystem::create_directories(folder.Get() / "Data/Particle");
+		folder.Write("Data/Particle/rope.dds", ToBytes("12345678"));
+		folder.Write("Data/Particle/Smoke2.ppm", ToBytes("P6\n# test\n2 1\n255\n\x01\x02\x03\x04\x05\x06"));
+		folder.Write("Data/Particle/Fire.ppm", ToBytes("P7\n1 1\n255\nBGRA"));
+		REQUIRE(cameras->SetCameraType(&AWorldCamera::m_sClass));
+		jpog::test::UseSwitchShaders();
+		renderer.SetCurrentRenderContext(&context);
+		jpog::test::g_oStates.renderer = &renderer;
+		FakeSysMesh::s_apRendered.clear();
+	}
+	~ParticlePark()
+	{
+		if (system != nullptr)
+		{
+			system->DestroyModels();
+			GetScheduler().DestroyTask(*system);
+			GetScheduler().Update();
+		}
+		FakeSysMesh::s_apRendered.clear();
+		jpog::test::g_oStates.renderer = nullptr;
+		renderer.SetCurrentRenderContext(oldContext);
+	}
+
+	void CreateSystem()
+	{
+		system = static_cast<AParticleSystem*>(GetScheduler().CreateTask(AParticleSystem::m_sClass, nullptr));
+		AParticleSystem::SetDetail(
+		    AParticleSystem::PARTICLEDETAIL_HIGH); // so that Create changes it, whatever ran before
+		REQUIRE(system->Create());
+	}
+
+	void Render()
+	{
+		FakeSysMesh::s_apRendered.clear();
+		system->Render(planes, 0);
+	}
+
+	AOptions options;
+	jpog::test::FakeRenderContext context;
+	Toshi::TRenderContext* oldContext;
+	AParticleSystem* system = nullptr;
+	TPlane planes[6];
+};
+
+} // namespace
+
+TEST_SUITE("AParticleSystem")
+{
+	TEST_CASE("the materials have names")
+	{
+		CHECK(AParticleSystem::FindMaterial("Data/Particle/Fire") == AParticleSystem::MATERIAL_FIRE);
+		CHECK(AParticleSystem::FindMaterial("data/particle/ROPE") == AParticleSystem::MATERIAL_ROPE);
+		CHECK(AParticleSystem::FindMaterial("Fire") == AParticleSystem::MATERIAL_NONE);
+	}
+
+	TEST_CASE("a rope is drawn as two strips between its points")
+	{
+		ParticlePark park;
+		park.CreateSystem();
+		ARopeParticles* rope = park.system->CreateRopeParticles();
+		REQUIRE(rope != nullptr);
+		CHECK(park.system->GetAnimParticleLibrary() != nullptr);
+		rope->SetRopeWidth(2.0f);
+		rope->AddPoint(TVector3(0.0f, 0.0f, 0.0f));
+		park.Render(); // one point is no rope
+		CHECK(FakeSysMesh::s_apRendered.empty());
+
+		rope->AddPoint(TVector3(0.0f, -4.0f, 0.0f));
+		rope->AddPoint(TVector3(0.0f, -4.0f, 0.0f));
+		CHECK(rope->GetVertsPerNumParticles(1) == 16);
+		park.Render();
+		REQUIRE(FakeSysMesh::s_apRendered.size() == 1);
+		const FakeSysMesh& mesh = *FakeSysMesh::s_apRendered[0];
+		CHECK(mesh.m_uiNumVertices == 16);
+		CHECK(mesh.m_uiNumIndices == 24);
+		CHECK(mesh.m_aVertices[0].y == -4.0f); // the far end first
+		CHECK(mesh.m_aVertices[1].y == 0.0f);
+		CHECK(mesh.m_aVertices[0].z == -mesh.m_aVertices[2].z);
+		CHECK(std::abs(mesh.m_aVertices[0].z) == 1.0f);
+		CHECK(std::abs(mesh.m_aVertices[4].x) == 1.0f);
+		CHECK(mesh.m_aVertices[0].uiColour == 0xFFFFFFFF);
+		CHECK(mesh.m_aVertices[8].y == 0.0f); // a section without a length
+		const std::vector<unsigned short> indices(mesh.m_aIndices.begin(), mesh.m_aIndices.begin() + 12);
+		CHECK(indices == std::vector<unsigned short>{0, 0, 1, 2, 3, 3, 4, 4, 5, 6, 7, 7});
+
+		park.system->StopParticles(rope);
+		park.Render();
+		CHECK(FakeSysMesh::s_apRendered.empty());
+	}
+
+	TEST_CASE("there is a fixed number of each effect")
+	{
+		ParticlePark park;
+		park.CreateSystem();
+		std::vector<ARopeParticles*> ropes;
+		while (ARopeParticles* rope = park.system->CreateRopeParticles())
+			ropes.push_back(rope);
+		CHECK(ropes.size() == 10);
+		park.system->StopParticles(ropes[3]);
+		CHECK(park.system->CreateRopeParticles() == ropes[3]);
+		CHECK(park.system->CreateRopeParticles() == nullptr);
+		park.system->StopAllParticles();
+		CHECK(park.system->CreateRopeParticles() != nullptr);
+		CHECK(park.system->CreateRainParticles() == nullptr);
+	}
+
+	TEST_CASE("a gun shell falls to the ground")
+	{
+		ParticlePark park;
+		park.CreateSystem();
+		// Up is negative.
+		AShellParticles* shell = park.system->CreateShell(TVector3(20.0f, -3.0f, 20.0f), TVector3(1.0f, -1.0f, 0.0f),
+		                                                  AParticleSystem::MESH_GUNSHELL);
+		REQUIRE(shell != nullptr);
+		CHECK(shell->GetMeshType() == AParticleSystem::MESH_GUNSHELL);
+		int updates = 0;
+		while (updates < 1000 && shell->Update(1.0f / 30.0f))
+			++updates;
+		CHECK(updates > 10);
+		CHECK(updates < 200);
+
+		// The system then keeps it for the next shot.
+		int shells = 1;
+		while (park.system->CreateShell(TVector3(20.0f, 1.0f, 20.0f), TVector3(0.0f, 0.0f, 0.0f),
+		                                AParticleSystem::MESH_GUNSHELL) != nullptr)
+			++shells;
+		CHECK(shells == 10);
+		park.GetScheduler().Update();
+		CHECK(park.system->CreateShell(TVector3(20.0f, 1.0f, 20.0f), TVector3(0.0f, 0.0f, 0.0f),
+		                               AParticleSystem::MESH_GUNSHELL) != nullptr);
+	}
+
+	TEST_CASE("models are lent for a frame")
+	{
+		ParticlePark park;
+		park.CreateSystem();
+		REQUIRE(park.system->CreateModels());
+		REQUIRE(park.system->CreateShell(TVector3(20.0f, -50.0f, 20.0f), TVector3(0.0f, -1.0f, 0.0f),
+		                                 AParticleSystem::MESH_GUNSHELL) != nullptr);
+		for (int i = 0; i < 40; ++i) // more often than there are models
+			park.Render();
+		CHECK(park.system->GetVisibleWildlifeScore() == 0.0f);
+		park.system->InitModelParents();
+		CHECK(park.system->DestroyModels());
+		park.Render(); // without a model
+	}
+
+	TEST_CASE("another detail makes everything again")
+	{
+		ParticlePark park;
+		park.CreateSystem();
+		REQUIRE(park.system->CreateRopeParticles() != nullptr);
+		AParticleSystem::SetDetail(AParticleSystem::PARTICLEDETAIL_HIGH);
+		int ropes = 0;
+		while (park.system->CreateRopeParticles() != nullptr)
+			++ropes;
+		CHECK(ropes == 10);
+		CHECK(park.system->OnLostDevice());
+		CHECK(park.system->CreateRopeParticles() == nullptr);
+		CHECK(park.system->OnResetDevice());
+		CHECK(park.system->CreateRopeParticles() != nullptr);
+		AParticleSystem::SetDetail(AParticleSystem::PARTICLEDETAIL_LOW);
+	}
+
+	TEST_CASE("pictures face the camera")
+	{
+		ParticlePark park;
+		park.CreateSystem();
+		park.Render();
+		const TVector3 middle = park.system->GetTLVertOffset() + park.system->GetBRVertOffset();
+		CHECK(middle.Magnitude() == doctest::Approx(0.0f));
+		const TVector3 edge = park.system->GetTRVertOffset() - park.system->GetTLVertOffset();
+		CHECK(edge.Magnitude() == doctest::Approx(1.0f));
+		CHECK(park.system->GetRightVertOffset().Magnitude() == doctest::Approx(0.5f));
+		CHECK(park.system->GetNumClipPlanes() == 0);
+	}
+}

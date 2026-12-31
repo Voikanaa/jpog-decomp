@@ -21,7 +21,6 @@ class AElectricFenceParticles;
 class ALensFlareLocatorParticles;
 class ALensFlareParticles;
 class ARootState;
-class ARopeParticles;
 class ASplashParticles;
 class AUnit;
 class ASecurityCameraComponent;
@@ -90,10 +89,6 @@ void StopLensFlares(ALensFlareParticles* flares);
 // are too many. StopParticles deletes them.
 AElectricFenceParticles* CreateElectricFence(const Toshi::TVector3& position, int size, bool isAlongZ);
 void StopElectricFence(AElectricFenceParticles* particles);
-
-// AParticleSystem::CreateRopeParticles, null if there are too many, and StopParticles.
-ARopeParticles* CreateRope();
-void StopRope(ARopeParticles* rope);
 
 // AParticleSystem::CreateSplashParticles with a setting of its library, CreateFireParticles, CreateSmokeParticles (null
 // if there are too many) and StopParticles. FindParticleSetting is AAnimParticleLibrary::GetSetting.

@@ -1,12 +1,11 @@
-// Unfinished functions that SimJP.exe doesn't export, so Unfinished.cpp can't have them. The particles need the
-// particle system (AParticleSystem), which is not written yet. Compiled as Unfinished.cpp is.
+// Unfinished functions that SimJP.exe doesn't export, so Unfinished.cpp can't have them. Most effects
+// of the particle system (AParticleSystem) are not written yet. Compiled as Unfinished.cpp is.
 
 #include "game/ABuildingParticles.h"
 #include "game/AHatcheryComponent.h"
 #include "game/ALensFlareGroupParticles.h"
 #include "game/AMiniGameState.h"
 #include "game/APhotoAlbum.h"
-#include "game/ARopeParticles.h"
 #include "game/AVisRideComponent.h"
 #include "game/Ground.h"
 #include "game/UnitLink.h"
@@ -94,31 +93,6 @@ ALensFlareLocatorParticles* jpog::CreateLocatorLensFlares()
 void jpog::StopLensFlares(ALensFlareParticles*)
 {
 	NotWritten("AParticleSystem::StopParticles");
-}
-
-ARopeParticles* jpog::CreateRope()
-{
-	return nullptr;
-}
-
-void jpog::StopRope(ARopeParticles*)
-{
-	NotWritten("AParticleSystem::StopParticles");
-}
-
-void ARopeParticles::SetRopeWidth(float)
-{
-	NotWritten("ARopeParticles::SetRopeWidth");
-}
-
-void ARopeParticles::ResetPoints()
-{
-	NotWritten("ARopeParticles::ResetPoints");
-}
-
-void ARopeParticles::AddPoint(const Toshi::TVector3&)
-{
-	NotWritten("ARopeParticles::AddPoint");
 }
 
 // Only for the looks.

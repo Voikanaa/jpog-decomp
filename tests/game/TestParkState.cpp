@@ -2,6 +2,7 @@
 
 #include "game/AMaterialLibraryFiles.h"
 #include "game/AParkManager.h"
+#include "game/AParticleSystem.h"
 #include "game/ARootStateController.h"
 #include "game/AUnitProxy.h"
 #include "game/Ground.h"
@@ -296,7 +297,7 @@ bool jpog::IsMusicPlaying()
 
 AParticleSystem* jpog::GetParticleSystem()
 {
-	return nullptr;
+	return AParticleSystem::GetInstance();
 }
 
 ATarget* jpog::GetTarget()

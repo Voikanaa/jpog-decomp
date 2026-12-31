@@ -448,6 +448,10 @@ set(game_sources
   AParkTime.h
   AParser.cpp
   AParser.h
+  AParticles.cpp
+  AParticles.h
+  AParticleSystem.cpp
+  AParticleSystem.h
   APathfindingNetwork.cpp
   APathfindingNetwork.h
   APathLayingState.cpp
@@ -518,6 +522,7 @@ set(game_sources
   ARootState.h
   ARootStateController.cpp
   ARootStateController.h
+  ARopeParticles.cpp
   ARopeParticles.h
   ASafariLayingState.cpp
   ASafariLayingState.h
@@ -548,6 +553,8 @@ set(game_sources
   ASeparateAnimation.h
   AServiceTarget.cpp
   AServiceTarget.h
+  AShellParticles.cpp
+  AShellParticles.h
   ASimpleAnimation.cpp
   ASimpleAnimation.h
   ASound.h
@@ -829,8 +836,6 @@ add_executable(jpog WIN32
   AInputHandler.h
   AMaterialLibraryFiles.cpp
   AMaterialLibraryFiles.h
-  AParticleSystem.cpp
-  AParticleSystem.h
   ARenderer.cpp
   ARenderer.h
   ARootTask.cpp
