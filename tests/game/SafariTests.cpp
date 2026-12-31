@@ -4,7 +4,6 @@
 #include "game/ASafariNetworkManager.h"
 #include "game/ASafariPath.h"
 #include "game/ASafariPoint.h"
-#include "game/AVisSafariComponent.h"
 #include "game/OriginalIsland.h"
 #include "game/OriginalSaves.h"
 #include "game/WallPark.h"
@@ -77,13 +76,6 @@ void CheckPlaces(const std::vector<TVector2>& places, const std::vector<TVector2
 		CHECK(places[i].y == expected[i].y);
 	}
 }
-
-// A car's component of a building.
-class TestSafariComponent : public AVisSafariComponent
-{
-public:
-	AVisitorInterface::VisitorDrive GetPrimaryVisitorDrive() const override { return {}; }
-};
 
 } // namespace
 
@@ -302,23 +294,6 @@ TEST_SUITE("Safari")
 		ParkManagerAccess::SetBuildingAnimSys(nullptr);
 	}
 #endif
-
-	TEST_CASE("knows the buildings")
-	{
-		ASafariNetworkManager manager;
-		CHECK(manager.Create());
-		CHECK(manager.GetFirstAvailableSafariJeep().Get() == nullptr);
-		TestSafariComponent a;
-		TestSafariComponent b;
-		manager.AddSafariComponentReference(&a);
-		manager.AddSafariComponentReference(&b);
-		jpog::test::g_apSwitchedOff.clear();
-		manager.SwitchUserControlledState(&a);
-		CHECK(jpog::test::g_apSwitchedOff == std::vector<const AVisSafariComponent*>{&b});
-		manager.RemoveSafariComponentReference(&b);
-		manager.SwitchUserControlledState(nullptr);
-		CHECK(jpog::test::g_apSwitchedOff == std::vector<const AVisSafariComponent*>{&b, &a});
-	}
 
 #if JPOG_TEST_TERRAIN
 	// The players have built these from place to place: between those our ways have to be the same as the original's.

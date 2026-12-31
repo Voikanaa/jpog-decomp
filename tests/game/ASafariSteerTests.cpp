@@ -15,14 +15,12 @@
 
 using jpog::test::g_aChannels;
 using jpog::test::g_aEvents;
-using jpog::test::g_aGarageDoors;
 using jpog::test::JeepPark;
 using jpog::test::SafariSteerAccess;
 using Toshi::TMath;
 using Toshi::TVector2;
 using Toshi::TVector3;
 using Events = std::vector<int>;
-using Doors = std::vector<bool>;
 
 namespace
 {
@@ -295,24 +293,24 @@ TEST_SUITE("ASafariSteer")
 		SafariSteerAccess access(jeep->Steer());
 		const TVector2 inwards(-1.0f, 0.0f);
 		CHECK(access.DetectCollision(TVector2(95.0f, 64.0f), inwards) == -1);
-		CHECK(g_aGarageDoors.empty());
+		CHECK_FALSE(IsDoorOpen());
 		CHECK(access.DetectCollision(TVector2(85.0f, 64.0f), inwards) == -1);
-		CHECK(g_aGarageDoors == Doors{true});
+		CHECK(IsDoorOpen());
 		CHECK(access.DetectCollision(TVector2(72.5f, 64.0f), inwards) == 3); // still closed
 		access.DoorTime() = 2.1f;
 		CHECK(access.DetectCollision(TVector2(72.5f, 64.0f), inwards) == -1);
 		CHECK(access.DetectCollision(TVector2(60.0f, 64.0f), inwards) == 3);
 		// It closes 20 seconds after the car is gone.
 		CHECK(access.DetectCollision(TVector2(95.0f, 64.0f), inwards) == -1);
-		CHECK(g_aGarageDoors == Doors{true});
+		CHECK(IsDoorOpen());
 		access.DoorTime() = 20.1f;
 		CHECK(access.DetectCollision(TVector2(95.0f, 64.0f), inwards) == -1);
-		CHECK(g_aGarageDoors == Doors{true, false});
+		CHECK_FALSE(IsDoorOpen());
 
 		jpog::test::g_bMissionRunning = true;
 		jpog::test::g_bMissionSafari = true;
 		access.DetectCollision(TVector2(85.0f, 64.0f), inwards);
-		CHECK(g_aGarageDoors.size() == 2);
+		CHECK_FALSE(IsDoorOpen());
 		jpog::test::g_bMissionRunning = false;
 	}
 
@@ -353,6 +351,7 @@ TEST_SUITE("ASafariSteer")
 
 	TEST_CASE_FIXTURE(JeepPark, "drives along the way and back into the garage")
 	{
+		safari->SetGarageDoorState(true);
 		ASafariNetwork network;
 		for (TVector2 place : {TVector2(80.0f, 64.0f), TVector2(96.0f, 64.0f), TVector2(104.0f, 88.0f),
 		                       TVector2(88.0f, 88.0f), TVector2(80.0f, 64.0f)})
@@ -377,7 +376,7 @@ TEST_SUITE("ASafariSteer")
 			farthest = std::max(farthest, steer.GetPosition().x);
 			highest = std::max(highest, steer.GetPosition().z);
 			if (access.GetWaypoint() == 2)
-				CHECK(g_aGarageDoors == Doors{false});
+				CHECK_FALSE(IsDoorOpen());
 		}
 		CHECK(steer.IsRideComplete());
 		CHECK(steer.IsAtRestPoint());
@@ -385,7 +384,7 @@ TEST_SUITE("ASafariSteer")
 		CHECK(farthest < 109.0f);
 		CHECK(highest > 86.0f);
 		CHECK(highest < 95.0f);
-		CHECK(g_aGarageDoors == Doors{false, true});
+		CHECK(IsDoorOpen());
 		CHECK(TVector3::DistanceSq(steer.GetPosition(), rest) < 36.0f);
 		CHECK(steer.GetSpeed() == 0.0f);
 		CHECK(access.Fuel() < 240.0f);
@@ -413,6 +412,7 @@ TEST_SUITE("ASafariSteer")
 
 	TEST_CASE_FIXTURE(JeepPark, "the player parks it")
 	{
+		safari->SetGarageDoorState(true);
 		ASafariSteer& steer = jeep->Steer();
 		EventCounter counter(steer);
 		TVector3 position(65.0f, 0.0f, 64.0f);
@@ -433,7 +433,7 @@ TEST_SUITE("ASafariSteer")
 		CHECK(steer.GetPosition().x < 63.75f);
 		CHECK(steer.GetPosition().x > 63.5f);
 		CHECK(counter.m_aEvents == Events{ASteer::SteerEvent::BACK_AT_DEPOT});
-		CHECK(g_aGarageDoors.back() == false);
+		CHECK_FALSE(IsDoorOpen());
 		CHECK(AParkManager::GetPhotoAlbum()->PhotoCount() == 0);
 		CHECK(steer.Command_SetUserControl(false));
 	}

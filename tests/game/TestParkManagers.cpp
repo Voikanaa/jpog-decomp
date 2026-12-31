@@ -177,21 +177,6 @@ void ATreeManager::ResetCacheRegion(unsigned int, unsigned int, unsigned int, un
 {
 }
 
-void AVisSafariComponent::SwitchOffUserControlledState()
-{
-	jpog::test::g_apSwitchedOff.push_back(this);
-}
-
-Toshi::TManagedPtr<AUnitProxy> AVisSafariComponent::GetSafariJeep()
-{
-	return jpog::GetUnitProxy(*jpog::test::g_pSafariJeep);
-}
-
-void AVisSafariComponent::SetGarageDoorState(bool isOpen)
-{
-	jpog::test::g_aGarageDoors.push_back(isOpen);
-}
-
 class AElectricFenceParticles
 {
 };

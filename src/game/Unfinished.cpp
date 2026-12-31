@@ -77,10 +77,6 @@ Toshi::TClass AUnitDinosaurDebugDialog::m_sClass("AUnitDinosaurDebugDialog", nul
 Toshi::TClass AUnitVaccinationOrderPopup::m_sClass("AUnitVaccinationOrderPopup", nullptr, nullptr, nullptr, nullptr,
                                                    nullptr, 0x10000);
 
-// ?m_sClass@AVisSafariComponent@@2VTClass@Toshi@@A
-Toshi::TClass AVisSafariComponent::m_sClass("AVisSafariComponent", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                            0x10000);
-
 // ??0ABuildingCamState@@QAE@PAVAUnit@@@Z
 ABuildingCamState::ABuildingCamState(AUnit*)
 {
@@ -217,18 +213,6 @@ ATacMapState::ATacMapState()
 void ATreeManager::ReduceDensity(unsigned int, unsigned int, unsigned int)
 {
 	NotWritten("ATreeManager::ReduceDensity");
-}
-
-// ?GetState@AVisSafariComponent@@QBE?AW4SafariState@1@XZ
-AVisSafariComponent::SafariState AVisSafariComponent::GetState() const
-{
-	NotWritten("AVisSafariComponent::GetState");
-}
-
-// ?SpawnDeadJeepInFrontOfDepot@AVisSafariComponent@@QAEXM@Z
-void AVisSafariComponent::SpawnDeadJeepInFrontOfDepot(float)
-{
-	NotWritten("AVisSafariComponent::SpawnDeadJeepInFrontOfDepot");
 }
 
 // ?LockCurrentWeatherType@AWeatherManager@@QAEX_N@Z

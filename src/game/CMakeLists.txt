@@ -790,6 +790,8 @@ set(game_sources
   AVisRestComponent.h
   AVisRideComponent.cpp
   AVisRideComponent.h
+  AVisSafariComponent.cpp
+  AVisSafariComponent.h
   AVisShelterComponent.cpp
   AVisShelterComponent.h
   AVisShopComponent.cpp

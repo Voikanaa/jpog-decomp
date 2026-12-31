@@ -153,6 +153,7 @@ add_executable(jpog_tests
   game/AVisitorDataTests.cpp
   game/AVisitorInterfaceTests.cpp
   game/AVisRideComponentTests.cpp
+  game/AVisSafariComponentTests.cpp
   game/AWallManagerTests.cpp
   game/BuildingFixture.cpp
   game/CameraFixture.h

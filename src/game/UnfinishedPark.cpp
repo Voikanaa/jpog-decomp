@@ -166,18 +166,6 @@ void ATreeManager::SetInvalidColour(unsigned int, unsigned int)
 	NotWritten("ATreeManager::SetInvalidColour");
 }
 
-// ?SetGarageDoorState@AVisSafariComponent@@QAEX_N@Z
-void AVisSafariComponent::SetGarageDoorState(bool)
-{
-	NotWritten("AVisSafariComponent::SetGarageDoorState");
-}
-
-// ?SwitchOffUserControlledState@AVisSafariComponent@@QAEXXZ
-void AVisSafariComponent::SwitchOffUserControlledState()
-{
-	NotWritten("AVisSafariComponent::SwitchOffUserControlledState");
-}
-
 // ?GetCurrentWeather@AWeatherManager@@QAE?AW4WEATHERTYPE@1@XZ
 AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
 {
@@ -218,12 +206,6 @@ void AWeatherManager::GetLightAmbientStructures(AWeatherManager::WEATHERTYPE, To
 void AWeatherManager::SetAestheticsPaused(bool)
 {
 	NotWritten("AWeatherManager::SetAestheticsPaused");
-}
-
-// ?GetSafariJeep@AVisSafariComponent@@UAE?AV?$TManagedPtr@VAUnitProxy@@@Toshi@@XZ
-Toshi::TManagedPtr<AUnitProxy> AVisSafariComponent::GetSafariJeep()
-{
-	NotWritten("AVisSafariComponent::GetSafariJeep");
 }
 
 AElectricFenceParticles* jpog::CreateElectricFence(const Toshi::TVector3&, int, bool)
