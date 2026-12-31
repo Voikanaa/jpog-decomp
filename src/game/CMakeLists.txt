@@ -103,7 +103,6 @@ set(game_sources
   ACreatureSteerAvoidance.cpp
   ACreditsState.cpp
   ACreditsState.h
-  ActiveUnitInfo.h
   ADebugCamera.cpp
   ADebugCamera.h
   ADebugMemUsage.cpp
@@ -132,6 +131,7 @@ set(game_sources
   ADinoInfo.h
   ADinoList.cpp
   ADinoList.h
+  ADinoMoveState.h
   ADinopediaDialog.cpp
   ADinopediaDialog.h
   ADinopediaMenuDialogs.cpp
@@ -146,6 +146,8 @@ set(game_sources
   ADinopediaState.h
   ADinopediaTextDialogs.cpp
   ADinopediaTextDialogs.h
+  ADinoPerception.cpp
+  ADinoPerception.h
   ADinoRampageHudElement.cpp
   ADinoRampageHudElement.h
   ADinoSummaryDialog.cpp
@@ -364,6 +366,8 @@ set(game_sources
   AMiniGameMouseHudElement.h
   AMiniGameMsgHudElement.cpp
   AMiniGameMsgHudElement.h
+  AMiniGameState.cpp
+  AMiniGameState.h
   AMinimap.h
   AModalDialogState.cpp
   AModalDialogState.h
@@ -551,6 +555,8 @@ set(game_sources
   ATerrainAnalyserComponent.h
   ATerrainSelection.cpp
   ATerrainSelection.h
+  ATerritoryDecalUpdate.cpp
+  ATerritoryDecalUpdate.h
   AToolbarHudElement.cpp
   AToolbarHudElement.h
   ATornadoHudElement.cpp
@@ -587,6 +593,10 @@ set(game_sources
   AUnitDialog.h
   AUnitDinosaur.cpp
   AUnitDinosaur.h
+  AUnitDinosaurDebugDialog.h
+  AUnitDinosaurInfo.cpp
+  AUnitDinosaurNeeds.cpp
+  AUnitDinosaurOrders.cpp
   AUnitFactory.cpp
   AUnitFactory.h
   AUnitFactoryUnitType.cpp
@@ -631,12 +641,15 @@ set(game_sources
   AUnitStaffDialog.h
   AUnitStaticData.cpp
   AUnitStaticData.h
+  AUnitTerritory.cpp
+  AUnitTerritory.h
   AUnitTimer.cpp
   AUnitTimer.h
   AUnitTraits.cpp
   AUnitTraits.h
   AUnitTypeList.cpp
   AUnitTypeList.h
+  AUnitVaccinationOrderPopup.h
   AUpgradeAccessor.cpp
   AUpgradeAccessor.h
   AVaccinateServiceTarget.cpp

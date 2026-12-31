@@ -18,7 +18,10 @@ public:
 	enum TargetType : int // our names; more are not known yet
 	{
 		TARGET_CLEAN = 1,
+		TARGET_RETIRE = 3,
+		TARGET_SUBDUE = 4,
 		TARGET_VACCINATE = 6,
+		TARGET_HEAL = 10,
 		TARGET_DEPLOY_ARTIFACT = 11
 	};
 

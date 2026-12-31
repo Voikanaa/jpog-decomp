@@ -1,7 +1,7 @@
 # What stands in for the unfinished parts of the game, for all programs that test it.
 add_library(jpog_test_support OBJECT
-  game/TestActiveUnit.cpp
-  game/TestActiveUnit.h
+  game/TestDinosaur.cpp
+  game/TestDinosaur.h
   game/TestFmod.cpp
   game/TestFmod.h
   game/TestGameKernel.cpp
@@ -48,6 +48,7 @@ add_executable(jpog_tests
   game/ACreatureSteerTests.cpp
   game/ACreditsStateTests.cpp
   game/ADinoDataTests.cpp
+  game/ADinoPerceptionTests.cpp
   game/ADiseaseManagerTests.cpp
   game/ADNAManagerTests.cpp
   game/ADriveTests.cpp
@@ -114,6 +115,7 @@ add_executable(jpog_tests
   game/AUnitBuildingTests.cpp
   game/AUnitComponentTests.cpp
   game/AUnitDialogTests.cpp
+  game/AUnitDinosaurTests.cpp
   game/AUnitFactoryTests.cpp
   game/AUnitHelicopterTests.cpp
   game/AUnitIconsTests.cpp

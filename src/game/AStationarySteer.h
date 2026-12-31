@@ -73,8 +73,9 @@ private:
 	static void TSTDCALL InitialiseStatic();
 	static void TSTDCALL DeinitialiseStatic();
 
-	Toshi::TVector3 m_oPosition;
-	Toshi::TVector3 m_oFacing;
+	// A unit asks for these before its place is known; the original leaves them undefined.
+	Toshi::TVector3 m_oPosition = Toshi::TVector3(0.0f, 0.0f, 0.0f);
+	Toshi::TVector3 m_oFacing = Toshi::TVector3(0.0f, 0.0f, 0.0f);
 };
 
 JPOG_ASSERT_SIZE(AStationarySteer, 0x30);

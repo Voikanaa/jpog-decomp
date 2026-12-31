@@ -29,6 +29,14 @@ public:
 
 JPOG_ASSERT_SIZE(AGeneticMod, 0x8);
 
+namespace jpog
+{
+
+void SerialiseMod(const AGeneticMod& mod, ASaveData& data);
+void DeserialiseMod(AGeneticMod& mod, ASaveData& data);
+
+} // namespace jpog
+
 // A species of dinosaurs (SimJP.exe): what the game's data says about it, and how much of its DNA the park has.
 class ADinoInfo : public Toshi::TObject
 {

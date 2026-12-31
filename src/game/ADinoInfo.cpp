@@ -47,32 +47,6 @@ enum : unsigned int
 	CLASS_LARGE_CARNIVORE
 };
 
-void SerialiseMod(const AGeneticMod& mod, ASaveData& data)
-{
-	data.StartSubSection("DNAModification");
-	data.PutValue("Version", mod.m_uiVersion);
-	for (int i = 0; i < AGeneticMod::GENE_COUNT; ++i)
-	{
-		TCString name;
-		name.Format("Genome%2d", i);
-		data.PutValue(name.GetString(0), mod.m_aGenes[i]);
-	}
-	data.EndSubSection("DNAModification");
-}
-
-void DeserialiseMod(AGeneticMod& mod, ASaveData& data)
-{
-	data.StartSubSection("DNAModification");
-	data.GetValue("Version", mod.m_uiVersion);
-	for (int i = 0; i < AGeneticMod::GENE_COUNT; ++i)
-	{
-		TCString name;
-		name.Format("Genome%2d", i);
-		data.GetValue(name.GetString(0), mod.m_aGenes[i]);
-	}
-	data.EndSubSection("DNAModification");
-}
-
 // A flag that old saved games do not have.
 int ReadFlag(ASaveData& data, const char* name)
 {
@@ -97,6 +71,32 @@ signed char ReadGene(const char* name, const PProperties* section)
 }
 
 } // namespace
+
+void jpog::SerialiseMod(const AGeneticMod& mod, ASaveData& data)
+{
+	data.StartSubSection("DNAModification");
+	data.PutValue("Version", mod.m_uiVersion);
+	for (int i = 0; i < AGeneticMod::GENE_COUNT; ++i)
+	{
+		TCString name;
+		name.Format("Genome%2d", i);
+		data.PutValue(name.GetString(0), mod.m_aGenes[i]);
+	}
+	data.EndSubSection("DNAModification");
+}
+
+void jpog::DeserialiseMod(AGeneticMod& mod, ASaveData& data)
+{
+	data.StartSubSection("DNAModification");
+	data.GetValue("Version", mod.m_uiVersion);
+	for (int i = 0; i < AGeneticMod::GENE_COUNT; ++i)
+	{
+		TCString name;
+		name.Format("Genome%2d", i);
+		data.GetValue(name.GetString(0), mod.m_aGenes[i]);
+	}
+	data.EndSubSection("DNAModification");
+}
 
 ADinoInfo::ADinoInfo()
     : m_pUnitType(nullptr), m_uiRarity(0), m_uiPeriod(0), m_uiWorth(0), m_uiIsRequired(0), m_uiLocation1(0),
@@ -557,7 +557,7 @@ bool ADinoInfo::Serialise(ASaveData& data)
 	data.PutValue("Selected", static_cast<int>(m_uiIsSelected));
 	data.PutValue("Exposed", static_cast<int>(m_uiIsExposed));
 	data.PutValue("BeenInPark", m_bBeenInPark);
-	SerialiseMod(m_oDNAMod, data);
+	jpog::SerialiseMod(m_oDNAMod, data);
 	return true;
 }
 
@@ -575,6 +575,6 @@ bool ADinoInfo::Deserialise(ASaveData& data)
 	if (version > 1)
 		data.GetValue("BeenInPark", m_bBeenInPark);
 	UpdateDNAPercent();
-	DeserialiseMod(m_oDNAMod, data);
+	jpog::DeserialiseMod(m_oDNAMod, data);
 	return true;
 }

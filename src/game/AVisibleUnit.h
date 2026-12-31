@@ -195,7 +195,11 @@ protected:
 
 private:
 	bool m_bIsGeomOld;
+
+protected:
 	mutable Toshi::TSphere m_oBoundingSphere;
+
+private:
 	AGeomTemplateInstance* m_pCollisionGeom;
 	bool m_bAutoSerialiseComponents;
 };

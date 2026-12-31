@@ -1,11 +1,12 @@
+#include "game/AActiveUnit.h"
+#include "game/AAnimatableObject.h"
 #include "game/AFSM.h"
+#include "game/AStationarySteer.h"
 #include "game/AUnitBehaviour.h"
 #include "game/AUnitBehaviourMgr.h"
 #include "game/AUnitManager.h"
-#include "game/TestActiveUnit.h"
-#include "game/TestGameKernel.h"
-#include "game/UnitFiles.h"
-#include "render/GameFiles.h"
+#include "game/TestVisibleUnit.h"
+#include "toshi/render/DefineClass.h"
 
 #include <doctest/doctest.h>
 #include <string>
@@ -13,15 +14,16 @@
 #include <vector>
 
 using namespace jpog::test;
-
-namespace
-{
+using Toshi::TClass;
+using Toshi::TObject;
+using Toshi::TVector3;
 
 // Notes what its state machines do.
-class ScriptedUnit : public ActiveUnitWithInfo
+class ScriptedUnit : public AActiveUnit
 {
 public:
-	ScriptedUnit(AUIDMap& map, unsigned int id) : ActiveUnitWithInfo(m_oTest), m_oTest(map, id) {}
+	TClass& GetClass() const override;
+	TClass& GetSteerClass() const override { return AStationarySteer::m_sClass; }
 
 	AParam Note(const AParams& arguments)
 	{
@@ -33,12 +35,25 @@ public:
 	// What happened since the last call.
 	std::string Take() { return std::exchange(m_sNotes, {}); }
 
-	TestActiveUnit m_oTest;
+	static TClass m_sClass;
 	bool m_bReady = false;
 
+protected:
+	void LoadINX() override { LoadSoundBreakPointsFromINX(); } // without particles
+
 private:
+	static TObject* TSTDCALL CreateObject();
+	static TObject* TSTDCALL CreateObjectInPlace(void* memory);
+	static void TSTDCALL InitialiseStatic();
+	static void TSTDCALL DeinitialiseStatic();
+
 	std::string m_sNotes;
 };
+
+JPOG_DEFINE_CLASS(ScriptedUnit, AActiveUnit)
+
+namespace
+{
 
 AFnPtrWrapper Wrap(AParam (ScriptedUnit::*function)(const AParams&))
 {
@@ -48,14 +63,12 @@ AFnPtrWrapper Wrap(AParam (ScriptedUnit::*function)(const AParams&))
 }
 
 // A raptor with machines for the behaviours 1 and 2 (3 has none) and one to call.
-struct Fixture
+struct Fixture : VisiblePark
 {
-	Fixture() : folder("jpog_unit_behaviour"), unit(map, 1)
+	Fixture()
+	    : VisiblePark("Unit { TClass = ScriptedUnit; } Flags { UnitFlags = 2097152; } Animations { Model = raptor; }\n")
 	{
-		UnitManagerAccess::CreateManagers(manager);
-		SetGameFolder(folder.Get());
-		WriteUnit(folder, "raptor.ini", "Unit { TClass = TestUnit; } Flags { UnitFlags = 2048; }\n");
-		AUnitBehaviourMgr& machines = *manager.GetBehaviourManager();
+		AUnitBehaviourMgr& machines = *manager->GetBehaviourManager();
 		machines.RegisterBehaviourFn("Note", Wrap(&ScriptedUnit::Note), nullptr);
 		machines.RegisterBehaviourFn("IsReady", Wrap(&ScriptedUnit::IsReady), nullptr);
 		Load("Called", R"(machine Called {
@@ -72,31 +85,28 @@ struct Fixture
 		})",
 		     1);
 		Load("Rest", R"(machine Rest { default state Begin { action Note("r") } })", 2);
-		unit.m_oTest.GetTestUnit().SetUnitManagerPtr(&manager);
-		unit.m_oTest.GetTestUnit().SetTypeInfo(manager.GetUnitType("raptor"));
-		behaviour.Create(&unit);
+		AUnit* created = manager->CreateUnit("raptor", TVector3(0.0f, 0.0f, 0.0f), TVector3(1.0f, 0.0f, 0.0f));
+		REQUIRE(created != nullptr);
+		unit = static_cast<ScriptedUnit*>(created);
+		behaviour.Create(unit);
 	}
 
 	void Load(const char* name, const std::string& text, unsigned int behaviourId = 0)
 	{
 		folder.Write("test.fsm", Bytes(text.begin(), text.end()));
 		if (behaviourId)
-			manager.GetBehaviourManager()->LoadBehaviour("raptor", "test.fsm", name, behaviourId);
+			manager->GetBehaviourManager()->LoadBehaviour("raptor", "test.fsm", name, behaviourId);
 		else
-			manager.GetBehaviourManager()->LoadBehaviourCallable("test.fsm", name);
+			manager->GetBehaviourManager()->LoadBehaviourCallable("test.fsm", name);
 	}
 
 	std::string Update()
 	{
 		behaviour.Update();
-		return unit.Take();
+		return unit->Take();
 	}
 
-	TestGameKernel kernel;
-	TemporaryFolder folder;
-	AUnitManager manager;
-	AUIDMap map;
-	ScriptedUnit unit;
+	ScriptedUnit* unit = nullptr;
 	AUnitBehaviour behaviour;
 };
 
@@ -111,14 +121,14 @@ TEST_CASE("AUnitBehaviour: changes the machine after its exit")
 
 	CHECK(behaviour.SetBehaviour(1));
 	CHECK(behaviour.GetPrevBehaviour() == 0);
-	CHECK(behaviour.GetRunningMachine() == test.manager.GetBehaviourManager()->GetFSM("Eat"));
-	CHECK(test.unit.Take().empty());
+	CHECK(behaviour.GetRunningMachine() == test.manager->GetBehaviourManager()->GetFSM("Eat"));
+	CHECK(test.unit->Take().empty());
 	CHECK(test.Update() == "e");
 
 	CHECK_FALSE(behaviour.SetBehaviour(2));
-	CHECK(test.unit.Take() == "x");
+	CHECK(test.unit->Take() == "x");
 	CHECK(behaviour.SetBehaviour(2));
-	CHECK(test.unit.Take() == "y");
+	CHECK(test.unit->Take() == "y");
 	CHECK(behaviour.GetPrevBehaviour() == 1);
 	CHECK(test.Update() == "r");
 
@@ -129,8 +139,8 @@ TEST_CASE("AUnitBehaviour: changes the machine after its exit")
 	behaviour.ForceBehaviour(1);
 	CHECK(test.Update() == "e");
 	behaviour.ForceBehaviour(2);
-	CHECK(test.unit.Take() == "y");
-	behaviour.RunMachine(test.manager.GetBehaviourManager()->GetFSM("Called"));
+	CHECK(test.unit->Take() == "y");
+	behaviour.RunMachine(test.manager->GetBehaviourManager()->GetFSM("Called"));
 	CHECK(test.Update() == "c");
 	CHECK(behaviour.GetPrevBehaviour() == 2);
 
@@ -143,16 +153,16 @@ TEST_CASE("AUnitBehaviour: machines call others")
 {
 	Fixture test;
 	AUnitBehaviour& behaviour = test.behaviour;
-	AUnitBehaviourMgr& machines = *test.manager.GetBehaviourManager();
+	AUnitBehaviourMgr& machines = *test.manager->GetBehaviourManager();
 	behaviour.SetBehaviour(1);
-	test.unit.m_bReady = true;
+	test.unit->m_bReady = true;
 	CHECK(test.Update() == "e");
 	CHECK_FALSE(behaviour.IsCallStackEmpty());
 	CHECK(behaviour.GetRunningMachine() == machines.GetFSM("Called"));
-	test.unit.m_bReady = false;
+	test.unit->m_bReady = false;
 	CHECK(test.Update() == "c");
 	CHECK(test.Update() == "c");
-	test.unit.m_bReady = true;
+	test.unit->m_bReady = true;
 	CHECK(test.Update() == "c");
 	CHECK(test.Update().empty()); // the exit returns
 	CHECK(behaviour.IsCallStackEmpty());
@@ -160,15 +170,15 @@ TEST_CASE("AUnitBehaviour: machines call others")
 
 	// The called machine ends before the one that called it.
 	behaviour.ForceBehaviour(1);
-	test.unit.Take();
+	test.unit->Take();
 	test.Update();
-	test.unit.m_bReady = false;
+	test.unit->m_bReady = false;
 	CHECK(test.Update() == "c");
 	std::string notes;
 	int count = 1;
 	for (; !behaviour.SetBehaviour(2) && count < 10; ++count)
-		notes += test.unit.Take();
-	CHECK(notes + test.unit.Take() == "sxy");
+		notes += test.unit->Take();
+	CHECK(notes + test.unit->Take() == "sxy");
 	CHECK(count == 4); // two for each exit
 	CHECK(test.Update() == "r");
 
@@ -186,13 +196,13 @@ TEST_CASE("AUnitBehaviour: the look machine only runs for units that are drawn")
 	Fixture test;
 	CHECK_FALSE(test.behaviour.SetLookFSM("Unknown"));
 	CHECK(test.behaviour.SetLookFSM("Look"));
-	test.unit.m_oTest.m_bUpdatedOften = true;
+	test.unit->GetAnimatableObject()->SetRender(true, true);
 	CHECK(test.Update().empty()); // it needs another one
 	test.behaviour.SetBehaviour(2);
 	CHECK(test.Update() == "rl");
-	test.unit.m_oTest.m_bUpdatedOften = false;
+	test.unit->GetAnimatableObject()->SetRender(false, false);
 	CHECK(test.Update() == "r");
-	test.unit.m_oTest.m_bUpdatedOften = true;
+	test.unit->GetAnimatableObject()->SetRender(true, true);
 	test.behaviour.ClearLookFSM();
 	CHECK(test.Update() == "r");
 }

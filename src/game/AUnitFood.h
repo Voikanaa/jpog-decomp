@@ -7,4 +7,6 @@ class AUnitFood : public AVisibleUnit
 {
 public:
 	void RefreshObject(); // after a change of the terrain's height
+
+	static Toshi::TClass m_sClass;
 };

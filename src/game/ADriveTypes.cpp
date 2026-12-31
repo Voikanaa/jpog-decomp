@@ -1,9 +1,12 @@
 #include "game/ADriveTypes.h"
 
+#include "game/AFlock.h"
 #include "game/APerception.h"
 #include "game/ASaveData.h"
-#include "game/AUnit.h"
-#include "game/ActiveUnitInfo.h"
+#include "game/ASteer.h"
+#include "game/AUnitDinosaur.h"
+#include "game/AUnitManager.h"
+#include "game/AUnitTerritory.h"
 #include "game/GameKernel.h"
 #include "toshi/kernel/TKernelInterface.h"
 #include "toshi/kernel/time/THPTimer.h"
@@ -34,9 +37,8 @@ enum Variable : unsigned int
 
 float GetAvailability(const AActiveUnit& unit, APerception::AvailabilityType type)
 {
-	const jpog::ActiveUnitInfo& info = jpog::GetActiveUnitInfo(unit);
-	APerception* perception = info.GetPerception();
-	return perception == nullptr ? 0.0f : perception->GetHighestAvailability(type, info.GetUnit());
+	APerception* perception = unit.GetPerception();
+	return perception == nullptr ? 0.0f : perception->GetHighestAvailability(type, unit);
 }
 
 } // namespace
@@ -76,7 +78,7 @@ ACommandDrive::~ACommandDrive() = default;
 
 float ACommandDrive::Need(const AActiveUnit& unit)
 {
-	return jpog::GetActiveUnitInfo(unit).IsCommandListEmpty() ? 0.0f : 1.0f;
+	return unit.IsCommandListEmpty() ? 0.0f : 1.0f;
 }
 
 float ACommandDrive::Avail(const AActiveUnit&)
@@ -119,7 +121,7 @@ float ADeadDrive::Need(const AActiveUnit&)
 
 float ADeadDrive::Avail(const AActiveUnit& unit)
 {
-	return jpog::GetActiveUnitInfo(unit).IsUnitDead() ? 1.0f : 0.0f;
+	return unit.IsUnitDead() ? 1.0f : 0.0f;
 }
 
 ADefecateDrive::ADefecateDrive()
@@ -133,7 +135,7 @@ ADefecateDrive::~ADefecateDrive() = default;
 
 float ADefecateDrive::Need(const AActiveUnit& unit)
 {
-	return jpog::GetActiveUnitInfo(unit).GetVar(VAR_WASTE);
+	return unit.GetVar(VAR_WASTE);
 }
 
 float ADefecateDrive::Avail(const AActiveUnit&)
@@ -171,22 +173,21 @@ ADefTerritoryDrive::~ADefTerritoryDrive() = default;
 
 float ADefTerritoryDrive::Need(const AActiveUnit& unit)
 {
-	const jpog::ActiveUnitInfo& info = jpog::GetActiveUnitInfo(unit);
-	if (!info.IsTerritorialDefense())
+	if (!unit.IsTerritorialDefense())
 		return 0.0f;
 	const float now = jpog::GetGameKernel()->GetSystemTimer()->GetCurrent();
 	if (!(now - m_fLastCheck > 20.0f))
-		return info.IsTerritoryUpdateNeeded() || info.IsDefendTerritory() ? 1.0f : 0.0f;
+		return unit.IsTerritoryUpdateNeeded() || unit.IsDefendTerritory() ? 1.0f : 0.0f;
 	m_fLastCheck = now;
-	if (info.IsUpdateNeededByTerritory())
+	if (unit.GetTerritory()->IsTerritoryUpdateNeeded())
 	{
-		info.SetTerritoryUpdateNeeded(true);
+		const_cast<AActiveUnit&>(unit).SetTerritoryUpdateNeeded(true);
 		return 1.0f;
 	}
-	APerception* perception = info.GetPerception();
+	APerception* perception = unit.GetPerception();
 	return perception != nullptr && // not checked in the original
-	               perception->GetHighestUnitUID_PosOffset(APerception::AVAILABILITY_COMPETITOR, info.GetUnit(),
-	                                                       info.GetTerritoryCentre()) != 0
+	               perception->GetHighestUnitUID_PosOffset(APerception::AVAILABILITY_COMPETITOR, unit,
+	                                                       unit.GetTerritory()->GetTerritoryCentre()) != 0
 	           ? 1.0f
 	           : 0.0f;
 }
@@ -226,10 +227,9 @@ AExhaustionDrive::~AExhaustionDrive() = default;
 
 float AExhaustionDrive::Need(const AActiveUnit& unit)
 {
-	const jpog::ActiveUnitInfo& info = jpog::GetActiveUnitInfo(unit);
-	if (info.HasSteerEffectInternal() || info.IsMachineLocked())
+	if (unit.HasSteerEffectInternal() || unit.IsMachineLocked())
 		return 0.0f;
-	return 1.0f - info.GetVar(VAR_USABLE_ENERGY);
+	return 1.0f - unit.GetVar(VAR_USABLE_ENERGY);
 }
 
 float AExhaustionDrive::Avail(const AActiveUnit&)
@@ -253,22 +253,21 @@ float AFleeDrive::Need(const AActiveUnit&)
 
 float AFleeDrive::Avail(const AActiveUnit& unit)
 {
-	const jpog::ActiveUnitInfo& info = jpog::GetActiveUnitInfo(unit);
-	APerception* perception = info.GetPerception();
+	APerception* perception = unit.GetPerception();
 	if (perception == nullptr)
 		return 0.0f;
 	AUnit* aggressor = nullptr;
-	const float danger = perception->GetDanger(APerception::AVAILABILITY_AGGRESSOR, info.GetUnit(), &aggressor);
-	if (aggressor == nullptr || !info.IsDinosaur() || !aggressor->IsVehicle())
+	const float danger = perception->GetDanger(APerception::AVAILABILITY_AGGRESSOR, unit, &aggressor);
+	if (aggressor == nullptr || !unit.IsDinosaur() || !aggressor->IsVehicle())
 		return danger;
 	// Strong carnivores that have rivals, and others that aren't stressed, don't flee from vehicles.
-	if (info.IsCarnivore())
+	if (static_cast<const AUnitDinosaur&>(unit).IsCarnivore())
 	{
-		if (info.GetTrait(6) > 5.0f &&
-		    perception->GetDanger(APerception::AVAILABILITY_COMPETITOR, info.GetUnit(), nullptr) > 0.1f)
+		if (unit.GetTrait(6) > 5.0f &&
+		    perception->GetDanger(APerception::AVAILABILITY_COMPETITOR, unit, nullptr) > 0.1f)
 			return 0.0f;
 	}
-	else if (!(info.GetVar(VAR_STRESS) >= 0.7f))
+	else if (!(unit.GetVar(VAR_STRESS) >= 0.7f))
 	{
 		return 0.0f;
 	}
@@ -286,28 +285,30 @@ AFlockDrive::~AFlockDrive() = default;
 
 float AFlockDrive::Need(const AActiveUnit& unit)
 {
-	const jpog::ActiveUnitInfo& info = jpog::GetActiveUnitInfo(unit);
-	jpog::ActiveUnitInfo::Flock flock;
-	if (!info.GetFlock(flock) || info.IsEnraged())
+	AFlock* flock = unit.GetFlock();
+	const AUnit* alpha = flock == nullptr ? nullptr : flock->GetAlphaUnit();
+	if (alpha == nullptr || unit.IsEnraged())
 		return 0.0f;
-	if (info.IsFlockAlpha())
+	if (unit.IsFlockAlpha())
 	{
-		if (!flock.needsFood)
+		if (!flock->GetFlockNeed(1))
 			return 0.0f;
 		m_uiType = 5;
 		return 1.0f;
 	}
-	float radius = flock.radius;
-	if (!info.WantFlockImpulse())
+	float radius = flock->GetFlockRadius();
+	if (!unit.WantFlockImpulse())
 		radius *= 4.5f;
-	if (!(radius * radius >= (flock.centreMass - info.GetPosition()).MagnitudeSq()))
+	if (!(radius * radius >=
+	      (flock->GetCentreMass() - const_cast<AActiveUnit&>(unit).GetSteer().GetPosition()).MagnitudeSq()))
 	{
 		m_uiType = 20;
 		return 1.0f;
 	}
-	if (!info.IsGroupHunt() || (flock.alphaDrive != 5 && flock.alphaDrive != 25))
+	const unsigned char alphaDrive = alpha->GetCurrentDrive();
+	if (!unit.IsGroupHunt() || (alphaDrive != 5 && alphaDrive != 25))
 		return 0.0f;
-	m_uiType = flock.alphaDrive;
+	m_uiType = alphaDrive;
 	return 1.0f;
 }
 
@@ -327,9 +328,9 @@ AHungerDrive::~AHungerDrive() = default;
 
 float AHungerDrive::Need(const AActiveUnit& unit)
 {
-	const jpog::ActiveUnitInfo& info = jpog::GetActiveUnitInfo(unit);
-	float need = 1.0f - info.GetVar(VAR_FOOD_ENERGY);
-	if (info.IsDinosaur() && info.IsCarnivore() && !(info.GetVar(VAR_HUNT) >= info.GetTrait(49)))
+	float need = 1.0f - unit.GetVar(VAR_FOOD_ENERGY);
+	if (unit.IsDinosaur() && static_cast<const AUnitDinosaur&>(unit).IsCarnivore() &&
+	    !(unit.GetVar(VAR_HUNT) >= unit.GetTrait(49)))
 		need = 1.0f;
 	if (need > 0.75f && GetAvailability(unit, APerception::AVAILABILITY_FOOD) > 0.0f)
 		need = 1.01f;
@@ -352,7 +353,7 @@ AHurtDrive::~AHurtDrive() = default;
 
 float AHurtDrive::Need(const AActiveUnit& unit)
 {
-	return jpog::GetActiveUnitInfo(unit).IsHurt() ? 1.0f : 0.0f;
+	return unit.IsHurt() ? 1.0f : 0.0f;
 }
 
 float AHurtDrive::Avail(const AActiveUnit&)
@@ -390,8 +391,7 @@ ALureDrive::~ALureDrive() = default;
 
 float ALureDrive::Need(const AActiveUnit& unit)
 {
-	const jpog::ActiveUnitInfo& info = jpog::GetActiveUnitInfo(unit);
-	if (info.GetPerception() == nullptr)
+	if (unit.GetPerception() == nullptr)
 		return 0.0f;
 	m_fAvailability = GetAvailability(unit, APerception::AVAILABILITY_LURE);
 	return m_fAvailability;
@@ -437,8 +437,7 @@ float AMusterDrive::Need(const AActiveUnit&)
 
 float AMusterDrive::Avail(const AActiveUnit& unit)
 {
-	const jpog::ActiveUnitInfo& info = jpog::GetActiveUnitInfo(unit);
-	return info.GetPerception() != nullptr && info.HasMusterTarget() ? 1.0f : 0.0f;
+	return unit.GetPerception() != nullptr && unit.HasMusterTarget() ? 1.0f : 0.0f;
 }
 
 bool AMusterDrive::Deserialise(ASaveData& data)
@@ -468,9 +467,8 @@ float APlayDrive::Need(const AActiveUnit&)
 
 float APlayDrive::Avail(const AActiveUnit& unit)
 {
-	const jpog::ActiveUnitInfo& info = jpog::GetActiveUnitInfo(unit);
-	if (GetAvailability(unit, APerception::AVAILABILITY_PLAY) > 0.1f && !info.IsUnitDead())
-		return info.GetVar(VAR_SOCIALISE);
+	if (GetAvailability(unit, APerception::AVAILABILITY_PLAY) > 0.1f && !unit.IsUnitDead())
+		return unit.GetVar(VAR_SOCIALISE);
 	return 0.0f;
 }
 
@@ -485,7 +483,7 @@ ASedateDrive::~ASedateDrive() = default;
 
 float ASedateDrive::Need(const AActiveUnit& unit)
 {
-	return jpog::GetActiveUnitInfo(unit).GetVar(VAR_SEDATE) > 0.0f ? 1.0f : 0.0f;
+	return unit.GetVar(VAR_SEDATE) > 0.0f ? 1.0f : 0.0f;
 }
 
 float ASedateDrive::Avail(const AActiveUnit&)
@@ -504,8 +502,7 @@ ASickDrive::~ASickDrive() = default;
 
 float ASickDrive::Need(const AActiveUnit& unit)
 {
-	const jpog::ActiveUnitInfo& info = jpog::GetActiveUnitInfo(unit);
-	return info.IsSick() ? info.GetVar(VAR_SICKNESS) : 0.0f;
+	return unit.IsSick() ? unit.GetVar(VAR_SICKNESS) : 0.0f;
 }
 
 float ASickDrive::Avail(const AActiveUnit&)
@@ -524,7 +521,7 @@ ASleepDrive::~ASleepDrive() = default;
 
 float ASleepDrive::Need(const AActiveUnit& unit)
 {
-	return jpog::GetActiveUnitInfo(unit).GetVar(VAR_SLEEPINESS);
+	return unit.GetVar(VAR_SLEEPINESS);
 }
 
 float ASleepDrive::Avail(const AActiveUnit&)
@@ -543,8 +540,7 @@ AStressDrive::~AStressDrive() = default;
 
 float AStressDrive::Need(const AActiveUnit& unit)
 {
-	const jpog::ActiveUnitInfo& info = jpog::GetActiveUnitInfo(unit);
-	return info.IsStressed() ? 1.0f : info.GetVar(VAR_STRESS);
+	return unit.IsRampaging() ? 1.0f : unit.GetVar(VAR_STRESS);
 }
 
 float AStressDrive::Avail(const AActiveUnit&)
@@ -568,19 +564,19 @@ float ATerritoryDrive::Need(const AActiveUnit&)
 
 float ATerritoryDrive::Avail(const AActiveUnit& unit)
 {
-	const jpog::ActiveUnitInfo& info = jpog::GetActiveUnitInfo(unit);
-	APerception* perception = info.GetPerception();
-	if (info.IsTerritorialLocked() || info.IsTerritoryScriptRunning())
+	APerception* perception = unit.GetPerception();
+	if (unit.IsTerritorialLocked() || unit.IsTerritoryScriptRunning())
 		return 1.0f;
-	if (!info.IsTerritoryAllowed() || !info.IsTerritorial() || info.IsSick() || perception == nullptr ||
-	    !info.HasTerritory())
+	if (!unit.IsTerritoryAllowed() || !unit.IsTerritorial() || unit.IsSick() || perception == nullptr ||
+	    unit.GetTerritory() == nullptr)
 		return 0.0f;
-	const unsigned int id = perception->GetHighestUnitUID(APerception::AVAILABILITY_COMPETITOR, info.GetUnit());
-	const jpog::ActiveUnitInfo* rival = id == 0 ? nullptr : jpog::FindDinosaur(id);
+	const unsigned int id = perception->GetHighestUnitUID(APerception::AVAILABILITY_COMPETITOR, unit);
+	const AUnit* other = id == 0 ? nullptr : AUnitManager::GetUnitManager()->UnitRetrieveByUID_TempPtr(id);
+	const auto* rival = other != nullptr && other->IsDinosaur() ? static_cast<const AUnitDinosaur*>(other) : nullptr;
 	if (rival == nullptr || rival->IsTerritorialLocked() || !(rival->GetVar(VAR_TERRITORY) > 0.5f))
 		return 0.0f;
-	const float value = perception->GetDanger(APerception::AVAILABILITY_COMPETITOR, info.GetUnit(), nullptr) *
-	                    info.GetVar(VAR_TERRITORY);
+	const float value =
+	    perception->GetDanger(APerception::AVAILABILITY_COMPETITOR, unit, nullptr) * unit.GetVar(VAR_TERRITORY);
 	return value > 0.7f ? value : 0.0f;
 }
 
@@ -595,12 +591,11 @@ AThirstDrive::~AThirstDrive() = default;
 
 float AThirstDrive::Need(const AActiveUnit& unit)
 {
-	const jpog::ActiveUnitInfo& info = jpog::GetActiveUnitInfo(unit);
-	const float need = 1.0f - info.GetVar(VAR_WATER);
+	const float need = 1.0f - unit.GetVar(VAR_WATER);
 	TVector3 position;
-	APerception* perception = info.GetPerception();
+	APerception* perception = unit.GetPerception();
 	if (need > 0.8f && perception != nullptr && // the original doesn't check this
-	    perception->GetHighestAvailabilityPos(APerception::AVAILABILITY_WATER, info.GetUnit(), position))
+	    perception->GetHighestAvailabilityPos(APerception::AVAILABILITY_WATER, unit, position))
 		return 1.01f;
 	return need;
 }

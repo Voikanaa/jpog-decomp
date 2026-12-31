@@ -22,7 +22,10 @@ namespace jpog::test
 class SpeciesPark
 {
 public:
-	SpeciesPark() : folder("jpog_species"), sounds(new ASoundManager)
+	// The units have this class, and more traits and sections in their files.
+	explicit SpeciesPark(const std::string& unitClass = "TestUnit", const std::string& traits = "",
+	                     const std::string& sections = "")
+	    : folder("jpog_species"), sounds(new ASoundManager), unitClass(unitClass), traits(traits), sections(sections)
 	{
 		SetGameFolder(folder.Get());
 		// The game's own values.
@@ -142,15 +145,24 @@ private:
 
 	void WriteSpecies(const char* name, int dinoClass, int worth)
 	{
-		WriteUnit(folder, (std::string(name) + ".ini").c_str(),
-		          "Unit { TClass = TestUnit; VOCreation = SFX_ONCE; ScreenName = Unit_" + std::string(name) +
-		              "; }\nDinoInfo { Rarity = 1; Flags = 1; Period = 1; Worth = " + std::to_string(worth) +
-		              "; Loc1 = 0; Loc2 = 30; Loc3 = 0; Loc4 = 70; Batch = 3; Class = " + std::to_string(dinoClass) +
-		              "; }\nTraits { LifeSpan = 2; }\n"
-		              "DNATraits { Aggression = 0.8; Playfulness = -1; Speed = 0.25; }\n");
+		const bool isCarnivore = dinoClass >= 2;
+		WriteUnit(
+		    folder, (std::string(name) + ".ini").c_str(),
+		    "Unit { TClass = " + unitClass + "; VOCreation = SFX_ONCE; ScreenName = Unit_" + std::string(name) +
+		        "; }\nDinoInfo { Rarity = 1; Flags = 1; Period = 1; Worth = " + std::to_string(worth) +
+		        "; Loc1 = 0; Loc2 = 30; Loc3 = 0; Loc4 = 70; Batch = 3; Class = " + std::to_string(dinoClass) +
+		        "; }\nTraits { LifeSpan = 2; " + traits + "}\n" + sections +
+		        "PerceptionInputs { PInput_Organic = 1; PInput_Repellent = 0; PInput_Meat = 1; PInput_Carnivore = " +
+		        (isCarnivore ? "1" : "0") + "; PInput_Herbivore = " + (isCarnivore ? "0" : "1") +
+		        "; PInput_Aquatic = 0; PInput_Plant = 0; PInput_MaxSpeed = 0.5; PInput_Size = " +
+		        (dinoClass % 2 == 0 ? "0.25" : "0.75") + "; PInput_Offensive = 0.5; }\n" +
+		        "DNATraits { Aggression = 0.8; Playfulness = -1; Speed = 0.25; }\n");
 	}
 
 	std::string constants;
+	std::string unitClass;
+	std::string traits;
+	std::string sections;
 };
 
 // A park with the species of the game. Use it only if the game is there.

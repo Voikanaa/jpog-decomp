@@ -1,47 +1,30 @@
 // Functions of SimJP.exe that finished classes call but that are not written yet. jpog.exe and the tests compile this
 // file, the library jpog_game does not, so nothing here counts as done. Remove a function when the real one exists.
 
-#include "game/AActiveUnit.h"
 #include "game/AAnimBreakpoint.h"
 #include "game/ABuildingCamState.h"
 #include "game/ADefaultState.h"
-#include "game/ADinoBehaviourLOD.h"
-#include "game/ADrivesEnumeration.h"
+#include "game/ADinoMoveState.h"
 #include "game/AEnclosureAnalyser.h"
 #include "game/AEnvironmentManager.h"
-#include "game/AGUICommands.h"
-#include "game/AGameDialog.h"
+#include "game/AGameState.h"
 #include "game/ALoadSaveState.h"
-#include "game/AMailReadingState.h"
 #include "game/AMissionController.h"
-#include "game/AModalDialogState.h"
 #include "game/AParkManager.h"
-#include "game/APathLayingState.h"
 #include "game/ASafariSteer.h"
-#include "game/ASaveData.h"
 #include "game/AShootingUnitComponent.h"
 #include "game/ATacMapState.h"
-#include "game/ATerritoryDecalUpdate.h"
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
 #include "game/AUnitArtifact.h"
-#include "game/AUnitDinosaur.h"
-#include "game/AUnitFactoryUnitType.h"
+#include "game/AUnitDinosaurDebugDialog.h"
 #include "game/AUnitFood.h"
 #include "game/AUnitMaintenanceState.h"
-#include "game/AUnitOrders.h"
 #include "game/AUnitProxy.h"
-#include "game/AUnitTerritory.h"
+#include "game/AUnitVaccinationOrderPopup.h"
 #include "game/AVisibleUnit.h"
-#include "game/AWindowsOptionsDialog.h"
-#include "pguicore/PGUIMenuTreeItemStyle.h"
-#include "ppropertyparser/PPropertyValue.h"
-#include "toshi/kernel/TLocale.h"
 #include "toshi/kernel/TObject.h"
 #include "toshi/kernel/containers/TManagedPtr.h"
-#include "toshi/kernel/math/TVector2.h"
-#include "toshi/kernel/math/TVector3.h"
-#include "toshi/kernel/strings/TCString.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -69,12 +52,16 @@ Toshi::TClass ADefaultState::m_sClass("ADefaultState", &AGameState::m_sClass, nu
 Toshi::TClass AShootingUnitComponent::m_sClass("AShootingUnitComponent", nullptr, nullptr, nullptr, nullptr, nullptr,
                                                0x10000);
 
-// ?m_sClass@AUnitDinosaur@@2VTClass@Toshi@@A
-Toshi::TClass AUnitDinosaur::m_sClass("AUnitDinosaur", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
+// ?m_sClass@AUnitDinosaurDebugDialog@@2VTClass@Toshi@@A
+Toshi::TClass AUnitDinosaurDebugDialog::m_sClass("AUnitDinosaurDebugDialog", nullptr, nullptr, nullptr, nullptr,
+                                                 nullptr, 0x10000);
 
-// ?m_sClass@AUnitInfoState@@2VTClass@Toshi@@A
+// ?m_sClass@AUnitFood@@2VTClass@Toshi@@A
+Toshi::TClass AUnitFood::m_sClass("AUnitFood", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
-// ?m_sClass@AWindowsOptionsDialog@@2VTClass@Toshi@@A
+// ?m_sClass@AUnitVaccinationOrderPopup@@2VTClass@Toshi@@A
+Toshi::TClass AUnitVaccinationOrderPopup::m_sClass("AUnitVaccinationOrderPopup", nullptr, nullptr, nullptr, nullptr,
+                                                   nullptr, 0x10000);
 
 // ?s_pInstance@AMissionController@@2PAV1@A
 AMissionController* AMissionController::s_pInstance = nullptr;
@@ -85,22 +72,10 @@ ABuildingCamState::ABuildingCamState(AUnit*)
 	NotWritten("ABuildingCamState::ABuildingCamState");
 }
 
-// ??0AHeadOfficeDialogState@@QAE@PBD@Z
-
 // ?CreateState@ALoadSaveState@@SGPAV1@I@Z
 ALoadSaveState* ALoadSaveState::CreateState(unsigned int)
 {
 	NotWritten("ALoadSaveState::CreateState");
-}
-
-// ??0AMailReadingState@@QAE@XZ
-
-// ??0APathLayingState@@QAE@PAVARoadPoint@@@Z
-
-// ?UpdateBehaviour@ADinoBehaviourLOD@@UAEXPAVAActiveUnit@@W4DRIVES_ENUMERATION@ADrivesEnumeration@@M@Z
-void ADinoBehaviourLOD::UpdateBehaviour(AActiveUnit*, ADrivesEnumeration::DRIVES_ENUMERATION, float)
-{
-	NotWritten("ADinoBehaviourLOD::UpdateBehaviour");
 }
 
 // ?GetClassIndividualCount@AEnclosureAnalyser@@QAEXQAH@Z
@@ -199,129 +174,11 @@ void ASafariSteer::StopSteer()
 	NotWritten("ASafariSteer::StopSteer");
 }
 
-// ??0ASelectState@@QAE@V?$TManagedPtr@VAUnitProxy@@@Toshi@@@Z
-
-// ??0ATerritoryDecalUpdate@@QAE@XZ
-ATerritoryDecalUpdate::ATerritoryDecalUpdate()
-{
-	NotWritten("ATerritoryDecalUpdate::ATerritoryDecalUpdate");
-}
-
-// ??1ATerritoryDecalUpdate@@UAE@XZ
-ATerritoryDecalUpdate::~ATerritoryDecalUpdate()
-{
-	NotWritten("ATerritoryDecalUpdate::~ATerritoryDecalUpdate");
-}
-
-// ?IsTerritory@ATerritoryDecalUpdate@@QAE_NABVAUnitTerritory@@@Z
-bool ATerritoryDecalUpdate::IsTerritory(const AUnitTerritory&)
-{
-	NotWritten("ATerritoryDecalUpdate::IsTerritory");
-}
-
-// ?Update@ATerritoryDecalUpdate@@QAE_NM@Z
-bool ATerritoryDecalUpdate::Update(float)
-{
-	NotWritten("ATerritoryDecalUpdate::Update");
-}
-
-// ?SetUpdateOn@ATerritoryDecalUpdate@@QAEXAAVAUnitTerritory@@M@Z
-void ATerritoryDecalUpdate::SetUpdateOn(AUnitTerritory&, float)
-{
-	NotWritten("ATerritoryDecalUpdate::SetUpdateOn");
-}
-
 // ?ReduceDensity@ATreeManager@@QAEXIII@Z
 void ATreeManager::ReduceDensity(unsigned int, unsigned int, unsigned int)
 {
 	NotWritten("ATreeManager::ReduceDensity");
 }
-
-// ?AddKillExpScore@AUnitDinosaur@@QAE_NHM_N@Z
-bool AUnitDinosaur::AddKillExpScore(int, float, bool)
-{
-	NotWritten("AUnitDinosaur::AddKillExpScore");
-}
-
-// ?DecreaseRampageTime@AUnitDinosaur@@QAE_NM@Z
-bool AUnitDinosaur::DecreaseRampageTime(float)
-{
-	NotWritten("AUnitDinosaur::DecreaseRampageTime");
-}
-
-// ?IsCarnivore@AUnitDinosaur@@QBE_NXZ
-bool AUnitDinosaur::IsCarnivore() const
-{
-	NotWritten("AUnitDinosaur::IsCarnivore");
-}
-
-// ?IsComatose@AUnitDinosaur@@QBE_NXZ
-bool AUnitDinosaur::IsComatose() const
-{
-	NotWritten("AUnitDinosaur::IsComatose");
-}
-
-// ?IsProperDinosaur@AUnitDinosaur@@QBE_NXZ
-bool AUnitDinosaur::IsProperDinosaur() const
-{
-	NotWritten("AUnitDinosaur::IsProperDinosaur");
-}
-
-// ?SetHealthFlash@AUnitDinosaur@@QAE_NXZ
-bool AUnitDinosaur::SetHealthFlash()
-{
-	NotWritten("AUnitDinosaur::SetHealthFlash");
-}
-
-// ?SetMaxRampageTime@AUnitDinosaur@@QAE_NM@Z
-bool AUnitDinosaur::SetMaxRampageTime(float)
-{
-	NotWritten("AUnitDinosaur::SetMaxRampageTime");
-}
-
-// ?SetRampageTime@AUnitDinosaur@@QAE_NM@Z
-bool AUnitDinosaur::SetRampageTime(float)
-{
-	NotWritten("AUnitDinosaur::SetRampageTime");
-}
-
-// ?GetKillCauseString@AUnitDinosaur@@QAEPBDI@Z
-const char* AUnitDinosaur::GetKillCauseString(unsigned int)
-{
-	NotWritten("AUnitDinosaur::GetKillCauseString");
-}
-
-// ?GetRampageTime@AUnitDinosaur@@QAEMXZ
-float AUnitDinosaur::GetRampageTime()
-{
-	NotWritten("AUnitDinosaur::GetRampageTime");
-}
-
-// ?GetDinoIndex@AUnitDinosaur@@QAEHXZ
-int AUnitDinosaur::GetDinoIndex()
-{
-	NotWritten("AUnitDinosaur::GetDinoIndex");
-}
-
-// ?GetKillCause@AUnitDinosaur@@QBEIXZ
-unsigned int AUnitDinosaur::GetKillCause() const
-{
-	NotWritten("AUnitDinosaur::GetKillCause");
-}
-
-// ?ClearComatose@AUnitDinosaur@@QAEXXZ
-void AUnitDinosaur::ClearComatose()
-{
-	NotWritten("AUnitDinosaur::ClearComatose");
-}
-
-// ?MusterUnit@AUnitDinosaur@@QAEXABVTVector3@Toshi@@ABVAUnit@@W4EMUSTERPRIORITY@1@@Z
-void AUnitDinosaur::MusterUnit(const Toshi::TVector3&, const AUnit&, AUnitDinosaur::EMUSTERPRIORITY)
-{
-	NotWritten("AUnitDinosaur::MusterUnit");
-}
-
-// ??0AUnitInfoState@@QAE@V?$TManagedPtr@VAUnitProxy@@@Toshi@@@Z
 
 // ?RefreshObject@AUnitArtifact@@QAEXXZ
 void AUnitArtifact::RefreshObject()
@@ -333,66 +190,6 @@ void AUnitArtifact::RefreshObject()
 void AUnitFood::RefreshObject()
 {
 	NotWritten("AUnitFood::RefreshObject");
-}
-
-// ?EnableDecal@AUnitTerritory@@QAEX_N@Z
-void AUnitTerritory::EnableDecal(bool)
-{
-	NotWritten("AUnitTerritory::EnableDecal");
-}
-
-// ?AddTerritoryFactor@AUnitTerritory@@QAE_NW4TERRITORY_FACTORS@1@ABVTVector3@Toshi@@MABVAUnit@@@Z
-bool AUnitTerritory::AddTerritoryFactor(AUnitTerritory::TERRITORY_FACTORS, const Toshi::TVector3&, float, const AUnit&)
-{
-	NotWritten("AUnitTerritory::AddTerritoryFactor");
-}
-
-// ?AddTerritoryFactor@AUnitTerritory@@QAE_NABVTCString@Toshi@@PBVTVector3@3@PBVAUnit@@ABV5@@Z
-bool AUnitTerritory::AddTerritoryFactor(const Toshi::TCString&, const Toshi::TVector3*, const AUnit*, const AUnit&)
-{
-	NotWritten("AUnitTerritory::AddTerritoryFactor");
-}
-
-// ?Deserialise@AUnitTerritory@@QAE_NAAVASaveData@@@Z
-bool AUnitTerritory::Deserialise(ASaveData&)
-{
-	NotWritten("AUnitTerritory::Deserialise");
-}
-
-// ?Serialise@AUnitTerritory@@QAE_NAAVASaveData@@@Z
-bool AUnitTerritory::Serialise(ASaveData&)
-{
-	NotWritten("AUnitTerritory::Serialise");
-}
-
-// ?GetTerritoryCentre@AUnitTerritory@@QAEABVTVector3@Toshi@@XZ
-const Toshi::TVector3& AUnitTerritory::GetTerritoryCentre()
-{
-	NotWritten("AUnitTerritory::GetTerritoryCentre");
-}
-
-// ?GetTerritoryRadius@AUnitTerritory@@QAE?BMXZ
-JPOG_CONST_RESULT float AUnitTerritory::GetTerritoryRadius()
-{
-	NotWritten("AUnitTerritory::GetTerritoryRadius");
-}
-
-// ?GetTerritoryRadiusSq@AUnitTerritory@@QAE?BMXZ
-JPOG_CONST_RESULT float AUnitTerritory::GetTerritoryRadiusSq()
-{
-	NotWritten("AUnitTerritory::GetTerritoryRadiusSq");
-}
-
-// ?GetNumFactors@AUnitTerritory@@QAEHXZ
-int AUnitTerritory::GetNumFactors()
-{
-	NotWritten("AUnitTerritory::GetNumFactors");
-}
-
-// ?UpdateTerritory@AUnitTerritory@@QAEXXZ
-void AUnitTerritory::UpdateTerritory()
-{
-	NotWritten("AUnitTerritory::UpdateTerritory");
 }
 
 // ?BloodCallback@AVisibleUnit@@UAEXPBVAAnimBreakpoint@@@Z
@@ -435,4 +232,10 @@ AUnitMaintenanceState::AUnitMaintenanceState(Toshi::TManagedPtr<AUnitProxy>)
 ATacMapState::ATacMapState()
 {
 	NotWritten("ATacMapState::ATacMapState");
+}
+
+// ??0ADinoMoveState@@QAE@PAVAUnitDinosaur@@@Z
+ADinoMoveState::ADinoMoveState(AUnitDinosaur*)
+{
+	NotWritten("ADinoMoveState::ADinoMoveState");
 }

@@ -27,6 +27,7 @@ struct SkeletonLoader
 
 // Of the base pose, in the model.
 const Toshi::TMatrix44& GetBaseTransform(const Toshi::TSkeletonBone& bone);
+const Toshi::TVector3& GetBaseTranslation(const Toshi::TSkeletonBone& bone);
 
 } // namespace jpog
 
@@ -127,6 +128,7 @@ JPOG_ASSERT_SIZE(TSkeletonSequence, 0x20);
 class TSkeletonBone
 {
 	friend const TMatrix44& ::jpog::GetBaseTransform(const TSkeletonBone& bone);
+	friend const TVector3& ::jpog::GetBaseTranslation(const TSkeletonBone& bone);
 
 	friend class TSkeleton;
 	friend class TSkeletonInstance;
@@ -229,4 +231,9 @@ JPOG_ASSERT_SIZE(TSkeleton, 0x40);
 inline const Toshi::TMatrix44& jpog::GetBaseTransform(const Toshi::TSkeletonBone& bone)
 {
 	return bone.m_oTransform;
+}
+
+inline const Toshi::TVector3& jpog::GetBaseTranslation(const Toshi::TSkeletonBone& bone)
+{
+	return bone.m_oTranslate;
 }
