@@ -81,24 +81,6 @@ void AParkManager::Pause(bool)
 	NotWritten("AParkManager::Pause");
 }
 
-// ?IsPhotoAlbumDialogEnabled@APhotoAlbum@@QAE_NXZ
-bool APhotoAlbum::IsPhotoAlbumDialogEnabled()
-{
-	NotWritten("APhotoAlbum::IsPhotoAlbumDialogEnabled");
-}
-
-// ?AdjustPenalty@APhotoAlbum@@QAEXABM_N@Z
-void APhotoAlbum::AdjustPenalty(const float&, bool)
-{
-	NotWritten("APhotoAlbum::AdjustPenalty");
-}
-
-// ?ResetAlbum@APhotoAlbum@@QAEX_N@Z
-void APhotoAlbum::ResetAlbum(bool)
-{
-	NotWritten("APhotoAlbum::ResetAlbum");
-}
-
 // ?CreateTreeNodeByTreeName@ATreeManager@@QAEPAVATreeNode@1@ABVTCString@Toshi@@ABVTVector3@4@@Z
 ATreeManager::ATreeNode* ATreeManager::CreateTreeNodeByTreeName(const Toshi::TCString&, const Toshi::TVector3&)
 {
@@ -269,4 +251,10 @@ AElectricFenceParticles* jpog::CreateElectricFence(const Toshi::TVector3&, int, 
 void jpog::StopElectricFence(AElectricFenceParticles*)
 {
 	NotWritten("AParticleSystem::StopParticles");
+}
+
+// ?GetVisibleTreeCount@ATreeManager@@QAEHXZ
+int ATreeManager::GetVisibleTreeCount()
+{
+	NotWritten("ATreeManager::GetVisibleTreeCount");
 }

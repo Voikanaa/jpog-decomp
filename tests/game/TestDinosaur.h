@@ -53,13 +53,15 @@ private:
 namespace jpog::test
 {
 
-// The dinosaurs of a SpeciesPark. `traits` are more of them for all species ("Name = 1; ").
+// The dinosaurs of a SpeciesPark. `traits` are more of them for all species ("Name = 1; "), `sections` more of their
+// files.
 struct DinosaurPark : SpeciesPark, GameAnimations
 {
-	explicit DinosaurPark(const std::string& traits = "")
+	explicit DinosaurPark(const std::string& traits = "", const std::string& sections = "")
 	    : SpeciesPark("TestDinosaur", GetTraits() + traits,
-	                  "Flags { UnitFlags = 2099200; }\nAnimations { Model = raptor; }\n"
-	                  "Drives { Drive_Hunger = 0.5; Drive_Thirst = 1.0; Drive_Sleep = 0.25; }\n"),
+	                  std::string("Flags { UnitFlags = 2099200; }\nAnimations { Model = raptor; }\n"
+	                              "Drives { Drive_Hunger = 0.5; Drive_Thirst = 1.0; Drive_Sleep = 0.25; }\n") +
+	                      sections),
 	      GameAnimations(folder)
 	{
 		UnitManagerAccess::CreateManagers(*units);

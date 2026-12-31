@@ -55,8 +55,9 @@ JeepCameras::~JeepCameras()
 	ParkManagerAccess::SetTerrain(nullptr);
 }
 
-JeepPark::JeepPark(const char* size)
-    : DinosaurPark(std::string(AUnitTraits::GetTraitString(TRAIT_SIZE)) + " = " + size + "; Radius = 2.0; "), terrain(8)
+JeepPark::JeepPark(const char* size, const char* sections)
+    : DinosaurPark(std::string(AUnitTraits::GetTraitString(TRAIT_SIZE)) + " = " + size + "; Radius = 2.0; ", sections),
+      terrain(8)
 {
 	ParkManagerAccess::SetTerrain(&terrain.Get());
 	REQUIRE(steers.OnCreate());
@@ -68,9 +69,9 @@ JeepPark::JeepPark(const char* size)
 	             "SafariJeepDamageToSpeedRatio = .5; VehicleVisibility = .6; ",
 	             "JeepBreakdownProbabilty = 0; ");
 	g_aGarageDoors.clear();
-	g_fPhotoPenalty = 0.0f;
-	g_iAlbumResets = 0;
-	g_bPhotosKept = false;
+	int photo = 0; // for the next safari to remove
+	AParkManager::GetPhotoAlbum()->CreateNewPhoto(photo);
+	AParkManager::GetPhotoAlbum()->SetEnablePhotoAlbumDialog(false);
 	g_bMissionSafari = false;
 	g_pSafariGameVehicle = nullptr;
 	g_eWeather = AWeatherManager::WEATHER_NORMAL;

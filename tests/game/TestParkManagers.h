@@ -65,6 +65,7 @@ struct TestTreeChange
 };
 inline std::vector<TestTreeChange> g_aTreeChanges;
 inline std::vector<float> g_aShakenTrees; // how strongly units have moved trees
+inline int g_iVisibleTrees = 0;
 inline int g_iBuildingsWithTrees = 0;
 struct Flare
 {
@@ -77,9 +78,6 @@ inline std::vector<Flare> g_aFlares; // of ALensFlareGroupParticles, by number
 // Of cars and their garages.
 inline std::vector<bool> g_aGarageDoors; // each time one was opened or closed
 inline const AVisibleUnit* g_pRescuedUnit = nullptr;
-inline bool g_bPhotosKept = false;
-inline float g_fPhotoPenalty = 0.0f;
-inline int g_iAlbumResets = 0;
 inline int g_iElectricFences = 0; // those that have sparks
 // The regions that the minimap had to draw again, and how often the trees had to look at a section.
 struct Region

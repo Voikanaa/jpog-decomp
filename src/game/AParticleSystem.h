@@ -12,6 +12,8 @@ public:
 	Toshi::TClass& GetClass() const override;
 	static Toshi::TClass m_sClass;
 
+	float GetVisibleWildlifeScore(); // of the animals that were drawn last
+
 	// Any value can be passed (above medium is high), hence the fixed type.
 	enum PARTICLEDETAIL : int
 	{

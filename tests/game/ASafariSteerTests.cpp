@@ -389,7 +389,7 @@ TEST_SUITE("ASafariSteer")
 		CHECK(TVector3::DistanceSq(steer.GetPosition(), rest) < 36.0f);
 		CHECK(steer.GetSpeed() == 0.0f);
 		CHECK(access.Fuel() < 240.0f);
-		CHECK(jpog::test::g_iAlbumResets == 1);
+		CHECK(AParkManager::GetPhotoAlbum()->PhotoCount() == 0);
 		// About 115 at up to 6 each second.
 		CHECK(steps > 370);
 		CHECK(steps < 500);
@@ -434,7 +434,7 @@ TEST_SUITE("ASafariSteer")
 		CHECK(steer.GetPosition().x > 63.5f);
 		CHECK(counter.m_aEvents == Events{ASteer::SteerEvent::BACK_AT_DEPOT});
 		CHECK(g_aGarageDoors.back() == false);
-		CHECK(jpog::test::g_iAlbumResets == 1);
+		CHECK(AParkManager::GetPhotoAlbum()->PhotoCount() == 0);
 		CHECK(steer.Command_SetUserControl(false));
 	}
 
@@ -522,11 +522,11 @@ TEST_SUITE("ASafariSteer")
 		access.AvoidUnits();
 		CHECK(steer.GetSpeed() == 6.0f);
 		CHECK(steer.GetPosition().z == 30.0f);
-		CHECK(jpog::test::g_fPhotoPenalty == 25.0f);
+		CHECK(AParkManager::GetPhotoAlbum()->GetPenalty() == 25.0f);
 		CHECK(dinosaur.GetVar(AActiveUnit::VAR_HEALTH) < 1.0f);
 		// Not again until it has driven on for 0.25 seconds.
 		access.AvoidUnits();
-		CHECK(jpog::test::g_fPhotoPenalty == 25.0f);
+		CHECK(AParkManager::GetPhotoAlbum()->GetPenalty() == 25.0f);
 #endif
 	}
 

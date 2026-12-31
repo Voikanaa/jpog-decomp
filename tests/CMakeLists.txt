@@ -154,6 +154,7 @@ add_executable(jpog_tests
   game/OptionsDialogTests.cpp
   game/ParkDialogTests.cpp
   game/ParkGui.h
+  game/PhotoAlbumTests.cpp
   game/PlacementStatesTests.cpp
   game/ResearchDialogTests.cpp
   game/SafariTests.cpp

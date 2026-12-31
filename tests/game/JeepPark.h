@@ -100,7 +100,7 @@ public:
 struct JeepPark : DinosaurPark
 {
 	// `size` is that of the dinosaurs. Small ones are up to 5.
-	explicit JeepPark(const char* size = "10.0");
+	explicit JeepPark(const char* size = "10.0", const char* sections = ""); // of the dinosaurs
 	~JeepPark();
 
 	TestJeep& CreateJeep(const Toshi::TVector3& position = Toshi::TVector3(30.0f, 0.0f, 30.0f),

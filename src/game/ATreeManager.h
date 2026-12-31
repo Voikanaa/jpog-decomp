@@ -48,6 +48,7 @@ public:
 	bool GetType1PointInRegion(int left, int top, int right, int bottom, Toshi::TVector3& position);
 	bool GetNextType1PointInRegion(Toshi::TVector3& position);
 	// Moves the trees at a place; `from` and `direction` are those of what does it.
+	int GetVisibleTreeCount(); // when they were drawn last
 	void ApplyAnimation(unsigned int x, unsigned int z, TREEANIMATIONTYPE type, float strength,
 	                    const Toshi::TVector3& from, const Toshi::TVector3& direction, float);
 	void ResetCacheRegion(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom, bool);

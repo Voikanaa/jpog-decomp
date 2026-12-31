@@ -59,6 +59,8 @@ paths:
 - **Messages:** `AParkEventSystem` keeps `AParkEvent`s (about a unit, a place) in a folder for each sender, as `Data/GUI/Events.ini` describes them. Finished code only gives their
   numbers. `park_event_tests` tests the real one; for the other tests `TestParkEventSystem.cpp` writes the numbers into `g_aEvents`.
   `AParkEventHudElement` shows the senders in the HUD, `AMailReadingState` the messages (`MailTests.cpp`, in the same program).
+- **Photos:** `APhotoAlbum` (photos have numbers from 1; objectives of missions, the prize of a quarter) and `APhotoAnalyser`, whose `ADinoAnalyserComponent` gives the
+  points; the components for terrain, trees and wildlife aren't asked for a score. Settings: `Data/PhtScore.ini`. Nothing takes a photo or creates the park's album in jpog.exe yet.
 - **Missions:** `AMissionController` has the list of missions, the current one and its objectives. `AMissionParser` reads a script (`Data/Missions/*.mis`) into an `AMissionFSM`
   (states, actions, transitions) and an `AMission` runs it; the functions that scripts call are in `AMissionFunctions.cpp` (the table) and `AMission{World,Dinosaurs,Park,Units,Areas,Photos,Messages}.cpp`.
   Script numbers of objectives and timers start at 1. `mission_tests` (`MissionTests.cpp`) has the real controller, the other tests `TestMissionController.cpp`.

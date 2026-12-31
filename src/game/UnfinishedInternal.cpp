@@ -126,11 +126,6 @@ void jpog::ShowTerraformParticles(const Toshi::TVector3&, float, bool)
 {
 }
 
-void APhotoAnalyser::SetParam(const AParams&, AParams&)
-{
-	NotWritten("APhotoAnalyser::SetParam");
-}
-
 int AHatcheryComponent::GetSpeciesIndex() const
 {
 	NotWritten("AHatcheryComponent::GetSpeciesIndex");
@@ -139,11 +134,6 @@ int AHatcheryComponent::GetSpeciesIndex() const
 int AHatcheryComponent::GetDinosaurCount() const
 {
 	NotWritten("AHatcheryComponent::GetDinosaurCount");
-}
-
-bool APhotoAlbum::APhoto::HasDinosaur(const Toshi::TCString&, int&)
-{
-	NotWritten("APhotoAlbum::APhoto::HasDinosaur");
 }
 
 void AVisRideComponent::SetAutoSpawn(bool)

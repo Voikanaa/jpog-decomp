@@ -42,6 +42,7 @@ public:
 	AGUISystem* GetGUISystem();
 	ARootStateController* GetRootStateController() { return m_pRootStateController; }
 	ACameraManager* GetCameraManager() { return m_pCameraManager; }
+	AParticleSystem* GetParticleSystem() const { return m_pParticleSystem; }
 	Toshi::AMoviePlayer* GetMoviePlayer();
 	AFeatureInfo* GetFeatureInfo();
 

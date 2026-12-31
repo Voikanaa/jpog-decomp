@@ -166,6 +166,8 @@ NOT_EXPORTED_CLASSES = ("@AHudElement@@", "@AWidgetHudElement@@", "@AHelpMessage
                         "??1AWidgetHudElement@@", "??1AHelpMessageHudElement@@", "??_7AHudElement@@",
                         "??_7AWidgetHudElement@@", "??_7AHelpMessageHudElement@@",
                         "PlacementInfo@ABuildPlacementState@@",
+                        "ConstVisitor@AGeom@@Q", "ConstVisitor@AGeom@@6", "DinoInfo@ADinoAnalyserComponent@@Q",
+                        "APhoto@APhotoAlbum@@", "DinoSeen@APhotoAlbum@@", "DinoRequirementNode@APhotoAlbum@@",
                         "ParamData@AWindowsVideoOptionsDialog@@", "RowData@AWindowsControlsOptionsDialog@@",
                         "RowData@AStructureSummaryDialog@@",
     "@AParkEvent@@", "??0AParkEvent@@", "??1AParkEvent@@", "??_7AParkEvent@@", "AParkEventInfo@@QAE",
