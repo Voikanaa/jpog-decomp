@@ -7,4 +7,9 @@ class ADefaultState : public ARootState
 {
 public:
 	static Toshi::TClass m_sClass;
+
+private:
+	friend class AUnitVehicle;
+
+	static bool sm_bChangeCameraOnActivate;
 };

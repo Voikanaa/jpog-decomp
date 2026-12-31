@@ -1,7 +1,9 @@
 #include "game/TestParkManagers.h"
 
+#include "game/APhotoAlbum.h"
 #include "game/ASteer.h"
 #include "game/AUnit.h"
+#include "game/AVisRideComponent.h"
 #include "game/TestVisitors.h"
 #include "game/UnitLink.h"
 #include "simjpterrain/ASimJPTerrain.h"
@@ -214,6 +216,31 @@ void AVisSafariComponent::SwitchOffUserControlledState()
 Toshi::TManagedPtr<AUnitProxy> AVisSafariComponent::GetSafariJeep()
 {
 	return jpog::GetUnitProxy(*jpog::test::g_pSafariJeep);
+}
+
+void AVisSafariComponent::SetGarageDoorState(bool isOpen)
+{
+	jpog::test::g_aGarageDoors.push_back(isOpen);
+}
+
+bool AVisRideComponent::IsUnitRescued(AVisibleUnit* unit)
+{
+	return unit == jpog::test::g_pRescuedUnit;
+}
+
+bool APhotoAlbum::IsPhotoAlbumDialogEnabled()
+{
+	return jpog::test::g_bPhotosKept;
+}
+
+void APhotoAlbum::AdjustPenalty(const float& amount, bool)
+{
+	jpog::test::g_fPhotoPenalty += amount;
+}
+
+void APhotoAlbum::ResetAlbum(bool)
+{
+	++jpog::test::g_iAlbumResets;
 }
 
 signed char ALensFlareGroupParticles::Add(int type, const Toshi::TVector3& position, float angle)

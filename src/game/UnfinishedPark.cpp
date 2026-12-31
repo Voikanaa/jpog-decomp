@@ -7,10 +7,12 @@
 #include "game/AMinimap.h"
 #include "game/AMissionController.h"
 #include "game/AParkManager.h"
+#include "game/APhotoAlbum.h"
 #include "game/ARangerControllerList.h"
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
 #include "game/AUnitProxy.h"
+#include "game/AVisRideComponent.h"
 #include "game/AVisSafariComponent.h"
 #include "game/AWeatherManager.h"
 #include "game/UnitLink.h"
@@ -212,6 +214,36 @@ void AVisSafariComponent::SwitchOffUserControlledState()
 Toshi::TManagedPtr<AUnitProxy> AVisSafariComponent::GetSafariJeep()
 {
 	NotWritten("AVisSafariComponent::GetSafariJeep");
+}
+
+// ?SetGarageDoorState@AVisSafariComponent@@QAEX_N@Z
+void AVisSafariComponent::SetGarageDoorState(bool)
+{
+	NotWritten("AVisSafariComponent::SetGarageDoorState");
+}
+
+// ?IsUnitRescued@AVisRideComponent@@QAE_NPAVAVisibleUnit@@@Z
+bool AVisRideComponent::IsUnitRescued(AVisibleUnit*)
+{
+	NotWritten("AVisRideComponent::IsUnitRescued");
+}
+
+// ?IsPhotoAlbumDialogEnabled@APhotoAlbum@@QAE_NXZ
+bool APhotoAlbum::IsPhotoAlbumDialogEnabled()
+{
+	NotWritten("APhotoAlbum::IsPhotoAlbumDialogEnabled");
+}
+
+// ?AdjustPenalty@APhotoAlbum@@QAEXABM_N@Z
+void APhotoAlbum::AdjustPenalty(const float&, bool)
+{
+	NotWritten("APhotoAlbum::AdjustPenalty");
+}
+
+// ?ResetAlbum@APhotoAlbum@@QAEX_N@Z
+void APhotoAlbum::ResetAlbum(bool)
+{
+	NotWritten("APhotoAlbum::ResetAlbum");
 }
 
 // ?SetAestheticsPaused@AWeatherManager@@QAEX_N@Z

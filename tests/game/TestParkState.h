@@ -21,6 +21,8 @@ class TGUIScreen;
 class TLightingNode;
 } // namespace Toshi
 
+class ARootState;
+class AUnit;
 class AUnitProxy;
 
 // Stands in for the camera, which isn't reimplemented yet.
@@ -94,6 +96,9 @@ inline AFeatureInfo g_oFeatures;
 inline bool g_bMissionRunning = false;
 inline bool g_bMissionPaused = false;
 inline bool g_bMissionTutorial = false;
+inline bool g_bMissionSafari = false;
+inline const AUnit* g_pSafariGameVehicle = nullptr; // of the mini game that runs
+inline std::function<ARootState*()> g_makeSafariGame;
 inline int g_iMaterialLibrary = -1; // the last one loaded
 inline std::set<int> g_oLoadedLibraries;
 inline bool g_bParkVisible = true;

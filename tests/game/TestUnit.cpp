@@ -107,6 +107,22 @@ bool jpog::IsMissionAction(int)
 	return false;
 }
 
+bool jpog::IsMissionSafari(int)
+{
+	return test::g_bMissionSafari;
+}
+
+ARootState* jpog::CreateSafariGame(AUnit& vehicle)
+{
+	test::g_pSafariGameVehicle = &vehicle;
+	return test::g_makeSafariGame();
+}
+
+bool jpog::IsInSafariGame(const ARootState&, const AUnit& vehicle)
+{
+	return test::g_pSafariGameVehicle == &vehicle;
+}
+
 bool jpog::IsMissionTutorial(int)
 {
 	return test::g_bMissionTutorial;

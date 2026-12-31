@@ -10,6 +10,8 @@ add_library(jpog_test_support OBJECT
   game/TestParkManagers.h
   game/TestParkState.cpp
   game/TestParkState.h
+  game/TestParticles.cpp
+  game/TestParticles.h
   game/TestSoundManager.cpp
   game/TestStates.cpp
   game/TestStates.h
@@ -101,6 +103,7 @@ add_executable(jpog_tests
   game/ARoadAddonInteractionTests.cpp
   game/ARoadNetworkTests.cpp
   game/ARootStateTests.cpp
+  game/ASafariSteerTests.cpp
   game/ASaveDataTests.cpp
   game/AScrollingStateTests.cpp
   game/ASelectStateTests.cpp
@@ -127,6 +130,7 @@ add_executable(jpog_tests
   game/AUnitPopupTests.cpp
   game/AUnitSelectionTests.cpp
   game/AUnitTimerTests.cpp
+  game/AUnitVehicleTests.cpp
   game/AVibrationManagerTests.cpp
   game/AVisComponentTests.cpp
   game/AVisibleUnitTests.cpp
@@ -143,6 +147,8 @@ add_executable(jpog_tests
   game/GuiSystem.h
   game/HeadOfficeTests.cpp
   game/HudElementTests.cpp
+  game/JeepPark.cpp
+  game/JeepPark.h
   game/LayingStatesTests.cpp
   game/OptionsDialogs.h
   game/OptionsDialogTests.cpp

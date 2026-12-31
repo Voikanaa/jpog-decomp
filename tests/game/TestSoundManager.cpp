@@ -90,6 +90,11 @@ int ASoundManager::PlaySound3D(int sound, const Toshi::TVector3&, unsigned int, 
 	return channel;
 }
 
+int ASoundManager::PlaySound3D(int sound, const Toshi::TVector3& position)
+{
+	return PlaySound3D(sound, position, 0, 1.0f);
+}
+
 int ASoundManager::PlaySound(int sound, unsigned int priority, float volume)
 {
 	return PlaySound3D(sound, Toshi::TVector3(0.0f, 0.0f, 0.0f), priority, volume);

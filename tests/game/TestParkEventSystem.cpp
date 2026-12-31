@@ -96,6 +96,12 @@ void AParkEventSystem::AddUnitEvent(int event, Toshi::TManagedPtr<AUnitProxy>, c
 	g_aEvents.push_back(event);
 }
 
+void AParkEventSystem::AddUnitEvent(int event, Toshi::TManagedPtr<AUnitProxy>, const PPropertyValue&,
+                                    const PPropertyValue&, const PPropertyValue&)
+{
+	g_aEvents.push_back(event);
+}
+
 void AParkEventSystem::AddLocationEvent(int event, const Toshi::TVector3&)
 {
 	g_aEvents.push_back(event);

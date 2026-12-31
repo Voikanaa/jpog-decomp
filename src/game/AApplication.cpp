@@ -1,5 +1,6 @@
 #include "game/AApplication.h"
 
+#include "game/AAnimParticleLibrary.h"
 #include "game/ADummyTask.h"
 #include "game/AGUICommands.h"
 #include "game/AGUISystem.h"
@@ -219,6 +220,47 @@ void jpog::ConvertToScreenCoords(Toshi::TVector3&)
 }
 
 bool jpog::IsMissionAction(int)
+{
+	return false;
+}
+
+// Particles need the particle system (AParticleSystem), which is not written yet. Nothing shows any without a setting.
+AAnimParticleLibrary::AAnimParticleSetting* jpog::FindParticleSetting(const Toshi::TCString&)
+{
+	return nullptr;
+}
+
+ASplashParticles* jpog::CreateSplash(const Toshi::TVector3&, const Toshi::TVector3&,
+                                     const AAnimParticleLibrary::AAnimParticleSetting&, float)
+{
+	return nullptr;
+}
+
+ASplashParticles* jpog::CreateFire(const Toshi::TVector3&)
+{
+	return nullptr;
+}
+
+ASplashParticles* jpog::CreateSmoke(const Toshi::TVector3&)
+{
+	return nullptr;
+}
+
+void jpog::StopParticles(ASplashParticles*)
+{
+}
+
+bool jpog::IsMissionSafari(int)
+{
+	return false;
+}
+
+ARootState* jpog::CreateSafariGame(AUnit&)
+{
+	return nullptr;
+}
+
+bool jpog::IsInSafariGame(const ARootState&, const AUnit&)
 {
 	return false;
 }
