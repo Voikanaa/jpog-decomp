@@ -127,7 +127,7 @@ protected:
 
 	int m_iMinVisitors = 1; // our names; to start without a full car
 	float m_fRideTime = 0.0f;
-	float m_fMinWait = 0.0f; // before it starts, even when full. Only a saved game sets it
+	float m_fMinWait = 0.0f; // before it starts, even when full. Balloons and saved games set it
 	float m_fTimeSinceArrival = 0.0f;
 	Units m_oVisitors{10, 0}; // on the ride
 	Units m_oStranded{10, 0};

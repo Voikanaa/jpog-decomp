@@ -202,6 +202,18 @@ void AWeatherManager::GetLightAmbientStructures(AWeatherManager::WEATHERTYPE, To
 	NotWritten("AWeatherManager::GetLightAmbientStructures");
 }
 
+// ?CreateLightningAtPos@AWeatherManager@@QAEXMM@Z
+void AWeatherManager::CreateLightningAtPos(float, float)
+{
+	NotWritten("AWeatherManager::CreateLightningAtPos");
+}
+
+// ?CreateThunderFlash@AWeatherManager@@QAEXXZ
+void AWeatherManager::CreateThunderFlash()
+{
+	NotWritten("AWeatherManager::CreateThunderFlash");
+}
+
 // ?SetAestheticsPaused@AWeatherManager@@QAEX_N@Z
 void AWeatherManager::SetAestheticsPaused(bool)
 {

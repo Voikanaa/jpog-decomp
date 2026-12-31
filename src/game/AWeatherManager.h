@@ -47,6 +47,8 @@ public:
 	void SetWeatherProbability(WEATHERTYPE weather, WEATHERSEASON season, signed char percent);
 	void LockCurrentWeatherType(bool isLocked);
 	void SetAestheticsPaused(bool isPaused);
+	void CreateLightningAtPos(float x, float z);
+	void CreateThunderFlash();
 
 	static void TSTDCALL SetScatteringNearFarOffset(float offset);
 	static float GetScatteringNearFarOffset() { return sm_fScatteringNearFarOffset; }

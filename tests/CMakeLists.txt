@@ -147,6 +147,7 @@ add_executable(jpog_tests
   game/AUnitTimerTests.cpp
   game/AUnitVehicleTests.cpp
   game/AVibrationManagerTests.cpp
+  game/AVisBalloonComponentTests.cpp
   game/AVisComponentTests.cpp
   game/AVisibleUnitTests.cpp
   game/AVisitorAllTypesTests.cpp

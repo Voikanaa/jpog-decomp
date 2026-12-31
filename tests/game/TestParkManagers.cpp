@@ -203,6 +203,15 @@ void ATreeManager::CalcSteepness(unsigned int, unsigned int)
 	++jpog::test::g_iSteepnessUpdates;
 }
 
+void AWeatherManager::CreateLightningAtPos(float x, float z)
+{
+	jpog::test::g_aLightning.emplace_back(x, z);
+}
+
+void AWeatherManager::CreateThunderFlash()
+{
+}
+
 void AWeatherManager::SetAestheticsPaused(bool)
 {
 }

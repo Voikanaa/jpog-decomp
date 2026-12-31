@@ -53,6 +53,7 @@ inline std::string g_sUnlockedGround;        // by the mission
 inline std::vector<int> g_aEventDialogs; // the messages of the head office
 inline AWeatherManager::WEATHERTYPE g_eWeather = AWeatherManager::WEATHER_NORMAL;
 inline float g_fWind = 0.0f;
+inline std::vector<Toshi::TVector2> g_aLightning; // where it has struck
 inline Toshi::TQuaternion g_oWindFacing;
 inline std::vector<std::string> g_aTrees;          // that buildings have asked for, "group" or a name
 inline std::vector<Toshi::TVector3> g_aGrownTrees; // those that stand in the park

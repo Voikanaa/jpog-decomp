@@ -71,6 +71,8 @@ set(game_sources
   AAwardManager.h
   ABalloonSteer.cpp
   ABalloonSteer.h
+  ABalloonWaypointState.cpp
+  ABalloonWaypointState.h
   ABehavoirSimLOD.cpp
   ABehavoirSimLOD.h
   ABlockPath.cpp
@@ -758,6 +760,8 @@ set(game_sources
   AVersion.h
   AVibrationManager.cpp
   AVibrationManager.h
+  AVisBalloonComponent.cpp
+  AVisBalloonComponent.h
   AVisComponent.cpp
   AVisComponent.h
   AVisData.cpp
