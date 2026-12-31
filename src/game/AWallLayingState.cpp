@@ -17,7 +17,6 @@
 #include "game/AUnit.h"
 #include "game/AUnitFactory.h"
 #include "game/AUnitFactoryUnitType.h"
-#include "game/AUnitMaintenanceState.h"
 #include "game/AUnitManager.h"
 #include "game/AUnitProxy.h"
 #include "game/AUnitSelection.h"
@@ -262,10 +261,7 @@ bool AWallLayingState::ProcessCommand(AGUICommands::eSimJPCommandEnum command, T
 		return true;
 	case AGUICommands::COMMAND_MAINTENANCE:
 		if (m_pWall)
-		{
-			TransferControl(new AUnitMaintenanceState(nullptr));
-			HideCursors();
-		}
+			HideCursors(); // the original also starts an AUnitMaintenanceState without a unit, which crashes
 		return true;
 	case AGUICommands::COMMAND_PLACE_NEW:
 		m_bHasStart = false;

@@ -677,6 +677,8 @@ set(game_sources
   AUnitDinosaur.cpp
   AUnitDinosaur.h
   AUnitDinosaurDebugDialog.h
+  AUnitDinosaurDialog.cpp
+  AUnitDinosaurDialog.h
   AUnitDinosaurInfo.cpp
   AUnitDinosaurNeeds.cpp
   AUnitDinosaurOrders.cpp
@@ -696,6 +698,7 @@ set(game_sources
   AUnitIcons.h
   AUnitInfoState.cpp
   AUnitInfoState.h
+  AUnitMaintenanceState.cpp
   AUnitMaintenanceState.h
   AUnitManager.cpp
   AUnitManager.h
@@ -761,6 +764,8 @@ set(game_sources
   AVisitorBehaviour.h
   AVisitorData.cpp
   AVisitorData.h
+  AVisitorInteractionNode.cpp
+  AVisitorInteractionNode.h
   AVisitorInterface.cpp
   AVisitorInterface.h
   AVisitorInterfaceDrives.cpp

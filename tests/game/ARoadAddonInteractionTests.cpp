@@ -1,5 +1,9 @@
 #include "game/ALODRoadSteer.h"
+#include "game/AParkInfo.h"
+#include "game/AParkManager.h"
+#include "game/AParkTime.h"
 #include "game/ARoadAddonInteraction.h"
+#include "game/ARoadPairInteraction.h"
 #include "game/ASteerKinematics.h"
 #include "game/AVisibleUnit.h"
 #include "game/RoadPark.h"
@@ -28,6 +32,7 @@ public:
 		AUnit::InitialiseUnit(position, facing);
 	}
 	void SetState(int state) { m_iState = static_cast<signed char>(state); }
+	void SetSatisfaction(float satisfaction) { m_afDrives[DRIVE_SATISFACTION] = satisfaction; }
 	void SetFatigue(float fatigue) { m_afDrives[DRIVE_FATIGUE] = fatigue; }
 
 	static TClass m_sClass;
@@ -80,10 +85,11 @@ struct BenchPark : RoadPark
 		g_eWeather = AWeatherManager::WEATHER_NORMAL;
 	}
 
-	// On its way to the bench.
-	BenchVisitor& CreateVisitor()
+	// On its way to the bench, or away from it.
+	BenchVisitor& CreateVisitor(bool isLeaving = false)
 	{
-		AUnit* unit = manager->CreateUnit("guest", TVector3(12.0f, 0.0f, 4.0f), TVector3(-1.0f, 0.0f, 0.0f));
+		AUnit* unit = manager->CreateUnit("guest", TVector3(isLeaving ? 4.0f : 12.0f, 0.0f, 4.0f),
+		                                  TVector3(isLeaving ? 1.0f : -1.0f, 0.0f, 0.0f));
 		REQUIRE(unit);
 		auto& visitor = static_cast<BenchVisitor&>(*unit);
 		visitor.SetState(0);
@@ -93,6 +99,37 @@ struct BenchPark : RoadPark
 	}
 
 	ARoadRestAddonInteractionNode node;
+};
+
+// With the types of visitors, and some of them in the park.
+struct BusyPark : BenchPark, VisitorTypes
+{
+	BusyPark() : VisitorTypes(folder) {}
+
+	static void Enter(BenchVisitor& visitor, int count)
+	{
+		for (int i = 0; i < count; ++i)
+			AParkManager::GetParkInfo()->VisitorEnteredPark(visitor);
+	}
+	template <class Node> static void Initialise(Node& node, int maxInstances = 0)
+	{
+		PProperties properties;
+		const auto put = [&](const char* name, const PPropertyValue& value)
+		{ properties.PutProperty(jpog::test::Pooled(name), value); };
+		put("Animation", PPropertyValue(jpog::test::Pooled("idle_brth_lp")));
+		put("MaxInstances", PPropertyValue(maxInstances));
+		put("SpawnPeriod", PPropertyValue(20.0f));
+		put("SpawnChance", PPropertyValue(1.0f));
+		put("LowPopulationCount", PPropertyValue(5));
+		put("AllowedWeather", PPropertyValue(17)); // normal and hot
+		CHECK(node.Initialise(&properties));
+	}
+	static bool Starts(ASteerInteractionNode& node, BenchVisitor& visitor)
+	{
+		std::unique_ptr<ASteerInteraction> interaction(node.CheckForNewInteraction(&visitor.GetSteer()));
+		return interaction != nullptr;
+	}
+	static void Wait(float time) { AParkManager::GetParkTime()->IncrementTime(time, true); }
 };
 
 } // namespace
@@ -164,5 +201,77 @@ TEST_SUITE("ARoadAddonInteraction" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 			CHECK(steer.CancelSteerInteraction());
 			CHECK_FALSE(steer.GetCurrentSteerInteraction());
 		}
+	}
+}
+
+TEST_SUITE("AVisitorInteractionNode" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+{
+	TEST_CASE("when a visitor starts one")
+	{
+		BusyPark park;
+		BenchVisitor& visitor = park.CreateVisitor();
+		ASingleVisitorAnimInteractionNode node;
+		park.Initialise(node, 1);
+		park.Wait(100.0f);
+		park.Enter(visitor, 5);
+		CHECK_FALSE(park.Starts(node, visitor));
+		park.Enter(visitor, 5);
+		g_eWeather = AWeatherManager::WEATHER_LIGHT_RAIN;
+		CHECK_FALSE(park.Starts(node, visitor));
+		g_eWeather = AWeatherManager::WEATHER_HEAT;
+		visitor.SetState(1);
+		CHECK_FALSE(park.Starts(node, visitor));
+		visitor.SetState(0);
+
+		std::unique_ptr<ASteerInteraction> interaction(node.CheckForNewInteraction(&visitor.GetSteer()));
+		REQUIRE(interaction != nullptr);
+		park.Wait(20.0f);
+		CHECK_FALSE(park.Starts(node, visitor)); // one at a time
+		interaction.reset();
+		CHECK(park.Starts(node, visitor));
+		park.Wait(19.0f);
+		CHECK_FALSE(park.Starts(node, visitor)); // too soon
+		park.Wait(1.0f);
+		CHECK(park.Starts(node, visitor));
+	}
+
+	TEST_CASE("looking at a dinosaur")
+	{
+		BusyPark park;
+		jpog::test::WriteUnit(park.folder, "dino.ini", "Unit { TClass = TestUnit; }\nFlags { UnitFlags = 2048; }\n");
+		BenchVisitor& visitor = park.CreateVisitor();
+		AVisitorDinoAnimInteractionNode node;
+		park.Initialise(node);
+		park.Wait(100.0f);
+		park.Enter(visitor, 10);
+		CHECK_FALSE(park.Starts(node, visitor));
+		REQUIRE(park.manager->CreateUnit("dino", TVector3(12.0f, 0.0f, 24.0f), TVector3(1.0f, 0.0f, 0.0f)));
+		CHECK(park.Starts(node, visitor));
+	}
+
+	TEST_CASE("two that meet on a road")
+	{
+		BusyPark park;
+		BenchVisitor& visitor = park.CreateVisitor();
+		BenchVisitor& other = park.CreateVisitor(true);
+		REQUIRE(visitor.GetSteer().GetCurrentRoadSegment() == other.GetSteer().GetCurrentRoadSegment());
+		REQUIRE(visitor.GetSteer().GetCurrentRoadPoint() != other.GetSteer().GetCurrentRoadPoint());
+		ARoadPairInteractionNode node;
+		park.Initialise(node);
+		park.Wait(100.0f);
+		park.Enter(visitor, 10);
+		visitor.SetSatisfaction(0.3f);
+		other.SetSatisfaction(0.5f);
+		CHECK_FALSE(park.Starts(node, visitor)); // the other one isn't sad
+		other.SetSatisfaction(0.3f);
+
+		ASteerInteraction* interaction = node.CheckForNewInteraction(&visitor.GetSteer());
+		REQUIRE(interaction != nullptr);
+		CHECK(other.GetSteer().GetCurrentSteerInteraction() == interaction);
+		REQUIRE(visitor.GetSteer().AssignSteerInteraction(interaction));
+		interaction->CancelInteraction(&visitor.GetSteer());
+		CHECK(visitor.GetSteer().GetCurrentSteerInteraction() == nullptr);
+		other.GetSteer().Update(0.1f); // the other one stops too
+		CHECK(other.GetSteer().GetCurrentSteerInteraction() == nullptr);
 	}
 }
