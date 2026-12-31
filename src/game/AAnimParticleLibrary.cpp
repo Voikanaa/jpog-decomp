@@ -136,6 +136,34 @@ void AAnimParticleLibrary::AAnimParticleSetting::Read(const PProperties& propert
 		m_vDirection = TVector3(x->GetFloat(), y->GetFloat(), z->GetFloat());
 }
 
+void AAnimParticleLibrary::AAnimParticleSetting::FillParams(AParams& data) const
+{
+	data.SetNumParams(NUM_EFFECT_PARAMS);
+	data.SetParam(EFFECT_START_SIZE, AParam(m_fStartSize));
+	data.SetParam(EFFECT_END_SIZE, AParam(m_fEndSize));
+	data.SetParam(EFFECT_AMOUNT, AParam(static_cast<float>(m_iNumParticles) / 100.0f));
+	data.SetParam(EFFECT_LIFE_LOST, AParam(m_fLifeLostPerSecond));
+	data.SetParam(EFFECT_START_COLOUR, AParam(m_vStartColour));
+	data.SetParam(EFFECT_END_COLOUR, AParam(m_vEndColour));
+	data.SetParam(EFFECT_WEIGHT, AParam(m_fWeight));
+	data.SetParam(EFFECT_FORCE, AParam(m_fEjectForce));
+	data.SetParam(EFFECT_RADIUS, AParam(m_fEjectRadius));
+	data.SetParam(EFFECT_SPARK_HEAD, AParam(m_fSparkHead));
+	data.SetParam(EFFECT_SPARK_TAIL, AParam(m_fSparkTail));
+	data.SetParam(EFFECT_SPARK_WIDTH, AParam(m_fSparkWidth));
+	data.SetParam(EFFECT_EMIT_TIME, AParam(m_fEmitTime));
+	data.SetParam(EFFECT_EMIT_SPEED, AParam(static_cast<int>(m_eEmitSpeed)));
+	data.SetParam(EFFECT_OFFSET, AParam(m_vOffset));
+	data.SetParam(EFFECT_DIRECTION, AParam(m_vDirection));
+	data.SetParam(EFFECT_FLAGS, AParam(static_cast<int>(m_uiFlags)));
+	data.SetParam(EFFECT_START_SIZE_RANDOM, AParam(m_fStartSizeRandom));
+	data.SetParam(EFFECT_END_SIZE_RANDOM, AParam(m_fEndSizeRandom));
+	data.SetParam(EFFECT_LIFE_LOST_RANDOM, AParam(m_fLifeLostRandom));
+	data.SetParam(EFFECT_DIRECTION_RANDOM, AParam(m_fDirectionRandom));
+	data.SetParam(EFFECT_FORCE_RANDOM, AParam(m_fForceRandom));
+	data.SetParam(EFFECT_WEIGHT_RANDOM, AParam(m_fWeightRandom));
+}
+
 AAnimParticleLibrary::AAnimParticleLibrary() = default;
 
 AAnimParticleLibrary::~AAnimParticleLibrary() = default; // deletes the settings

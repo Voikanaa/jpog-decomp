@@ -190,6 +190,7 @@ NOT_EXPORTED_CLASSES = ("@AHudElement@@", "@AWidgetHudElement@@", "@AHelpMessage
     "??_7ALensFlareGroupParticles@@",
     "@ALensFlareLocatorParticles@@", "??0ALensFlareLocatorParticles@@", "??1ALensFlareLocatorParticles@@",
     "??_7ALensFlareLocatorParticles@@",
+    "?FillParams@AAnimParticleSetting@",
     "?SetRandomRatios@ADynamicsSteer@@", "?GetBuilding@AFoodDispComp@@", "?HasReachedLimit@AFoodDispComp@@",
     "?SetFlagBits@AFoodDispComp@@",
     "@AParkEvent@@", "??0AParkEvent@@", "??1AParkEvent@@", "??_7AParkEvent@@", "AParkEventInfo@@QAE",

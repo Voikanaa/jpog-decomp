@@ -9,11 +9,6 @@ class AUnitBuilding;
 class AUnitFactoryUnitType;
 class PPropertyValue;
 
-namespace jpog::test
-{
-struct FoodDispenserAccess;
-} // namespace jpog::test
-
 // Feeds the dinosaurs: animals leave its building, or it throws bales of hay around it (SimJP.exe).
 class AFoodDispComp : public AUnitComponent
 {
@@ -87,8 +82,6 @@ protected:
 	static const float s_cfDoorClosedDelay;
 
 private:
-	friend struct jpog::test::FoodDispenserAccess;
-
 	static constexpr int NUM_REGIONS = 8; // around the building, from +x towards +z; our name
 	enum DispenseMode : int               // our names
 	{

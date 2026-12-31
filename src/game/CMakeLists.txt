@@ -744,6 +744,7 @@ set(game_sources
   AVisFoodData.cpp
   AVisFoodData.h
   AVisibleUnit.cpp
+  AVisibleUnitEffects.cpp
   AVisibleUnit.h
   AVisitorAllTypes.cpp
   AVisitorAllTypes.h

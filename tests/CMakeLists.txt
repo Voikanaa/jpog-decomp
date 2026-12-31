@@ -162,6 +162,7 @@ add_executable(jpog_tests
   game/ParkDialogTests.cpp
   game/ParkGui.h
   game/ParticleSystemTests.cpp
+  game/VisibleUnitEffectsTests.cpp
   game/PhotoAlbumTests.cpp
   game/PlacementStatesTests.cpp
   game/ResearchDialogTests.cpp

@@ -290,36 +290,6 @@ void AVisSafariComponent::SpawnDeadJeepInFrontOfDepot(float)
 	NotWritten("AVisSafariComponent::SpawnDeadJeepInFrontOfDepot");
 }
 
-// ?BloodCallback@AVisibleUnit@@UAEXPBVAAnimBreakpoint@@@Z
-void AVisibleUnit::BloodCallback(const AAnimBreakpoint*)
-{
-	NotWritten("AVisibleUnit::BloodCallback");
-}
-
-// ?FootstepCallback@AVisibleUnit@@UAEXPBVAAnimBreakpoint@@@Z
-void AVisibleUnit::FootstepCallback(const AAnimBreakpoint*)
-{
-	NotWritten("AVisibleUnit::FootstepCallback");
-}
-
-// ?LoadParticlesFromINX@AVisibleUnit@@IAEXXZ
-void AVisibleUnit::LoadParticlesFromINX()
-{
-	NotWritten("AVisibleUnit::LoadParticlesFromINX");
-}
-
-// ?SparkCallback@AVisibleUnit@@UAEXPBVAAnimBreakpoint@@@Z
-void AVisibleUnit::SparkCallback(const AAnimBreakpoint*)
-{
-	NotWritten("AVisibleUnit::SparkCallback");
-}
-
-// ?SplashCallback@AVisibleUnit@@UAEXPBVAAnimBreakpoint@@@Z
-void AVisibleUnit::SplashCallback(const AAnimBreakpoint*)
-{
-	NotWritten("AVisibleUnit::SplashCallback");
-}
-
 // ?LockCurrentWeatherType@AWeatherManager@@QAEX_N@Z
 void AWeatherManager::LockCurrentWeatherType(bool)
 {
