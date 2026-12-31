@@ -261,6 +261,8 @@ set(game_sources
   AFrontEndController.h
   AFrontEndDialogState.cpp
   AFrontEndDialogState.h
+  AFrontEndMovieState.cpp
+  AFrontEndMovieState.h
   AFrontEndOptionsState.cpp
   AFrontEndOptionsState.h
   AFrontEndState.cpp
@@ -345,6 +347,10 @@ set(game_sources
   AHudElement.h
   AInputMap.cpp
   AInputMap.h
+  AInteriorAnimatingPath.cpp
+  AInteriorAnimatingPath.h
+  AInteriorAnimatingPathData.cpp
+  AInteriorAnimatingPathData.h
   AInteriorNetwork.cpp
   AInteriorNetwork.h
   AInteriorNetworkData.cpp

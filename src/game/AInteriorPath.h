@@ -28,7 +28,8 @@ public:
 		enum Flag : int // our names
 		{
 			FLAG_INITIAL = 1, // hasn't entered the path yet
-			FLAG_QUEUED = 2
+			FLAG_QUEUED = 2,
+			FLAG_ANIMATED = 4 // see AInteriorAnimatingPath
 		};
 
 		AUserData();

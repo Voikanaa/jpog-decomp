@@ -73,6 +73,7 @@ add_executable(jpog_tests
   game/AFollowStateTests.cpp
   game/AFoodDispCompTests.cpp
   game/AFossilHuntTests.cpp
+  game/AFrontEndMovieStateTests.cpp
   game/AFSMParserTests.cpp
   game/AGameDialogTests.cpp
   game/AGameMenuStateTests.cpp
@@ -88,6 +89,7 @@ add_executable(jpog_tests
   game/AHelicopterSteerTests.cpp
   game/AHelipadEntranceComponentTests.cpp
   game/AInputMapTests.cpp
+  game/AInteriorAnimatingPathTests.cpp
   game/Airfield.cpp
   game/AKinematicsObstructionTests.cpp
   game/ALocaleTests.cpp

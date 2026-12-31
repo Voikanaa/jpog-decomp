@@ -45,6 +45,7 @@ public:
 
 protected:
 	friend class AInteriorPath;
+	friend class AInteriorAnimatingPath;
 
 	static constexpr int MAX_NEXT_PATHS = 8; // our name
 
