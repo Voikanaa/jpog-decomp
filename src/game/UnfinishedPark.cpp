@@ -166,24 +166,6 @@ void ATreeManager::SetInvalidColour(unsigned int, unsigned int)
 	NotWritten("ATreeManager::SetInvalidColour");
 }
 
-// ?IsUnitRescued@AVisRideComponent@@QAE_NPAVAVisibleUnit@@@Z
-bool AVisRideComponent::IsUnitRescued(AVisibleUnit*)
-{
-	NotWritten("AVisRideComponent::IsUnitRescued");
-}
-
-// ?SetGarageDoorState@AVisSafariComponent@@QAEX_N@Z
-void AVisSafariComponent::SetGarageDoorState(bool)
-{
-	NotWritten("AVisSafariComponent::SetGarageDoorState");
-}
-
-// ?SwitchOffUserControlledState@AVisSafariComponent@@QAEXXZ
-void AVisSafariComponent::SwitchOffUserControlledState()
-{
-	NotWritten("AVisSafariComponent::SwitchOffUserControlledState");
-}
-
 // ?GetCurrentWeather@AWeatherManager@@QAE?AW4WEATHERTYPE@1@XZ
 AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
 {
@@ -220,16 +202,22 @@ void AWeatherManager::GetLightAmbientStructures(AWeatherManager::WEATHERTYPE, To
 	NotWritten("AWeatherManager::GetLightAmbientStructures");
 }
 
+// ?CreateLightningAtPos@AWeatherManager@@QAEXMM@Z
+void AWeatherManager::CreateLightningAtPos(float, float)
+{
+	NotWritten("AWeatherManager::CreateLightningAtPos");
+}
+
+// ?CreateThunderFlash@AWeatherManager@@QAEXXZ
+void AWeatherManager::CreateThunderFlash()
+{
+	NotWritten("AWeatherManager::CreateThunderFlash");
+}
+
 // ?SetAestheticsPaused@AWeatherManager@@QAEX_N@Z
 void AWeatherManager::SetAestheticsPaused(bool)
 {
 	NotWritten("AWeatherManager::SetAestheticsPaused");
-}
-
-// ?GetSafariJeep@AVisSafariComponent@@UAE?AV?$TManagedPtr@VAUnitProxy@@@Toshi@@XZ
-Toshi::TManagedPtr<AUnitProxy> AVisSafariComponent::GetSafariJeep()
-{
-	NotWritten("AVisSafariComponent::GetSafariJeep");
 }
 
 AElectricFenceParticles* jpog::CreateElectricFence(const Toshi::TVector3&, int, bool)

@@ -114,7 +114,10 @@ struct JeepPark : DinosaurPark
 	TestVibrationManager vibrations;
 	JeepCameras cameras;
 	StateStack states;
+	bool IsDoorOpen() const { return safari->IsGarageDoorOpen(); }
+
 	AnimatedBuilding* depot;
+	AVisSafariComponent* safari; // the depot's, without a car of its own
 	TestJeep* jeep;
 };
 

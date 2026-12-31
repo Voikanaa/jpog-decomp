@@ -25,13 +25,6 @@ namespace jpog::test
 namespace
 {
 
-class TestSafariComponent : public AVisSafariComponent
-{
-public:
-	AVisitorInterface::VisitorDrive GetPrimaryVisitorDrive() const override { return {}; }
-	float GetServiceQuality() const override { return 0.75f; }
-};
-
 Toshi::TScheduler& GetScheduler()
 {
 	return *GetGameKernel()->GetScheduler();
@@ -68,7 +61,6 @@ JeepPark::JeepPark(const char* size, const char* sections)
 	AddConstants("JeepFuelLimit = 240; JeepCollisionDamage = 5; JeepMaxAltitude = 8.5; JeepMinAltitude = 1.2; "
 	             "SafariJeepDamageToSpeedRatio = .5; VehicleVisibility = .6; ",
 	             "JeepBreakdownProbabilty = 0; ");
-	g_aGarageDoors.clear();
 	int photo = 0; // for the next safari to remove
 	AParkManager::GetPhotoAlbum()->CreateNewPhoto(photo);
 	AParkManager::GetPhotoAlbum()->SetEnablePhotoAlbumDialog(false);
@@ -87,7 +79,8 @@ JeepPark::JeepPark(const char* size, const char* sections)
 	folder.Write("Data/Models/tower.tmd", MakeModel(MakeSkeleton()));
 	WriteUnit(folder, "wheel.ini", "Unit { TClass = TestVisibleUnit; }\nAnimations { Model = wheel; }\n");
 	WriteUnit(folder, "tower.ini",
-	          "Unit { TClass = AnimatedBuilding; FootprintX = 1; FootprintY = 1; }\nAnimations { Model = tower; }\n");
+	          "Unit { TClass = AnimatedBuilding; FootprintX = 1; FootprintY = 1; }\nAnimations { Model = tower; }\n"
+	          "Building { NumBuildingAnimations = 1; Anim[0] { Type = ADoorAnimation; Num = 2; } }\n");
 	// The values of the game's car.
 	WriteUnit(folder, "jeep.ini",
 	          "Unit { TClass = TestJeep; }\nAnimations { Model = jeep; }\nFlags { UnitFlags = 147464; }\n"
@@ -99,7 +92,9 @@ JeepPark::JeepPark(const char* size, const char* sections)
 	REQUIRE(building);
 	depot = static_cast<AnimatedBuilding*>(building);
 	REQUIRE(depot->GetSteer().GetFacingDir().z == 1.0f); // a quarter from the building
-	depot->AddComponent(*new TestSafariComponent);
+	safari = new AVisSafariComponent;
+	safari->AUnitComponent::Initialise(*depot, depot->GetTypeInfo()->GetProperties());
+	depot->AddComponent(*safari);
 	states->TransferControl(new TestDefaultState);
 	jeep = &CreateJeep();
 	PassFrame();

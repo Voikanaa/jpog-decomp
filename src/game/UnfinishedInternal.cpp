@@ -38,11 +38,6 @@ int AHatcheryComponent::GetDinosaurCount() const
 	NotWritten("AHatcheryComponent::GetDinosaurCount");
 }
 
-void AVisRideComponent::SetAutoSpawn(bool)
-{
-	NotWritten("AVisRideComponent::SetAutoSpawn");
-}
-
 Toshi::TEmitter<AMiniGameState, AMiniGameState::MiniGameEvent>& AMiniGameState::GetMiniGameEvent()
 {
 	NotWritten("AMiniGameState::GetMiniGameEvent");

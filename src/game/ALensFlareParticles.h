@@ -18,6 +18,17 @@ class AVisibleUnit;
 class ALensFlareParticles : public AParticles
 {
 public:
+	enum Colour : unsigned char // our names
+	{
+		COLOUR_WHITE,
+		COLOUR_RED,
+		COLOUR_ORANGE,
+		COLOUR_YELLOW,
+		COLOUR_FLASHING_YELLOW,
+		COLOUR_FLASHING_BLUE,
+		NUM_COLOURS
+	};
+
 	ALensFlareParticles();
 
 	void Initialize() override;
@@ -30,6 +41,11 @@ public:
 	bool Update(float deltaTime) override; // until they have faded out
 	void Render() override;
 	virtual void Attach(Toshi::TGFXFileInstanceObject* model);
+
+	void AddLight(const Toshi::TVector3& position, Colour colour);
+	// Of the flashing and of the steady ones; 1 is full.
+	void SetBrightness(float all, float steady);
+	void SetFadeFactor(float factor) { m_fFadeFactor = factor; } // see GetFadeFactor
 
 	void FadeIn(float seconds)
 	{
@@ -67,17 +83,6 @@ public:
 	}
 
 protected:
-	enum Colour : unsigned char // our names
-	{
-		COLOUR_WHITE,
-		COLOUR_RED,
-		COLOUR_ORANGE,
-		COLOUR_YELLOW,
-		COLOUR_FLASHING_YELLOW,
-		COLOUR_FLASHING_BLUE,
-		NUM_COLOURS
-	};
-
 	struct Light
 	{
 		Toshi::TVector3 vPosition;
@@ -108,6 +113,7 @@ protected:
 	Fade m_eLighting;
 	float m_fLit;
 	float m_fLightingSpeed;
+	float m_fFadeFactor;
 	float m_fSmallest;
 	float m_fLargest;
 

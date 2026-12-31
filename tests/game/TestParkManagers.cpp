@@ -177,26 +177,6 @@ void ATreeManager::ResetCacheRegion(unsigned int, unsigned int, unsigned int, un
 {
 }
 
-void AVisSafariComponent::SwitchOffUserControlledState()
-{
-	jpog::test::g_apSwitchedOff.push_back(this);
-}
-
-Toshi::TManagedPtr<AUnitProxy> AVisSafariComponent::GetSafariJeep()
-{
-	return jpog::GetUnitProxy(*jpog::test::g_pSafariJeep);
-}
-
-void AVisSafariComponent::SetGarageDoorState(bool isOpen)
-{
-	jpog::test::g_aGarageDoors.push_back(isOpen);
-}
-
-bool AVisRideComponent::IsUnitRescued(AVisibleUnit* unit)
-{
-	return unit == jpog::test::g_pRescuedUnit;
-}
-
 class AElectricFenceParticles
 {
 };
@@ -221,6 +201,15 @@ void AMinimap::Refresh(unsigned int left, unsigned int top, unsigned int right, 
 void ATreeManager::CalcSteepness(unsigned int, unsigned int)
 {
 	++jpog::test::g_iSteepnessUpdates;
+}
+
+void AWeatherManager::CreateLightningAtPos(float x, float z)
+{
+	jpog::test::g_aLightning.emplace_back(x, z);
+}
+
+void AWeatherManager::CreateThunderFlash()
+{
 }
 
 void AWeatherManager::SetAestheticsPaused(bool)

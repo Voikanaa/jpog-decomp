@@ -19,6 +19,7 @@ public:
 
 private:
 	friend class AInteriorSpecialPath;
+	friend class AInteriorAnimatingPath;
 
 	static Toshi::TObject* TSTDCALL CreateObject();
 	static Toshi::TObject* TSTDCALL CreateObjectInPlace(void* memory);

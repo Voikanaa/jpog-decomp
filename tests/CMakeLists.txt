@@ -45,6 +45,7 @@ add_executable(jpog_tests
   game/AAnimationDataTests.cpp
   game/AAnimationStateTests.cpp
   game/AAnimParticleLibraryTests.cpp
+  game/AAreaTriggerTests.cpp
   game/AAutoLoadingDataTests.cpp
   game/AAutosaveManagerTests.cpp
   game/AAvoidBeaconComponentTests.cpp
@@ -72,6 +73,7 @@ add_executable(jpog_tests
   game/AFollowStateTests.cpp
   game/AFoodDispCompTests.cpp
   game/AFossilHuntTests.cpp
+  game/AFrontEndMovieStateTests.cpp
   game/AFSMParserTests.cpp
   game/AGameDialogTests.cpp
   game/AGameMenuStateTests.cpp
@@ -87,6 +89,7 @@ add_executable(jpog_tests
   game/AHelicopterSteerTests.cpp
   game/AHelipadEntranceComponentTests.cpp
   game/AInputMapTests.cpp
+  game/AInteriorAnimatingPathTests.cpp
   game/Airfield.cpp
   game/AKinematicsObstructionTests.cpp
   game/ALocaleTests.cpp
@@ -127,6 +130,7 @@ add_executable(jpog_tests
   game/AToshiAnimationSystemTests.cpp
   game/ATreeDistributionTests.cpp
   game/ATriggerTests.cpp
+  game/AUnitArtifactTests.cpp
   game/AUnitBehaviourTests.cpp
   game/AUnitBuildingTests.cpp
   game/AUnitComponentTests.cpp
@@ -143,11 +147,14 @@ add_executable(jpog_tests
   game/AUnitTimerTests.cpp
   game/AUnitVehicleTests.cpp
   game/AVibrationManagerTests.cpp
+  game/AVisBalloonComponentTests.cpp
   game/AVisComponentTests.cpp
   game/AVisibleUnitTests.cpp
   game/AVisitorAllTypesTests.cpp
   game/AVisitorDataTests.cpp
   game/AVisitorInterfaceTests.cpp
+  game/AVisRideComponentTests.cpp
+  game/AVisSafariComponentTests.cpp
   game/AWallManagerTests.cpp
   game/BuildingFixture.cpp
   game/CameraFixture.h

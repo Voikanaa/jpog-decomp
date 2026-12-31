@@ -44,6 +44,8 @@ set(game_sources
   AAnimBreakpoint.h
   AAnimParticleLibrary.cpp
   AAnimParticleLibrary.h
+  AAreaTrigger.cpp
+  AAreaTrigger.h
   AArrayParticles.cpp
   AArrayParticles.h
   AArtifactPlacementState.cpp
@@ -69,6 +71,8 @@ set(game_sources
   AAwardManager.h
   ABalloonSteer.cpp
   ABalloonSteer.h
+  ABalloonWaypointState.cpp
+  ABalloonWaypointState.h
   ABehavoirSimLOD.cpp
   ABehavoirSimLOD.h
   ABlockPath.cpp
@@ -259,6 +263,8 @@ set(game_sources
   AFrontEndController.h
   AFrontEndDialogState.cpp
   AFrontEndDialogState.h
+  AFrontEndMovieState.cpp
+  AFrontEndMovieState.h
   AFrontEndOptionsState.cpp
   AFrontEndOptionsState.h
   AFrontEndState.cpp
@@ -343,6 +349,10 @@ set(game_sources
   AHudElement.h
   AInputMap.cpp
   AInputMap.h
+  AInteriorAnimatingPath.cpp
+  AInteriorAnimatingPath.h
+  AInteriorAnimatingPathData.cpp
+  AInteriorAnimatingPathData.h
   AInteriorNetwork.cpp
   AInteriorNetwork.h
   AInteriorNetworkData.cpp
@@ -433,6 +443,8 @@ set(game_sources
   AMusicManager.h
   AMusterPulseParticles.cpp
   AMusterPulseParticles.h
+  AMusterTrigger.cpp
+  AMusterTrigger.h
   ANamedAnimation.cpp
   ANamedAnimation.h
   ANeuralNet.cpp
@@ -659,6 +671,7 @@ set(game_sources
   AUnitAesthetic.h
   AUnitAestheticBoostEffect.cpp
   AUnitAestheticBoostEffect.h
+  AUnitArtifact.cpp
   AUnitArtifact.h
   AUnitBehaviour.cpp
   AUnitBehaviour.h
@@ -747,6 +760,8 @@ set(game_sources
   AVersion.h
   AVibrationManager.cpp
   AVibrationManager.h
+  AVisBalloonComponent.cpp
+  AVisBalloonComponent.h
   AVisComponent.cpp
   AVisComponent.h
   AVisData.cpp
@@ -777,7 +792,10 @@ set(game_sources
   AVisitorTypeInfo.h
   AVisRestComponent.cpp
   AVisRestComponent.h
+  AVisRideComponent.cpp
   AVisRideComponent.h
+  AVisSafariComponent.cpp
+  AVisSafariComponent.h
   AVisShelterComponent.cpp
   AVisShelterComponent.h
   AVisShopComponent.cpp

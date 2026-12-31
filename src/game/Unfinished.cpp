@@ -2,9 +2,7 @@
 // file, the library jpog_game does not, so nothing here counts as done. Remove a function when the real one exists.
 
 #include "game/AAnimBreakpoint.h"
-#include "game/AAreaTrigger.h"
 #include "game/ABuildingCamState.h"
-#include "game/ACollider2D.h"
 #include "game/ADefaultState.h"
 #include "game/ADissolveState.h"
 #include "game/AEnvironmentManager.h"
@@ -12,7 +10,6 @@
 #include "game/AHatcheryComponent.h"
 #include "game/ALoadSaveState.h"
 #include "game/AMiniGameState.h"
-#include "game/AMusterTrigger.h"
 #include "game/AParkManager.h"
 #include "game/AParticleSystem.h"
 #include "game/APhotoAlbum.h"
@@ -24,7 +21,6 @@
 #include "game/ATacMapState.h"
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
-#include "game/AUnitArtifact.h"
 #include "game/AUnitDinosaurDebugDialog.h"
 #include "game/AUnitProxy.h"
 #include "game/AUnitVaccinationOrderPopup.h"
@@ -80,25 +76,6 @@ Toshi::TClass AUnitDinosaurDebugDialog::m_sClass("AUnitDinosaurDebugDialog", nul
 // ?m_sClass@AUnitVaccinationOrderPopup@@2VTClass@Toshi@@A
 Toshi::TClass AUnitVaccinationOrderPopup::m_sClass("AUnitVaccinationOrderPopup", nullptr, nullptr, nullptr, nullptr,
                                                    nullptr, 0x10000);
-
-// ?m_sClass@AVisRideComponent@@2VTClass@Toshi@@A
-Toshi::TClass AVisRideComponent::m_sClass("AVisRideComponent", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
-
-// ?m_sClass@AVisSafariComponent@@2VTClass@Toshi@@A
-Toshi::TClass AVisSafariComponent::m_sClass("AVisSafariComponent", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                            0x10000);
-
-// ?GetAreaTrigger@AAreaTrigger@@AAEAAVACollider2D@@XZ
-ACollider2D& AAreaTrigger::GetAreaTrigger()
-{
-	NotWritten("AAreaTrigger::GetAreaTrigger");
-}
-
-// ?GetTargetPos@AAreaTrigger@@QBEABVTVector2@Toshi@@XZ
-const Toshi::TVector2& AAreaTrigger::GetTargetPos() const
-{
-	NotWritten("AAreaTrigger::GetTargetPos");
-}
 
 // ??0ABuildingCamState@@QAE@PAVAUnit@@@Z
 ABuildingCamState::ABuildingCamState(AUnit*)
@@ -158,12 +135,6 @@ void AMiniGameState::EnableFadeIn()
 void AMiniGameState::SetGenericDestinationTarget(const Toshi::TManagedPtr<AUnitProxy>&)
 {
 	NotWritten("AMiniGameState::SetGenericDestinationTarget");
-}
-
-// ?GetDinoCount@AMusterTrigger@@QAEHABVTPCString@Toshi@@@Z
-int AMusterTrigger::GetDinoCount(const Toshi::TPCString&)
-{
-	NotWritten("AMusterTrigger::GetDinoCount");
 }
 
 // ?GetClass@AParkManager@@UBEAAVTClass@Toshi@@XZ
@@ -242,24 +213,6 @@ ATacMapState::ATacMapState()
 void ATreeManager::ReduceDensity(unsigned int, unsigned int, unsigned int)
 {
 	NotWritten("ATreeManager::ReduceDensity");
-}
-
-// ?RefreshObject@AUnitArtifact@@QAEXXZ
-void AUnitArtifact::RefreshObject()
-{
-	NotWritten("AUnitArtifact::RefreshObject");
-}
-
-// ?GetState@AVisSafariComponent@@QBE?AW4SafariState@1@XZ
-AVisSafariComponent::SafariState AVisSafariComponent::GetState() const
-{
-	NotWritten("AVisSafariComponent::GetState");
-}
-
-// ?SpawnDeadJeepInFrontOfDepot@AVisSafariComponent@@QAEXM@Z
-void AVisSafariComponent::SpawnDeadJeepInFrontOfDepot(float)
-{
-	NotWritten("AVisSafariComponent::SpawnDeadJeepInFrontOfDepot");
 }
 
 // ?LockCurrentWeatherType@AWeatherManager@@QAEX_N@Z
