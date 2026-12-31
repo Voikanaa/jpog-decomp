@@ -467,7 +467,7 @@ AParam AMission::HasSafariJeepReturned(const AParams&, AParams&)
 
 AParam AMission::SetAllSafariDepotsAutoSpawn(const AParams&, AParams&)
 {
-	ForEachSafariDepot([](AUnit& depot) { GetComponent<AVisRideComponent>(depot)->SetAutoSpawn(true); });
+	ForEachSafariDepot([](AUnit& depot) { GetComponent<AVisRideComponent>(depot)->SetStartRideWithoutVisitors(true); });
 	return true;
 }
 

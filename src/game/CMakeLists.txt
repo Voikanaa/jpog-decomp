@@ -788,6 +788,7 @@ set(game_sources
   AVisitorTypeInfo.h
   AVisRestComponent.cpp
   AVisRestComponent.h
+  AVisRideComponent.cpp
   AVisRideComponent.h
   AVisShelterComponent.cpp
   AVisShelterComponent.h

@@ -77,9 +77,6 @@ Toshi::TClass AUnitDinosaurDebugDialog::m_sClass("AUnitDinosaurDebugDialog", nul
 Toshi::TClass AUnitVaccinationOrderPopup::m_sClass("AUnitVaccinationOrderPopup", nullptr, nullptr, nullptr, nullptr,
                                                    nullptr, 0x10000);
 
-// ?m_sClass@AVisRideComponent@@2VTClass@Toshi@@A
-Toshi::TClass AVisRideComponent::m_sClass("AVisRideComponent", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
-
 // ?m_sClass@AVisSafariComponent@@2VTClass@Toshi@@A
 Toshi::TClass AVisSafariComponent::m_sClass("AVisSafariComponent", nullptr, nullptr, nullptr, nullptr, nullptr,
                                             0x10000);

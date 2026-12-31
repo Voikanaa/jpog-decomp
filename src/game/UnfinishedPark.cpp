@@ -166,12 +166,6 @@ void ATreeManager::SetInvalidColour(unsigned int, unsigned int)
 	NotWritten("ATreeManager::SetInvalidColour");
 }
 
-// ?IsUnitRescued@AVisRideComponent@@QAE_NPAVAVisibleUnit@@@Z
-bool AVisRideComponent::IsUnitRescued(AVisibleUnit*)
-{
-	NotWritten("AVisRideComponent::IsUnitRescued");
-}
-
 // ?SetGarageDoorState@AVisSafariComponent@@QAEX_N@Z
 void AVisSafariComponent::SetGarageDoorState(bool)
 {

@@ -192,11 +192,6 @@ void AVisSafariComponent::SetGarageDoorState(bool isOpen)
 	jpog::test::g_aGarageDoors.push_back(isOpen);
 }
 
-bool AVisRideComponent::IsUnitRescued(AVisibleUnit* unit)
-{
-	return unit == jpog::test::g_pRescuedUnit;
-}
-
 class AElectricFenceParticles
 {
 };
