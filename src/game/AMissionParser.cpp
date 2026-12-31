@@ -15,6 +15,21 @@ using Toshi::TCString;
 using Toshi::TObject;
 using Toshi::TSystem;
 
+namespace jpog
+{
+
+// Lines that become an action of the start.
+struct MissionScript
+{
+	static AMissionFSMAction* AddSetupAction(AMissionParser& parser, const char* function,
+	                                         int arguments); // null if there is no such function
+	static bool ParseNames(AMissionParser& parser, const char* line, const char* function);
+	static bool ParseTexts(AMissionParser& parser, AParams& arguments, int first,
+	                       int& read); // up to three texts or numbers
+};
+
+} // namespace jpog
+
 JPOG_DEFINE_CLASS(AMissionParser, AParser)
 
 namespace
@@ -475,20 +490,21 @@ bool AMissionParser::ParseArgument(AParam& value, unsigned int& kind, bool allow
 	return true;
 }
 
-AMissionFSMAction* AMissionParser::AddSetupAction(const char* function, int arguments)
+AMissionFSMAction* jpog::MissionScript::AddSetupAction(AMissionParser& parser, const char* function, int arguments)
 {
 	auto* action = new AMissionFSMAction;
-	m_pMachine->m_oSetup.m_oActions.InsertTail(action);
-	action->m_pFunction = m_pController->GetFunctionMap(function);
+	parser.m_pMachine->m_oSetup.m_oActions.InsertTail(action);
+	action->m_pFunction = parser.m_pController->GetFunctionMap(function);
 	if (!action->m_pFunction)
 		return nullptr;
 	action->m_oArguments.SetNumParams(arguments);
 	return action;
 }
 
+// The original registers no such function either, so a script with ".spawn" is wrong; none of the game's has it.
 bool AMissionParser::ParseSpawn()
 {
-	AMissionFSMAction* action = AddSetupAction("SysInternalSpawnMissionFn", 1);
+	AMissionFSMAction* action = jpog::MissionScript::AddSetupAction(*this, "SysInternalSpawnMissionFn", 1);
 	if (!action || !GetTokenString())
 		return false;
 	action->m_oArguments.SetParam(0, static_cast<const char*>(m_szToken));
@@ -499,7 +515,7 @@ bool AMissionParser::ParseInfo()
 {
 	while (GetToken(".info", false))
 	{
-		AMissionFSMAction* action = AddSetupAction("SysInternalInfoFn", 2);
+		AMissionFSMAction* action = jpog::MissionScript::AddSetupAction(*this, "SysInternalInfoFn", 2);
 		if (!action || !GetTokenString())
 			return false;
 		action->m_oArguments.SetParam(0, static_cast<int>(StringToMissionInfo(m_szToken)));
@@ -525,7 +541,7 @@ bool AMissionParser::ParseSystemActive()
 		if (!GetTokenString())
 			return false;
 		const int system = StringToGameSystem(m_szToken);
-		AMissionFSMAction* action = AddSetupAction("SysInternalSystemActiveFn", 2);
+		AMissionFSMAction* action = jpog::MissionScript::AddSetupAction(*this, "SysInternalSystemActiveFn", 2);
 		if (!action)
 			return false;
 		action->m_oArguments.SetParam(0, system);
@@ -539,38 +555,38 @@ bool AMissionParser::ParseSystemActive()
 	return true;
 }
 
-bool AMissionParser::ParseNames(const char* line, const char* function)
+bool jpog::MissionScript::ParseNames(AMissionParser& parser, const char* line, const char* function)
 {
-	while (GetToken(line, false))
+	while (parser.GetToken(line, false))
 	{
-		if (!GetTokenString())
+		if (!parser.GetTokenString())
 			return false;
-		AMissionFSMAction* action = AddSetupAction(function, 1);
+		AMissionFSMAction* action = AddSetupAction(parser, function, 1);
 		if (!action)
 			return false;
-		action->m_oArguments.SetParam(0, static_cast<const char*>(m_szToken));
+		action->m_oArguments.SetParam(0, static_cast<const char*>(parser.m_szToken));
 	}
 	return true;
 }
 
 bool AMissionParser::ParseFeatureEnable()
 {
-	return ParseNames(".featureenable", "SysInternalFeatureEnableFn");
+	return jpog::MissionScript::ParseNames(*this, ".featureenable", "SysInternalFeatureEnableFn");
 }
 
 bool AMissionParser::ParseFeatureDisable()
 {
-	return ParseNames(".featuredisable", "SysInternalFeatureDisableFn");
+	return jpog::MissionScript::ParseNames(*this, ".featuredisable", "SysInternalFeatureDisableFn");
 }
 
 bool AMissionParser::ParseResearchDisable()
 {
-	return ParseNames(".researchcomplete", "SysInternalResearchDisableFn");
+	return jpog::MissionScript::ParseNames(*this, ".researchcomplete", "SysInternalResearchDisableFn");
 }
 
 bool AMissionParser::ParseMailDisable()
 {
-	return ParseNames(".maildisable", "SysInternalMailDisableFn");
+	return jpog::MissionScript::ParseNames(*this, ".maildisable", "SysInternalMailDisableFn");
 }
 
 bool AMissionParser::ParseFossilsEnable()
@@ -579,7 +595,7 @@ bool AMissionParser::ParseFossilsEnable()
 	{
 		if (!GetTokenString())
 			return false;
-		AMissionFSMAction* action = AddSetupAction("SysInternalFossilsEnableFn", 1);
+		AMissionFSMAction* action = jpog::MissionScript::AddSetupAction(*this, "SysInternalFossilsEnableFn", 1);
 		if (!action)
 			return false;
 		action->m_oArguments.SetParam(0, static_cast<const char*>(m_szToken));
@@ -588,19 +604,19 @@ bool AMissionParser::ParseFossilsEnable()
 	return true;
 }
 
-bool AMissionParser::ParseTexts(AParams& arguments, int first, int& read)
+bool jpog::MissionScript::ParseTexts(AMissionParser& parser, AParams& arguments, int first, int& read)
 {
 	for (read = 0; read < MAX_TEXTS; ++read)
 	{
-		if (GetTokenString())
+		if (parser.GetTokenString())
 		{
-			arguments.SetParam(first + read, TSystem::GetLocale()->Get(m_szToken));
+			arguments.SetParam(first + read, TSystem::GetLocale()->Get(parser.m_szToken));
 			continue;
 		}
 		bool isFloat = false;
 		int integer = 0;
 		float number = 0.0f;
-		if (!GetTokenNumber(isFloat, integer, number))
+		if (!parser.GetTokenNumber(isFloat, integer, number))
 			return false;
 		arguments.SetParam(first + read, isFloat ? AParam(number) : AParam(integer));
 	}
@@ -611,7 +627,7 @@ bool AMissionParser::ParseObjParam()
 {
 	while (GetToken(".objparam", false))
 	{
-		AMissionFSMAction* action = AddSetupAction("SysInternalObjParamFn", 1 + MAX_TEXTS);
+		AMissionFSMAction* action = jpog::MissionScript::AddSetupAction(*this, "SysInternalObjParamFn", 1 + MAX_TEXTS);
 		if (!action)
 			return false;
 		bool isFloat = false;
@@ -621,7 +637,7 @@ bool AMissionParser::ParseObjParam()
 			return false;
 		action->m_oArguments.SetParam(0, objective);
 		int read;
-		if (!ParseTexts(action->m_oArguments, 1, read))
+		if (!jpog::MissionScript::ParseTexts(*this, action->m_oArguments, 1, read))
 		{
 			const AParam empty(TSystem::GetLocale()->GetTemporary(Toshi::TWString()));
 			// Quirk: sets only the first missing one, as often as there are missing ones.
@@ -636,11 +652,11 @@ bool AMissionParser::ParseMisParam()
 {
 	while (GetToken(".misparam", false))
 	{
-		AMissionFSMAction* action = AddSetupAction("SysInternalMisParamFn", MAX_TEXTS);
+		AMissionFSMAction* action = jpog::MissionScript::AddSetupAction(*this, "SysInternalMisParamFn", MAX_TEXTS);
 		if (!action)
 			return false;
 		int read;
-		if (!ParseTexts(action->m_oArguments, 0, read))
+		if (!jpog::MissionScript::ParseTexts(*this, action->m_oArguments, 0, read))
 		{
 			const AParam empty(TSystem::GetLocale()->GetTemporary(Toshi::TWString()));
 			for (int i = read; i < MAX_TEXTS; ++i) // the same quirk
@@ -673,7 +689,7 @@ bool AMissionParser::ParseHint()
 	float number = 0.0f;
 	if (!GetTokenNumber(isFloat, flags, number) || isFloat || !GetTokenString())
 		return false;
-	AMissionFSMAction* action = AddSetupAction("SysInternalHintFn", 2);
+	AMissionFSMAction* action = jpog::MissionScript::AddSetupAction(*this, "SysInternalHintFn", 2);
 	if (!action)
 		return false;
 	action->m_oArguments.SetParam(0, flags);
@@ -704,7 +720,7 @@ bool AMissionParser::ParseHintObj()
 			break;
 		}
 	}
-	AMissionFSMAction* action = AddSetupAction("SysInternalHintObjFn", 3);
+	AMissionFSMAction* action = jpog::MissionScript::AddSetupAction(*this, "SysInternalHintObjFn", 3);
 	if (!action)
 		return false;
 	action->m_oArguments.SetParam(0, flags);

@@ -231,8 +231,8 @@ AParam AMission::IsMiniGameUnitDestroyed(const AParams&, AParams&)
 AParam AMission::SetGenericDestRadarTarget(const AParams& arguments, AParams& variables)
 {
 	m_bHasRadarTarget = true;
-	AUnitManager::GetUnitManager()->UnitRetrieveByUID(static_cast<unsigned int>(GetVarInt(arguments, 0, variables)),
-	                                                  m_pRadarTarget);
+	AUnitManager::GetUnitManager()->UnitRetrieveByUID(
+	    static_cast<unsigned int>(jpog::MissionHelpers::GetVarInt(arguments, 0, variables)), m_pRadarTarget);
 	return true;
 }
 
@@ -267,14 +267,14 @@ AParam AMission::SetAreaTriggerColour(const AParams&, AParams&)
 	return 0;
 }
 
-void AMission::SetMusterArrowTarget(const TVector2& position)
+void jpog::MissionHelpers::SetMusterArrowTarget(AMission& mission, const TVector2& position)
 {
 	AParams setting(4);
 	setting.SetParam(0, TCString("SetMusterArrowTarget"));
 	setting.SetParam(1, position.x);
 	setting.SetParam(2, 0.0f);
 	setting.SetParam(3, position.y);
-	AParkManager::GetMiniGameController()->SetParam(m_iMiniGameParamList, setting, AParams(0));
+	AParkManager::GetMiniGameController()->SetParam(mission.m_iMiniGameParamList, setting, AParams(0));
 }
 
 AParam AMission::SetMusterTargetToAreaCentre(const AParams& arguments, AParams&)
@@ -285,7 +285,7 @@ AParam AMission::SetMusterTargetToAreaCentre(const AParams& arguments, AParams&)
 		for (int corner = 0; corner < 4; ++corner)
 			centre.Add(trigger->GetAreaTrigger().GetPosition(corner));
 		centre.Multiply(0.25f);
-		SetMusterArrowTarget(centre);
+		jpog::MissionHelpers::SetMusterArrowTarget(*this, centre);
 	}
 	return 0;
 }
@@ -293,7 +293,7 @@ AParam AMission::SetMusterTargetToAreaCentre(const AParams& arguments, AParams&)
 AParam AMission::SetMusterTarget(const AParams& arguments, AParams&)
 {
 	if (const auto* trigger = static_cast<AAreaTrigger*>(GetTrigger(arguments)))
-		SetMusterArrowTarget(trigger->GetTargetPos());
+		jpog::MissionHelpers::SetMusterArrowTarget(*this, trigger->GetTargetPos());
 	return 0;
 }
 
@@ -374,19 +374,19 @@ AParam AMission::FocusRequirementsMet(const AParams&, AParams&)
 
 AParam AMission::IsUnitBeingRescued(const AParams& arguments, AParams& variables)
 {
-	AUnit* unit = GetVarUnit(arguments, 0, variables);
+	AUnit* unit = jpog::MissionHelpers::GetVarUnit(arguments, 0, variables);
 	return unit && unit->IsA(AVisitorInterface::m_sClass) && unit->IsBeingRescued();
 }
 
 AParam AMission::IsUnitRescued(const AParams& arguments, AParams& variables)
 {
-	AUnit* unit = GetVarUnit(arguments, 0, variables);
+	AUnit* unit = jpog::MissionHelpers::GetVarUnit(arguments, 0, variables);
 	return unit && unit->IsA(AVisitorInterface::m_sClass) && unit->HasBeenRescued();
 }
 
 AParam AMission::ForceLeavePark(const AParams& arguments, AParams& variables)
 {
-	AUnit* unit = GetVarUnit(arguments, 0, variables);
+	AUnit* unit = jpog::MissionHelpers::GetVarUnit(arguments, 0, variables);
 	if (unit && unit->IsA(AVisitorInterface::m_sClass))
 		static_cast<AVisitorInterface*>(unit)->ForceLeavePark();
 	return 0;
@@ -394,14 +394,14 @@ AParam AMission::ForceLeavePark(const AParams& arguments, AParams& variables)
 
 AParam AMission::IsJeepAtDepot(const AParams& arguments, AParams& variables)
 {
-	const AVisSafariComponent* safari = GetSafari(GetVarUnit(arguments, 0, variables));
+	const AVisSafariComponent* safari = GetSafari(jpog::MissionHelpers::GetVarUnit(arguments, 0, variables));
 	return safari && safari->GetState() == AVisSafariComponent::SAFARI_AT_DEPOT;
 }
 
 // Also true without a building.
 AParam AMission::IsJeepDestroyed(const AParams& arguments, AParams& variables)
 {
-	const AVisSafariComponent* safari = GetSafari(GetVarUnit(arguments, 0, variables));
+	const AVisSafariComponent* safari = GetSafari(jpog::MissionHelpers::GetVarUnit(arguments, 0, variables));
 	return !safari || safari->GetState() == AVisSafariComponent::SAFARI_DESTROYED;
 }
 
@@ -432,7 +432,7 @@ AParam AMission::SetAvoidBeaconInstRecharge(const AParams& arguments, AParams&)
 
 AParam AMission::SetUnitUserControlEnable(const AParams& arguments, AParams& variables)
 {
-	AUnit* unit = GetVarUnit(arguments, 0, variables);
+	AUnit* unit = jpog::MissionHelpers::GetVarUnit(arguments, 0, variables);
 	if (unit && unit->IsA(AUnitStaff::m_sClass))
 		static_cast<AUnitStaff*>(unit)->AllowUserControl(arguments.GetParam(1).GetBool());
 	return 0;
@@ -480,23 +480,24 @@ AParam AMission::ResetDeadJeeps(const AParams& arguments, AParams&)
 	return true;
 }
 
-void AMission::SetJeepSetting(const char* name, int count)
+void jpog::MissionHelpers::SetJeepSetting(AMission& mission, const char* name, int count)
 {
 	AParams setting(2);
 	setting.SetParam(0, TCString(name));
 	setting.SetParam(1, count);
-	AParkManager::GetMiniGameController()->SetParam(m_iMiniGameParamList, setting, AParams(0));
+	AParkManager::GetMiniGameController()->SetParam(mission.m_iMiniGameParamList, setting, AParams(0));
 }
 
 AParam AMission::SetJeepsAvailable(const AParams& arguments, AParams& variables)
 {
-	SetJeepSetting("JeepsMax", GetVarInt(arguments, 0, variables));
+	jpog::MissionHelpers::SetJeepSetting(*this, "JeepsMax", jpog::MissionHelpers::GetVarInt(arguments, 0, variables));
 	return true;
 }
 
 AParam AMission::SetJeepsRemaining(const AParams& arguments, AParams& variables)
 {
-	SetJeepSetting("JeepsRemaining", GetVarInt(arguments, 0, variables));
+	jpog::MissionHelpers::SetJeepSetting(*this, "JeepsRemaining",
+	                                     jpog::MissionHelpers::GetVarInt(arguments, 0, variables));
 	return true;
 }
 

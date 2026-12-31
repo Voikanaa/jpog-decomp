@@ -33,6 +33,8 @@ struct MissionVariable : public Toshi::TNodeList<MissionVariable>::TNode
 	Toshi::TCString name;
 };
 
+struct MissionScript;
+
 } // namespace jpog
 
 // Reads the scripts of missions (SimJP.exe), from the files Data/Missions/*.mis. The parts before the states are
@@ -45,6 +47,8 @@ struct MissionVariable : public Toshi::TNodeList<MissionVariable>::TNode
 //   transition G(count) == 2 { action H() count = 1 direct goto Last } } final state Last { } }
 class AMissionParser : public AParser
 {
+	friend struct jpog::MissionScript;
+
 public:
 	AMissionParser();
 	AMissionParser(const AMissionParser&) = delete;
@@ -101,9 +105,6 @@ private:
 	const Toshi::TCString& GameSystemToString(AGameController::GAMESYSTEMS system) const;
 
 	// Our names.
-	AMissionFSMAction* AddSetupAction(const char* function, int arguments); // null if there is no such function
-	bool ParseNames(const char* line, const char* function);
-	bool ParseTexts(AParams& arguments, int first, int& read); // up to three texts or numbers
 
 	AMissionFSM* m_pMachine;
 	AMissionFSMState* m_pState; // the current one

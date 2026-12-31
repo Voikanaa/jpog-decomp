@@ -65,33 +65,33 @@ void PlayMissionVoice(const int (&voices)[MISSION_COUNT])
 
 } // namespace
 
-AGUIGameHUD& AMission::GetCurrentHUD()
+AGUIGameHUD& jpog::MissionHelpers::GetCurrentHUD()
 {
 	return GetCurrentState().GetHUDState();
 }
 
-bool AMission::CanOpenDialog(bool& wasClosed)
+bool jpog::MissionHelpers::CanOpenDialog(AMission& mission, bool& wasClosed)
 {
 	wasClosed = false;
 	ARootState& state = GetCurrentState();
 	if (state.IsA(AModalDialogState::m_sClass) || state.IsA(AUnitInfoState::m_sClass))
 		return false;
-	if (m_uiFlags & FLAG_DIALOG_OPEN)
+	if (mission.m_uiFlags & AMission::FLAG_DIALOG_OPEN)
 		return false;
-	if (m_uiFlags & FLAG_DIALOG_CLOSED)
+	if (mission.m_uiFlags & AMission::FLAG_DIALOG_CLOSED)
 	{
-		m_uiFlags &= ~static_cast<unsigned int>(FLAG_DIALOG_CLOSED);
+		mission.m_uiFlags &= ~static_cast<unsigned int>(AMission::FLAG_DIALOG_CLOSED);
 		wasClosed = true;
 		return false;
 	}
 	return true;
 }
 
-void AMission::OpenPopup(AMessagePopupState* popup)
+void jpog::MissionHelpers::OpenPopup(AMission& mission, AMessagePopupState* popup)
 {
-	m_oHelpListener.Connect(&popup->GetResponseEmitter(), this, OnHelpInfo, 0);
+	mission.m_oHelpListener.Connect(&popup->GetResponseEmitter(), &mission, AMission::OnHelpInfo, 0);
 	GetCurrentState().TransferControl(popup);
-	m_uiFlags |= FLAG_DIALOG_OPEN;
+	mission.m_uiFlags |= AMission::FLAG_DIALOG_OPEN;
 }
 
 namespace
@@ -108,21 +108,21 @@ void HideHUDBehindPopup(ARootState& popup)
 bool AMission::DisplayDialog(const TLString& heading, TLString text)
 {
 	bool wasClosed;
-	if (!CanOpenDialog(wasClosed))
+	if (!jpog::MissionHelpers::CanOpenDialog(*this, wasClosed))
 		return wasClosed;
 	auto* popup = new AMessagePopupState(heading, text, false, BUTTON_OK, BUTTON_NONE, BUTTON_NONE, BUTTON_NONE, false,
 	                                     POPUP_TIME);
-	OpenPopup(popup);
+	jpog::MissionHelpers::OpenPopup(*this, popup);
 	HideHUDBehindPopup(*popup);
 	return false;
 }
 
 bool AMission::DisplayFaceDialog(const TLString& heading, TLString text, const TCString& face, eMissionDialog dialog)
 {
-	if (AMissionController::IsPaused())
+	if (AMissionController::GetInstance()->IsPaused())
 		return false;
 	bool wasClosed;
-	if (!CanOpenDialog(wasClosed))
+	if (!jpog::MissionHelpers::CanOpenDialog(*this, wasClosed))
 		return wasClosed;
 	AGUICommands::eSimJPCommandEnum button1 = BUTTON_OK;
 	AGUICommands::eSimJPCommandEnum button2 = BUTTON_NONE;
@@ -144,7 +144,7 @@ bool AMission::DisplayFaceDialog(const TLString& heading, TLString text, const T
 	}
 	auto* popup = new AMessagePopupState(heading, text, false, &ATutorialPopup::m_sClass, button1, button2, BUTTON_NONE,
 	                                     BUTTON_NONE, false, POPUP_TIME);
-	auto& tutorial = *static_cast<ATutorialPopup*>(popup->GetDialog());
+	auto& tutorial = *static_cast<ATutorialPopup*>(jpog::GetDialog(*popup));
 	tutorial.SetHelperIcons(TPCString(), TPCString(), TPCString());
 	if (dialog == MISSION_DIALOG_VICTORY)
 		tutorial.SetVictoryPanelEnabled(true, true);
@@ -152,7 +152,7 @@ bool AMission::DisplayFaceDialog(const TLString& heading, TLString text, const T
 		tutorial.SetVictoryPanelEnabled(true, false);
 	if (!face.IsEmpty())
 		tutorial.SetFace(face);
-	OpenPopup(popup);
+	jpog::MissionHelpers::OpenPopup(*this, popup);
 	HideHUDBehindPopup(*popup);
 	return false;
 }
@@ -185,15 +185,16 @@ AParam AMission::SetMessageLocale(const AParams& arguments, AParams&)
 // The heading, the text and up to three variables for it.
 AParam AMission::SetMessageLocaleFormat(const AParams& arguments, AParams& variables)
 {
-	if (AMissionController::IsPaused())
+	if (AMissionController::GetInstance()->IsPaused())
 		return false;
 	bool wasClosed;
-	if (!CanOpenDialog(wasClosed))
+	if (!jpog::MissionHelpers::CanOpenDialog(*this, wasClosed))
 		return wasClosed;
 	TLString text;
 	FormatMessageA(1, arguments, variables, text);
-	OpenPopup(new AMessagePopupState(GetText(arguments.GetParam(0)), text, false, BUTTON_OK, BUTTON_NONE, BUTTON_NONE,
-	                                 BUTTON_NONE, false, POPUP_TIME));
+	jpog::MissionHelpers::OpenPopup(*this,
+	                                new AMessagePopupState(GetText(arguments.GetParam(0)), text, false, BUTTON_OK,
+	                                                       BUTTON_NONE, BUTTON_NONE, BUTTON_NONE, false, POPUP_TIME));
 	return false;
 }
 
@@ -201,9 +202,9 @@ AParam AMission::SetMessageLocaleFormat(const AParams& arguments, AParams& varia
 AParam AMission::SetMessageModelessLocale(const AParams& arguments, AParams&)
 {
 	if (arguments.GetParam(0).GetBool())
-		GetCurrentHUD().SetHintMessage(ALocale::FormatTags(GetText(arguments.GetParam(1))), 0.0f);
+		jpog::MissionHelpers::GetCurrentHUD().SetHintMessage(ALocale::FormatTags(GetText(arguments.GetParam(1))), 0.0f);
 	else
-		GetCurrentHUD().SetHintMessage(TLString(), 0.0f);
+		jpog::MissionHelpers::GetCurrentHUD().SetHintMessage(TLString(), 0.0f);
 	return true;
 }
 
@@ -211,7 +212,7 @@ AParam AMission::SetMessageModelessLocaleFormat(const AParams& arguments, AParam
 {
 	TLString text;
 	FormatMessageA(0, arguments, variables, text);
-	GetCurrentHUD().SetHintMessage(text, 0.0f);
+	jpog::MissionHelpers::GetCurrentHUD().SetHintMessage(text, 0.0f);
 	return true;
 }
 
@@ -297,11 +298,11 @@ AParam AMission::ShowMissionFailure(const AParams& arguments, AParams&)
 AParam AMission::ShowPhotoAnalyserDialog(const AParams&, AParams&)
 {
 	bool wasClosed;
-	if (!CanOpenDialog(wasClosed))
+	if (!jpog::MissionHelpers::CanOpenDialog(*this, wasClosed))
 		return wasClosed;
 	auto* state = new AModalDialogState(&APhotoAnalyserDialog::m_sClass);
 	GetCurrentState().TransferControl(state);
-	m_oDialogListener.Connect(&state->GetDialog()->GetActivationEmitter(), this, OnCloseGameDialog, 0);
+	m_oDialogListener.Connect(&jpog::GetDialog(*state)->GetActivationEmitter(), this, OnCloseGameDialog, 0);
 	state->GetHUDState().SetContextCommands(BUTTON_NONE, BUTTON_NONE, BUTTON_NONE, BUTTON_NONE);
 	m_uiFlags |= FLAG_DIALOG_OPEN;
 	return false;
@@ -320,7 +321,7 @@ AParam AMission::ShowTutorialMessageNow(const AParams& arguments, AParams&)
 {
 	const int objective = arguments.GetParam(0).GetInt32();
 	const int description = arguments.GetParam(1).GetInt32();
-	if (AMissionController::IsPaused() || (m_uiFlags & FLAG_DIALOG_OPEN))
+	if (AMissionController::GetInstance()->IsPaused() || (m_uiFlags & FLAG_DIALOG_OPEN))
 		return false;
 	if (m_uiFlags & FLAG_DIALOG_CLOSED)
 	{
@@ -331,14 +332,14 @@ AParam AMission::ShowTutorialMessageNow(const AParams& arguments, AParams&)
 	auto* popup = new AMessagePopupState(
 	    controller.GetObjectiveName(objective - 1), controller.GetObjectiveDescription(objective - 1, description - 1),
 	    false, &ATutorialPopup::m_sClass, BUTTON_OK, BUTTON_NONE, BUTTON_NONE, BUTTON_NONE, false, POPUP_TIME);
-	auto& tutorial = *static_cast<ATutorialPopup*>(popup->GetDialog());
+	auto& tutorial = *static_cast<ATutorialPopup*>(jpog::GetDialog(*popup));
 	if (arguments.NumParams() > 2 && !arguments.GetParam(2).GetString().IsEmpty())
 		tutorial.SetFace(arguments.GetParam(2).GetString());
 	TPCString icon;
 	if (arguments.NumParams() > 3)
 		icon = TSystem::GetCStringPool()->Get(arguments.GetParam(3).GetString());
 	tutorial.SetHelperIcons(icon, TPCString(), TPCString());
-	OpenPopup(popup);
+	jpog::MissionHelpers::OpenPopup(*this, popup);
 	HideHUDBehindPopup(*popup);
 	return false;
 }
@@ -376,14 +377,15 @@ AParam AMission::ShowLocaleMessageHint(const AParams& arguments, AParams& variab
 	}
 	if (isBusy || !arguments.GetParam(1).GetBool())
 	{
-		GetCurrentHUD().SetHintMessage(TLString(), 0.0f);
+		jpog::MissionHelpers::GetCurrentHUD().SetHintMessage(TLString(), 0.0f);
 		return true;
 	}
 	PPropertyValue values[VALUE_COUNT];
 	int count = 0;
 	for (; count < VALUE_COUNT && count + 2 < arguments.NumParams(); ++count)
 		ParamToPropertyValue(variables.GetParam(arguments.GetParam(count + 2).GetInt32()), values[count]);
-	GetCurrentHUD().SetHintMessage(ALocale::FormatTags(GetText(arguments.GetParam(0)), count, values), 0.0f);
+	jpog::MissionHelpers::GetCurrentHUD().SetHintMessage(
+	    ALocale::FormatTags(GetText(arguments.GetParam(0)), count, values), 0.0f);
 	return true;
 }
 
@@ -520,7 +522,8 @@ AParam AMission::ClearHintFlag(const AParams& arguments, AParams&)
 AParam AMission::ShowNextHint(const AParams&, AParams&)
 {
 	const int count = m_oHints.GetNumElements();
-	if (!AMissionController::IsPaused() && count > 0) // the original reads the first hint even without any
+	if (!AMissionController::GetInstance()->IsPaused() &&
+	    count > 0) // the original reads the first hint even without any
 	{
 		const int current = m_oCurrentHint.IsOver() ? count - 1 : m_oCurrentHint.GetIndex();
 		for (int i = 1; i <= count; ++i)
@@ -559,7 +562,7 @@ void AMission::ShowHint(const HintInfo& hint)
 	else if (hint.m_eText == HintInfo::TEXT_DESCRIPTION)
 		text = controller.GetObjectiveDescription(hint.m_iObjective, 0);
 	m_bIsHintVisible = true;
-	GetCurrentHUD().SetHintMessage(text, 0.0f);
+	jpog::MissionHelpers::GetCurrentHUD().SetHintMessage(text, 0.0f);
 }
 
 namespace

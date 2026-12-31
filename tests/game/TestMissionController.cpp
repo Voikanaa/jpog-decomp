@@ -39,9 +39,64 @@ bool AMissionController::IsFossilGroundUnlocked(const Toshi::TPCString& ground)
 	return ground.GetCString() == jpog::test::g_sUnlockedGround.c_str();
 }
 
-bool AMissionController::HasFlag(int, MissionFlag flag) const
+bool AMissionController::IsMissionSiteB(int) const
 {
-	return flag == MISSION_SITE_B && jpog::test::g_bMissionSiteB;
+	return jpog::test::g_bMissionSiteB;
+}
+
+bool AMissionController::IsMissionEnabled(int) const
+{
+	return false;
+}
+
+bool AMissionController::IsMissionOpen(int) const
+{
+	return false;
+}
+
+bool AMissionController::IsMissionTutorial(int) const
+{
+	return false;
+}
+
+bool AMissionController::IsMissionAction(int) const
+{
+	return false;
+}
+
+bool AMissionController::IsMissionComplete(int) const
+{
+	return false;
+}
+
+bool AMissionController::IsMissionMuster(int) const
+{
+	return false;
+}
+
+bool AMissionController::IsMissionSafari(int) const
+{
+	return false;
+}
+
+bool AMissionController::IsMissionAttack(int) const
+{
+	return false;
+}
+
+bool AMissionController::IsMissionRescue(int) const
+{
+	return false;
+}
+
+bool AMissionController::IsMissionRunning()
+{
+	return m_iCurrentMission != 0;
+}
+
+bool AMissionController::IsPaused()
+{
+	return false;
 }
 
 Toshi::TClass AMissionController::m_sClass("AMissionController", &Toshi::TTask::m_sClass, nullptr, nullptr, nullptr,

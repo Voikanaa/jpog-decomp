@@ -47,7 +47,7 @@ bool IsOfType(AUnit& unit, const TPCString& type)
 
 } // namespace
 
-AUnit* AMission::GetVarUnit(const AParams& arguments, int index, const AParams& variables)
+AUnit* jpog::MissionHelpers::GetVarUnit(const AParams& arguments, int index, const AParams& variables)
 {
 	return AUnitManager::GetUnitManager()->UnitRetrieveByUID_TempPtr(
 	    static_cast<unsigned int>(GetVarInt(arguments, index, variables)));
@@ -70,8 +70,8 @@ AParam AMission::GetBuildingCount(const AParams& arguments, AParams&)
 // The square of the distance of two units; a large number if one doesn't exist.
 AParam AMission::GetBuildingProximity(const AParams& arguments, AParams& variables)
 {
-	AUnit* first = GetVarUnit(arguments, 0, variables);
-	AUnit* second = GetVarUnit(arguments, 1, variables);
+	AUnit* first = jpog::MissionHelpers::GetVarUnit(arguments, 0, variables);
+	AUnit* second = jpog::MissionHelpers::GetVarUnit(arguments, 1, variables);
 	if (!first || !second)
 		return FAR_AWAY;
 	return TVector3::DistanceSq(GetPosition(*first), GetPosition(*second));
@@ -114,7 +114,7 @@ AParam AMission::AttractionExisits(const AParams& arguments, AParams&)
 // Puts the arrow in front of a building. The other argument turns the way by that many quarters.
 AParam AMission::SetBuildingArrowFront(const AParams& arguments, AParams& variables)
 {
-	AUnit* unit = GetVarUnit(arguments, 0, variables);
+	AUnit* unit = jpog::MissionHelpers::GetVarUnit(arguments, 0, variables);
 	if (!unit)
 		return true; // the original doesn't check it
 	const auto block = static_cast<float>(ASimJPTerrain::s_uiTerrainUIBlockSize);
@@ -131,7 +131,7 @@ AParam AMission::SetBuildingArrowFront(const AParams& arguments, AParams& variab
 
 AParam AMission::SetBuildingArrowTop(const AParams& arguments, AParams& variables)
 {
-	AUnit* unit = GetVarUnit(arguments, 0, variables);
+	AUnit* unit = jpog::MissionHelpers::GetVarUnit(arguments, 0, variables);
 	if (!unit)
 		return true; // the original doesn't check it
 	m_pArrow->SetPosition(GetPosition(*unit));
@@ -143,7 +143,7 @@ AParam AMission::SetBuildingArrowTop(const AParams& arguments, AParams& variable
 // The square of the distance of a unit to the arrow.
 AParam AMission::CheckArrowProximity(const AParams& arguments, AParams& variables)
 {
-	AUnit* unit = GetVarUnit(arguments, 0, variables);
+	AUnit* unit = jpog::MissionHelpers::GetVarUnit(arguments, 0, variables);
 	if (!unit)
 		return FAR_AWAY; // the original doesn't check it
 	TVector3 position = m_pArrow->GetPosition().GetVector3XZ();
@@ -153,7 +153,7 @@ AParam AMission::CheckArrowProximity(const AParams& arguments, AParams& variable
 
 AParam AMission::IsUnitDead(const AParams& arguments, AParams& variables)
 {
-	const AUnit* unit = GetVarUnit(arguments, 0, variables);
+	const AUnit* unit = jpog::MissionHelpers::GetVarUnit(arguments, 0, variables);
 	return !unit || unit->IsUnitDead();
 }
 
@@ -173,7 +173,7 @@ AParam AMission::FindUnitType(const AParams& arguments, AParams&)
 
 AParam AMission::CloseBuilding(const AParams& arguments, AParams& variables)
 {
-	AUnit* unit = GetVarUnit(arguments, 0, variables);
+	AUnit* unit = jpog::MissionHelpers::GetVarUnit(arguments, 0, variables);
 	if (unit && unit->IsBuilding())
 	{
 		auto& building = static_cast<AUnitBuilding&>(*unit);

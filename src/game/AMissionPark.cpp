@@ -109,8 +109,8 @@ AParam AMission::UnitQueried(const AParams& arguments, AParams& variables)
 	const int lastIndex = arguments.GetParam(2).GetInt32();
 	if (unit && jpog::GetCameraManager()->GetActiveCamera()->IsA(AFollowCamera::m_sClass))
 	{
-		const int seen = GetVarInt(arguments, 0, variables);
-		const int wanted = GetVarInt(arguments, 1, variables);
+		const int seen = jpog::MissionHelpers::GetVarInt(arguments, 0, variables);
+		const int wanted = jpog::MissionHelpers::GetVarInt(arguments, 1, variables);
 		const int id = static_cast<int>(unit->GetUID());
 		const ADinoList& species = *AParkManager::GetDNAManager()->GetDinoList();
 		for (int i = 0; i < species.GetNumDinoTypes(); ++i)
@@ -120,7 +120,7 @@ AParam AMission::UnitQueried(const AParams& arguments, AParams& variables)
 				continue;
 			if (seen & bit)
 			{
-				if (GetVarInt(arguments, 2, variables) == id)
+				if (jpog::MissionHelpers::GetVarInt(arguments, 2, variables) == id)
 					return 0;
 				variables.SetParam(lastIndex, id);
 				return 2;
@@ -237,7 +237,7 @@ AParam AMission::IsCurrentGameState(const AParams& arguments, AParams&)
 		return true;
 	const Toshi::TObject* dialog = nullptr;
 	if (state.IsA(AModalDialogState::m_sClass))
-		dialog = static_cast<AModalDialogState&>(state).GetDialog();
+		dialog = jpog::GetDialog(static_cast<AModalDialogState&>(state));
 	else if (state.IsA(AUnitInfoState::m_sClass))
 		dialog = static_cast<AUnitInfoState&>(state).GetActiveDialog();
 	const Toshi::TClass* dialogClass = FindClass(arguments.GetParam(1));

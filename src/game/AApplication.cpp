@@ -322,7 +322,7 @@ bool jpog::IsMissionRunning()
 
 bool jpog::IsMissionPaused()
 {
-	return AMissionController::IsPaused();
+	return AMissionController::GetInstance()->IsPaused();
 }
 
 bool jpog::IsCheatMode()

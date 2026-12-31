@@ -185,6 +185,94 @@ TEST_SUITE("AMissionController")
 		CHECK(GetVariable(3) == -2);
 	}
 
+	TEST_CASE_FIXTURE(MissionFixture, "answers the scripts in an empty park")
+	{
+		struct Call
+		{
+			const char* text;
+			int result;
+		};
+		// "none" is the number of a unit that doesn't exist.
+		static constexpr Call CALLS[] = {
+		    {"NumCompleteObjectives()", 0},
+		    {"GetObjectiveStatus(1)", 0},
+		    {"IsDisplayingHelpDialog()", 0},
+		    {"ClearUnitSelections()", 1},
+		    {"UnitSelected(\"rangerdp\")", 0},
+		    {"UnitExists(\"viscopt\")", 0},
+		    {"GetSpeciesCount(\"trex\")", 0},
+		    {"GetDinoCount()", 0},
+		    {"GetDinoTypeCount(4)", 0},
+		    {"SetDinoDNA(\"trex\", 100)", 1},
+		    {"GetDinoDNA(\"trex\")", 100},
+		    {"FossilsFound(\"steg\")", 0},
+		    {"IsCurrentSequence(\"steg\")", 0},
+		    {"IsCurrentResearch(\"Nothing\")", 0},
+		    {"GetAllocatedFossilTeams(\"Nowhere\")", 0},
+		    {"GetVisitorCount()", 0},
+		    {"GetCurrentProfit()", 0},
+		    {"GetExperienceRating(\"safari\")", 0},
+		    {"GetParkMode(1)", 0},
+		    {"GetCleanerCount()", 0},
+		    {"RemoveAllMailMessages()", 1},
+		    {"AttractionExisits(\"vent\", 0)", 0},
+		    {"SetBuildingDamage(\"vent\", 0.5)", 1},
+		    {"GetBuildingProximity(none, none)", 1000000},
+		    {"CheckArrowProximity(none)", 1000000},
+		    {"IsUnitDead(none)", 1},
+		    {"FindUnitType(\"shelter\", 0)", 0},
+		    {"CloseBuilding(none, true)", 0},
+		    {"SelectUnit(\"viscopt\")", 0},
+		    {"RemoveBuildingArrow()", 1},
+		    {"SetCurrentMiniGameParamList(3)", 1},
+		    {"AddMiniGameParam(\"SafariFlag\", 163)", 3},
+		    {"SetMiniGameParam(\"SafariFlag\", 229)", 1},
+		    {"SetJeepsAvailable(none)", 1},
+		    {"SetJeepsRemaining(none)", 1},
+		    {"ClearAllMiniGameParams()", 1},
+		    {"EndMiniGame()", 1},
+		    {"HasMiniGameEnded()", 0},
+		    {"IsMiniGameUnitDestroyed()", 0},
+		    {"RetrieveMiniGameUnitID()", -1},
+		    {"FocusRequirementsMet()", 0},
+		    {"NumHatcheriesOperating()", 0},
+		    {"NumBeaconsOperating()", 0},
+		    {"FindSpecialVisitor()", 0},
+		    {"IsUnitBeingRescued(none)", 0},
+		    {"IsUnitRescued(none)", 0},
+		    {"IsJeepAtDepot(none)", 0},
+		    {"IsJeepDestroyed(none)", 1},
+		    {"IsCurrentTarget(\"trex\", 22500.0)", 0},
+		    {"HasSafariJeepReturned()", 0},
+		    {"SetAllSafariDepotsAutoSpawn()", 1},
+		    {"ResetDeadJeeps()", 1},
+		    {"FadeOutAndRespawnJeep()", 0},
+		    {"UnlockMission(\"SiteB\")", 1},
+		    {"IsCurrentGameState(\"ATacMapState\")", 0},
+		    {"NotCurrentGameState(\"ATacMapState\")", 1},
+		    {"ObjectivesClosed()", 1},
+		    {"SetFeatureAllowed(\"Lab\")", 1},
+		    {"GetIngenCEO()", 1},
+		};
+		std::string script = ".info \"objectives\" 1\n.var none\n.var result\n";
+		int state = 0;
+		for (const Call& call : CALLS)
+		{
+			script += "state S" + std::to_string(state) + "\n{\n none = 999\n result = " + call.text;
+			++state;
+			script += "\n transition { goto S" + std::to_string(state) + " }\n}\n";
+		}
+		script += "final state S" + std::to_string(state) + "\n{\n}\n";
+		REQUIRE(Start(script));
+		for (const Call& call : CALLS)
+		{
+			INFO(call.text);
+			Update();
+			CHECK(GetVariable(1) == call.result);
+		}
+		CHECK(missions.IsMissionOpen(SITE_B));
+	}
+
 	TEST_CASE_FIXTURE(MissionFixture, "waits for its timers")
 	{
 		REQUIRE(Start("state One\n{\n action StartTimer(2, 0.05)\n transition { goto Two }\n}\n"

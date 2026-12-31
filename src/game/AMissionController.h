@@ -15,6 +15,11 @@
 #include "toshi/kernel/strings/TCString.h"
 #include "toshi/kernel/strings/TCStringPool.h"
 
+namespace jpog
+{
+struct MissionProgress;
+} // namespace jpog
+
 namespace jpog::test
 {
 struct ParkManagerAccess;
@@ -61,9 +66,9 @@ public:
 	bool DeserialiseOptions(AOptions& options);
 
 	// All missions, by index.
-	int GetNumMissions() const { return m_iNumMissions; }
-	const Toshi::TLString& GetMissionName(int mission) const { return m_pMissions[mission].m_oName; }
-	const Toshi::TLString& GetMissionDescription(int mission) const { return m_pMissions[mission].m_oDescription; }
+	int GetNumMissions() const;
+	const Toshi::TLString& GetMissionName(int mission) const;
+	const Toshi::TLString& GetMissionDescription(int mission) const;
 	Toshi::TCString GetMissionFilename(int mission) const;    // of its island
 	Toshi::TCString GetMissionPreviewName(int mission) const; // a material library
 	int FindMissionForFilename(const Toshi::TCString& file);  // -1 if there is none
@@ -73,21 +78,21 @@ public:
 	void SetMissionOpen(int mission) { m_puiFlags[mission] |= MISSION_OPEN; }
 	void OpenAllMissions();
 	// -1 for the current one.
-	bool IsMissionEnabled(int mission) const { return HasFlag(mission, MISSION_ENABLED); }
-	bool IsMissionOpen(int mission) const { return HasFlag(mission, MISSION_OPEN); }
-	bool IsMissionTutorial(int mission) const { return HasFlag(mission, MISSION_TUTORIAL); }
-	bool IsMissionAction(int mission) const { return HasFlag(mission, MISSION_ACTION); }
-	bool IsMissionSiteB(int mission) const { return HasFlag(mission, MISSION_SITE_B); }
-	bool IsMissionComplete(int mission) const { return HasFlag(mission, MISSION_COMPLETE); }
-	bool IsMissionMuster(int mission) const { return HasFlag(mission, MISSION_MUSTER); }
-	bool IsMissionSafari(int mission) const { return HasFlag(mission, MISSION_SAFARI); }
-	bool IsMissionAttack(int mission) const { return HasFlag(mission, MISSION_ATTACK); }
-	bool IsMissionRescue(int mission) const { return HasFlag(mission, MISSION_RESCUE); }
+	bool IsMissionEnabled(int mission) const;
+	bool IsMissionOpen(int mission) const;
+	bool IsMissionTutorial(int mission) const;
+	bool IsMissionAction(int mission) const;
+	bool IsMissionSiteB(int mission) const;
+	bool IsMissionComplete(int mission) const;
+	bool IsMissionMuster(int mission) const;
+	bool IsMissionSafari(int mission) const;
+	bool IsMissionAttack(int mission) const;
+	bool IsMissionRescue(int mission) const;
 	void SetMissionComplete(int mission, bool isComplete);
 
 	// The current mission.
 	int GetMissionIndex() { return m_iCurrentMission; }
-	bool IsMissionRunning() { return m_iCurrentMission != 0; }
+	bool IsMissionRunning();
 	bool IsWorldBuilderGame();           // building a park, without a mission or in one that is about that
 	bool HasResumed();                   // from a saved game
 	bool SetCurrentMission(int mission); // ends the last one and reads its script
@@ -97,7 +102,7 @@ public:
 	bool RestartCurrentMission(); // when it has ended
 	bool PauseCurrentMission();   // does nothing
 	void Pause(bool isPaused);    // its messages; counts
-	static bool IsPaused() { return s_iPauseCount > 0; }
+	bool IsPaused();
 	void Flush(); // the objectives, messages and fossil grounds
 	const Toshi::TLString& GetCurMissionName() const { return m_pMissions[m_iCurrentMission].m_oName; }
 	Toshi::TLString GetCurMissionIntroMsg() const { return m_oIntroMessage; }
@@ -129,6 +134,7 @@ public:
 
 private:
 	friend class AMission; // reads the pause count
+	friend struct jpog::MissionProgress;
 	friend struct jpog::test::ParkManagerAccess;
 	friend struct jpog::test::MissionAccess;
 
@@ -160,6 +166,8 @@ private:
 	};
 
 	static const float s_cfTrackWait;
+	static const AMusic::MUSICID s_aMissionMusic[]
+	                                            [5]; // of each action mission, first the one of the flight at the start
 	static const int s_ciNumActionMissions;
 	static const int s_ciNumNormalMissions;
 	static const int s_ciTracksPerMission;
@@ -172,7 +180,6 @@ private:
 	static void TSTDCALL InitialiseStatic();
 	static void TSTDCALL DeinitialiseStatic();
 
-	bool HasFlag(int mission, MissionFlag flag) const; // our name; false without a current mission
 	bool LoadMission(const Toshi::TCString& path);
 	bool LoadMissionsList();
 	bool RegisterInternalFunctions();
@@ -180,10 +187,6 @@ private:
 	Toshi::TPCString FindObjectiveTip(int objective);
 	void RefreshObjectiveStrings(AObjectiveInfo& objective);
 	// Our names.
-	Toshi::TCString GetTextName(const char* suffix) const; // "Mission_", the current mission's file and a suffix
-	void PlayActionMusic(float deltaTime);
-	void OnLastMissionEnded(int mission, bool isAction, const Toshi::TLString& name);
-	AMission* AddMission(AMissionFSM* machine, bool hasResumed);
 
 	int m_iCurrentMission = 0;
 	Toshi::TNodeList<AMission> m_oRunning; // the current one and its sub missions

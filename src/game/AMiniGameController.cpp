@@ -9,6 +9,22 @@
 using Toshi::TClass;
 using Toshi::TObject;
 
+namespace jpog
+{
+
+struct MiniGameLists
+{
+	static MiniGameParamListNode& GetList(AMiniGameController& games, const int& id); // adds it if there is none
+};
+
+} // namespace jpog
+
+Toshi::TEmitter<AMiniGameController, AMiniGameController::MiniGameControllerEvent>& AMiniGameController::
+    GetEventEmitter()
+{
+	return m_oEmitter;
+}
+
 JPOG_DEFINE_CLASS(MiniGameParamListNode, TObject)
 JPOG_DEFINE_CLASS_WITH_VERSION(AMiniGameController, TObject, 0x40000)
 
@@ -140,7 +156,7 @@ void AMiniGameController::RemoveList(const int& id)
 
 void AMiniGameController::AddParam(const int& list, const AParams& arguments, const AParams& variables)
 {
-	MiniGameParamListNode& node = GetList(list);
+	MiniGameParamListNode& node = jpog::MiniGameLists::GetList(*this, list);
 	node.m_oArguments.Push(arguments);
 	node.m_oVariables.Push(variables);
 	++node.m_iCount;
@@ -148,7 +164,7 @@ void AMiniGameController::AddParam(const int& list, const AParams& arguments, co
 
 void AMiniGameController::SetParam(const int& list, const AParams& arguments, const AParams& variables)
 {
-	MiniGameParamListNode& node = GetList(list);
+	MiniGameParamListNode& node = jpog::MiniGameLists::GetList(*this, list);
 	const Toshi::TCString& name = arguments.GetParam(0).GetString();
 	for (int i = 0; i < node.m_oArguments.GetNumElements(); ++i)
 	{
@@ -183,11 +199,11 @@ MiniGameParamListNode* AMiniGameController::FindNodeByID(const int& id)
 	return nullptr;
 }
 
-MiniGameParamListNode& AMiniGameController::GetList(const int& id)
+MiniGameParamListNode& jpog::MiniGameLists::GetList(AMiniGameController& games, const int& id)
 {
-	if (!FindNodeByID(id))
-		AddList(id);
-	return *FindNodeByID(id);
+	if (!games.FindNodeByID(id))
+		games.AddList(id);
+	return *games.FindNodeByID(id);
 }
 
 bool AMiniGameController::OnMiniGameEvent(AMiniGameController*, AMiniGameState*, AMiniGameState::MiniGameEvent*)

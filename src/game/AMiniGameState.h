@@ -20,9 +20,8 @@ class AUnit;
 class AMiniGameState : public ARootState
 {
 public:
-	class MiniGameEvent
+	struct MiniGameEvent
 	{
-	public:
 		enum Type : int // our names
 		{
 			MINI_GAME_ENDED = 1

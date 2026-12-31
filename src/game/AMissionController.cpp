@@ -29,6 +29,22 @@ using Toshi::TObject;
 using Toshi::TPCString;
 using Toshi::TSystem;
 
+namespace jpog
+{
+
+struct MissionProgress
+{
+	static bool HasFlag(const AMissionController& missions, int mission,
+	                    AMissionController::MissionFlag flag); // false without a current mission
+	// "Mission_", the current mission's file and a suffix.
+	static TCString GetTextName(const AMissionController& missions, const char* suffix);
+	static void PlayActionMusic(AMissionController& missions, float deltaTime);
+	static void OnLastMissionEnded(AMissionController& missions, int mission, bool isAction, const TLString& name);
+	static AMission* AddMission(AMissionController& missions, AMissionFSM* machine, bool hasResumed);
+};
+
+} // namespace jpog
+
 JPOG_DEFINE_CLASS_WITH_VERSION(AMissionController, Toshi::TTask, 0x40000)
 
 namespace
@@ -38,15 +54,32 @@ constexpr const char* MISSION_DIRECTORY = "Data/Missions/";
 constexpr int FILE_EXTENSION_LENGTH = 4;
 constexpr int CHEAT_SITE_B = 14;
 
-// Of each action mission, first the one of the flight at the start. -1 for none.
-constexpr int s_aMissionMusic[10][5] = {
-    {26, 17, -1, -1, -1}, {23, 10, 14, -1, -1}, {26, 25, -1, -1, -1}, {27, 17, -1, -1, -1}, {16, 13, 25, -1, -1},
-    {22, 17, 25, 13, 14}, {16, 17, 25, -1, -1}, {27, 10, 25, -1, -1}, {27, 25, -1, -1, -1}, {26, 17, -1, -1, -1},
-};
 constexpr int MUSIC_NORMAL_MISSION = 26;
 
 } // namespace
 
+const AMusic::MUSICID AMissionController::s_aMissionMusic[][5] = {
+    {static_cast<AMusic::MUSICID>(26), static_cast<AMusic::MUSICID>(17), AMusic::MUSICID_NONE, AMusic::MUSICID_NONE,
+     AMusic::MUSICID_NONE},
+    {static_cast<AMusic::MUSICID>(23), static_cast<AMusic::MUSICID>(10), static_cast<AMusic::MUSICID>(14),
+     AMusic::MUSICID_NONE, AMusic::MUSICID_NONE},
+    {static_cast<AMusic::MUSICID>(26), static_cast<AMusic::MUSICID>(25), AMusic::MUSICID_NONE, AMusic::MUSICID_NONE,
+     AMusic::MUSICID_NONE},
+    {static_cast<AMusic::MUSICID>(27), static_cast<AMusic::MUSICID>(17), AMusic::MUSICID_NONE, AMusic::MUSICID_NONE,
+     AMusic::MUSICID_NONE},
+    {static_cast<AMusic::MUSICID>(16), static_cast<AMusic::MUSICID>(13), static_cast<AMusic::MUSICID>(25),
+     AMusic::MUSICID_NONE, AMusic::MUSICID_NONE},
+    {static_cast<AMusic::MUSICID>(22), static_cast<AMusic::MUSICID>(17), static_cast<AMusic::MUSICID>(25),
+     static_cast<AMusic::MUSICID>(13), static_cast<AMusic::MUSICID>(14)},
+    {static_cast<AMusic::MUSICID>(16), static_cast<AMusic::MUSICID>(17), static_cast<AMusic::MUSICID>(25),
+     AMusic::MUSICID_NONE, AMusic::MUSICID_NONE},
+    {static_cast<AMusic::MUSICID>(27), static_cast<AMusic::MUSICID>(10), static_cast<AMusic::MUSICID>(25),
+     AMusic::MUSICID_NONE, AMusic::MUSICID_NONE},
+    {static_cast<AMusic::MUSICID>(27), static_cast<AMusic::MUSICID>(25), AMusic::MUSICID_NONE, AMusic::MUSICID_NONE,
+     AMusic::MUSICID_NONE},
+    {static_cast<AMusic::MUSICID>(26), static_cast<AMusic::MUSICID>(17), AMusic::MUSICID_NONE, AMusic::MUSICID_NONE,
+     AMusic::MUSICID_NONE},
+};
 const float AMissionController::s_cfTrackWait = 4.0f;
 const int AMissionController::s_ciNumActionMissions = 10;
 const int AMissionController::s_ciNumNormalMissions = 10;
@@ -119,20 +152,21 @@ bool AMissionController::OnUpdate(float deltaTime)
 		}
 		if (m_oRunning.Count() == 0)
 		{
-			OnLastMissionEnded(current, wasAction, name);
+			jpog::MissionProgress::OnLastMissionEnded(*this, current, wasAction, name);
 			return false;
 		}
 	}
-	PlayActionMusic(deltaTime);
+	jpog::MissionProgress::PlayActionMusic(*this, deltaTime);
 	return true;
 }
 
-void AMissionController::OnLastMissionEnded(int mission, bool isAction, const TLString& name)
+void jpog::MissionProgress::OnLastMissionEnded(AMissionController& missions, int mission, bool isAction,
+                                               const TLString& name)
 {
 	ARootStateController& states = jpog::GetRootStateController();
 	ASoundManager::GetInstance()->StopAllSounds();
 	states.GetCurrentGameState().ReturnToFrontEnd();
-	if (!m_bRestart)
+	if (!missions.m_bRestart)
 	{
 		// The credits follow the last ones.
 		Toshi::TLocale& locale = *TSystem::GetLocale();
@@ -140,38 +174,40 @@ void AMissionController::OnLastMissionEnded(int mission, bool isAction, const TL
 			states.GetCurrentGameState().TransferControl(jpog::CreateScenarioState(isAction));
 		return;
 	}
-	m_bRestart = false;
+	missions.m_bRestart = false;
 	ASoundManager::GetInstance()->StopAllSounds();
 	AMusicManager::GetInstance()->StopAllMusic(AMusicManager::s_cfFadeLength);
 	jpog::ResetForNewGame();
 	jpog::SetParkVisible(false);
 	jpog::SetNewPark(false);
-	SetCurrentMission(mission);
+	missions.SetCurrentMission(mission);
 	states.GetCurrentGameState().TransferControl(jpog::CreateDefaultState());
 }
 
-void AMissionController::PlayActionMusic(float deltaTime)
+void jpog::MissionProgress::PlayActionMusic(AMissionController& missions, float deltaTime)
 {
-	const int index = m_iCurrentMission - s_ciNumNormalMissions;
+	const int index = missions.m_iCurrentMission - AMissionController::s_ciNumNormalMissions;
 	// The original doesn't check the index.
-	if (!IsMissionAction(-1) || m_iNextTrack >= s_ciTracksPerMission || index < 0 || index >= s_ciNumActionMissions)
+	if (!missions.IsMissionAction(-1) || missions.m_iNextTrack >= AMissionController::s_ciTracksPerMission ||
+	    index < 0 || index >= AMissionController::s_ciNumActionMissions)
 		return;
 	AMusicManager& music = *AMusicManager::GetInstance();
-	const int* tracks = s_aMissionMusic[index];
-	if (!m_bHasMusicStarted && tracks[0] == music.GetCurrentTrack())
-		m_bHasMusicStarted = true;
-	if (!m_bHasMusicStarted || tracks[m_iNextTrack] == AMusic::MUSICID_NONE ||
+	const AMusic::MUSICID* tracks = AMissionController::s_aMissionMusic[index];
+	if (!missions.m_bHasMusicStarted && tracks[0] == music.GetCurrentTrack())
+		missions.m_bHasMusicStarted = true;
+	if (!missions.m_bHasMusicStarted || tracks[missions.m_iNextTrack] == AMusic::MUSICID_NONE ||
 	    music.GetCurrentTrack() != AMusic::MUSICID_NONE)
 		return;
-	m_fTrackWait -= deltaTime;
-	if (m_fTrackWait >= 0.0f)
+	missions.m_fTrackWait -= deltaTime;
+	if (missions.m_fTrackWait >= 0.0f)
 		return;
-	const bool isLast = m_iNextTrack == s_ciTracksPerMission - 1 || tracks[m_iNextTrack + 1] == AMusic::MUSICID_NONE;
-	music.PlayTrack(static_cast<AMusic::MUSICID>(tracks[m_iNextTrack]),
+	const bool isLast = missions.m_iNextTrack == AMissionController::s_ciTracksPerMission - 1 ||
+	                    tracks[missions.m_iNextTrack + 1] == AMusic::MUSICID_NONE;
+	music.PlayTrack(tracks[missions.m_iNextTrack],
 	                isLast ? static_cast<unsigned int>(AMusicManager::FLAG_AMBIENT_AFTER) : 0u,
 	                AMusicManager::s_cfFadeLength, true);
-	m_fTrackWait = s_cfTrackWait;
-	++m_iNextTrack;
+	missions.m_fTrackWait = AMissionController::s_cfTrackWait;
+	++missions.m_iNextTrack;
 }
 
 AMusic::MUSICID AMissionController::GetFlybyMusic()
@@ -404,13 +440,89 @@ void AMissionController::OpenAllMissions()
 		SetMissionOpen(i);
 }
 
-bool AMissionController::HasFlag(int mission, MissionFlag flag) const
+bool jpog::MissionProgress::HasFlag(const AMissionController& missions, int mission,
+                                    AMissionController::MissionFlag flag)
 {
 	if (mission < 0)
-		mission = m_iCurrentMission;
+		mission = missions.m_iCurrentMission;
 	else
-		return (m_puiFlags[mission] & flag) != 0;
-	return mission > 0 && (m_puiFlags[mission] & flag) != 0;
+		return (missions.m_puiFlags[mission] & flag) != 0;
+	return mission > 0 && (missions.m_puiFlags[mission] & flag) != 0;
+}
+
+bool AMissionController::IsMissionEnabled(int mission) const
+{
+	return jpog::MissionProgress::HasFlag(*this, mission, MISSION_ENABLED);
+}
+
+bool AMissionController::IsMissionOpen(int mission) const
+{
+	return jpog::MissionProgress::HasFlag(*this, mission, MISSION_OPEN);
+}
+
+bool AMissionController::IsMissionTutorial(int mission) const
+{
+	return jpog::MissionProgress::HasFlag(*this, mission, MISSION_TUTORIAL);
+}
+
+bool AMissionController::IsMissionAction(int mission) const
+{
+	return jpog::MissionProgress::HasFlag(*this, mission, MISSION_ACTION);
+}
+
+bool AMissionController::IsMissionSiteB(int mission) const
+{
+	return jpog::MissionProgress::HasFlag(*this, mission, MISSION_SITE_B);
+}
+
+bool AMissionController::IsMissionComplete(int mission) const
+{
+	return jpog::MissionProgress::HasFlag(*this, mission, MISSION_COMPLETE);
+}
+
+bool AMissionController::IsMissionMuster(int mission) const
+{
+	return jpog::MissionProgress::HasFlag(*this, mission, MISSION_MUSTER);
+}
+
+bool AMissionController::IsMissionSafari(int mission) const
+{
+	return jpog::MissionProgress::HasFlag(*this, mission, MISSION_SAFARI);
+}
+
+bool AMissionController::IsMissionAttack(int mission) const
+{
+	return jpog::MissionProgress::HasFlag(*this, mission, MISSION_ATTACK);
+}
+
+bool AMissionController::IsMissionRescue(int mission) const
+{
+	return jpog::MissionProgress::HasFlag(*this, mission, MISSION_RESCUE);
+}
+
+int AMissionController::GetNumMissions() const
+{
+	return m_iNumMissions;
+}
+
+const TLString& AMissionController::GetMissionName(int mission) const
+{
+	return m_pMissions[mission].m_oName;
+}
+
+const TLString& AMissionController::GetMissionDescription(int mission) const
+{
+	return m_pMissions[mission].m_oDescription;
+}
+
+bool AMissionController::IsMissionRunning()
+{
+	return m_iCurrentMission != 0;
+}
+
+bool AMissionController::IsPaused()
+{
+	return s_iPauseCount > 0;
 }
 
 void AMissionController::SetMissionComplete(int mission, bool isComplete)
@@ -444,11 +556,11 @@ bool AMissionController::SetCurrentMission(int mission)
 	return LoadMission(TCString(MISSION_DIRECTORY) + m_pMissions[mission].m_sFile);
 }
 
-AMission* AMissionController::AddMission(AMissionFSM* machine, bool hasResumed)
+AMission* jpog::MissionProgress::AddMission(AMissionController& missions, AMissionFSM* machine, bool hasResumed)
 {
 	auto* mission = new AMission(hasResumed);
 	mission->Create(machine);
-	m_oRunning.InsertTail(mission);
+	missions.m_oRunning.InsertTail(mission);
 	return mission;
 }
 
@@ -457,10 +569,10 @@ bool AMissionController::StartCurrentMission(bool hasResumed)
 	AMissionFSM* machine = GetMissionFSM(m_iCurrentMission);
 	if (!machine)
 		return false;
-	AddMission(machine, hasResumed);
+	jpog::MissionProgress::AddMission(*this, machine, hasResumed);
 	Toshi::TLocale& locale = *TSystem::GetLocale();
-	m_oVictoryMessage = locale.Get(GetTextName("_V").GetString(0));
-	m_oFailureMessage = locale.Get(GetTextName("_F").GetString(0));
+	m_oVictoryMessage = locale.Get(jpog::MissionProgress::GetTextName(*this, "_V").GetString(0));
+	m_oFailureMessage = locale.Get(jpog::MissionProgress::GetTextName(*this, "_F").GetString(0));
 
 	const bool isSiteB = IsMissionSiteB(-1);
 	Toshi::TCStringPool& pool = *TSystem::GetCStringPool();
@@ -514,7 +626,7 @@ bool AMissionController::AddSubMission(const char* file)
 	AMissionFSM* machine = GetFSM(path.GetString(0));
 	if (!machine)
 		return false;
-	AddMission(machine, false);
+	jpog::MissionProgress::AddMission(*this, machine, false);
 	return true;
 }
 
@@ -530,15 +642,16 @@ void AMissionController::Flush()
 	s_iPauseCount = 0;
 }
 
-TCString AMissionController::GetTextName(const char* suffix) const
+TCString jpog::MissionProgress::GetTextName(const AMissionController& missions, const char* suffix)
 {
-	const TCString& file = m_pMissions[m_iCurrentMission].m_sFile;
+	const TCString& file = missions.m_pMissions[missions.m_iCurrentMission].m_sFile;
 	return TCString("Mission_") + file.Mid(0, file.Length() - FILE_EXTENSION_LENGTH) + suffix;
 }
 
 void AMissionController::SetMissionParameters(int count, PPropertyValue* values)
 {
-	m_oIntroMessage = ALocale::FormatTags(TSystem::GetLocale()->Get(GetTextName("_I").GetString(0)), count, values);
+	m_oIntroMessage = ALocale::FormatTags(
+	    TSystem::GetLocale()->Get(jpog::MissionProgress::GetTextName(*this, "_I").GetString(0)), count, values);
 }
 
 bool AMissionController::IsObjectiveComplete(int objective) const
@@ -580,7 +693,7 @@ void AMissionController::SetObjectiveCount(int count)
 		};
 		// One text, or numbered ones.
 		TCString name;
-		name.Format("%s_OD%d", GetTextName("").GetString(0), i + 1);
+		name.Format("%s_OD%d", jpog::MissionProgress::GetTextName(*this, "").GetString(0), i + 1);
 		if (pool.IsPresent(name))
 		{
 			addDescription(name);
@@ -600,13 +713,13 @@ void AMissionController::SetObjectiveCount(int count)
 TPCString AMissionController::FindObjectiveName(int objective)
 {
 	TCString name;
-	name.Format("%s%d", GetTextName("_O").GetString(0), objective + 1);
+	name.Format("%s%d", jpog::MissionProgress::GetTextName(*this, "_O").GetString(0), objective + 1);
 	return TSystem::GetCStringPool()->Get(name);
 }
 
 TPCString AMissionController::FindObjectiveTip(int objective)
 {
-	const TCString prefix = GetTextName("_OT");
+	const TCString prefix = jpog::MissionProgress::GetTextName(*this, "_OT");
 	Toshi::TCStringPool& pool = *TSystem::GetCStringPool();
 	TCString name;
 	name.Format("%s%d_1", prefix.GetString(0), objective + 1);

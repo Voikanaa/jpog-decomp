@@ -111,8 +111,8 @@ AParam AMission::HasCompletedRequirement(const AParams& arguments, AParams& vari
 		return HasCompletedPhotoRequirements();
 	if (IsKind(arguments, sm_sTakenPhotoOfDinosaur))
 	{
-		const int first = arguments.NumParams() < 4 ? 0 : GetVarInt(arguments, 3, variables);
-		const int second = arguments.NumParams() < 5 ? -1 : GetVarInt(arguments, 4, variables);
+		const int first = arguments.NumParams() < 4 ? 0 : jpog::MissionHelpers::GetVarInt(arguments, 3, variables);
+		const int second = arguments.NumParams() < 5 ? -1 : jpog::MissionHelpers::GetVarInt(arguments, 4, variables);
 		int taken = 0;
 		return GetAlbum().HasTakenPhotoOfDinosaurType(arguments.GetParam(1).GetString(), taken, first, second) &&
 		       taken >= arguments.GetParam(2).GetInt32();
@@ -148,7 +148,7 @@ AParam AMission::SetMaximumPhotos(const AParams& arguments, AParams&)
 
 AParam AMission::SetObjectiveScore(const AParams& arguments, AParams& variables)
 {
-	GetAlbum().SetObjectiveScore(GetVarInt(arguments, 0, variables));
+	GetAlbum().SetObjectiveScore(jpog::MissionHelpers::GetVarInt(arguments, 0, variables));
 	return true;
 }
 
@@ -197,7 +197,7 @@ AParam AMission::ShowPhotoAlbumDialog(const AParams&, AParams&)
 		return true;
 	GetAlbum().CacheAllPhotosTextures();
 	auto* state = new AModalDialogState(&APhotoAlbumDialog::m_sClass);
-	auto* dialog = static_cast<APhotoAlbumDialog*>(state->GetDialog());
+	auto* dialog = static_cast<APhotoAlbumDialog*>(jpog::GetDialog(*state));
 	dialog->AttachPhotoAlbum(&GetAlbum());
 	jpog::GetRootStateController().GetCurrentGameState().TransferControl(state);
 	m_oDialogListener.Connect(&dialog->GetActivationEmitter(), this, OnCloseGameDialog, 0);
@@ -231,7 +231,7 @@ AParam AMission::RemoveBuildingArrow(const AParams&, AParams&)
 
 AParam AMission::SendVisitors(const AParams&, AParams&)
 {
-	AParkManager::GetParkInfo()->SendVisitorsNow();
+	AParkManager::GetParkInfo()->m_fNextArrivalTime = 0.0f;
 	return true;
 }
 

@@ -27,6 +27,11 @@ namespace Toshi
 class TWString;
 } // namespace Toshi
 
+namespace jpog
+{
+struct MissionHelpers;
+} // namespace jpog
+
 namespace jpog::test
 {
 struct MissionAccess;
@@ -36,6 +41,7 @@ struct MissionAccess;
 // Those get their arguments and the variables of the mission. Where an argument is a variable, it is the index of it.
 class AMission : public Toshi::TObject, public Toshi::TNodeList<AMission>::TNode
 {
+	friend struct jpog::MissionHelpers;
 	friend struct jpog::test::MissionAccess;
 	friend class AMissionController; // registers the SysInternal functions
 
@@ -353,15 +359,9 @@ private:
 	static constexpr int TIMER_COUNT = 6;
 
 	// The arguments of the script functions; our names.
-	static int GetVarInt(const AParams& arguments, int index, const AParams& variables);
-	static float GetVarFloat(const AParams& arguments, int index, const AParams& variables);
-	static AUnit* GetVarUnit(const AParams& arguments, int index, const AParams& variables); // null if there is none
 
 	// Whether a message can open now. If not, the result says whether the player closed the last one since then: a
 	// script calls the function until it gives true. Our name.
-	bool CanOpenDialog(bool& wasClosed);
-	void OpenPopup(AMessagePopupState* popup); // our name
-	static AGUIGameHUD& GetCurrentHUD();       // our name
 	bool DisplayDialog(const Toshi::TLString& heading, Toshi::TLString text);
 	bool DisplayFaceDialog(const Toshi::TLString& heading, Toshi::TLString text, const Toshi::TCString& face,
 	                       eMissionDialog dialog);
@@ -373,9 +373,7 @@ private:
 	void PlayVictoryVO();
 	void PlayFailureVO();
 	AMiniGameState* CreateMiniGame(eMiniGame game, bool fadeIn);
-	void SetMusterArrowTarget(const Toshi::TVector2& position); // our name
-	void SetJeepSetting(const char* name, int count);           // our name
-	AUnit* FindUnit(const Toshi::TPCString& type) const;        // the first one
+	AUnit* FindUnit(const Toshi::TPCString& type) const; // the first one
 	bool IsSpeciesInSet(int set, const ADinoInfo* species) const;
 	bool AddPhotoRequirementDinosaur(const Toshi::TCString& species, const int& count);
 	bool AddPhotoRequirementDinosaurInState(const Toshi::TCString& species, const Toshi::TCString& state,
@@ -440,5 +438,25 @@ private:
 	Toshi::TListener<AMission, ADissolveState, ADissolveState::ADissolveEvent> m_oRespawnListener;
 	AGUIMenuItem* m_apMenuItems[8]; // those that StartMenuFlash can show; the first four are of the park manager
 };
+
+namespace jpog
+{
+
+// What the script functions share.
+struct MissionHelpers
+{
+	// The variable whose number is an argument.
+	static int GetVarInt(const AParams& arguments, int index, const AParams& variables);
+	static float GetVarFloat(const AParams& arguments, int index, const AParams& variables);
+	static AUnit* GetVarUnit(const AParams& arguments, int index, const AParams& variables); // null if there is none
+
+	static AGUIGameHUD& GetCurrentHUD();
+	static bool CanOpenDialog(AMission& mission, bool& wasClosed); // wasClosed: the player has closed it
+	static void OpenPopup(AMission& mission, AMessagePopupState* popup);
+	static void SetMusterArrowTarget(AMission& mission, const Toshi::TVector2& position);
+	static void SetJeepSetting(AMission& mission, const char* name, int count);
+};
+
+} // namespace jpog
 
 JPOG_ASSERT_SIZE(AMission, 0x164);

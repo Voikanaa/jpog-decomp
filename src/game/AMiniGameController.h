@@ -9,6 +9,11 @@
 #include "toshi/kernel/containers/TArray.h"
 #include "toshi/kernel/containers/TNodeList.h"
 
+namespace jpog
+{
+struct MiniGameLists;
+} // namespace jpog
+
 class ASaveData;
 class AUnit;
 
@@ -46,6 +51,8 @@ JPOG_ASSERT_SIZE(MiniGameParamListNode, 0x38);
 // Starts the mini games of the park with their settings, which the missions make (SimJP.exe).
 class AMiniGameController : public Toshi::TObject
 {
+	friend struct jpog::MiniGameLists;
+
 public:
 	enum EnumeratedMiniGameType : int // our names
 	{
@@ -54,9 +61,8 @@ public:
 		MINI_GAME_BALLOON
 	};
 
-	class MiniGameControllerEvent
+	struct MiniGameControllerEvent
 	{
-	public:
 		enum Type : int // our names
 		{
 			MINI_GAME_CREATED
@@ -75,7 +81,7 @@ public:
 	virtual bool Serialise(ASaveData& data);
 	virtual bool Deserialise(ASaveData& data);
 
-	Toshi::TEmitter<AMiniGameController, MiniGameControllerEvent>& GetEventEmitter() { return m_oEmitter; }
+	Toshi::TEmitter<AMiniGameController, MiniGameControllerEvent>& GetEventEmitter();
 	void SetDefaultParamList(const int& id) { m_iDefaultList = id; }
 	// A state for the game with the settings of a list; -1 for the default ones. The caller owns it.
 	AMiniGameState* CreateMiniGame(AUnit* unit, EnumeratedMiniGameType type, const int& list, const bool& fadeIn);
@@ -101,7 +107,6 @@ private:
 	static void TSTDCALL DeinitialiseStatic();
 
 	MiniGameParamListNode* FindNodeByID(const int& id);
-	MiniGameParamListNode& GetList(const int& id); // our name; adds it if there is none
 
 	static unsigned char m_uiCheats;
 

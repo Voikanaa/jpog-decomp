@@ -188,12 +188,12 @@ bool AMission::Deserialise(ASaveData& data)
 	return true;
 }
 
-int AMission::GetVarInt(const AParams& arguments, int index, const AParams& variables)
+int jpog::MissionHelpers::GetVarInt(const AParams& arguments, int index, const AParams& variables)
 {
 	return variables.GetParam(arguments.GetParam(index).GetInt32()).GetInt32();
 }
 
-float AMission::GetVarFloat(const AParams& arguments, int index, const AParams& variables)
+float jpog::MissionHelpers::GetVarFloat(const AParams& arguments, int index, const AParams& variables)
 {
 	return variables.GetParam(arguments.GetParam(index).GetInt32()).GetFloat();
 }

@@ -12,8 +12,9 @@ struct FSOUND_STREAM;
 
 namespace jpog
 {
+struct MissionProgress;
 struct MusicTracks; // our parts of AMusicManager
-}
+} // namespace jpog
 
 struct AMusic
 {
@@ -68,6 +69,7 @@ public:
 private:
 	friend class AMission;
 	friend class AMissionController;
+	friend struct jpog::MissionProgress;
 	friend struct jpog::MusicTracks;
 
 	// Bits, some of which stay set together with others.

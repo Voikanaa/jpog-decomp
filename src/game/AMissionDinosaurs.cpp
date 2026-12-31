@@ -166,7 +166,7 @@ AParam AMission::SetupRequiredSpecies(const AParams& arguments, AParams&)
 // Those of a variable's species that live in the park.
 AParam AMission::SpeciesExhibited(const AParams& arguments, AParams& variables)
 {
-	const int wanted = GetVarInt(arguments, 0, variables);
+	const int wanted = jpog::MissionHelpers::GetVarInt(arguments, 0, variables);
 	const ADinoList& species = GetSpecies();
 	int mask = 0;
 	for (int i = 0; i < species.GetNumDinoTypes(); ++i)
@@ -447,7 +447,7 @@ AParam AMission::CheckVisitorFatalities(const AParams& arguments, AParams& varia
 {
 	PPropertyValue count;
 	AParkManager::GetParkInfo()->GetVisFatalityTotal(count);
-	const int visitors = GetVarInt(arguments, 0, variables);
+	const int visitors = jpog::MissionHelpers::GetVarInt(arguments, 0, variables);
 	return static_cast<float>(count.GetInteger()) / static_cast<float>(visitors) > arguments.GetParam(1).GetFloat();
 }
 
@@ -460,8 +460,8 @@ AParam AMission::GetVisitorSatisfaction(const AParams& arguments, AParams&)
 AParam AMission::SetVisitorFlag(const AParams& arguments, AParams& variables)
 {
 	Toshi::TManagedPtr<AUnitProxy> proxy;
-	AUnitManager::GetUnitManager()->UnitRetrieveByUID(static_cast<unsigned int>(GetVarInt(arguments, 0, variables)),
-	                                                  proxy);
+	AUnitManager::GetUnitManager()->UnitRetrieveByUID(
+	    static_cast<unsigned int>(jpog::MissionHelpers::GetVarInt(arguments, 0, variables)), proxy);
 	AUnit* unit = proxy ? proxy->GetUnit() : nullptr;
 	if (unit && unit->IsVisitor())
 		static_cast<AVisitorInterface*>(unit)->SetVisitorFlag(
