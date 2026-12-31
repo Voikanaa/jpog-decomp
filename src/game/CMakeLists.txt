@@ -380,6 +380,7 @@ set(game_sources
   AMinimap.h
   AMission.cpp
   AMission.h
+  AMissionAreas.cpp
   AMissionController.cpp
   AMissionController.h
   AMissionDinosaurs.cpp
@@ -390,6 +391,7 @@ set(game_sources
   AMissionPark.cpp
   AMissionParser.cpp
   AMissionParser.h
+  AMissionPhotos.cpp
   AMissionUnits.cpp
   AMissionWorld.cpp
   AModalDialogState.cpp

@@ -8,5 +8,9 @@ class AVisibleUnit;
 class AVisRideComponent : public AVisComponent
 {
 public:
+	Toshi::TClass& GetClass() const override;
+	static Toshi::TClass m_sClass;
+
+	void SetAutoSpawn(bool isSet); // our name; a field in the original
 	bool IsUnitRescued(AVisibleUnit* unit); // sits in the car after its own ride broke down
 };

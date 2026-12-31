@@ -9,6 +9,8 @@ public:
 	Toshi::TClass& GetClass() const override;
 	static Toshi::TClass m_sClass;
 
+	bool IsDinoProductionEnabled() const;
+
 	// Our names; fields in the original.
 	int GetSpeciesIndex() const;  // in the ADinoList, -1 for none
 	int GetDinosaurCount() const; // that are still to hatch

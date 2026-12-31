@@ -153,6 +153,7 @@ public:
 	void HaveHadHerbivoreSlaughter();
 	AHeadOfficePerformanceData* GetHeadOfficePerformanceData();
 	void ClearPerformanceData();
+	void SendVisitorsNow() { m_fNextArrivalTime = 0.0f; } // our name
 
 	// For the GUI.
 	AAccessorTable* GetAccessorTable();
