@@ -209,6 +209,7 @@ struct ParkManagerAccess
 	ParkManagerAccess& operator=(const ParkManagerAccess&) = delete;
 
 	static void SetDNAManager(ADNAManager* manager) { AParkManager::m_pDNAManager = manager; }
+	static void SetMiniGameController(AMiniGameController* games) { AParkManager::m_pMiniGameController = games; }
 	static void SetFossilHuntManager(AFossilHuntManager* manager) { AParkManager::m_pFossilHuntManager = manager; }
 
 	static void SetRoadNetwork(ARoadNetwork* network) { AParkManager::m_pRoadNetwork = network; }

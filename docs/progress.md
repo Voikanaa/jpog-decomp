@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 10677 | 78.1% |
-| **Total** | **20452** | **38** | **17214** | **84.3%** |
+| SimJP | 13680 | 12 | 11107 | 81.3% |
+| **Total** | **20452** | **38** | **17644** | **86.4%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,10 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2026-12-31: the mission system (#116): `AMissionController`, `AMissionParser`, `AMissionFSM`, `AMission` with the functions that
+  scripts call (goals, messages, timers, dinosaurs, visitors, buildings, areas, photos) and `AMiniGameController`. `mission_tests`
+  reads all 21 original scripts of `Data/Missions/` and runs small ones. Finding: four of them (`DngrIsld`, `JuraClsc`, `LostWrld`,
+  `OpenRnge`) have no final state. The small games themselves and the photo album's dialogs are still missing.
 - 2026-12-25: small parts of the GUI (#116): eleven elements of the HUD (weather, warnings, prices, mini games, the graph),
   3D previews of units in dialogs, dialogs of units (repairs, cleaning, orders, vaccines, staff) and the states that follow
   a unit, drive a vehicle, show a tutorial's camera movements and go through the park manager's dialogs. Finding: the

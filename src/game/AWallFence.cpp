@@ -223,7 +223,7 @@ int AWallManager::GetUpgradeCost(AWallUnitNode* post, bool toLargest)
 
 void AWallManager::PerformMaitenence(AWallUnitNode* wall)
 {
-	const bool isPaid = !AMissionController::s_pInstance->IsMissionSiteB(-1);
+	const bool isPaid = !AMissionController::GetInstance()->IsMissionSiteB(-1);
 	if (wall == &m_oMissingWall)
 	{
 		const TVector3 position = wall->m_vPosition;

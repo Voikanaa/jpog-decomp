@@ -50,6 +50,7 @@ private:
 	void UpdateContextButtons();
 
 	static bool sm_TreesPlaced;
+	friend class AMission;
 	static bool sm_bPaleo;
 
 	Toshi::TVector2 m_vPosition;

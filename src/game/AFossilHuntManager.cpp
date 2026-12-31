@@ -325,7 +325,7 @@ void AFossilHuntManager::AssignDinosaurs()
 		for (int i = 0; i < dinos.GetNumDinoTypes(); ++i)
 			if (dinos.GetDinoInfo(i)->GetWorth() == 5)
 				Select(i);
-	if (AMissionController::s_pInstance->IsMissionSiteB(-1) || isSaveAsMission)
+	if (AMissionController::GetInstance()->IsMissionSiteB(-1) || isSaveAsMission)
 	{
 		dinos.CheatGiveValidFullDNA();
 		ForceStatusOpen();

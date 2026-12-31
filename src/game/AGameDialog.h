@@ -30,8 +30,8 @@ inline constexpr auto DEFAULT_DIALOG_HUD = static_cast<AGUIGameHUD::HUDComponent
 class AGameDialog : public Toshi::TObject, public Toshi::TNodeList<AGameDialog>::TNode
 {
 public:
-	// Thrown when the dialog appears and when it goes. Our name.
-	struct ActivationEvent
+	// Thrown when the dialog appears and when it goes.
+	struct DialogEvent
 	{
 		enum Type : int
 		{
@@ -70,7 +70,7 @@ public:
 	AGUISystem::DialogLocation GetLocation() const;
 	PGUIDialog* GetGUIDialog() const;
 
-	Toshi::TEmitter<AGameDialog, ActivationEvent>& GetActivationEmitter() { return m_oActivationEmitter; }
+	Toshi::TEmitter<AGameDialog, DialogEvent>& GetActivationEmitter() { return m_oActivationEmitter; }
 
 protected:
 	// The objects whose values the fields show: the park's managers.
@@ -111,7 +111,7 @@ private:
 
 	static constexpr int MAX_SIDES = 2;
 
-	Toshi::TEmitter<AGameDialog, ActivationEvent> m_oActivationEmitter;
+	Toshi::TEmitter<AGameDialog, DialogEvent> m_oActivationEmitter;
 
 protected:
 	Toshi::TNodeList<ADialogField> m_oFields; // the dialog owns them

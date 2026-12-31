@@ -303,7 +303,7 @@ void APlayerInfo::ClearMoneyPreview()
 
 void APlayerInfo::AddMoneyChange(const Toshi::TVector3& position, int amount, bool isStacked)
 {
-	if (amount == 0 || AMissionController::s_pInstance->IsMissionSiteB(-1))
+	if (amount == 0 || AMissionController::GetInstance()->IsMissionSiteB(-1))
 		return;
 	float height = -3.0f; // y points down
 	if (isStacked)

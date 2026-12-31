@@ -244,7 +244,7 @@ void AParkStatistics::TimeUpdate(float time)
 	for (Statistic& statistic : m_aStatistics)
 		statistic.StartWeek();
 
-	AMissionController& missions = *AMissionController::s_pInstance;
+	AMissionController& missions = *AMissionController::GetInstance();
 	if (m_bIsNewQuarter && missions.IsWorldBuilderGame() && !missions.IsMissionSiteB(-1))
 	{
 		AParkManager::GetParkInfo()->UpdateFinancialQuarter();

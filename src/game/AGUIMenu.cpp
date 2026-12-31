@@ -229,7 +229,7 @@ void AGUIMenu::ResolveUnits(AGUIMenuItem* parent)
 
 void AGUIMenu::RefreshHints()
 {
-	const bool isSiteB = AMissionController::s_pInstance->IsMissionSiteB(-1);
+	const bool isSiteB = AMissionController::GetInstance()->IsMissionSiteB(-1);
 	RefreshHintsBelow(*GetRootItem(), isSiteB ? AGUIMenuItem::HINT_SITE_B : AGUIMenuItem::HINT_PARK);
 }
 

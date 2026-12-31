@@ -5,9 +5,19 @@
 
 class AGameDialog;
 
+class AGameDialog;
+class AModalDialogState;
+
+namespace jpog
+{
+AGameDialog* GetDialog(const AModalDialogState& state);
+} // namespace jpog
+
 // Shows a dialog over the game (SimJP.exe).
 class AModalDialogState : public ARootState
 {
+	friend AGameDialog* jpog::GetDialog(const AModalDialogState& state);
+
 public:
 	explicit AModalDialogState(const Toshi::TClass* dialogClass);
 	~AModalDialogState() override;

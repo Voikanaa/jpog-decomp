@@ -53,6 +53,8 @@ private:
 	static bool TSTDCALL OnButtonBackAction(AFossilHuntDialog* dialog, PGUIPushButton* button,
 	                                        Toshi::TGUIActionEvent* event); // unused
 
+	friend class AMission;
+
 	static AFossilHuntGround* sm_pCurrentGround;
 
 	AFossilHuntWorldMap* m_pWorldMap;

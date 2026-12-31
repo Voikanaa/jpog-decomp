@@ -335,7 +335,7 @@ void ABuildPlacementState::OnInsertion()
 {
 	AGameState::OnInsertion();
 	ACameraManager::GetCameraManager()->GetActiveCamera()->GotoMaxHeight();
-	if (AMissionController::s_pInstance->IsMissionSiteB(-1))
+	if (AMissionController::GetInstance()->IsMissionSiteB(-1))
 		jpog::ShowHintMessage(TLString());
 	if (LoadTraits())
 	{

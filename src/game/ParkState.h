@@ -102,7 +102,14 @@ bool IsMissionRunning(); // of the AMissionController
 bool IsMissionPaused();  // while it shows a message
 bool IsCheatMode();      // of the ARootTask
 bool IsMoneyIgnored();   // everything is free (AGameController::DisableGameSystems with 2)
-// Whether the player turned a cheat on (ACheatActivator).
+// Whether the player turned a cheat on (ACheatActivator), and turning one on.
 bool IsCheatActive(int cheat);
+void ActivateCheat(int cheat);
+// Of the AGameController: gets everything ready for another game, and says whether the next park is a new one.
+void ResetForNewGame();
+void SetNewPark(bool isNew);
+// Switches parts of the game off or on (AGameController::GAMESYSTEMS).
+void DisableGameSystems(unsigned int systems);
+void EnableGameSystems(unsigned int systems);
 
 } // namespace jpog

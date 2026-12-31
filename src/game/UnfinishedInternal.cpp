@@ -1,9 +1,13 @@
-// The particles of buildings: SimJP.exe doesn't export these functions, so Unfinished.cpp can't have them. They need
-// the particle system (AParticleSystem), which is not written yet. Compiled as Unfinished.cpp is.
+// Unfinished functions that SimJP.exe doesn't export, so Unfinished.cpp can't have them. The particles need the
+// particle system (AParticleSystem), which is not written yet. Compiled as Unfinished.cpp is.
 
 #include "game/ABuildingParticles.h"
+#include "game/AHatcheryComponent.h"
 #include "game/ALensFlareGroupParticles.h"
+#include "game/AMiniGameState.h"
+#include "game/APhotoAlbum.h"
 #include "game/ARopeParticles.h"
+#include "game/AVisRideComponent.h"
 #include "game/Ground.h"
 #include "game/UnitLink.h"
 
@@ -120,4 +124,34 @@ void ARopeParticles::AddPoint(const Toshi::TVector3&)
 // Only for the looks.
 void jpog::ShowTerraformParticles(const Toshi::TVector3&, float, bool)
 {
+}
+
+void APhotoAnalyser::SetParam(const AParams&, AParams&)
+{
+	NotWritten("APhotoAnalyser::SetParam");
+}
+
+int AHatcheryComponent::GetSpeciesIndex() const
+{
+	NotWritten("AHatcheryComponent::GetSpeciesIndex");
+}
+
+int AHatcheryComponent::GetDinosaurCount() const
+{
+	NotWritten("AHatcheryComponent::GetDinosaurCount");
+}
+
+bool APhotoAlbum::APhoto::HasDinosaur(const Toshi::TCString&, int&)
+{
+	NotWritten("APhotoAlbum::APhoto::HasDinosaur");
+}
+
+void AVisRideComponent::SetAutoSpawn(bool)
+{
+	NotWritten("AVisRideComponent::SetAutoSpawn");
+}
+
+Toshi::TEmitter<AMiniGameState, AMiniGameState::MiniGameEvent>& AMiniGameState::GetMiniGameEvent()
+{
+	NotWritten("AMiniGameState::GetMiniGameEvent");
 }

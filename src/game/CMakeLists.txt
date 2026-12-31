@@ -295,6 +295,7 @@ set(game_sources
   AGUITempSoundFactory.h
   AGUITextureFactory.cpp
   AGUITextureFactory.h
+  AHatcheryComponent.h
   AHeadOfficeDialogState.cpp
   AHeadOfficeDialogState.h
   AHeadOfficeGameEventDialog.cpp
@@ -366,6 +367,8 @@ set(game_sources
   AMessagePopup.h
   AMessagePopupState.cpp
   AMessagePopupState.h
+  AMiniGameController.cpp
+  AMiniGameController.h
   AMiniGameFollowCamera.cpp
   AMiniGameFollowCamera.h
   AMiniGameMouseHudElement.cpp
@@ -375,6 +378,22 @@ set(game_sources
   AMiniGameState.cpp
   AMiniGameState.h
   AMinimap.h
+  AMission.cpp
+  AMission.h
+  AMissionAreas.cpp
+  AMissionController.cpp
+  AMissionController.h
+  AMissionDinosaurs.cpp
+  AMissionFSM.cpp
+  AMissionFSM.h
+  AMissionFunctions.cpp
+  AMissionMessages.cpp
+  AMissionPark.cpp
+  AMissionParser.cpp
+  AMissionParser.h
+  AMissionPhotos.cpp
+  AMissionUnits.cpp
+  AMissionWorld.cpp
   AModalDialogState.cpp
   AModalDialogState.h
   AModel.cpp
@@ -436,6 +455,7 @@ set(game_sources
   APhotoAlbum.h
   APhotoAnalyserComponent.cpp
   APhotoAnalyserComponent.h
+  APhotoAnalyserDialog.h
   APlayerInfo.cpp
   APlayerInfo.h
   APopupHudElement.cpp
@@ -509,6 +529,7 @@ set(game_sources
   ASaveData.h
   AScriptMoveManager.cpp
   AScriptMoveManager.h
+  AScriptMoveState.h
   AScrollingState.cpp
   AScrollingState.h
   ASecurityManager.cpp
@@ -566,6 +587,8 @@ set(game_sources
   ATerrainSelection.h
   ATerritoryDecalUpdate.cpp
   ATerritoryDecalUpdate.h
+  ATimeLeftHudElement.cpp
+  ATimeLeftHudElement.h
   AToolbarHudElement.cpp
   AToolbarHudElement.h
   ATornadoHudElement.cpp
@@ -579,6 +602,8 @@ set(game_sources
   ATrigger.h
   ATriggerManager.cpp
   ATriggerManager.h
+  ATutorialPopup.cpp
+  ATutorialPopup.h
   AUnit.cpp
   AUnit.h
   AUnitAesthetic.cpp
@@ -797,8 +822,6 @@ add_executable(jpog WIN32
   ARenderer.h
   ARootTask.cpp
   ARootTask.h
-  ASystemTasks.cpp
-  ASystemTasks.h
   AWeatherManager.cpp
   AWeatherManager.h
   BinkApi.h
@@ -808,7 +831,7 @@ add_executable(jpog WIN32
   Memory.cpp
   Unfinished.cpp
   UnfinishedPark.cpp
-  UnfinishedParticles.cpp
+  UnfinishedInternal.cpp
   StateLink.cpp
 )
 # Like SimJP.exe, jpog.exe links the engine modules it uses directly (our kernel DLL replaces the

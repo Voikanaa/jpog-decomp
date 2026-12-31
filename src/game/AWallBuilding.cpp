@@ -67,7 +67,7 @@ void UpdateTrees(float left, float top, float right, float bottom, bool flag)
 
 bool MustPay()
 {
-	return !AMissionController::s_pInstance->IsMissionSiteB(-1);
+	return !AMissionController::GetInstance()->IsMissionSiteB(-1);
 }
 
 } // namespace
