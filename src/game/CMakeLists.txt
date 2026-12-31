@@ -191,6 +191,10 @@ set(game_sources
   ADriveVehicleState.h
   ADummyTask.cpp
   ADummyTask.h
+  ADynamics.cpp
+  ADynamics.h
+  ADynamicsSteer.cpp
+  ADynamicsSteer.h
   AFireParticles.cpp
   AFireParticles.h
   ALensFlareGroupParticles.cpp
@@ -199,6 +203,8 @@ set(game_sources
   ALensFlareLocatorParticles.h
   ALensFlareParticles.cpp
   ALensFlareParticles.h
+  AServoMotor.cpp
+  AServoMotor.h
   ASmokeParticles.cpp
   ASmokeParticles.h
   ASparkParticles.cpp
