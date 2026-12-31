@@ -209,6 +209,8 @@ set(game_sources
   ADynamicsSteer.h
   AEnclosureAnalyser.cpp
   AEnclosureAnalyser.h
+  AEndGamePopupState.cpp
+  AEndGamePopupState.h
   AEntertainmentSummaryDialog.cpp
   AEntertainmentSummaryDialog.h
   AEQualities.cpp
@@ -225,6 +227,8 @@ set(game_sources
   AFenceBreakHudElement.h
   AFireParticles.cpp
   AFireParticles.h
+  AFloatHudElement.cpp
+  AFloatHudElement.h
   AFlock.cpp
   AFlock.h
   AFlockManager.cpp

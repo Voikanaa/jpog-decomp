@@ -6,8 +6,8 @@
 #include "game/AInteriorAnimatingPath.h"
 #include "game/AInteriorNetwork.h"
 #include "game/BuildingFixture.h"
+#include "game/FrameTime.h"
 #include "game/TestVisibleUnit.h"
-#include "toshi/kernel/TScheduler.h"
 #include "toshi/render/DefineClass.h"
 
 #include <doctest/doctest.h>
@@ -20,14 +20,6 @@ using Toshi::TVector3;
 
 namespace
 {
-
-// Lets the tests set the length of a frame, which the scheduler otherwise measures.
-template <auto member> struct FrameTimeAccess
-{
-	friend void SetFrameTime(Toshi::TScheduler& scheduler, float time) { scheduler.*member = time; }
-};
-template struct FrameTimeAccess<&Toshi::TScheduler::m_fCurrentTimeDelta>;
-void SetFrameTime(Toshi::TScheduler& scheduler, float time);
 
 std::string g_sLog; // what the component heard
 
@@ -95,7 +87,7 @@ struct Fixture : jpog::test::BuildingFixture
 		for (float time = 0.0f; time < seconds && unit.GetSteer().IsInBuilding(building); time += STEP)
 		{
 			park.time.IncrementTime(STEP, true);
-			SetFrameTime(*kernel->GetScheduler(), STEP);
+			jpog::test::SetFrameTime(*kernel->GetScheduler(), STEP);
 			unit.GetSteer().Update(STEP);
 		}
 	}

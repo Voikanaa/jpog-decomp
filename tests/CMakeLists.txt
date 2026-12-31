@@ -69,6 +69,7 @@ add_executable(jpog_tests
   game/ADynamicsTests.cpp
   game/AEnclosureAnalyserTests.cpp
   game/AFeatureTests.cpp
+  game/AFloatHudElementTests.cpp
   game/AFlockTests.cpp
   game/AFollowStateTests.cpp
   game/AFoodDispCompTests.cpp

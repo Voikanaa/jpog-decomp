@@ -102,6 +102,11 @@ void jpog::ConvertToScreenCoords(Toshi::TVector3& position)
 	position = position * 10.0f;
 }
 
+float jpog::GetFarClip()
+{
+	return 100.0f;
+}
+
 bool jpog::IsMissionAction(int)
 {
 	return false;

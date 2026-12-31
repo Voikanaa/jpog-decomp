@@ -200,6 +200,7 @@ NOT_EXPORTED_CLASSES = ("@AHudElement@@", "@AWidgetHudElement@@", "@AHelpMessage
     "AAnimationItem@AInteriorAnimatingPathData@@Q", "AAnimationItemRef@AInteriorAnimatingPath@@Q",
     "?GetAestheticState@AInteriorAnimatingPath@@", "?GetAnimatingData@AInteriorAnimatingPath@@",
     "DinoRequirement@AMusterTrigger@@Q",
+    "@AFloat@@", "??0AFloat@@", "??1AFloat@@", "ATimedFloat@AFloatHudElement@@Q",
     "?ForgetFarStrandedVisitors@AVisSafariComponent@@", "?GetFacing@AVisSafariComponent@@",
     "?GetJeepSteer@AVisSafariComponent@@", "?IsWayComplete@AVisSafariComponent@@",
     "?FinishCrash@AVisBalloonComponent@@", "?UpdateCurrentWaypoint@ABalloonWaypointState@@",

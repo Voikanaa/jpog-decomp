@@ -77,6 +77,7 @@ PGUIMenuTreeItemStyle* GetOrderMenuStyle(); // of the menus with units' orders
 bool AreUnitIconsShown();
 // ARenderer::ConvertToScreenCoords: from a place in the park to pixels.
 void ConvertToScreenCoords(Toshi::TVector3& position);
+float GetFarClip(); // how far the camera sees (of the ARenderer)
 // AFloatHudElement::AddTimedFloat: a text that rises from a place in the park for some seconds.
 void ShowFloatingText(const Toshi::TLString& text, const Toshi::TGUIColour& colour, const Toshi::TVector3& position,
                       float duration, float height);
