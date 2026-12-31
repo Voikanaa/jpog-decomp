@@ -21,7 +21,8 @@ paths:
   build, test or `coverage.py` starts reading such a file, take it off the list. Pull requests skip
   macOS (GitHub is often out of Macs): it is built on `main` after each merge, or on any branch with
   `gh workflow run ci.yml --ref <branch>`; do that for macOS-specific changes, and check `main` after a
-  merge. `ci.yml` also runs on `main` every Monday and Thursday, to keep the caches alive and notice
+  merge. In a pull request the first failed build cancels the others; `main` builds everything.
+  `ci.yml` also runs on `main` every Monday and Thursday, to keep the caches alive and notice
   runner image changes. `checks.yml` runs the hook's checks on every change;
   `codeql.yml` scans our code (results in `third_party/` dropped). Actions must be pinned to commit hashes (`# vX`;
   Dependabot bumps them monthly).
@@ -30,8 +31,11 @@ paths:
   `tools/build_shaderc.py` once and pass `-DJPOG_SHADERC=.cache/shaderc/shaderc.exe`; run it again
   after a bgfx update.
 - CI compiles through sccache with one `actions/cache` archive per job (`.cache/sccache`), not sccache's
-  GitHub backend (one entry per object file, which hits the upload rate limit). CI turns precompiled
+  GitHub backend (one entry per object file, which hits the upload rate limit). `caches.yml` deletes
+  outdated archives after each run (GitHub keeps 10 GB for the repository). CI turns precompiled
   headers off and embeds debug info on Windows, because sccache can cache neither PCH nor PDBs.
+  Exception: the tests with MSVC use one and no sccache (`tests/CMakeLists.txt`), as their headers were 80% of the
+  build time. Sccache "misses" about 200 files in every Linux run: CMake's checks for SDL, not our code.
 - The pre-commit hook (`.githooks/`) runs `check_repo.py --staged`, `format.py --check`,
   `ruff check tools`.
 - `tools/coverage.py`: map new libs in its `MODULES` list; exports our design replaces go in its
