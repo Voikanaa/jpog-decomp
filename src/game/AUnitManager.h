@@ -105,6 +105,7 @@ public:
 	AUnitBehaviourMgr* GetBehaviourManager();
 	AUnitNNManager* GetNNetManager();
 	Toshi::TEmitter<AUnitManager, AUnitCreationEvent>& GetCreationEmitter() { return m_oCreationEmitter; }
+	Toshi::TEmitter<AUnitManager, AUnitActionEvent>& GetActionEmitter() { return m_oActionEmitter; }
 	AUnitFactoryUnitType* GetUnitType(const Toshi::TPCString& name); // loads it if needed
 	AUnitFactoryUnitType* GetUnitType(const char* name);
 

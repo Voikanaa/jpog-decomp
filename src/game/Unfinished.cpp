@@ -5,7 +5,6 @@
 #include "game/ABuildingCamState.h"
 #include "game/ADefaultState.h"
 #include "game/ADinoMoveState.h"
-#include "game/AEnclosureAnalyser.h"
 #include "game/AEnvironmentManager.h"
 #include "game/AGameState.h"
 #include "game/ALoadSaveState.h"
@@ -76,24 +75,6 @@ ABuildingCamState::ABuildingCamState(AUnit*)
 ALoadSaveState* ALoadSaveState::CreateState(unsigned int)
 {
 	NotWritten("ALoadSaveState::CreateState");
-}
-
-// ?GetClassIndividualCount@AEnclosureAnalyser@@QAEXQAH@Z
-void AEnclosureAnalyser::GetClassIndividualCount(int* const)
-{
-	NotWritten("AEnclosureAnalyser::GetClassIndividualCount");
-}
-
-// ?GetClassSpeciesCount@AEnclosureAnalyser@@QAEXQAH@Z
-void AEnclosureAnalyser::GetClassSpeciesCount(int* const)
-{
-	NotWritten("AEnclosureAnalyser::GetClassSpeciesCount");
-}
-
-// ?GetExperienceScore@AEnclosureAnalyser@@QAEMXZ
-float AEnclosureAnalyser::GetExperienceScore()
-{
-	NotWritten("AEnclosureAnalyser::GetExperienceScore");
 }
 
 // ?AddToTerrainScore@AEnvironmentManager@@QAEXIIIIM@Z

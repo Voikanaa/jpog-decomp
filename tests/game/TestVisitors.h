@@ -79,10 +79,10 @@ private:
 	ASteerTraits m_oSteerTraits;
 };
 
-// With a file of types: 0 has no special interest, 1 comes to see violent dinosaurs.
-struct VisitorPark : jpog::test::SpeciesPark
+// The types of visitors, with a file: 0 has no special interest, 1 comes to see violent dinosaurs.
+struct VisitorTypes
 {
-	VisitorPark()
+	explicit VisitorTypes(const jpog::test::TemporaryFolder& folder)
 	{
 		const std::string text =
 		    "VisitorNames { NumMaleFirstNames=2; NumFemaleFirstNames=1; NumLastNames=3; NumLocations=6; "
@@ -95,9 +95,14 @@ struct VisitorPark : jpog::test::SpeciesPark
 		types.CreateIfNeeded();
 		TestVisitor::SetTypes(&types);
 	}
-	~VisitorPark() { TestVisitor::SetTypes(nullptr); }
+	~VisitorTypes() { TestVisitor::SetTypes(nullptr); }
 
 	AVisitorAllTypes types;
+};
+
+struct VisitorPark : jpog::test::SpeciesPark, VisitorTypes
+{
+	VisitorPark() : VisitorTypes(folder) {}
 };
 
 // Has to outlive the unit in it.

@@ -26,7 +26,8 @@ public:
 	enum AUserAestheticState : int // our names: how a unit on one of the paths feels
 	{
 		AESTHETIC_NORMAL,
-		AESTHETIC_IMPRESSED
+		AESTHETIC_IMPRESSED,
+		AESTHETIC_DISAPPOINTED
 	};
 
 	explicit AUnitComponent(bool doUpdate = true);

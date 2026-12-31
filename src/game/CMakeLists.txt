@@ -183,7 +183,10 @@ set(game_sources
   ADummyTask.cpp
   ADummyTask.h
   AdvisorFace.h
+  AEnclosureAnalyser.cpp
   AEnclosureAnalyser.h
+  AEntertainmentSummaryDialog.cpp
+  AEntertainmentSummaryDialog.h
   AEQualities.cpp
   AEQualities.h
   AExperienceModifiers.cpp
@@ -689,6 +692,8 @@ set(game_sources
   AVisShelterComponent.h
   AVisShopComponent.cpp
   AVisShopComponent.h
+  AVisViewingComponent.cpp
+  AVisViewingComponent.h
   AVisWasteComponent.cpp
   AVisWasteComponent.h
   AWallAddonPlacementState.cpp
