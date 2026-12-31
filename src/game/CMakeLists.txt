@@ -193,6 +193,12 @@ set(game_sources
   ADummyTask.h
   AFireParticles.cpp
   AFireParticles.h
+  ALensFlareGroupParticles.cpp
+  ALensFlareGroupParticles.h
+  ALensFlareLocatorParticles.cpp
+  ALensFlareLocatorParticles.h
+  ALensFlareParticles.cpp
+  ALensFlareParticles.h
   ASmokeParticles.cpp
   ASmokeParticles.h
   ASparkParticles.cpp
@@ -352,8 +358,6 @@ set(game_sources
   AJeepsLeftHUDElement.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
-  ALensFlareGroupParticles.h
-  ALensFlareParticles.h
   ALiftAnimation.cpp
   ALiftAnimation.h
   ALinkedAnimation.cpp

@@ -2,6 +2,8 @@
 #include "game/ABloodParticles.h"
 #include "game/ACamera.h"
 #include "game/AFireParticles.h"
+#include "game/ALensFlareGroupParticles.h"
+#include "game/ALensFlareLocatorParticles.h"
 #include "game/AModel.h"
 #include "game/AOptions.h"
 #include "game/AParticleSystem.h"
@@ -198,6 +200,74 @@ TEST_SUITE("AParticleSystem")
 		park.system->StopParticles(effect);
 		park.Render();
 		CHECK(FakeSysMesh::s_apRendered.empty());
+	}
+
+	TEST_CASE("the lamps of the park")
+	{
+		ALensFlareGroupParticles::SetLight(9, TVector3(1.0f, -5.0f, 0.0f));
+		ALensFlareGroupParticles lamps;
+		lamps.Initialize();
+		CHECK(lamps.Add(9, TVector3::VEC_ZERO, 0.0f) == 0);
+		CHECK(lamps.Add(9, TVector3::VEC_ZERO, 0.0f) == 1);
+		CHECK(lamps.Add(9, TVector3::VEC_ZERO, 0.0f) == 2);
+		CHECK(lamps.GetNumLights() == 3);
+		lamps.Remove(9, 1);
+		lamps.Remove(9, -1);
+		CHECK(lamps.GetNumLights() == 2);
+		CHECK(lamps.Add(9, TVector3::VEC_ZERO, 0.0f) == 1); // the free place
+		CHECK(lamps.Add(9, TVector3::VEC_ZERO, 0.0f) == 3);
+		for (int i = lamps.GetNumLights(); i < 255; ++i)
+			lamps.Add(9, TVector3::VEC_ZERO, 0.0f);
+		CHECK(lamps.GetNumLights() == 255);
+		CHECK(lamps.Add(9, TVector3::VEC_ZERO, 0.0f) == -1);
+	}
+
+	TEST_CASE("the lamps are turned and get smaller far away")
+	{
+		ParticlePark park;
+		park.CreateSystem();
+		ALensFlareGroupParticles::SetLight(9, TVector3(1.0f, -5.0f, 0.0f));
+		ALensFlareGroupParticles* lamps = park.system->CreateLensFlareGroupParticles();
+		REQUIRE(lamps != nullptr);
+		const TVector3 camera = park.cameras->GetActiveCamera()->GetPosition();
+		lamps->Add(9, camera, 1.5707964f);
+		lamps->Add(9, camera + TVector3(200.0f, 0.0f, 0.0f), 0.0f);
+		park.Render();
+		CHECK(FakeSysMesh::s_apRendered.empty()); // not until they are shown
+		lamps->Show();
+		CHECK(lamps->Update(0.1f));
+		park.Render();
+		REQUIRE(FakeSysMesh::s_apRendered.size() == 1);
+		const FakeSysMesh& mesh = *FakeSysMesh::s_apRendered[0];
+		CHECK(mesh.m_uiNumVertices == 8);
+		const auto& corners = mesh.m_aVertices;
+		CHECK((corners[0].x + corners[3].x) / 2.0f == doctest::Approx(camera.x));
+		CHECK((corners[0].z + corners[3].z) / 2.0f == doctest::Approx(camera.z - 1.0f));
+		CHECK((corners[0].y + corners[3].y) / 2.0f == doctest::Approx(camera.y - 5.0f));
+		CHECK(corners[4].x == corners[7].x); // too far
+		CHECK(corners[4].y == corners[7].y);
+	}
+
+	TEST_CASE("lens flares fade")
+	{
+		ALensFlareParticles flares;
+		flares.Initialize();
+		flares.FadeIn(1.0f);
+		CHECK_FALSE(flares.IsLit());
+		flares.LightUp(1.0f);
+		CHECK(flares.Update(0.5f));
+		CHECK(flares.IsLit());
+		flares.Dim(1.0f);
+		CHECK_FALSE(flares.IsLit());
+		CHECK(flares.Update(2.0f));
+		flares.FadeOut(1.0f);
+		CHECK(flares.Update(0.5f));
+		CHECK_FALSE(flares.Update(1.0f));
+
+		ALensFlareLocatorParticles vehicle;
+		vehicle.Initialize();
+		CHECK(vehicle.IsLit());
+		CHECK_FALSE(vehicle.Update(0.1f)); // without a unit
 	}
 
 	TEST_CASE("a rope is drawn as two strips between its points")

@@ -244,6 +244,16 @@ ASplashParticles* jpog::CreateSplash(const Toshi::TVector3& position, const Tosh
 	                                                  amount);
 }
 
+ALensFlareParticles* jpog::CreateLensFlares()
+{
+	return GetParticleSystem()->CreateLensFlareParticles();
+}
+
+ALensFlareLocatorParticles* jpog::CreateLocatorLensFlares()
+{
+	return GetParticleSystem()->CreateLensFlareLocatorParticles();
+}
+
 AFireParticles* jpog::CreateFire(const Toshi::TVector3& position)
 {
 	return GetParticleSystem()->CreateFireParticles(position);

@@ -79,22 +79,6 @@ void ABuildingParticles::SetRender(bool)
 	NotWritten("ABuildingParticles::SetRender");
 }
 
-// Buildings do without lens flares if there are none.
-ALensFlareParticles* jpog::CreateLensFlares()
-{
-	return nullptr;
-}
-
-ALensFlareLocatorParticles* jpog::CreateLocatorLensFlares()
-{
-	return nullptr;
-}
-
-void jpog::StopLensFlares(ALensFlareParticles*)
-{
-	NotWritten("AParticleSystem::StopParticles");
-}
-
 // Only for the looks.
 void jpog::ShowTerraformParticles(const Toshi::TVector3&, float, bool)
 {

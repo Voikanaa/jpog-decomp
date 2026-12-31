@@ -83,10 +83,9 @@ void ShowFloatingText(const Toshi::TLString& text, const Toshi::TGUIColour& colo
 void ShowFloatingName(const Toshi::TLString& text, const Toshi::TGUIColour& colour,
                       const Toshi::TVector3& position); // AFloatHudElement::AddFloat: for one frame
 
-// AParticleSystem::CreateLensFlareParticles, null if there are too many, and StopParticles, which deletes them.
+// AParticleSystem::CreateLensFlareParticles, null if there are too many.
 ALensFlareParticles* CreateLensFlares();
 ALensFlareLocatorParticles* CreateLocatorLensFlares(); // CreateLensFlareLocatorParticles
-void StopLensFlares(ALensFlareParticles* flares);
 
 // AParticleSystem::CreateElectricFenceParticles: sparks at a section of a fence of one of three sizes; null if there
 // are too many. StopParticles deletes them.

@@ -4,7 +4,7 @@
 #include "game/AAnimationStates.h"
 #include "game/AConstants.h"
 #include "game/AHelicopterSteer.h"
-#include "game/ALensFlareParticles.h"
+#include "game/ALensFlareLocatorParticles.h"
 #include "game/ALocator.h"
 #include "game/AParkManager.h"
 #include "game/APlayerInfo.h"
@@ -135,7 +135,7 @@ void AUnitHelicopter::OnDestroy()
 		GetSounds().StopSound(m_iOutsideSound);
 	if (m_pLensFlares)
 	{
-		jpog::StopLensFlares(m_pLensFlares);
+		jpog::StopParticles(m_pLensFlares);
 		m_pLensFlares = nullptr;
 	}
 	AVisibleUnit::OnDestroy();

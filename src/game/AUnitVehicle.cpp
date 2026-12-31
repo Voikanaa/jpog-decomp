@@ -8,7 +8,7 @@
 #include "game/ADefaultState.h"
 #include "game/AFireParticles.h"
 #include "game/AGUIGameHUD.h"
-#include "game/ALensFlareParticles.h"
+#include "game/ALensFlareLocatorParticles.h"
 #include "game/ALocator.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkManager.h"
@@ -216,7 +216,7 @@ void AUnitVehicle::OnDestroy()
 {
 	if (m_pLights)
 	{
-		jpog::StopLensFlares(m_pLights);
+		jpog::StopParticles(m_pLights);
 		m_pLights = nullptr;
 	}
 	AUnitStaff::OnDestroy();

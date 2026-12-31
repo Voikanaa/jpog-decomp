@@ -438,21 +438,3 @@ AMusterPulseParticles* AParticleSystem::CreateMusterPulseParticles()
 {
 	NotWritten("AParticleSystem::CreateMusterPulseParticles");
 }
-
-// ?CreateLensFlareParticles@AParticleSystem@@QAEPAVALensFlareParticles@@XZ
-ALensFlareParticles* AParticleSystem::CreateLensFlareParticles()
-{
-	NotWritten("AParticleSystem::CreateLensFlareParticles");
-}
-
-// ?CreateLensFlareGroupParticles@AParticleSystem@@QAEPAVALensFlareGroupParticles@@XZ
-ALensFlareGroupParticles* AParticleSystem::CreateLensFlareGroupParticles()
-{
-	NotWritten("AParticleSystem::CreateLensFlareGroupParticles");
-}
-
-// ?CreateLensFlareLocatorParticles@AParticleSystem@@QAEPAVALensFlareLocatorParticles@@XZ
-ALensFlareLocatorParticles* AParticleSystem::CreateLensFlareLocatorParticles()
-{
-	NotWritten("AParticleSystem::CreateLensFlareLocatorParticles");
-}

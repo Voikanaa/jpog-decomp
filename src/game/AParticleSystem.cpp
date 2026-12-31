@@ -8,6 +8,8 @@
 #include "game/ACamera.h"
 #include "game/ACameraManager.h"
 #include "game/AFireParticles.h"
+#include "game/ALensFlareGroupParticles.h"
+#include "game/ALensFlareLocatorParticles.h"
 #include "game/AModel.h"
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
@@ -617,6 +619,17 @@ ARainParticles* AParticleSystem::CreateRainParticles()
 	return nullptr;
 }
 
+namespace
+{
+
+void StartFlares(AParticles* flares)
+{
+	flares->SetMaterial(AParticleSystem::MATERIAL_LENS_FLARE);
+	flares->Initialize();
+}
+
+} // namespace
+
 template <class Function> AParticles* AParticleSystem::Start(SYSTEM type, const Function& setUp)
 {
 	AParticlesNode* node = TakeWaiting(type);
@@ -724,6 +737,21 @@ ASparkParticles* AParticleSystem::CreateSparkParticles(const TVector3& position,
 		                                           sparks->Initialize();
 		                                           sparks->SetNumParticles(TMath::RoundToInt(amount * 100.0f));
 	                                           }));
+}
+
+ALensFlareParticles* AParticleSystem::CreateLensFlareParticles()
+{
+	return static_cast<ALensFlareParticles*>(Start(SYSTEM_LENS_FLARE, StartFlares));
+}
+
+ALensFlareGroupParticles* AParticleSystem::CreateLensFlareGroupParticles()
+{
+	return static_cast<ALensFlareGroupParticles*>(Start(SYSTEM_LENS_FLARE_GROUP, StartFlares));
+}
+
+ALensFlareLocatorParticles* AParticleSystem::CreateLensFlareLocatorParticles()
+{
+	return static_cast<ALensFlareLocatorParticles*>(Start(SYSTEM_LENS_FLARE_LOCATOR, StartFlares));
 }
 
 ARopeParticles* AParticleSystem::CreateRopeParticles()
@@ -929,6 +957,12 @@ std::unique_ptr<AParticles> AParticleSystem::MakeParticles(SYSTEM type)
 		return std::make_unique<AFireParticles>();
 	case SYSTEM_SPLASH:
 		return std::make_unique<ASplashParticles>();
+	case SYSTEM_LENS_FLARE:
+		return std::make_unique<ALensFlareParticles>();
+	case SYSTEM_LENS_FLARE_GROUP:
+		return std::make_unique<ALensFlareGroupParticles>();
+	case SYSTEM_LENS_FLARE_LOCATOR:
+		return std::make_unique<ALensFlareLocatorParticles>();
 	case SYSTEM_BLOOD:
 		return std::make_unique<ABloodParticles>();
 	case SYSTEM_SHELL:
@@ -986,6 +1020,8 @@ void AParticleSystem::CreateMeshes()
 	}
 	if (!m_aNodes.empty())
 		return;
+	if (jpog::GetAnimationSystem() != nullptr)
+		ALensFlareGroupParticles::LoadLights();
 	for (int type = 0; type < kSystemTypes; ++type)
 	{
 		for (int i = 0; i < m_aiNumSystems[type]; ++i)

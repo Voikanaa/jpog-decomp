@@ -21,21 +21,7 @@ public:
 	void SetLifeLostPerSecond(float life) { m_fLifeLostPerSecond = life; }
 	float GetLifeLostPerSecond() const { return m_fLifeLostPerSecond; }
 
-	static unsigned int GetColour(float red, float green, float blue, float alpha); // 1 is full
-
 protected:
-	using Vertex = AParticleSystem::Vertex;
-
-	// How many pictures are in the texture. An effect shows them one after the other during the life of a particle.
-	enum Frames : int // our names
-	{
-		FRAMES_1,
-		FRAMES_3, // above each other, from the bottom
-		FRAMES_4,
-		FRAMES_16,
-		FRAMES_49 // the first 11
-	};
-
 	struct Particle
 	{
 		Toshi::TVector3 vPosition;
@@ -46,10 +32,6 @@ protected:
 	};
 
 	virtual void FillVertices(const Particle& particle, Vertex* corners); // see SetCorners
-	// Sets the corners of a picture: the left ones first, each from the top.
-	static void SetTexture(Vertex* corners, Frames frames, int frame);
-	static void SetCorners(Vertex* corners, const Toshi::TVector3& position, float size);
-	static void SetColour(Vertex* corners, unsigned int colour);
 
 	std::vector<Particle> m_aParticles; // more than there are shown
 	float m_fLifeLostPerSecond;

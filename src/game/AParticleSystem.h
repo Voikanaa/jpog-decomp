@@ -54,7 +54,7 @@ class AUnit;
 // their Create functions are in Unfinished.cpp.
 class AParticleSystem : public Toshi::TTask
 {
-	friend class AArrayParticles;
+	friend class AParticles;
 	friend class ARopeParticles;
 	friend class AShellParticles;
 

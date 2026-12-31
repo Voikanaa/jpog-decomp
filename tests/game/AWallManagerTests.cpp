@@ -1,3 +1,5 @@
+#include "game/ALensFlareGroupParticles.h"
+#include "game/AParkManager.h"
 #include "game/APrimWallManagerPlugin.h"
 #include "game/ASteer.h"
 #include "game/AUnitFactoryUnitType.h"
@@ -394,14 +396,13 @@ TEST_SUITE("AWallManager" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 		CHECK(inFront > 0);
 		CHECK(inFront % 7 == 0);
 		CHECK(AWallManager::GetScene() == scene);
-		REQUIRE(jpog::test::g_aFlares.size() == 4); // on the posts
-		CHECK(jpog::test::g_aFlares[0].fAngle == AWallManager::GetModelYRot(park.PostAt(28, 52).GetDir()));
+		CHECK(AParkManager::GetGroupFlares()->GetNumLights() == 4); // on the posts
 		CHECK(jpog::test::g_iElectricFences == 3);
 		CHECK(lookFrom(40.0f, 0.0f, 10.0f) == inFront);
-		CHECK(jpog::test::g_aFlares.size() == 4);
+		CHECK(AParkManager::GetGroupFlares()->GetNumLights() == 4);
 		CHECK(lookFrom(40.0f, 0.0f, 100.0f) == 0); // behind it
 		CHECK(jpog::test::g_iElectricFences == 0);
-		CHECK(jpog::test::g_aFlares[3].bIsRemoved);
+		CHECK(AParkManager::GetGroupFlares()->GetNumLights() == 0);
 		walls.SetSelectedWall(&park.WallAt(40, 52), 0);
 		CHECK(lookFrom(40.0f, 0.0f, 10.0f) == inFront + inFront / 7); // the selected one twice
 		walls.SetSelectedWall(nullptr, 0);

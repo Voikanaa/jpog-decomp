@@ -197,21 +197,6 @@ bool AVisRideComponent::IsUnitRescued(AVisibleUnit* unit)
 	return unit == jpog::test::g_pRescuedUnit;
 }
 
-signed char ALensFlareGroupParticles::Add(int type, const Toshi::TVector3& position, float angle)
-{
-	jpog::test::g_aFlares.push_back({type, position, angle, false});
-	return static_cast<signed char>(jpog::test::g_aFlares.size() - 1);
-}
-
-void ALensFlareGroupParticles::Remove(int type, signed char number)
-{
-	if (number < 0)
-		return;
-	jpog::test::Flare& flare = jpog::test::g_aFlares[static_cast<std::size_t>(number)];
-	CHECK(flare.iType == type);
-	flare.bIsRemoved = true;
-}
-
 class AElectricFenceParticles
 {
 };

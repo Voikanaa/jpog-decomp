@@ -35,6 +35,17 @@ ASplashParticles* jpog::CreateSplash(const Toshi::TVector3&, const Toshi::TVecto
 	return Create<ASplashParticles>();
 }
 
+// Units do without them.
+ALensFlareParticles* jpog::CreateLensFlares()
+{
+	return nullptr;
+}
+
+ALensFlareLocatorParticles* jpog::CreateLocatorLensFlares()
+{
+	return nullptr;
+}
+
 AFireParticles* jpog::CreateFire(const Toshi::TVector3&)
 {
 	return Create<AFireParticles>();

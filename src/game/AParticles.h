@@ -4,6 +4,8 @@
 #include "game/AParticleSystem.h"
 #include "toshi/kernel/math/TVector3.h"
 
+#include <functional>
+
 class AUnit;
 
 // An effect of the AParticleSystem (SimJP.exe): many small pictures, or models that move by themselves. The original
@@ -42,7 +44,28 @@ public:
 	const Toshi::TVector3& GetPosition() const { return m_vPosition; }
 	void SetPosition(const Toshi::TVector3& position) { m_vPosition = position; }
 
+	static unsigned int GetColour(float red, float green, float blue, float alpha); // 1 is full
+
 protected:
+	using Vertex = AParticleSystem::Vertex;
+
+	// How many pictures are in the texture. An effect shows them one after the other during the life of a particle.
+	enum Frames : int // our names
+	{
+		FRAMES_1,
+		FRAMES_3, // above each other, from the bottom
+		FRAMES_4,
+		FRAMES_16,
+		FRAMES_49 // the first 11
+	};
+
+	// Draws pictures of four corners each, as many as there is room for.
+	void DrawPictures(int count, const std::function<void(int index, Vertex* corners)>& fill);
+	// Sets the corners of a picture: the left ones first, each from the top.
+	static void SetTexture(Vertex* corners, Frames frames, int frame);
+	static void SetCorners(Vertex* corners, const Toshi::TVector3& position, float size);
+	static void SetColour(Vertex* corners, unsigned int colour);
+
 	// Whether a ball around a place can be in the camera's view.
 	static bool IsBallVisible(const Toshi::TVector3& position, float radius);
 
