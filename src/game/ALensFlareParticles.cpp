@@ -36,7 +36,7 @@ float ALensFlareParticles::s_fFlashTime = 0.0f;
 
 ALensFlareParticles::ALensFlareParticles()
     : m_eFade(FADE_DONE), m_fFade(1.0f), m_fFadeSpeed(0.0f), m_eLighting(FADE_DONE), m_fLit(1.0f),
-      m_fLightingSpeed(0.0f), m_fSmallest(0.0f), m_fLargest(6.0f)
+      m_fLightingSpeed(0.0f), m_fFadeFactor(1.0f / (FAR_DISTANCE * FAR_DISTANCE)), m_fSmallest(0.0f), m_fLargest(6.0f)
 {
 }
 
@@ -46,6 +46,7 @@ void ALensFlareParticles::Initialize()
 	m_fLit = 0.0f;
 	m_eFade = FADE_DONE;
 	m_eLighting = FADE_DONE;
+	m_fFadeFactor = 1.0f / (FAR_DISTANCE * FAR_DISTANCE);
 	SetSize(0.0f, 6.0f);
 	SetNumParticles(0);
 }
@@ -68,7 +69,7 @@ void ALensFlareParticles::SetNumParticles(unsigned int count)
 
 float ALensFlareParticles::GetFadeFactor()
 {
-	return 1.0f / (FAR_DISTANCE * FAR_DISTANCE);
+	return m_fFadeFactor;
 }
 
 void ALensFlareParticles::SetSize(float start, float end)
@@ -203,6 +204,22 @@ void ALensFlareParticles::AddLight(const Light& light)
 {
 	SetNumParticles(m_uiNumParticles + 1U);
 	m_aLights.back() = light;
+}
+
+void ALensFlareParticles::AddLight(const TVector3& position, Colour colour)
+{
+	Light light;
+	light.vPosition = position;
+	light.eColour = colour;
+	AddLight(light);
+}
+
+void ALensFlareParticles::SetBrightness(float all, float steady)
+{
+	m_fFade = all;
+	m_eFade = FADE_DONE;
+	m_fLit = steady;
+	m_eLighting = FADE_DONE;
 }
 
 void ALensFlareParticles::Attach(Toshi::TGFXFileInstanceObject* model)

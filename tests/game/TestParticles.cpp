@@ -1,6 +1,7 @@
 #include "game/TestParticles.h"
 
 #include "game/AFireParticles.h"
+#include "game/ALensFlareParticles.h"
 #include "game/ASmokeParticles.h"
 #include "game/UnitLink.h"
 #include "toshi/kernel/strings/TCString.h"
@@ -38,7 +39,11 @@ ASplashParticles* jpog::CreateSplash(const Toshi::TVector3&, const Toshi::TVecto
 // Units do without them.
 ALensFlareParticles* jpog::CreateLensFlares()
 {
-	return nullptr;
+	if (!jpog::test::g_hasLensFlares)
+		return nullptr;
+	auto* created = new ALensFlareParticles();
+	g_apParticles.push_back({std::unique_ptr<AParticles>(created), false});
+	return created;
 }
 
 ALensFlareLocatorParticles* jpog::CreateLocatorLensFlares()

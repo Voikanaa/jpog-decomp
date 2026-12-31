@@ -45,6 +45,7 @@ add_executable(jpog_tests
   game/AAnimationDataTests.cpp
   game/AAnimationStateTests.cpp
   game/AAnimParticleLibraryTests.cpp
+  game/AAreaTriggerTests.cpp
   game/AAutoLoadingDataTests.cpp
   game/AAutosaveManagerTests.cpp
   game/AAvoidBeaconComponentTests.cpp
@@ -127,6 +128,7 @@ add_executable(jpog_tests
   game/AToshiAnimationSystemTests.cpp
   game/ATreeDistributionTests.cpp
   game/ATriggerTests.cpp
+  game/AUnitArtifactTests.cpp
   game/AUnitBehaviourTests.cpp
   game/AUnitBuildingTests.cpp
   game/AUnitComponentTests.cpp

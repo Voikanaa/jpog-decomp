@@ -44,6 +44,8 @@ set(game_sources
   AAnimBreakpoint.h
   AAnimParticleLibrary.cpp
   AAnimParticleLibrary.h
+  AAreaTrigger.cpp
+  AAreaTrigger.h
   AArrayParticles.cpp
   AArrayParticles.h
   AArtifactPlacementState.cpp
@@ -433,6 +435,8 @@ set(game_sources
   AMusicManager.h
   AMusterPulseParticles.cpp
   AMusterPulseParticles.h
+  AMusterTrigger.cpp
+  AMusterTrigger.h
   ANamedAnimation.cpp
   ANamedAnimation.h
   ANeuralNet.cpp
@@ -659,6 +663,7 @@ set(game_sources
   AUnitAesthetic.h
   AUnitAestheticBoostEffect.cpp
   AUnitAestheticBoostEffect.h
+  AUnitArtifact.cpp
   AUnitArtifact.h
   AUnitBehaviour.cpp
   AUnitBehaviour.h
