@@ -15,9 +15,10 @@
 namespace jpog::test
 {
 
-struct AnimationFixture
+// The animation system. `folder` becomes the game's.
+struct GameAnimations
 {
-	explicit AnimationFixture(const char* folderName) : folder(folderName)
+	explicit GameAnimations(const TemporaryFolder& folder)
 	{
 		SkeletonOptions options;
 		options.boneNames[0] = "point01";
@@ -37,7 +38,9 @@ struct AnimationFixture
 		REQUIRE(system->LoadKeyFrameLibrary(8));
 		g_pAnimationSystem = system;
 	}
-	~AnimationFixture()
+	GameAnimations(const GameAnimations&) = delete;
+	GameAnimations& operator=(const GameAnimations&) = delete;
+	~GameAnimations()
 	{
 		g_pAnimationSystem = nullptr;
 		system->OnDestroy();
@@ -55,10 +58,21 @@ struct AnimationFixture
 		return system->InstantiateNewModel(data, nullptr);
 	}
 
-	TemporaryFolder folder;
-	TestGameKernel kernel;
 	ModelRenderer renderer;
 	AToshiAnimationSystem* system = nullptr;
+};
+
+struct FolderAndKernel
+{
+	explicit FolderAndKernel(const char* folderName) : folder(folderName) {}
+
+	TemporaryFolder folder;
+	TestGameKernel kernel;
+};
+
+struct AnimationFixture : FolderAndKernel, GameAnimations
+{
+	explicit AnimationFixture(const char* folderName) : FolderAndKernel(folderName), GameAnimations(folder) {}
 };
 
 } // namespace jpog::test

@@ -127,7 +127,11 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
                        "1AAttachmentObjectTypeData@@Q",
                        "AUnitNNNode@AUnitNNManager@@", "?GetInstance@ASoundManager@",
                        "AFlockUnit@@Q", "0AFlockUnit@@", "1AFlockUnit@@",
-                       "?HasFlags@AActiveUnit@@", "?SetFlags@AActiveUnit@@", "?GetBehaviour@AUnitBehaviour@@",
+                       "?HasFlags@AActiveUnit@@", "?SetFlags@AActiveUnit@@",
+                       "?GetDriveModifiers@AUnitDinosaur@@", "?HasDinoFlag@AUnitDinosaur@@",
+                       "?IsHuntNeedLow@AUnitDinosaur@@", "?RemoveFromStatistics@AUnitDinosaur@@",
+                       "?SetDinoFlag@AUnitDinosaur@@", "0APUnitAnalysisCacheData@ADinoPerception@@",
+                       "0ATerritoryFactor@AUnitTerritory@@", "?GetBehaviour@AUnitBehaviour@@",
                        "?RequestStateUpdate@AUnitSelection@@", "AGeneticMod@@Q", "AUnitIconNode@@Q",
                        "AUnitAnimIconNode@@Q",
                        "ABuildingParticlesNode@@", "AInteriorLink@@", "ATreeNode@ATreeManager@@",
@@ -151,7 +155,9 @@ NOT_EXPORTED_CLASSES = ("@AHudElement@@", "@AWidgetHudElement@@", "@AHelpMessage
     "@AParkEventHudElement@@", "??0AParkEventHudElement@@", "??1AParkEventHudElement@@", "??_7AParkEventHudElement@@",
     "@ASample@@", "??0ASample@@", "??1ASample@@", "??_7ASample@@", "ItemListData@ADNAInventoryDialog@@",
     "ItemListData@AFossilMarketDialog@@",
-                        "AMusicAttrib@AMusicManager@@", "ADinoNotes@ADinopediaSpeciesListDialog@@QAE")
+                        "AMusicAttrib@AMusicManager@@", "ADinoNotes@ADinopediaSpeciesListDialog@@QAE",
+                        "UnitCache@ADinoPerception@@", "??0ATerritoryDecal@@", "??1ATerritoryDecal@@",
+                        "??_7ATerritoryDecal@@")
 
 
 def original_exports(module):
@@ -164,7 +170,8 @@ def original_exports(module):
 # Library and compiler symbols that can appear in a module's library.
 NOT_MODULE_SYMBOLS = ("@std@@", "@std@@YA", "std@@YA_NUstrong_ordering@", "std@@YA_NUpartial_ordering@",
                       "?fabs@@YAMM@Z", "?sqrt@@YAMM@Z",
-                      "?copysign@@YAMMM@Z", "??$isfinite@N@@", "?fpclassify@@YAHN@Z", "??_C@",
+                      "?copysign@@YAMMM@Z", "??$isfinite@N@@", "??$isfinite@M@@", "?fpclassify@@YAHN@Z",
+                      "?fpclassify@@YAHM@Z", "??_C@",
                       "__empty_global_delete", "??2@Y", "??3@Y", "??_U@Y", "??_V@Y")
 
 

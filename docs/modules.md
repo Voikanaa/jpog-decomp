@@ -1,10 +1,13 @@
 # Original binaries
 
-All modules are 32-bit PE files built with MSVC 6 (linker 6.0). Every engine/game module exports
-its C++ API by mangled name. Full tables, regenerated with `python tools/dump_exports.py`, are in
-`symbols/<module>.exports.csv` / `.imports.csv`, and the per-class summary is in
-`symbols/classes.csv` (923 classes). Reimplementation status per module is in
-[progress.md](progress.md), the game's data files in [formats/](formats/README.md).
+All modules are 32-bit PE files. The engine and game DLLs were compiled with **Intel C++ 5.0.1** (build 020125Z) in
+its Visual C++ 6 mode and linked with Microsoft's linker 6.0. They contain their command lines, for example
+`-Qvc6 -nologo -Gz -MD -W3 -vmg -vmm -Zi -O2` (`-Gz`: `__stdcall` is the default; `-vmg -vmm`: general pointers to
+members, for up to multiple inheritance). `SimJP.exe` has no such text, but Intel's libmmd and its many 80-bit
+spills point to the same compiler. Every engine/game module exports its C++ API by mangled name.
+Full tables, regenerated with `python tools/dump_exports.py`, are in `symbols/<module>.exports.csv` /
+`.imports.csv`, and the per-class summary is in `symbols/classes.csv` (923 classes). Reimplementation status
+per module is in [progress.md](progress.md), the game's data files in [formats/](formats/README.md).
 
 | Module | Exports | Role | Depends on |
 |---|---:|---|---|

@@ -1,10 +1,11 @@
 #include "game/AUnitBehaviour.h"
 
+#include "game/AActiveUnit.h"
+#include "game/AAnimatableObject.h"
 #include "game/AUnit.h"
 #include "game/AUnitBehaviourMgr.h"
 #include "game/AUnitFactoryUnitType.h"
 #include "game/AUnitManager.h"
-#include "game/ActiveUnitInfo.h"
 #include "toshi/render/DefineClass.h"
 
 using Toshi::TClass;
@@ -34,9 +35,8 @@ void AUnitBehaviour::Create(AActiveUnit* unit)
 {
 	m_pUnit = unit;
 	m_pState = nullptr;
-	const AUnit& base = jpog::GetActiveUnitInfo(*unit).GetUnit();
-	m_pMachines = base.GetUnitManager()->GetBehaviourManager()->GetUnitFSM(
-	    TCString(base.GetTypeInfo()->GetTypeName().GetCString().GetString(0)));
+	m_pMachines = unit->GetUnitManager()->GetBehaviourManager()->GetUnitFSM(
+	    TCString(unit->GetTypeInfo()->GetTypeName().GetCString().GetString(0)));
 }
 
 void AUnitBehaviour::ResetBehaviours()
@@ -55,7 +55,8 @@ void AUnitBehaviour::Update()
 	if (!m_pState)
 		return;
 	m_pState = m_pState->Update(m_pUnit, this);
-	if (m_pLookState && jpog::GetActiveUnitInfo(*m_pUnit).IsUpdatedOften())
+	AAnimatableObject* object = m_pUnit->GetAnimatableObject();
+	if (m_pLookState && object && object->IsRender())
 		m_pLookState = m_pLookState->Update(m_pUnit, this);
 }
 

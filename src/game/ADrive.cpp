@@ -1,8 +1,10 @@
 #include "game/ADrive.h"
 
+#include "game/AActiveUnit.h"
+#include "game/AAnimatableObject.h"
 #include "game/ADriveGroups.h"
 #include "game/ASaveData.h"
-#include "game/ActiveUnitInfo.h"
+#include "game/AUnitFood.h"
 #include "game/ParkState.h"
 #include "toshi/kernel/math/TRandom.h"
 #include "toshi/render/DefineClass.h"
@@ -238,10 +240,9 @@ ADriveManager::~ADriveManager()
 
 bool ADriveManager::Create(const AActiveUnit& unit)
 {
-	const jpog::ActiveUnitInfo& info = jpog::GetActiveUnitInfo(unit);
-	if (info.IsDinosaur() || info.IsFood())
+	if (unit.IsDinosaur() || unit.IsA(AUnitFood::m_sClass))
 		m_pSystem = new ADinosaurDriveSystem();
-	else if (info.IsHuman())
+	else if (unit.IsHuman())
 		m_pSystem = new AHumanDriveSystem();
 	if (m_pSystem == nullptr)
 		return false;
@@ -279,7 +280,8 @@ void ADriveManager::CalcPrimaryDrive(const AActiveUnit& unit, float time)
 	if (m_pSystem == nullptr)
 		return;
 	m_fTime += time;
-	if (m_fTime > (jpog::GetActiveUnitInfo(unit).IsUpdatedOften() ? 1.0f : 3.0f))
+	AAnimatableObject* object = unit.GetAnimatableObject();
+	if (m_fTime > (object != nullptr && object->IsRender() ? 1.0f : 3.0f))
 	{
 		UpdateDrives(unit);
 		m_ucPrimaryDrive = m_pSystem->CalcPrimaryDrive();

@@ -13,7 +13,6 @@
 #include "game/APlayerInfo.h"
 #include "game/ARootTask.h"
 #include "game/ASteerTraits.h"
-#include "game/ActiveUnitInfo.h"
 #include "game/GameKernel.h"
 #include "game/Ground.h"
 #include "game/ParkState.h"
@@ -329,16 +328,6 @@ bool jpog::AlertCameraOfBreakout(ASecurityCameraComponent&, const Toshi::TVector
                                  const Toshi::TManagedPtr<AUnitProxy>&)
 {
 	return false;
-}
-
-const jpog::ActiveUnitInfo& jpog::GetActiveUnitInfo(const AActiveUnit&)
-{
-	std::abort();
-}
-
-const jpog::ActiveUnitInfo* jpog::FindDinosaur(unsigned int)
-{
-	return nullptr;
 }
 
 // No missions, no saved games and no sounds in the park yet.
