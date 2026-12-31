@@ -65,6 +65,9 @@ AToolbarHudElement* CreateToolbar();
 void DeleteToolbar(AToolbarHudElement* toolbar);
 
 ARootState* CreateMainMenuState(); // AFrontEndMainMenuState
+ARootState* CreateDefaultState();  // ADefaultState
+// AFrontEndScenarioState: the list of the missions, or with false that of the exercises.
+ARootState* CreateScenarioState(bool isMissionMode);
 
 // What the root task has while there is an AFrontEndState, and the game around a park, which it has while there is an
 // AGameState.

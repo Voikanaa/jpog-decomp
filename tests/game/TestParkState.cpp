@@ -221,6 +221,29 @@ bool jpog::IsNewPark()
 	return true;
 }
 
+void jpog::ActivateCheat(int cheat)
+{
+	test::g_iActiveCheat = cheat;
+}
+
+void jpog::ResetForNewGame()
+{
+}
+
+void jpog::SetNewPark(bool)
+{
+}
+
+void jpog::DisableGameSystems(unsigned int systems)
+{
+	test::g_uiDisabledSystems |= systems;
+}
+
+void jpog::EnableGameSystems(unsigned int systems)
+{
+	test::g_uiDisabledSystems &= ~systems;
+}
+
 bool jpog::IsMissionRunning()
 {
 	return test::g_bMissionRunning;

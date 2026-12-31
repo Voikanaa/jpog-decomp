@@ -78,3 +78,8 @@ void AModalDialogState::OnDeactivate()
 	PlayTransitionSound(2);
 	ARootState::OnDeactivate();
 }
+
+AGameDialog* jpog::GetDialog(const AModalDialogState& state)
+{
+	return state.m_pDialog;
+}

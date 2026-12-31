@@ -7,6 +7,8 @@
 #include "game/AHeadOfficeGameEventDialog.h"
 #include "game/AInputMap.h"
 #include "game/ALocale.h"
+#include "game/AMiniGameState.h"
+#include "game/AMissionController.h"
 #include "game/AMusicManager.h"
 #include "game/AParkInfo.h"
 #include "game/AParkManager.h"
@@ -17,6 +19,7 @@
 #include "game/GameKernel.h"
 #include "game/Ground.h"
 #include "game/ParkState.h"
+#include "game/StateLink.h"
 #include "game/UnitLink.h"
 #include "ppropertyparser/PProperties.h"
 #include "simjpterrain/ASimJPTerrain.h"
@@ -34,6 +37,8 @@
 #include "toshi/renderd3d/TRenderD3DInterface.h"
 #include "toshi/renderd3d/TTextureResourceHAL.h"
 #include "toshi/renderd3d/TVertexBlockResource.h"
+
+#include <cstdlib>
 
 using namespace Toshi;
 
@@ -219,9 +224,9 @@ void jpog::ConvertToScreenCoords(Toshi::TVector3&)
 {
 }
 
-bool jpog::IsMissionAction(int)
+bool jpog::IsMissionAction(int mission)
 {
-	return false;
+	return AMissionController::GetInstance()->IsMissionAction(mission);
 }
 
 // Particles need the particle system (AParticleSystem), which is not written yet. Nothing shows any without a setting.
@@ -250,9 +255,9 @@ void jpog::StopParticles(ASplashParticles*)
 {
 }
 
-bool jpog::IsMissionSafari(int)
+bool jpog::IsMissionSafari(int mission)
 {
-	return false;
+	return AMissionController::GetInstance()->IsMissionSafari(mission);
 }
 
 ARootState* jpog::CreateSafariGame(AUnit&)
@@ -265,9 +270,9 @@ bool jpog::IsInSafariGame(const ARootState&, const AUnit&)
 	return false;
 }
 
-bool jpog::IsMissionTutorial(int)
+bool jpog::IsMissionTutorial(int mission)
 {
-	return false;
+	return AMissionController::GetInstance()->IsMissionTutorial(mission);
 }
 
 int jpog::FindMaterialLibrary(const char* name)
@@ -312,12 +317,12 @@ void jpog::FadeInHeadOfficeEvent(int type)
 
 bool jpog::IsMissionRunning()
 {
-	return false;
+	return AMissionController::GetInstance()->IsMissionRunning();
 }
 
 bool jpog::IsMissionPaused()
 {
-	return false;
+	return AMissionController::GetInstance()->IsPaused();
 }
 
 bool jpog::IsCheatMode()
@@ -347,6 +352,26 @@ bool jpog::IsCheatActive(int)
 	return false;
 }
 
+void jpog::ActivateCheat(int)
+{
+}
+
+void jpog::ResetForNewGame()
+{
+}
+
+void jpog::SetNewPark(bool)
+{
+}
+
+void jpog::DisableGameSystems(unsigned int)
+{
+}
+
+void jpog::EnableGameSystems(unsigned int)
+{
+}
+
 void jpog::PlayMusic(int music, float fadeLength)
 {
 	AMusicManager::GetInstance()->PlayTrack(static_cast<AMusic::MUSICID>(music), AMusicManager::FLAG_AMBIENT_AFTER,
@@ -372,7 +397,24 @@ bool jpog::AlertCameraOfBreakout(ASecurityCameraComponent&, const Toshi::TVector
 	return false;
 }
 
-// No missions, no saved games and no sounds in the park yet.
+// The states of the park and the mini games are not written yet (#116); nothing asks for them before there is a park.
+
+ARootState* jpog::CreateDefaultState()
+{
+	std::abort();
+}
+
+ARootState* jpog::CreateScenarioState(bool)
+{
+	std::abort();
+}
+
+AMiniGameState* jpog::CreateMiniGameState(AUnit*, int, bool)
+{
+	std::abort();
+}
+
+// No saved games and no sounds in the park yet.
 
 AFeatureInfo& jpog::GetFeatureInfo()
 {

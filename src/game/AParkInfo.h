@@ -26,6 +26,8 @@ class TLString;
 // hints for new players.
 class AParkInfo : public Toshi::TObject
 {
+	friend class AMission; // SendVisitors
+
 public:
 	class ParkRatingChangeEvent
 	{

@@ -247,6 +247,7 @@ private:
 	static int m_uiWallLength;
 	static int m_uiPostSize;
 	static bool sm_bUpgradeDone;
+	friend class AMission;
 	static Toshi::TScene* m_pScene;
 	static AWallManager* sm_pThis;
 	static float sm_fModelYRot[WALLDIR_COUNT];

@@ -175,7 +175,10 @@ NOT_EXPORTED_CLASSES = ("@AHudElement@@", "@AWidgetHudElement@@", "@AHelpMessage
     "ItemListData@AFossilMarketDialog@@",
                         "AMusicAttrib@AMusicManager@@", "ADinoNotes@ADinopediaSpeciesListDialog@@QAE",
                         "UnitCache@ADinoPerception@@", "??0ATerritoryDecal@@", "??1ATerritoryDecal@@",
-                        "??_7ATerritoryDecal@@")
+                        "??_7ATerritoryDecal@@", "@ATimeLeftHudElement@@", "??0ATimeLeftHudElement@@",
+                        "??1ATimeLeftHudElement@@", "??_7ATimeLeftHudElement@@", "??0AMissionFnPtrWrapper@@",
+                        "HintInfo@AMission@@", "MissionInfo@AMissionController@@QAE",
+                        "AObjectiveInfo@AMissionController@@QAE")
 
 
 def original_exports(module):

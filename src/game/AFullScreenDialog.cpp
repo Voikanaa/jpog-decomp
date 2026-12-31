@@ -48,7 +48,7 @@ bool AFullScreenDialog::OnActivate()
 	const bool result = AGameDialog::OnActivate();
 	jpog::SetParkVisible(false);
 	if (TGUIWidget* cash = m_pGUIDialog->FindNamedChild(CASH_LABEL)) // there is no money on Site B
-		cash->SetState(TGUIWidget::STATE_VISIBLE, !AMissionController::s_pInstance->IsMissionSiteB(-1));
+		cash->SetState(TGUIWidget::STATE_VISIBLE, !AMissionController::GetInstance()->IsMissionSiteB(-1));
 	m_bWasVibrating = AVibrationManager::GetVibrationManager()->IsActive();
 	AVibrationManager::GetVibrationManager()->Activate(false);
 	return result;

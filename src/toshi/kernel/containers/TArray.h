@@ -15,6 +15,7 @@ public:
 		Iterator(int index, TArray* array) : m_iIndex(index), m_pArray(array) {}
 
 		bool IsOver() const { return m_iIndex == -1; }
+		int GetIndex() const { return m_iIndex; }
 		void Next()
 		{
 			if (++m_iIndex >= m_pArray->m_iNumElements)

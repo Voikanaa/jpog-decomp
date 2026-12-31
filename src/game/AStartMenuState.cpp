@@ -180,7 +180,7 @@ bool TSTDCALL AStartMenuState::OnLeaveParkResponse(AStartMenuState* state, AMess
 	}
 	ASoundManager::GetInstance()->StopAllSounds();
 	if (jpog::IsMissionRunning())
-		AMissionController::s_pInstance->EndCurrentMission();
+		AMissionController::GetInstance()->EndCurrentMission();
 	state->ReturnToFrontEnd();
 	return false;
 }

@@ -4,8 +4,8 @@
 #include "toshi/kernel/TScheduler.h"
 
 // The particle system (SimJP.exe), a task under ARootTask. So far only the detail level and the
-// budgets it sets; the task itself has no behaviour yet (issue #21; TClass version assumed, see
-// ASystemTasks.h).
+// budgets it sets; the task itself has no behaviour yet (issue #21; TClass version assumed: the
+// game builds its TClass objects in code we do not read).
 class AParticleSystem : public Toshi::TTask
 {
 public:

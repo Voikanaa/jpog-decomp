@@ -10,42 +10,6 @@
 
 #include <doctest/doctest.h>
 
-bool AMissionController::EndCurrentMission()
-{
-	jpog::test::g_bMissionRunning = false;
-	return true;
-}
-
-int AMissionController::GetObjectiveCount() const
-{
-	return static_cast<int>(jpog::test::g_aObjectives.size());
-}
-
-bool AMissionController::IsObjectiveComplete(int objective) const
-{
-	return jpog::test::g_aObjectives[objective].isComplete;
-}
-
-Toshi::TLString AMissionController::GetObjectiveName(int objective)
-{
-	return Toshi::TSystem::GetLocale()->GetTemporary(Toshi::TWString(jpog::test::g_aObjectives[objective].name));
-}
-
-bool AMissionController::IsWorldBuilderGame()
-{
-	return true;
-}
-
-bool AMissionController::IsMissionSiteB(int) const
-{
-	return jpog::test::g_bMissionSiteB;
-}
-
-bool AMissionController::IsFossilGroundUnlocked(const Toshi::TPCString& ground)
-{
-	return ground.GetCString() == jpog::test::g_sUnlockedGround.c_str();
-}
-
 AParkManager::AParkManager()
     : m_bIsDrawCollisionBoxesEnabled(false), m_bIsTimeCritical(false), m_fGameTimeScale(1.0f),
       m_fBuildingFlattenHeight(0.0f), m_i30(0), m_eParkState(PARK_CLOSED), m_pFloatHudElement(nullptr),

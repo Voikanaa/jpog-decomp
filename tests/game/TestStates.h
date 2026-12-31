@@ -45,6 +45,8 @@ struct TestStates
 	Toshi::TGUIWidget* screen = nullptr;                                      // where they are, or null
 	std::function<PGUIDialog*(const char*)> getDialog;                        // by its name
 	std::function<ARootState*()> createMainMenu;
+	std::function<ARootState*()> createDefault;
+	std::function<ARootState*(bool isMissionMode)> createScenario;
 	std::function<AGameDialog*(const Toshi::TClass*)> getGameDialog;
 	ADialogFieldManager* fieldManager = nullptr;
 	std::vector<AGUIRenderObject*> renderObjects;

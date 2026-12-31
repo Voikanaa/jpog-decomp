@@ -39,7 +39,7 @@ paths:
   task) and `UnitLink.h` (the animation system, units' links to unfinished classes), and defined by jpog.exe (`AApplication.cpp`) and by the tests (`tests/game/Test*.cpp`).
 - Large classes land in parts: the header declares the whole class, and `Unfinished.cpp` (jpog.exe and the tests only, so it never
   counts) has a loud stub for each function that finished code calls but that is not written yet. Delete the stub with the real function.
-  `UnfinishedParticles.cpp` has what SimJP.exe doesn't export. `AAnimParticleLibrary` has the settings of particle effects; the tests remember
+  `UnfinishedInternal.cpp` has what SimJP.exe doesn't export. `AAnimParticleLibrary` has the settings of particle effects; the tests remember
   the particles that finished code creates (`tests/game/TestParticles.h`).
   `UnfinishedPark.cpp` has the same for the park's managers, which the tests replace with ones that remember what was asked (`tests/game/TestParkManagers.h`, `TestVisitors.h`).
 - `tests/game/TestTerrain.h`: a flat terrain for tests of what stands on it. It has no vtable (#66), so nothing virtual works, and
@@ -59,6 +59,10 @@ paths:
 - **Messages:** `AParkEventSystem` keeps `AParkEvent`s (about a unit, a place) in a folder for each sender, as `Data/GUI/Events.ini` describes them. Finished code only gives their
   numbers. `park_event_tests` tests the real one; for the other tests `TestParkEventSystem.cpp` writes the numbers into `g_aEvents`.
   `AParkEventHudElement` shows the senders in the HUD, `AMailReadingState` the messages (`MailTests.cpp`, in the same program).
+- **Missions:** `AMissionController` has the list of missions, the current one and its objectives. `AMissionParser` reads a script (`Data/Missions/*.mis`) into an `AMissionFSM`
+  (states, actions, transitions) and an `AMission` runs it; the functions that scripts call are in `AMissionFunctions.cpp` (the table) and `AMission{World,Dinosaurs,Park,Units,Areas,Photos,Messages}.cpp`.
+  Script numbers of objectives and timers start at 1. `mission_tests` (`MissionTests.cpp`) has the real controller, the other tests `TestMissionController.cpp`.
+  `AMiniGameController` keeps the settings of the small games, which are not written yet (`CreateMiniGame` stops the game).
 - **Dialogs about the park:** `AStructureSummaryDialog` (buildings), `AEntertainmentSummaryDialog` (where visitors watch dinosaurs), `AParkFinanceDialog`, `AParkGuestbookDialog` and `AParkSafetyDialog`. Test with `ParkGui<Park>` (`tests/game/ParkGui.h`: the GUI system in any park), as in `ParkDialogTests.cpp`.
 - **Fossils:** `ADNAInventoryDialog` (sell, get the DNA) and `AFossilMarketDialog` (buy) share `DNAItemPanel.h`; `ADinoSummaryDialog` lists the park's species. Test with
   `tests/game/SpeciesGui.h` (four species and the GUI system), as in `FossilDialogTests.cpp`. `AResearchDialog` and `ADNAModificationDialog` (genes; nothing opens it) are in `ResearchDialogTests.cpp`,

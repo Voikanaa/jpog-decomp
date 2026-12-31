@@ -148,7 +148,7 @@ bool AGameDialog::OnActivate()
 {
 	m_pGUIDialog->Layout(-1, -1);
 	m_pGUIDialog->Pack();
-	ActivationEvent event{ActivationEvent::ACTIVATED};
+	DialogEvent event{DialogEvent::ACTIVATED};
 	m_oActivationEmitter.Throw(&event);
 	UpdateFields();
 
@@ -178,7 +178,7 @@ bool AGameDialog::OnActivate()
 
 bool AGameDialog::OnDeactivate()
 {
-	ActivationEvent event{ActivationEvent::DEACTIVATED};
+	DialogEvent event{DialogEvent::DEACTIVATED};
 	m_oActivationEmitter.Throw(&event);
 	return true;
 }

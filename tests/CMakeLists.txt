@@ -21,7 +21,7 @@ add_library(jpog_test_support OBJECT
   ../src/game/AMaterialLibraryFiles.cpp
   ../src/game/AParticleSystem.cpp
   ../src/game/Unfinished.cpp
-  ../src/game/UnfinishedParticles.cpp
+  ../src/game/UnfinishedInternal.cpp
 )
 target_include_directories(jpog_test_support PRIVATE .)
 target_link_libraries(jpog_test_support PRIVATE jpog_game doctest)
@@ -162,6 +162,7 @@ add_executable(jpog_tests
   game/StateFixture.h
   game/TargetTests.cpp
   game/TerraformPresetTests.cpp
+  game/TestMissionController.cpp
   game/TestParkEventSystem.cpp
   game/UnitFiles.h
   gui/GuiStandIns.h
@@ -265,23 +266,27 @@ foreach(source ${test_sources})
   endif()
 endforeach()
 
-# The tests above replace these two classes, so the real ones have programs of their own.
+# The tests above replace these classes, so the real ones have programs of their own.
 add_executable(sound_tests main.cpp game/FakeFmod.cpp game/FakeFmod.h game/SoundManagerTests.cpp
                            game/TestGameKernel.cpp game/TestGameKernel.h render/GameFiles.h)
-add_executable(park_event_tests main.cpp game/MailTests.cpp game/ParkEventTests.cpp)
+add_executable(park_event_tests main.cpp game/MailTests.cpp game/ParkEventTests.cpp game/TestMissionController.cpp)
 target_link_libraries(park_event_tests PRIVATE jpog_test_support)
 target_compile_definitions(park_event_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
+add_executable(mission_tests main.cpp game/MissionTests.cpp)
+target_link_libraries(mission_tests PRIVATE jpog_test_support toshi_lineshader)
+target_compile_definitions(mission_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
 add_test(NAME game/SoundManagerTests.cpp COMMAND sound_tests)
+add_test(NAME game/MissionTests.cpp COMMAND mission_tests)
 add_test(NAME game/ParkEventTests.cpp COMMAND park_event_tests "--source-file=*ParkEventTests.cpp")
 add_test(NAME game/MailTests.cpp COMMAND park_event_tests "--source-file=*MailTests.cpp")
-foreach(program sound_tests park_event_tests)
+foreach(program sound_tests park_event_tests mission_tests)
   target_include_directories(${program} PRIVATE .)
   target_link_libraries(${program} PRIVATE jpog_game doctest)
 endforeach()
-set_tests_properties(game/SoundManagerTests.cpp game/MailTests.cpp game/ParkEventTests.cpp PROPERTIES ENVIRONMENT
+set_tests_properties(game/SoundManagerTests.cpp game/MissionTests.cpp game/MailTests.cpp game/ParkEventTests.cpp PROPERTIES ENVIRONMENT
   "TMP=${test_temp};TEMP=${test_temp};TMPDIR=${test_temp};LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/lsan.supp")
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  foreach(program jpog_test_support sound_tests park_event_tests)
+  foreach(program jpog_test_support sound_tests park_event_tests mission_tests)
     target_compile_options(${program} PRIVATE "-Wno-#warnings")
   endforeach()
 endif()
