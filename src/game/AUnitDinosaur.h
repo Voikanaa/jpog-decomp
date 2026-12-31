@@ -11,6 +11,8 @@
 // rangers orders for it.
 class AUnitDinosaur : public AActiveUnit
 {
+	friend class ADinoMoveState; // which updates its looks
+
 public:
 	enum EDINOAGECATEGORY : int // our names, after the constants below
 	{

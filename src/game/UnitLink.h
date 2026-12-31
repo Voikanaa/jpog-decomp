@@ -19,6 +19,7 @@ class AAnimationSystem;
 class AElectricFenceParticles;
 class ALensFlareLocatorParticles;
 class ALensFlareParticles;
+class ARopeParticles;
 class AUnit;
 class ASecurityCameraComponent;
 class PGUIMenuTreeItemStyle;
@@ -80,6 +81,10 @@ void StopLensFlares(ALensFlareParticles* flares);
 // are too many. StopParticles deletes them.
 AElectricFenceParticles* CreateElectricFence(const Toshi::TVector3& position, int size, bool isAlongZ);
 void StopElectricFence(AElectricFenceParticles* particles);
+
+// AParticleSystem::CreateRopeParticles, null if there are too many, and StopParticles.
+ARopeParticles* CreateRope();
+void StopRope(ARopeParticles* rope);
 
 // What AParticleSystem::StopOwnedParticles does: ends the effects that belong to a unit.
 void StopOwnedParticles(AUnit& unit);

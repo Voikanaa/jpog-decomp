@@ -48,6 +48,7 @@ add_executable(jpog_tests
   game/ACreatureSteerTests.cpp
   game/ACreditsStateTests.cpp
   game/ADinoDataTests.cpp
+  game/ADinoMoveStateTests.cpp
   game/ADinoPerceptionTests.cpp
   game/ADiseaseManagerTests.cpp
   game/ADNAManagerTests.cpp
