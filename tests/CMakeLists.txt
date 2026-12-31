@@ -62,10 +62,12 @@ add_executable(jpog_tests
   game/ADNAManagerTests.cpp
   game/ADriveTests.cpp
   game/ADriveVehicleStateTests.cpp
+  game/ADynamicsTests.cpp
   game/AEnclosureAnalyserTests.cpp
   game/AFeatureTests.cpp
   game/AFlockTests.cpp
   game/AFollowStateTests.cpp
+  game/AFoodDispCompTests.cpp
   game/AFossilHuntTests.cpp
   game/AFSMParserTests.cpp
   game/AGameDialogTests.cpp
@@ -160,6 +162,7 @@ add_executable(jpog_tests
   game/ParkDialogTests.cpp
   game/ParkGui.h
   game/ParticleSystemTests.cpp
+  game/VisibleUnitEffectsTests.cpp
   game/PhotoAlbumTests.cpp
   game/PlacementStatesTests.cpp
   game/ResearchDialogTests.cpp

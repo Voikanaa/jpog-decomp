@@ -36,6 +36,7 @@ public:
 	void SetPause(float seconds) { m_fPause = seconds; } // before looping particles start again
 
 	// What is added to these values by chance.
+	void SetStartSizeRandom(float size) { m_fStartSizeRandom = size; }
 	void SetLifeLostRandom(float life) { m_fLifeLostRandom = life; }
 	void SetForceRandoms(float direction, float force, float weight);
 

@@ -31,7 +31,41 @@ public:
 		SETTING_SPLASH_IN_WATER = 0x4, // a splash of water instead when it is under water
 		SETTING_ONLY_IN_DRY = 0x8,
 		SETTING_ONLY_IN_WET = 0x10,
-		SETTING_ONLY_ABOVE_WATER = 0x20
+		SETTING_ONLY_ABOVE_WATER = 0x20,
+		// How large the splash of water is; large without any of them, or with the last one.
+		SETTING_SMALL_SPLASH = 0x40,
+		SETTING_MEDIUM_SPLASH = 0x80,
+		SETTING_LARGE_SPLASH = 0x100
+	};
+
+	// What the callback gets.
+	enum EffectParam : int // our names
+	{
+		EFFECT_LOCATOR, // its name
+		EFFECT_START_SIZE,
+		EFFECT_END_SIZE,
+		EFFECT_AMOUNT, // 1 is 100 particles
+		EFFECT_LIFE_LOST,
+		EFFECT_START_COLOUR,
+		EFFECT_END_COLOUR,
+		EFFECT_WEIGHT,
+		EFFECT_FORCE,
+		EFFECT_RADIUS,
+		EFFECT_SPARK_HEAD,
+		EFFECT_SPARK_TAIL,
+		EFFECT_SPARK_WIDTH,
+		EFFECT_EMIT_TIME,
+		EFFECT_EMIT_SPEED,
+		EFFECT_OFFSET,
+		EFFECT_DIRECTION,
+		EFFECT_FLAGS,
+		EFFECT_START_SIZE_RANDOM,
+		EFFECT_END_SIZE_RANDOM, // not used
+		EFFECT_LIFE_LOST_RANDOM,
+		EFFECT_DIRECTION_RANDOM,
+		EFFECT_FORCE_RANDOM,
+		EFFECT_WEIGHT_RANDOM,
+		NUM_EFFECT_PARAMS
 	};
 
 	class AAnimParticleSetting : public Toshi::TNodeList<AAnimParticleSetting>::TNode
@@ -39,6 +73,7 @@ public:
 	public:
 		AAnimParticleSetting();
 		void Read(const PProperties& properties);
+		void FillParams(AParams& data) const; // all but the locator
 
 		AAnimFnPtrWrapper m_oCallback; // of the unit whose animation has the effect
 		Toshi::TCString m_sName;

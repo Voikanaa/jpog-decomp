@@ -48,6 +48,11 @@ class ASwarmParticles;
 class ATornadoParticles;
 class AUnit;
 
+namespace jpog::test
+{
+struct ParticleSystemAccess;
+} // namespace jpog::test
+
 // All effects in the park, a task under ARootTask (SimJP.exe; TClass version assumed). It makes a fixed number of each
 // type of effect at the start. The Create functions take one of those that wait, or give null if there is none; it
 // goes back when it has ended or is stopped. The types without a class (see MakeParticles) have no effects yet, and
@@ -57,6 +62,7 @@ class AParticleSystem : public Toshi::TTask
 	friend class AParticles;
 	friend class ARopeParticles;
 	friend class AShellParticles;
+	friend struct jpog::test::ParticleSystemAccess;
 
 public:
 	class AAnimatableObjectNode;

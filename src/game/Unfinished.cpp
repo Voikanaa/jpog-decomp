@@ -28,7 +28,6 @@
 #include "game/AUnit.h"
 #include "game/AUnitArtifact.h"
 #include "game/AUnitDinosaurDebugDialog.h"
-#include "game/AUnitFood.h"
 #include "game/AUnitMaintenanceState.h"
 #include "game/AUnitProxy.h"
 #include "game/AUnitVaccinationOrderPopup.h"
@@ -87,9 +86,6 @@ Toshi::TClass AShootingUnitComponent::m_sClass("AShootingUnitComponent", nullptr
 // ?m_sClass@AUnitDinosaurDebugDialog@@2VTClass@Toshi@@A
 Toshi::TClass AUnitDinosaurDebugDialog::m_sClass("AUnitDinosaurDebugDialog", nullptr, nullptr, nullptr, nullptr,
                                                  nullptr, 0x10000);
-
-// ?m_sClass@AUnitFood@@2VTClass@Toshi@@A
-Toshi::TClass AUnitFood::m_sClass("AUnitFood", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
 // ?m_sClass@AUnitVaccinationOrderPopup@@2VTClass@Toshi@@A
 Toshi::TClass AUnitVaccinationOrderPopup::m_sClass("AUnitVaccinationOrderPopup", nullptr, nullptr, nullptr, nullptr,
@@ -276,12 +272,6 @@ void AUnitArtifact::RefreshObject()
 	NotWritten("AUnitArtifact::RefreshObject");
 }
 
-// ?RefreshObject@AUnitFood@@QAEXXZ
-void AUnitFood::RefreshObject()
-{
-	NotWritten("AUnitFood::RefreshObject");
-}
-
 // ??0AUnitMaintenanceState@@QAE@V?$TManagedPtr@VAUnitProxy@@@Toshi@@@Z
 AUnitMaintenanceState::AUnitMaintenanceState(Toshi::TManagedPtr<AUnitProxy>)
 {
@@ -298,36 +288,6 @@ AVisSafariComponent::SafariState AVisSafariComponent::GetState() const
 void AVisSafariComponent::SpawnDeadJeepInFrontOfDepot(float)
 {
 	NotWritten("AVisSafariComponent::SpawnDeadJeepInFrontOfDepot");
-}
-
-// ?BloodCallback@AVisibleUnit@@UAEXPBVAAnimBreakpoint@@@Z
-void AVisibleUnit::BloodCallback(const AAnimBreakpoint*)
-{
-	NotWritten("AVisibleUnit::BloodCallback");
-}
-
-// ?FootstepCallback@AVisibleUnit@@UAEXPBVAAnimBreakpoint@@@Z
-void AVisibleUnit::FootstepCallback(const AAnimBreakpoint*)
-{
-	NotWritten("AVisibleUnit::FootstepCallback");
-}
-
-// ?LoadParticlesFromINX@AVisibleUnit@@IAEXXZ
-void AVisibleUnit::LoadParticlesFromINX()
-{
-	NotWritten("AVisibleUnit::LoadParticlesFromINX");
-}
-
-// ?SparkCallback@AVisibleUnit@@UAEXPBVAAnimBreakpoint@@@Z
-void AVisibleUnit::SparkCallback(const AAnimBreakpoint*)
-{
-	NotWritten("AVisibleUnit::SparkCallback");
-}
-
-// ?SplashCallback@AVisibleUnit@@UAEXPBVAAnimBreakpoint@@@Z
-void AVisibleUnit::SplashCallback(const AAnimBreakpoint*)
-{
-	NotWritten("AVisibleUnit::SplashCallback");
 }
 
 // ?LockCurrentWeatherType@AWeatherManager@@QAEX_N@Z

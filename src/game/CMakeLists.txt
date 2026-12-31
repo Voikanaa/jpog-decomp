@@ -191,18 +191,28 @@ set(game_sources
   ADriveVehicleState.h
   ADummyTask.cpp
   ADummyTask.h
+  ADynamics.cpp
+  ADynamics.h
+  ADynamicsSteer.cpp
+  ADynamicsSteer.h
   AFireParticles.cpp
   AFireParticles.h
+  AFoodDispComp.cpp
+  AFoodDispComp.h
   ALensFlareGroupParticles.cpp
   ALensFlareGroupParticles.h
   ALensFlareLocatorParticles.cpp
   ALensFlareLocatorParticles.h
   ALensFlareParticles.cpp
   ALensFlareParticles.h
+  AServoMotor.cpp
+  AServoMotor.h
   ASmokeParticles.cpp
   ASmokeParticles.h
   ASparkParticles.cpp
   ASparkParticles.h
+  AUnitFood.cpp
+  AUnitFood.h
   AdvisorFace.h
   AEnclosureAnalyser.cpp
   AEnclosureAnalyser.h
@@ -667,7 +677,6 @@ set(game_sources
   AUnitFactory.h
   AUnitFactoryUnitType.cpp
   AUnitFactoryUnitType.h
-  AUnitFood.h
   AUnitHash.cpp
   AUnitHash.h
   AUnitHelicopter.cpp
@@ -735,6 +744,7 @@ set(game_sources
   AVisFoodData.cpp
   AVisFoodData.h
   AVisibleUnit.cpp
+  AVisibleUnitEffects.cpp
   AVisibleUnit.h
   AVisitorAllTypes.cpp
   AVisitorAllTypes.h

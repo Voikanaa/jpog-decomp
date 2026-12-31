@@ -44,6 +44,10 @@ struct TerrainAccess
 			tree = std::make_unique<TerrainQuadTree>(&terrain);
 		terrain.m_pQuadTree = tree.get();
 	}
+	static void SetShader(Toshi::TTerrainInterface& terrain, Toshi::TTerrainShader* shader)
+	{
+		terrain.m_pTerrainShader = shader;
+	}
 };
 
 class TestTerrain

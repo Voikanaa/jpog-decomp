@@ -12,9 +12,7 @@
 #include "game/ASmokeParticles.h"
 #include "game/ASparkParticles.h"
 #include "game/AWorldCamera.h"
-#include "game/CameraFixture.h"
-#include "game/SwitchShaders.h"
-#include "game/TestStates.h"
+#include "game/ParticlePark.h"
 #include "render/FakeRenderer.h"
 #include "toshi/render/TRenderContext.h"
 
@@ -28,70 +26,7 @@ using jpog::test::FakeSysMesh;
 using Toshi::TPlane;
 using Toshi::TVector3;
 
-namespace
-{
-
-jpog::test::Bytes ToBytes(const std::string& text)
-{
-	return {text.begin(), text.end()};
-}
-
-// A park with particles, at the default detail (low).
-struct ParticlePark : jpog::test::CameraManagerFixture
-{
-	ParticlePark()
-	    : CameraManagerFixture("ParticleSystem"), context(renderer), oldContext(renderer.GetCurrentRenderContext())
-	{
-		for (const char* model :
-		     {"bird02", "fish", "object01", "object02", "object03", "object04", "object05", "object06", "object07",
-		      "object08", "object09", "object10", "object11", "object12", "object14", "object15", "GunShell"})
-			folder.Write((std::string("Data/Models/") + model + ".tmd").c_str(),
-			             jpog::test::MakeModel(jpog::test::MakeSkeleton()));
-		std::filesystem::create_directories(folder.Get() / "Data/Particle");
-		folder.Write("Data/Particle/rope.dds", ToBytes("12345678"));
-		folder.Write("Data/Particle/Smoke2.ppm", ToBytes("P6\n# test\n2 1\n255\n\x01\x02\x03\x04\x05\x06"));
-		folder.Write("Data/Particle/Fire.ppm", ToBytes("P7\n1 1\n255\nBGRA"));
-		REQUIRE(cameras->SetCameraType(&AWorldCamera::m_sClass));
-		jpog::test::UseSwitchShaders();
-		renderer.SetCurrentRenderContext(&context);
-		jpog::test::g_oStates.renderer = &renderer;
-		FakeSysMesh::s_apRendered.clear();
-	}
-	~ParticlePark()
-	{
-		if (system != nullptr)
-		{
-			system->DestroyModels();
-			GetScheduler().DestroyTask(*system);
-			GetScheduler().Update();
-		}
-		FakeSysMesh::s_apRendered.clear();
-		jpog::test::g_oStates.renderer = nullptr;
-		renderer.SetCurrentRenderContext(oldContext);
-	}
-
-	void CreateSystem()
-	{
-		system = static_cast<AParticleSystem*>(GetScheduler().CreateTask(AParticleSystem::m_sClass, nullptr));
-		AParticleSystem::SetDetail(
-		    AParticleSystem::PARTICLEDETAIL_HIGH); // so that Create changes it, whatever ran before
-		REQUIRE(system->Create());
-	}
-
-	void Render()
-	{
-		FakeSysMesh::s_apRendered.clear();
-		system->Render(planes, 0);
-	}
-
-	AOptions options;
-	jpog::test::FakeRenderContext context;
-	Toshi::TRenderContext* oldContext;
-	AParticleSystem* system = nullptr;
-	TPlane planes[6];
-};
-
-} // namespace
+using jpog::test::ParticlePark;
 
 TEST_SUITE("AParticleSystem")
 {
