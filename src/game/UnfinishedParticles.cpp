@@ -3,6 +3,7 @@
 
 #include "game/ABuildingParticles.h"
 #include "game/ALensFlareGroupParticles.h"
+#include "game/ARopeParticles.h"
 #include "game/Ground.h"
 #include "game/UnitLink.h"
 
@@ -89,6 +90,31 @@ ALensFlareLocatorParticles* jpog::CreateLocatorLensFlares()
 void jpog::StopLensFlares(ALensFlareParticles*)
 {
 	NotWritten("AParticleSystem::StopParticles");
+}
+
+ARopeParticles* jpog::CreateRope()
+{
+	return nullptr;
+}
+
+void jpog::StopRope(ARopeParticles*)
+{
+	NotWritten("AParticleSystem::StopParticles");
+}
+
+void ARopeParticles::SetRopeWidth(float)
+{
+	NotWritten("ARopeParticles::SetRopeWidth");
+}
+
+void ARopeParticles::ResetPoints()
+{
+	NotWritten("ARopeParticles::ResetPoints");
+}
+
+void ARopeParticles::AddPoint(const Toshi::TVector3&)
+{
+	NotWritten("ARopeParticles::AddPoint");
 }
 
 // Only for the looks.

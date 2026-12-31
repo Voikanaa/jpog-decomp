@@ -65,7 +65,7 @@ paths:
 - **States with the camera:** `AFollowState` (a unit), `ADriveVehicleState` (the player steers it), `ADemoState` (tutorials), `ASelectState` (a unit is selected) and `AUnitInfoState` (its dialog). Test with
   `tests/game/ScrollingFixture.h`, whose cameras write down how they are moved.
 - **States that change the park:** `ABuildPlacementState` places a building; `AWallAddonPlacementState`, `AGatePlacementState`, `ARoadAddonPlacementState`, `AArtifactPlacementState` (lures) and `AFloraPlacementState` are like it. `APathLayingState`,
-  `AWallLayingState` and `ASafariLayingState` lay roads, fences and safaris' ways, `ATerraformPreset` shapes the ground, `ADemolishState` removes things (`WallSearch` finds the fence). Test with `tests/game/PlacementPark.h` (128x128) or `RoadStatePark.h`.
+  `AWallLayingState` and `ASafariLayingState` lay roads, fences and safaris' ways, `ATerraformPreset` shapes the ground, `ADemolishState` removes things (`WallSearch` finds the fence), `ADinoMoveState` carries a dinosaur to another place. Test with `tests/game/PlacementPark.h` (128x128) or `RoadStatePark.h`.
 - **GUI system:** `AGUISystem` owns the screen, the menus, the dialogs on it and the HUD: a list of `AHudElement`s (`AWidgetHudElement` with a
   widget, `APopupHudElement` for some seconds, `AToolbarHudElement`, small ones in `HudElementTests.cpp`, `AGraphHudElement`). Test with `tests/game/GuiSystem.h`, which has small dialogs in
   place of the game's; menus need texts there, as those with the same text are one menu.

@@ -131,6 +131,7 @@ set(game_sources
   ADinoInfo.h
   ADinoList.cpp
   ADinoList.h
+  ADinoMoveState.cpp
   ADinoMoveState.h
   ADinopediaDialog.cpp
   ADinopediaDialog.h
@@ -486,6 +487,7 @@ set(game_sources
   ARootState.h
   ARootStateController.cpp
   ARootStateController.h
+  ARopeParticles.h
   ASafariLayingState.cpp
   ASafariLayingState.h
   ASafariNetwork.cpp

@@ -182,6 +182,7 @@ void AVisibleUnit::SetAnimatableTranslateDirect(const TVector3& position)
 {
 	if (m_pAnimatableObject)
 		m_pAnimatableObject->SetTranslateDirect(position);
+	AUnit::SetAnimatableTranslateDirect(position);
 }
 
 void AVisibleUnit::SetSize(float size)

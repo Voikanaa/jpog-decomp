@@ -4,7 +4,6 @@
 #include "game/AAnimBreakpoint.h"
 #include "game/ABuildingCamState.h"
 #include "game/ADefaultState.h"
-#include "game/ADinoMoveState.h"
 #include "game/AEnvironmentManager.h"
 #include "game/AGameState.h"
 #include "game/ALoadSaveState.h"
@@ -213,10 +212,4 @@ AUnitMaintenanceState::AUnitMaintenanceState(Toshi::TManagedPtr<AUnitProxy>)
 ATacMapState::ATacMapState()
 {
 	NotWritten("ATacMapState::ATacMapState");
-}
-
-// ??0ADinoMoveState@@QAE@PAVAUnitDinosaur@@@Z
-ADinoMoveState::ADinoMoveState(AUnitDinosaur*)
-{
-	NotWritten("ADinoMoveState::ADinoMoveState");
 }
