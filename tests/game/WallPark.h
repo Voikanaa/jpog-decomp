@@ -91,8 +91,7 @@ struct WallPark : BuildingFixture
 			WriteUnit(folder, (std::string(name) + ".ini").c_str(),
 			          "Unit { TClass = AnimatedBuilding; FootprintX = 1; FootprintY = 1; }\n"
 			          "Animations { Model = tower; }\n");
-		for (int i = 0; i < 10; ++i)
-			g_apSceneLights[i] = &lights[i];
+		CreateSceneLights(renderer);
 		g_aFloatingTexts.clear();
 		APrim::InitialiseAllPrimStatics();
 		ParkManagerAccess::SetTerrain(&terrain->Get());
@@ -136,7 +135,6 @@ struct WallPark : BuildingFixture
 	}
 
 	std::unique_ptr<TestTerrain> terrain;
-	Toshi::TLightingNode lights[10];
 	ASteerManager steers;
 	std::unique_ptr<AWallManager> walls;
 };
