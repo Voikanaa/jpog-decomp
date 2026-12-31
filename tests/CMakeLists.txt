@@ -25,7 +25,6 @@ add_library(jpog_test_support OBJECT
   game/TestUnit.h
   game/TestVisibleUnit.cpp
   ../src/game/AMaterialLibraryFiles.cpp
-  ../src/game/AParticleSystem.cpp
   ../src/game/Unfinished.cpp
   ../src/game/UnfinishedInternal.cpp
 )
@@ -160,6 +159,7 @@ add_executable(jpog_tests
   game/OptionsDialogTests.cpp
   game/ParkDialogTests.cpp
   game/ParkGui.h
+  game/ParticleSystemTests.cpp
   game/PhotoAlbumTests.cpp
   game/PlacementStatesTests.cpp
   game/ResearchDialogTests.cpp

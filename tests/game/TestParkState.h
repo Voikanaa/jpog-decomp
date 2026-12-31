@@ -19,6 +19,7 @@ namespace Toshi
 class TGUIInterface;
 class TGUIScreen;
 class TLightingNode;
+class TRenderInterface;
 } // namespace Toshi
 
 class ARootState;
@@ -73,8 +74,9 @@ inline SeededRandom g_oRandom;
 
 // The park's terrain; flat without it.
 inline std::function<float(float x, float z)> g_fnGroundHeight;
-inline Toshi::TLightingNode* g_apSceneLights[10] = {}; // by SceneLights
-inline float g_fVisibility = 1.0f;                     // from any place to another; they are obstructed below 1
+inline Toshi::TLightingNode* g_apSceneLights[10] = {};     // by SceneLights
+void CreateSceneLights(Toshi::TRenderInterface& renderer); // which destroys them, with all that is below them
+inline float g_fVisibility = 1.0f;                         // from any place to another; they are obstructed below 1
 inline Toshi::TVector3 g_oCameraPosition;
 struct TestDecal
 {

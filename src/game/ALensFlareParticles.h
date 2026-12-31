@@ -1,31 +1,42 @@
 #pragma once
 
-#include "toshi/kernel/math/TVector3.h"
+#include "game/AParticles.h"
+#include "toshi/kernel/math/TMatrix44.h"
+
+#include <vector>
 
 namespace Toshi
 {
-class TSceneObject;
+class TGFXFileInstanceObject;
+class TSkeleton;
 } // namespace Toshi
 
 class AVisibleUnit;
 
-// The lights of a building or vehicle, which fade in and out (SimJP.exe). Not written yet: only what finished code
-// uses. Our names, since the original exports nothing of it.
-class ALensFlareParticles
+// The lights of a building, at the bones of its model whose names are "l_" and a colour (SimJP.exe; only the name is
+// exported). The steady ones shine only in the rain, the flashing ones always.
+class ALensFlareParticles : public AParticles
 {
 public:
-	virtual ~ALensFlareParticles() = default;
+	ALensFlareParticles();
 
-	virtual void Attach(Toshi::TSceneObject* object) = 0; // to the locators of a model
-
-	void SetPosition(const Toshi::TVector3& position) { m_vPosition = position; }
+	void Initialize() override;
+	void Deinitialize() override;
+	unsigned int GetMinNumParticles() override; // all
+	void SetNumParticles(unsigned int count) override;
+	float GetFadeFactor() override;
+	void SetSize(float start, float end) override;
+	bool IsVisible() override;
+	bool Update(float deltaTime) override; // until they have faded out
+	void Render() override;
+	virtual void Attach(Toshi::TGFXFileInstanceObject* model);
 
 	void FadeIn(float seconds)
 	{
 		m_fFadeSpeed = 1.0f / seconds;
 		m_eFade = FADE_IN;
 	}
-	// The particle system deletes it when it can't be seen any more.
+	// The effect ends when they can't be seen any more.
 	void FadeOut(float seconds)
 	{
 		m_fFadeSpeed = 1.0f / seconds;
@@ -37,25 +48,43 @@ public:
 		m_eFade = FADE_DONE;
 	}
 
-	// The weather can also hide them.
-	bool IsHidden() const { return m_fHidden > 0.0f && m_eHiding != FADE_OUT; }
-	void Hide(float seconds)
+	// The steady ones.
+	bool IsLit() const { return m_fLit > 0.0f && m_eLighting != FADE_OUT; }
+	void LightUp(float seconds)
 	{
-		m_fHidingSpeed = 1.0f / seconds;
-		m_eHiding = FADE_IN;
+		m_fLightingSpeed = 1.0f / seconds;
+		m_eLighting = FADE_IN;
 	}
-	void Unhide(float seconds)
+	void Dim(float seconds)
 	{
-		m_fHidingSpeed = 1.0f / seconds;
-		m_eHiding = FADE_OUT;
+		m_fLightingSpeed = 1.0f / seconds;
+		m_eLighting = FADE_OUT;
 	}
-	void SetHidden(bool isHidden)
+	void SetLit(bool isLit)
 	{
-		m_fHidden = isHidden ? 1.0f : 0.0f;
-		m_eHiding = FADE_DONE;
+		m_fLit = isLit ? 1.0f : 0.0f;
+		m_eLighting = FADE_DONE;
 	}
 
 protected:
+	enum Colour : unsigned char // our names
+	{
+		COLOUR_WHITE,
+		COLOUR_RED,
+		COLOUR_ORANGE,
+		COLOUR_YELLOW,
+		COLOUR_FLASHING_YELLOW,
+		COLOUR_FLASHING_BLUE,
+		NUM_COLOURS
+	};
+
+	struct Light
+	{
+		Toshi::TVector3 vPosition;
+		Colour eColour = COLOUR_WHITE;
+		int iBone = 0; // of the model
+	};
+
 	enum Fade : int
 	{
 		FADE_IN,
@@ -63,18 +92,29 @@ protected:
 		FADE_DONE
 	};
 
-	Toshi::TVector3 m_vPosition = Toshi::TVector3(0.0f, 0.0f, 0.0f); // original +0x08
-	Fade m_eFade = FADE_IN;                                          // original +0x20
-	float m_fFade = 0.0f;                                            // original +0x44
-	float m_fFadeSpeed = 0.0f;
-	Fade m_eHiding = FADE_DONE;
-	float m_fHidden = 0.0f;
-	float m_fHidingSpeed = 0.0f;
-};
+	static bool IsFlashing(Colour colour) { return colour >= COLOUR_FLASHING_YELLOW; }
+	static unsigned int GetLightColour(Colour colour);
+	// Of a model that stands at `transform`.
+	static std::vector<Light> FindLights(Toshi::TSkeleton& skeleton, const Toshi::TMatrix44& transform);
+	static float GetSize(float smallest, float largest, float share);
+	void AddLight(const Light& light);
 
-// Lights at the locators of a unit, which move with it.
-class ALensFlareLocatorParticles : public ALensFlareParticles
-{
-public:
-	virtual void AttachToUnit(AVisibleUnit& unit) = 0;
+	static bool s_bHasFlashed; // the flashing ones changed since the last frame
+
+	std::vector<Light> m_aLights;
+	Fade m_eFade;
+	float m_fFade;
+	float m_fFadeSpeed;
+	Fade m_eLighting;
+	float m_fLit;
+	float m_fLightingSpeed;
+	float m_fSmallest;
+	float m_fLargest;
+
+private:
+	static void Flash(float deltaTime);
+	// Moves a value towards 1 or 0. False if it went out.
+	static bool UpdateFade(Fade& fade, float& value, float speed, float deltaTime);
+
+	static float s_fFlashTime;
 };

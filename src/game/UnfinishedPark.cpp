@@ -4,7 +4,6 @@
 #include "game/AActualStaffControllerList.h"
 #include "game/ACleanerControllerList.h"
 #include "game/AGeom.h"
-#include "game/ALensFlareGroupParticles.h"
 #include "game/AMinimap.h"
 #include "game/AParkManager.h"
 #include "game/APhotoAlbum.h"
@@ -231,16 +230,6 @@ void AWeatherManager::SetAestheticsPaused(bool)
 Toshi::TManagedPtr<AUnitProxy> AVisSafariComponent::GetSafariJeep()
 {
 	NotWritten("AVisSafariComponent::GetSafariJeep");
-}
-
-signed char ALensFlareGroupParticles::Add(int, const Toshi::TVector3&, float)
-{
-	NotWritten("ALensFlareGroupParticles::Add");
-}
-
-void ALensFlareGroupParticles::Remove(int, signed char)
-{
-	NotWritten("ALensFlareGroupParticles::Remove");
 }
 
 AElectricFenceParticles* jpog::CreateElectricFence(const Toshi::TVector3&, int, bool)

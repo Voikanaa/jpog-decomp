@@ -136,7 +136,7 @@ void AUnitBuilding::DeInitialise()
 	DenitialiseUnitSpecific();
 	if (m_pLensFlares)
 	{
-		jpog::StopLensFlares(m_pLensFlares);
+		jpog::StopParticles(m_pLensFlares);
 		m_pLensFlares = nullptr;
 	}
 	m_iNumExits = 0;
@@ -377,14 +377,14 @@ void AUnitBuilding::InitLensFlares(bool isNew)
 		else
 		{
 			m_pLensFlares->Show();
-			if (m_pLensFlares->IsHidden() != isRainy)
-				m_pLensFlares->SetHidden(isRainy);
+			if (m_pLensFlares->IsLit() != isRainy)
+				m_pLensFlares->SetLit(isRainy);
 		}
 	}
-	if (isRainy && !m_pLensFlares->IsHidden())
-		m_pLensFlares->Hide(FLARE_FADE_TIME);
-	else if (!isRainy && m_pLensFlares->IsHidden())
-		m_pLensFlares->Unhide(FLARE_FADE_TIME);
+	if (isRainy && !m_pLensFlares->IsLit())
+		m_pLensFlares->LightUp(FLARE_FADE_TIME);
+	else if (!isRainy && m_pLensFlares->IsLit())
+		m_pLensFlares->Dim(FLARE_FADE_TIME);
 }
 
 void AUnitBuilding::UpdateHelipadList(const TVector3&, const TVector3&)

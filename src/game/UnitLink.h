@@ -18,10 +18,12 @@ class TVector3;
 
 class AAnimationSystem;
 class AElectricFenceParticles;
+class AFireParticles;
 class ALensFlareLocatorParticles;
 class ALensFlareParticles;
+class AParticles;
 class ARootState;
-class ARopeParticles;
+class ASmokeParticles;
 class ASplashParticles;
 class AUnit;
 class ASecurityCameraComponent;
@@ -81,28 +83,23 @@ void ShowFloatingText(const Toshi::TLString& text, const Toshi::TGUIColour& colo
 void ShowFloatingName(const Toshi::TLString& text, const Toshi::TGUIColour& colour,
                       const Toshi::TVector3& position); // AFloatHudElement::AddFloat: for one frame
 
-// AParticleSystem::CreateLensFlareParticles, null if there are too many, and StopParticles, which deletes them.
+// AParticleSystem::CreateLensFlareParticles, null if there are too many.
 ALensFlareParticles* CreateLensFlares();
 ALensFlareLocatorParticles* CreateLocatorLensFlares(); // CreateLensFlareLocatorParticles
-void StopLensFlares(ALensFlareParticles* flares);
 
 // AParticleSystem::CreateElectricFenceParticles: sparks at a section of a fence of one of three sizes; null if there
 // are too many. StopParticles deletes them.
 AElectricFenceParticles* CreateElectricFence(const Toshi::TVector3& position, int size, bool isAlongZ);
 void StopElectricFence(AElectricFenceParticles* particles);
 
-// AParticleSystem::CreateRopeParticles, null if there are too many, and StopParticles.
-ARopeParticles* CreateRope();
-void StopRope(ARopeParticles* rope);
-
 // AParticleSystem::CreateSplashParticles with a setting of its library, CreateFireParticles, CreateSmokeParticles (null
 // if there are too many) and StopParticles. FindParticleSetting is AAnimParticleLibrary::GetSetting.
 AAnimParticleLibrary::AAnimParticleSetting* FindParticleSetting(const Toshi::TCString& name);
 ASplashParticles* CreateSplash(const Toshi::TVector3& position, const Toshi::TVector3& direction,
                                const AAnimParticleLibrary::AAnimParticleSetting& setting, float amount);
-ASplashParticles* CreateFire(const Toshi::TVector3& position);
-ASplashParticles* CreateSmoke(const Toshi::TVector3& position);
-void StopParticles(ASplashParticles* particles);
+AFireParticles* CreateFire(const Toshi::TVector3& position);
+ASmokeParticles* CreateSmoke(const Toshi::TVector3& position);
+void StopParticles(AParticles* particles);
 
 // What AParticleSystem::StopOwnedParticles does: ends the effects that belong to a unit.
 void StopOwnedParticles(AUnit& unit);

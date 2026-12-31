@@ -6,8 +6,9 @@
 #include "game/AAttachedTransform.h"
 #include "game/AConstants.h"
 #include "game/ADefaultState.h"
+#include "game/AFireParticles.h"
 #include "game/AGUIGameHUD.h"
-#include "game/ALensFlareParticles.h"
+#include "game/ALensFlareLocatorParticles.h"
 #include "game/ALocator.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkManager.h"
@@ -15,6 +16,7 @@
 #include "game/ARootStateController.h"
 #include "game/ASafariSteer.h"
 #include "game/ASaveData.h"
+#include "game/ASmokeParticles.h"
 #include "game/ASoundManager.h"
 #include "game/ASplashParticles.h"
 #include "game/ASteerTraits.h"
@@ -214,7 +216,7 @@ void AUnitVehicle::OnDestroy()
 {
 	if (m_pLights)
 	{
-		jpog::StopLensFlares(m_pLights);
+		jpog::StopParticles(m_pLights);
 		m_pLights = nullptr;
 	}
 	AUnitStaff::OnDestroy();
@@ -1143,7 +1145,7 @@ void AUnitVehicle::AddParticle(const TVector3& position, Library::AAnimParticleS
 	if (!particles)
 		return;
 	particles->SetSetting(*setting);
-	particles->SetMaterial(ASplashParticles::MATERIAL_WATER);
+	particles->SetMaterial(AParticleSystem::MATERIAL_SPLASH);
 }
 
 ASplashParticles* AUnitVehicle::CreateDustParticles(ALocator* locator)
@@ -1156,7 +1158,7 @@ ASplashParticles* AUnitVehicle::CreateDustParticles(ALocator* locator)
 	if (!particles)
 		return nullptr;
 	particles->SetSetting(*m_pDustSetting);
-	particles->SetMaterial(ASplashParticles::MATERIAL_SMOKE);
+	particles->SetMaterial(AParticleSystem::MATERIAL_SMOKE);
 	particles->SetOwner(this);
 	particles->SetLocator(locator);
 	particles->SetLooping(true);
@@ -1176,7 +1178,7 @@ ASplashParticles* AUnitVehicle::CreateWaterParticles(ALocator* locator)
 	if (!particles)
 		return nullptr;
 	particles->SetSetting(*m_pSplashSetting);
-	particles->SetMaterial(ASplashParticles::MATERIAL_WATER);
+	particles->SetMaterial(AParticleSystem::MATERIAL_SPLASH);
 	particles->SetOwner(this);
 	particles->SetLocator(locator);
 	particles->SetLooping(true);
@@ -1232,7 +1234,7 @@ void AUnitVehicle::CreateSmokeParticles()
 	m_pSmoke = jpog::CreateSplash(GetSteerPosition(), TVector3::VEC_NEGY, *setting, 1.0f);
 	if (!m_pSmoke)
 		return;
-	m_pSmoke->SetMaterial(ASplashParticles::MATERIAL_SMOKE);
+	m_pSmoke->SetMaterial(AParticleSystem::MATERIAL_SMOKE);
 	m_pSmoke->SetNumParticles(setting->m_iNumParticles);
 	m_pSmoke->SetColours(setting->m_vStartColour, setting->m_vEndColour);
 	m_pSmoke->SetLifeLostPerSecond(setting->m_fLifeLostPerSecond);
@@ -1249,7 +1251,7 @@ void AUnitVehicle::CreateFireParticles()
 	m_pFire = jpog::CreateFire(GetSteerPosition());
 	if (!m_pFire)
 		return;
-	m_pFire->SetMaterial(ASplashParticles::MATERIAL_FIRE);
+	m_pFire->SetMaterial(AParticleSystem::MATERIAL_FIRE);
 	m_pFire->SetNumParticles(setting->m_iNumParticles);
 	m_pFire->SetColours(setting->m_vStartColour, setting->m_vEndColour);
 	m_pFire->SetLifeLostPerSecond(setting->m_fLifeLostPerSecond);

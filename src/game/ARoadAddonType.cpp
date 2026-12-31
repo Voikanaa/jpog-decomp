@@ -7,25 +7,13 @@
 #include "game/AUnitFactoryUnitType.h"
 #include "game/AUnitManager.h"
 #include "game/UnitLink.h"
-#include "toshi/kernel/TSystem.h"
 #include "toshi/kernel/file/TFile.h"
 #include "toshi/kernel/strings/TCString.h"
 
 using Toshi::TCString;
 using Toshi::TPCString;
-using Toshi::TSystem;
 
 const char* ARoadAddonType::m_aszStyleNames[STYLE_COUNT] = {"None", "Straight", "TIntersection", "Crossroad"};
-
-int ALensFlareGroupParticles::FindType(const char* model)
-{
-	static const char* const MODELS[NUM_TYPES] = {"wt1pst", "wt1crn90", "wt1crs90", "wt2pst", "wt2crn90", "wt2crs90",
-	                                              "wt3pst", "wt3crn90", "wt3crs90", "lamp",   "anspeak"};
-	int type = 0;
-	while (type < NUM_TYPES && TSystem::StringCompareNoCase(model, MODELS[type], -1) != 0)
-		++type;
-	return type;
-}
 
 ARoadAddonType::ARoadAddonType()
     : m_pModel(nullptr), m_eStyle(STYLE_NONE), m_iAutoWeight(0), m_iParticleType(ALensFlareGroupParticles::NUM_TYPES),

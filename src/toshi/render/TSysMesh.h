@@ -49,6 +49,9 @@ public:
 	bool Validate() override;
 	void Invalidate() override; // also gives the vertices and indices up
 
+	unsigned int GetMaxVertices() const { return m_uiMaxVertices; } // our names
+	unsigned int GetMaxIndices() const { return m_uiMaxIndices; }
+
 	using TMesh::SetMaterial;
 	using TMesh::SetShader;
 	using TResource::Create;

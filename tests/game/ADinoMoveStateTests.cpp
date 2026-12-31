@@ -1,6 +1,7 @@
 #include "game/ACameraManager.h"
 #include "game/ADinoMoveState.h"
 #include "game/AFeatureInfo.h"
+#include "game/AParticleSystem.h"
 #include "game/ASteerManager.h"
 #include "game/ATarget.h"
 #include "game/ATerrainSelection.h"
@@ -122,6 +123,7 @@ struct MovePark : jpog::test::DinosaurPark
 	ATarget target;
 	jpog::test::StateStack states;
 	TestDinosaur* dinosaur;
+	AParticleSystem particles; // without any effects
 };
 
 bool IsAllowed(const char* feature)

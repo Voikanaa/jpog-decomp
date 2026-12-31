@@ -13,6 +13,7 @@
 #include "game/AParkInfo.h"
 #include "game/AParkManager.h"
 #include "game/AParkTime.h"
+#include "game/AParticleSystem.h"
 #include "game/APlayerInfo.h"
 #include "game/ARootTask.h"
 #include "game/ASteerTraits.h"
@@ -173,8 +174,9 @@ Toshi::TVector3 jpog::GetCameraPosition()
 	return Toshi::TVector3::VEC_ZERO;
 }
 
-void jpog::StopOwnedParticles(AUnit&)
+void jpog::StopOwnedParticles(AUnit& unit)
 {
+	GetParticleSystem()->StopOwnedParticles(&unit);
 }
 
 void jpog::ShowFloatingText(const Toshi::TLString&, const Toshi::TGUIColour&, const Toshi::TVector3&, float, float)
@@ -229,30 +231,42 @@ bool jpog::IsMissionAction(int mission)
 	return AMissionController::GetInstance()->IsMissionAction(mission);
 }
 
-// Particles need the particle system (AParticleSystem), which is not written yet. Nothing shows any without a setting.
-AAnimParticleLibrary::AAnimParticleSetting* jpog::FindParticleSetting(const Toshi::TCString&)
+AAnimParticleLibrary::AAnimParticleSetting* jpog::FindParticleSetting(const Toshi::TCString& name)
 {
-	return nullptr;
+	return GetParticleSystem()->GetAnimParticleLibrary()->GetSetting(name);
 }
 
-ASplashParticles* jpog::CreateSplash(const Toshi::TVector3&, const Toshi::TVector3&,
-                                     const AAnimParticleLibrary::AAnimParticleSetting&, float)
+ASplashParticles* jpog::CreateSplash(const Toshi::TVector3& position, const Toshi::TVector3& direction,
+                                     const AAnimParticleLibrary::AAnimParticleSetting& setting, float amount)
 {
-	return nullptr;
+	return GetParticleSystem()->CreateSplashParticles(position, direction, setting.m_fStartSize, setting.m_fEndSize,
+	                                                  setting.m_fEjectRadius, setting.m_fWeight, setting.m_fEjectForce,
+	                                                  amount);
 }
 
-ASplashParticles* jpog::CreateFire(const Toshi::TVector3&)
+ALensFlareParticles* jpog::CreateLensFlares()
 {
-	return nullptr;
+	return GetParticleSystem()->CreateLensFlareParticles();
 }
 
-ASplashParticles* jpog::CreateSmoke(const Toshi::TVector3&)
+ALensFlareLocatorParticles* jpog::CreateLocatorLensFlares()
 {
-	return nullptr;
+	return GetParticleSystem()->CreateLensFlareLocatorParticles();
 }
 
-void jpog::StopParticles(ASplashParticles*)
+AFireParticles* jpog::CreateFire(const Toshi::TVector3& position)
 {
+	return GetParticleSystem()->CreateFireParticles(position);
+}
+
+ASmokeParticles* jpog::CreateSmoke(const Toshi::TVector3& position)
+{
+	return GetParticleSystem()->CreateSmokeParticles(position);
+}
+
+void jpog::StopParticles(AParticles* particles)
+{
+	GetParticleSystem()->StopParticles(particles);
 }
 
 bool jpog::IsMissionSafari(int mission)

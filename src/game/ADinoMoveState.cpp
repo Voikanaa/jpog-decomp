@@ -8,6 +8,7 @@
 #include "game/AFeatureInfo.h"
 #include "game/AModel.h"
 #include "game/AParkManager.h"
+#include "game/AParticleSystem.h"
 #include "game/ARootStateController.h"
 #include "game/ARopeParticles.h"
 #include "game/ASoundManager.h"
@@ -436,7 +437,7 @@ void ADinoMoveState::OnInsertion()
 	sounds.SetPitch(m_iSoundChannel, HELICOPTER_PITCH);
 	sounds.SetPaused(m_iSoundChannel, false);
 
-	m_pRope = jpog::CreateRope();
+	m_pRope = jpog::GetParticleSystem()->CreateRopeParticles();
 	if (m_pRope)
 	{
 		m_pRope->SetRopeWidth(ROPE_WIDTH);
@@ -474,7 +475,7 @@ void ADinoMoveState::OnRemoval()
 	m_iSoundChannel = -1;
 	if (m_pRope)
 	{
-		jpog::StopRope(m_pRope);
+		jpog::GetParticleSystem()->StopParticles(m_pRope);
 		m_pRope = nullptr;
 	}
 	m_pDinosaur->EnableShadow(true);

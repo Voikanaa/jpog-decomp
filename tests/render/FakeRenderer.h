@@ -94,6 +94,8 @@ public:
 	using TSysMesh::Create;
 	bool Create(unsigned int, unsigned short maxVertices, unsigned short maxIndices) override
 	{
+		m_uiMaxVertices = maxVertices;
+		m_uiMaxIndices = maxIndices;
 		m_aVertices.resize(maxVertices);
 		m_aIndices.resize(maxIndices);
 		return true;

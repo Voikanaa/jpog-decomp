@@ -348,8 +348,93 @@ void AWeatherManager::SetWeatherProbability(AWeatherManager::WEATHERTYPE, AWeath
 	NotWritten("AWeatherManager::SetWeatherProbability");
 }
 
-// ?GetVisibleWildlifeScore@AParticleSystem@@QAEMXZ
-float AParticleSystem::GetVisibleWildlifeScore()
+// ?CreateFireDisaster@AParticleSystem@@QAEPAVAFireDisasterParticles@@ABVTVector3@Toshi@@@Z
+AFireDisasterParticles* AParticleSystem::CreateFireDisaster(const Toshi::TVector3&)
 {
-	NotWritten("AParticleSystem::GetVisibleWildlifeScore");
+	NotWritten("AParticleSystem::CreateFireDisaster");
+}
+
+// ?CreateTornadoParticles@AParticleSystem@@QAEPAVATornadoParticles@@PAVAUnit@@@Z
+ATornadoParticles* AParticleSystem::CreateTornadoParticles(AUnit*)
+{
+	NotWritten("AParticleSystem::CreateTornadoParticles");
+}
+
+// ?CreateElectricFenceParticles@AParticleSystem@@QAEPAVAElectricFenceParticles@@ABVTVector3@Toshi@@W4ELECTRICFENCE@1@_N@Z
+AElectricFenceParticles* AParticleSystem::CreateElectricFenceParticles(const Toshi::TVector3&, ELECTRICFENCE, bool)
+{
+	NotWritten("AParticleSystem::CreateElectricFenceParticles");
+}
+
+// ?CreateDebris@AParticleSystem@@QAEPAVADebrisParticles@@ABVTVector3@Toshi@@00W4DEBRIS@1@0M@Z
+ADebrisParticles* AParticleSystem::CreateDebris(const Toshi::TVector3&, const Toshi::TVector3&, const Toshi::TVector3&,
+                                                DEBRIS, const Toshi::TVector3&, float)
+{
+	NotWritten("AParticleSystem::CreateDebris");
+}
+
+// ?CreateBirds@AParticleSystem@@QAEPAVAFlyingModelParticles@@ABVTVector3@Toshi@@0MW4MESH@1@_N@Z
+AFlyingModelParticles* AParticleSystem::CreateBirds(const Toshi::TVector3&, const Toshi::TVector3&, float, MESH, bool)
+{
+	NotWritten("AParticleSystem::CreateBirds");
+}
+
+// ?CreateFish@AParticleSystem@@QAEPAVAFishParticles@@ABVTVector3@Toshi@@MW4MESH@1@@Z
+AFishParticles* AParticleSystem::CreateFish(const Toshi::TVector3&, float, MESH)
+{
+	NotWritten("AParticleSystem::CreateFish");
+}
+
+// ?CreateRatParticles@AParticleSystem@@QAEPAVALandModelParticles@@PAVARoadPoint@@I@Z
+ALandModelParticles* AParticleSystem::CreateRatParticles(ARoadPoint*, unsigned int)
+{
+	NotWritten("AParticleSystem::CreateRatParticles");
+}
+
+// ?CreateButterflyParticles@AParticleSystem@@QAEPAVAButterflyParticles@@ABVTVector3@Toshi@@@Z
+AButterflyParticles* AParticleSystem::CreateButterflyParticles(const Toshi::TVector3&)
+{
+	NotWritten("AParticleSystem::CreateButterflyParticles");
+}
+
+// ?CreateSwarmParticles@AParticleSystem@@QAEPAVASwarmParticles@@ABVTVector3@Toshi@@M@Z
+ASwarmParticles* AParticleSystem::CreateSwarmParticles(const Toshi::TVector3&, float)
+{
+	NotWritten("AParticleSystem::CreateSwarmParticles");
+}
+
+// ?CreateMistParticles@AParticleSystem@@QAEPAVAMistParticles@@ABVTVector3@Toshi@@MMM@Z
+AMistParticles* AParticleSystem::CreateMistParticles(const Toshi::TVector3&, float, float, float)
+{
+	NotWritten("AParticleSystem::CreateMistParticles");
+}
+
+// ?CreateClouds@AParticleSystem@@QAEPAVACloudParticles@@ABVTVector3@Toshi@@MM@Z
+ACloudParticles* AParticleSystem::CreateClouds(const Toshi::TVector3&, float, float)
+{
+	NotWritten("AParticleSystem::CreateClouds");
+}
+
+// ?CreatePuffCloudParticles@AParticleSystem@@QAEPAVAPuffCloudParticles@@ABVTVector3@Toshi@@M_N@Z
+APuffCloudParticles* AParticleSystem::CreatePuffCloudParticles(const Toshi::TVector3&, float, bool)
+{
+	NotWritten("AParticleSystem::CreatePuffCloudParticles");
+}
+
+// ?CreateAvoidanceBeconParticles@AParticleSystem@@QAEPAVAAvoidanceBeconParticles@@ABVTVector3@Toshi@@@Z
+AAvoidanceBeconParticles* AParticleSystem::CreateAvoidanceBeconParticles(const Toshi::TVector3&)
+{
+	NotWritten("AParticleSystem::CreateAvoidanceBeconParticles");
+}
+
+// ?CreateWaterSplashParticles@AParticleSystem@@QAEPAVAAvoidanceBeconParticles@@ABVTVector3@Toshi@@@Z
+AAvoidanceBeconParticles* AParticleSystem::CreateWaterSplashParticles(const Toshi::TVector3&)
+{
+	NotWritten("AParticleSystem::CreateWaterSplashParticles");
+}
+
+// ?CreateMusterPulseParticles@AParticleSystem@@QAEPAVAMusterPulseParticles@@XZ
+AMusterPulseParticles* AParticleSystem::CreateMusterPulseParticles()
+{
+	NotWritten("AParticleSystem::CreateMusterPulseParticles");
 }

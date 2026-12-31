@@ -5,9 +5,11 @@
 #include "game/AAnimParticleLibrary.h"
 #include "game/AUnitStaff.h"
 
+class AFireParticles;
 class ALensFlareLocatorParticles;
 class ALocator;
 class ASafariSteer;
+class ASmokeParticles;
 class ASplashParticles;
 class AUnitComponent;
 class AUnitOrders;
@@ -259,8 +261,8 @@ private:
 	int m_aeWheelEffects[NUM_WHEELS]; // WheelEffect
 	int m_iDoorSignal;                // always 3
 	ASplashParticles* m_pSmoke;
-	ASplashParticles* m_pSmoulder;
-	ASplashParticles* m_pFire;
+	ASmokeParticles* m_pSmoulder;
+	AFireParticles* m_pFire;
 	int m_aiUnusedF8[2];
 	ALensFlareLocatorParticles* m_pLights; // in the rain
 	float m_fBatteryLife;

@@ -44,6 +44,8 @@ set(game_sources
   AAnimBreakpoint.h
   AAnimParticleLibrary.cpp
   AAnimParticleLibrary.h
+  AArrayParticles.cpp
+  AArrayParticles.h
   AArtifactPlacementState.cpp
   AArtifactPlacementState.h
   AAttachedTransform.cpp
@@ -67,6 +69,8 @@ set(game_sources
   ABehavoirSimLOD.h
   ABlockPath.cpp
   ABlockPath.h
+  ABloodParticles.cpp
+  ABloodParticles.h
   ABuildingAnimation.cpp
   ABuildingAnimation.h
   ABuildingAnimationSystem.cpp
@@ -187,6 +191,18 @@ set(game_sources
   ADriveVehicleState.h
   ADummyTask.cpp
   ADummyTask.h
+  AFireParticles.cpp
+  AFireParticles.h
+  ALensFlareGroupParticles.cpp
+  ALensFlareGroupParticles.h
+  ALensFlareLocatorParticles.cpp
+  ALensFlareLocatorParticles.h
+  ALensFlareParticles.cpp
+  ALensFlareParticles.h
+  ASmokeParticles.cpp
+  ASmokeParticles.h
+  ASparkParticles.cpp
+  ASparkParticles.h
   AdvisorFace.h
   AEnclosureAnalyser.cpp
   AEnclosureAnalyser.h
@@ -342,8 +358,6 @@ set(game_sources
   AJeepsLeftHUDElement.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
-  ALensFlareGroupParticles.h
-  ALensFlareParticles.h
   ALiftAnimation.cpp
   ALiftAnimation.h
   ALinkedAnimation.cpp
@@ -448,6 +462,10 @@ set(game_sources
   AParkTime.h
   AParser.cpp
   AParser.h
+  AParticles.cpp
+  AParticles.h
+  AParticleSystem.cpp
+  AParticleSystem.h
   APathfindingNetwork.cpp
   APathfindingNetwork.h
   APathLayingState.cpp
@@ -518,6 +536,7 @@ set(game_sources
   ARootState.h
   ARootStateController.cpp
   ARootStateController.h
+  ARopeParticles.cpp
   ARopeParticles.h
   ASafariLayingState.cpp
   ASafariLayingState.h
@@ -548,11 +567,14 @@ set(game_sources
   ASeparateAnimation.h
   AServiceTarget.cpp
   AServiceTarget.h
+  AShellParticles.cpp
+  AShellParticles.h
   ASimpleAnimation.cpp
   ASimpleAnimation.h
   ASound.h
   ASoundManager.cpp
   ASoundManager.h
+  ASplashParticles.cpp
   ASplashParticles.h
   AStaffController.cpp
   AStaffController.h
@@ -829,8 +851,6 @@ add_executable(jpog WIN32
   AInputHandler.h
   AMaterialLibraryFiles.cpp
   AMaterialLibraryFiles.h
-  AParticleSystem.cpp
-  AParticleSystem.h
   ARenderer.cpp
   ARenderer.h
   ARootTask.cpp

@@ -67,14 +67,6 @@ inline std::vector<TestTreeChange> g_aTreeChanges;
 inline std::vector<float> g_aShakenTrees; // how strongly units have moved trees
 inline int g_iVisibleTrees = 0;
 inline int g_iBuildingsWithTrees = 0;
-struct Flare
-{
-	int iType;
-	Toshi::TVector3 vPosition;
-	float fAngle;
-	bool bIsRemoved;
-};
-inline std::vector<Flare> g_aFlares; // of ALensFlareGroupParticles, by number
 // Of cars and their garages.
 inline std::vector<bool> g_aGarageDoors; // each time one was opened or closed
 inline const AVisibleUnit* g_pRescuedUnit = nullptr;
@@ -153,7 +145,9 @@ struct ParkManagerAccess
 		TerrainSelectionAccess::AddFreeFootPrints(selection, 128);
 		AParkManager::m_pMiniMap = &minimap;
 		g_apSwitchedOff.clear();
-		g_aFlares.clear();
+		for (int type = 0; type < ALensFlareGroupParticles::NUM_TYPES; ++type)
+			ALensFlareGroupParticles::SetLight(type, Toshi::TVector3::VEC_ZERO);
+		flares.Initialize();
 		g_iElectricFences = 0;
 		AParkManager::m_pGroupLensFlares = &flares;
 		AParkManager::m_pParkTime = &time;

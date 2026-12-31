@@ -2,6 +2,7 @@
 
 #include "game/AMaterialLibraryFiles.h"
 #include "game/AParkManager.h"
+#include "game/AParticleSystem.h"
 #include "game/ARootStateController.h"
 #include "game/AUnitProxy.h"
 #include "game/Ground.h"
@@ -14,6 +15,8 @@
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/kernel/strings/TCString.h"
 #include "toshi/kernel/strings/TWString.h"
+#include "toshi/render/TRenderInterface.h"
+#include "toshi/render/TSceneObject.h"
 
 #include <cstdlib>
 
@@ -112,6 +115,13 @@ Toshi::TMaterial* jpog::GetRoadMaterial(RoadMaterial)
 Toshi::TMaterial* jpog::GetSafariPointMaterial()
 {
 	return nullptr;
+}
+
+void jpog::test::CreateSceneLights(Toshi::TRenderInterface& renderer)
+{
+	for (auto*& light : g_apSceneLights)
+		light = static_cast<Toshi::TLightingNode*>(
+		    renderer.CreateResource(&Toshi::TLightingNode::m_sClass, "lights", nullptr));
 }
 
 Toshi::TLightingNode* jpog::GetSceneLights(SceneLights lights)
@@ -296,7 +306,7 @@ bool jpog::IsMusicPlaying()
 
 AParticleSystem* jpog::GetParticleSystem()
 {
-	return nullptr;
+	return AParticleSystem::GetInstance();
 }
 
 ATarget* jpog::GetTarget()

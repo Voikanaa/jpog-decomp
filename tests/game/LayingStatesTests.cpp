@@ -89,7 +89,7 @@ struct FencePark : DemolitionPark
 	int CountInvalid()
 	{
 		int count = 0;
-		const Toshi::TResource* first = lights[4].Child();
+		const Toshi::TResource* first = jpog::test::g_apSceneLights[4]->Child();
 		for (const Toshi::TResource* child = first; child && (count == 0 || child != first); child = child->Next())
 			++count;
 		return count;
