@@ -21,7 +21,7 @@ paths:
   build, test or `coverage.py` starts reading such a file, take it off the list. Pull requests skip
   macOS (GitHub is often out of Macs): it is built on `main` after each merge, or on any branch with
   `gh workflow run ci.yml --ref <branch>`; do that for macOS-specific changes, and check `main` after a
-  merge. `ci.yml` also runs on `main` every Monday and Thursday, to keep the caches alive and notice
+  merge. In a pull request the first failed build cancels the others; `main` builds everything. `ci.yml` also runs on `main` every Monday and Thursday, to keep the caches alive and notice
   runner image changes. `checks.yml` runs the hook's checks on every change;
   `codeql.yml` scans our code (results in `third_party/` dropped). Actions must be pinned to commit hashes (`# vX`;
   Dependabot bumps them monthly).

@@ -59,7 +59,8 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ${{ startsWith(matrix.preset, 'x') && 'windows-latest' || startsWith(matrix.preset, 'linux') && 'ubuntu-latest' || 'macos-latest' }}
     strategy:
-      fail-fast: false
+      # A failed build already blocks a pull request; main shows the result of every platform.
+      fail-fast: ${{ github.event_name == 'pull_request' }}
       matrix:
         preset: [x86-debug, x64-debug, x64-release, linux-debug, linux-release, linux-asan, macos-debug]
         exclude:
