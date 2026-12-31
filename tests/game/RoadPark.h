@@ -30,8 +30,7 @@ struct RoadPark : BuildingFixture
 		folder.Write("Data/RoadAdd.ini", Bytes(things.begin(), things.end()));
 		for (const char* name : {"Bin", "Bench", "Lamp"})
 			folder.Write((std::string("Data/Models/") + name + ".tmd").c_str(), MakeModel(MakeSkeleton()));
-		for (int i = 0; i < 10; ++i)
-			g_apSceneLights[i] = &lights[i];
+		CreateSceneLights(renderer);
 		roads = std::make_unique<TestRoads>(park, folder);
 		network = roads->network.get();
 	}
@@ -52,7 +51,6 @@ struct RoadPark : BuildingFixture
 	ASimJPTerrain& GetTerrain() { return roads->terrain.Get(); }
 	unsigned int GetContent(unsigned int x, unsigned int z) { return GetTerrain().GetUIFlags(x, z); }
 
-	Toshi::TLightingNode lights[10];
 	std::unique_ptr<TestRoads> roads;
 	ARoadNetwork* network;
 

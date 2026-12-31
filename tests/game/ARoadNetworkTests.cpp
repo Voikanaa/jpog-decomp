@@ -388,9 +388,9 @@ TEST_SUITE("ARoadNetwork" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 		RoadPark park("jpog_roads");
 		park.Build(4.0f, 4.0f, 28.0f, 4.0f);
 		ARoadPoint& point = *park.At(12, 4);
-		point.GetAddonObject()->GetTransformObject()->SetParent(&park.lights[4]);
+		point.GetAddonObject()->GetTransformObject()->SetParent(jpog::test::g_apSceneLights[4]);
 		point.SetSelectionNone();
-		CHECK(point.GetAddonObject()->GetTransformObject()->Parent() == &park.lights[0]);
+		CHECK(point.GetAddonObject()->GetTransformObject()->Parent() == jpog::test::g_apSceneLights[0]);
 
 		point.SetToSafariPoint();
 		CHECK(park.GetContent(12, 4) == ASimJPTerrain::s_uiSafariPoint);
