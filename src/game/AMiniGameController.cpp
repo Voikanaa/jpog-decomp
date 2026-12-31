@@ -50,7 +50,8 @@ void LoadParams(ASaveData& data, AParams& params)
 unsigned char AMiniGameController::m_uiCheats = 0;
 
 MiniGameParamListNode::MiniGameParamListNode(const MiniGameParamListNode& other)
-    : m_iId(other.m_iId), m_oArguments(other.m_oArguments), m_oVariables(other.m_oVariables), m_iCount(other.m_iCount)
+    : Toshi::TObject(), Toshi::TNodeList<MiniGameParamListNode>::TNode(), // a copy is in no list
+      m_iId(other.m_iId), m_oArguments(other.m_oArguments), m_oVariables(other.m_oVariables), m_iCount(other.m_iCount)
 {
 }
 
