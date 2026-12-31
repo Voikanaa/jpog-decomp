@@ -28,7 +28,6 @@
 #include "game/AUnit.h"
 #include "game/AUnitArtifact.h"
 #include "game/AUnitDinosaurDebugDialog.h"
-#include "game/AUnitFood.h"
 #include "game/AUnitMaintenanceState.h"
 #include "game/AUnitProxy.h"
 #include "game/AUnitVaccinationOrderPopup.h"
@@ -87,9 +86,6 @@ Toshi::TClass AShootingUnitComponent::m_sClass("AShootingUnitComponent", nullptr
 // ?m_sClass@AUnitDinosaurDebugDialog@@2VTClass@Toshi@@A
 Toshi::TClass AUnitDinosaurDebugDialog::m_sClass("AUnitDinosaurDebugDialog", nullptr, nullptr, nullptr, nullptr,
                                                  nullptr, 0x10000);
-
-// ?m_sClass@AUnitFood@@2VTClass@Toshi@@A
-Toshi::TClass AUnitFood::m_sClass("AUnitFood", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
 // ?m_sClass@AUnitVaccinationOrderPopup@@2VTClass@Toshi@@A
 Toshi::TClass AUnitVaccinationOrderPopup::m_sClass("AUnitVaccinationOrderPopup", nullptr, nullptr, nullptr, nullptr,
@@ -274,12 +270,6 @@ void ATreeManager::ReduceDensity(unsigned int, unsigned int, unsigned int)
 void AUnitArtifact::RefreshObject()
 {
 	NotWritten("AUnitArtifact::RefreshObject");
-}
-
-// ?RefreshObject@AUnitFood@@QAEXXZ
-void AUnitFood::RefreshObject()
-{
-	NotWritten("AUnitFood::RefreshObject");
 }
 
 // ??0AUnitMaintenanceState@@QAE@V?$TManagedPtr@VAUnitProxy@@@Toshi@@@Z

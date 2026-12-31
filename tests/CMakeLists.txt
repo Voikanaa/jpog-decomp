@@ -67,6 +67,7 @@ add_executable(jpog_tests
   game/AFeatureTests.cpp
   game/AFlockTests.cpp
   game/AFollowStateTests.cpp
+  game/AFoodDispCompTests.cpp
   game/AFossilHuntTests.cpp
   game/AFSMParserTests.cpp
   game/AGameDialogTests.cpp

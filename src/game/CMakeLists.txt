@@ -197,6 +197,8 @@ set(game_sources
   ADynamicsSteer.h
   AFireParticles.cpp
   AFireParticles.h
+  AFoodDispComp.cpp
+  AFoodDispComp.h
   ALensFlareGroupParticles.cpp
   ALensFlareGroupParticles.h
   ALensFlareLocatorParticles.cpp
@@ -209,6 +211,8 @@ set(game_sources
   ASmokeParticles.h
   ASparkParticles.cpp
   ASparkParticles.h
+  AUnitFood.cpp
+  AUnitFood.h
   AdvisorFace.h
   AEnclosureAnalyser.cpp
   AEnclosureAnalyser.h
@@ -673,7 +677,6 @@ set(game_sources
   AUnitFactory.h
   AUnitFactoryUnitType.cpp
   AUnitFactoryUnitType.h
-  AUnitFood.h
   AUnitHash.cpp
   AUnitHash.h
   AUnitHelicopter.cpp

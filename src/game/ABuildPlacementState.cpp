@@ -23,6 +23,7 @@
 #include "game/AUnitBuilding.h"
 #include "game/AUnitFactory.h"
 #include "game/AUnitFactoryUnitType.h"
+#include "game/AUnitFood.h"
 #include "game/AUnitHash.h"
 #include "game/AUnitManager.h"
 #include "game/AUnitStaff.h"
@@ -125,11 +126,9 @@ int GetFirstCell(float position, int cells, int size)
 	return first + cells > fieldCells - 1 ? fieldCells - 1 - cells : first;
 }
 
-// AUnitFood isn't written yet.
 bool IsFood(const AUnit& unit)
 {
-	const TClass* foodClass = TClass::Find("AUnitFood", &AVisibleUnit::m_sClass);
-	return foodClass && unit.IsA(*foodClass);
+	return unit.IsA(AUnitFood::m_sClass);
 }
 
 // These have nothing outside the building.
