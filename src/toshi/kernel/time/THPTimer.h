@@ -24,7 +24,7 @@ public:
 
 private:
 	long long m_iFrequency;
-	float m_fCurrent;
+	float m_fCurrent = 0.0f; // the original leaves it undefined until Update
 	long long m_iPrevious;
 	long long m_iNow;
 	float m_fDelta;
