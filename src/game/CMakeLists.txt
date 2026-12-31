@@ -761,6 +761,8 @@ set(game_sources
   AVisitorBehaviour.h
   AVisitorData.cpp
   AVisitorData.h
+  AVisitorInteractionNode.cpp
+  AVisitorInteractionNode.h
   AVisitorInterface.cpp
   AVisitorInterface.h
   AVisitorInterfaceDrives.cpp
