@@ -3,7 +3,6 @@
 
 #include "game/AAnimBreakpoint.h"
 #include "game/AAreaTrigger.h"
-#include "game/AAvoidBeaconComponent.h"
 #include "game/ABuildingCamState.h"
 #include "game/ACollider2D.h"
 #include "game/ADefaultState.h"
@@ -59,10 +58,6 @@ namespace
 
 } // namespace
 
-// ?m_sClass@AAvoidBeaconComponent@@2VTClass@Toshi@@A
-Toshi::TClass AAvoidBeaconComponent::m_sClass("AAvoidBeaconComponent", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                              0x10000);
-
 // ?m_sClass@ADefaultState@@2VTClass@Toshi@@A
 Toshi::TClass ADefaultState::m_sClass("ADefaultState", &AGameState::m_sClass, nullptr, nullptr, nullptr, nullptr,
                                       0x10000);
@@ -108,18 +103,6 @@ ACollider2D& AAreaTrigger::GetAreaTrigger()
 const Toshi::TVector2& AAreaTrigger::GetTargetPos() const
 {
 	NotWritten("AAreaTrigger::GetTargetPos");
-}
-
-// ?IsDamaged@AAvoidBeaconComponent@@QBE_NXZ
-bool AAvoidBeaconComponent::IsDamaged() const
-{
-	NotWritten("AAvoidBeaconComponent::IsDamaged");
-}
-
-// ?SetInstantRecharge@AAvoidBeaconComponent@@QAEX_N@Z
-void AAvoidBeaconComponent::SetInstantRecharge(bool)
-{
-	NotWritten("AAvoidBeaconComponent::SetInstantRecharge");
 }
 
 // ??0ABuildingCamState@@QAE@PAVAUnit@@@Z

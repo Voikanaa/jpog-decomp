@@ -61,6 +61,8 @@ set(game_sources
   AAuxAestheticComponent.h
   AAvoidanceBeconParticles.cpp
   AAvoidanceBeconParticles.h
+  AAvoidBeaconComponent.cpp
+  AAvoidBeaconComponent.h
   AAwardItem.cpp
   AAwardItem.h
   AAwardManager.cpp
@@ -80,6 +82,7 @@ set(game_sources
   ABuildingCamState.h
   ABuildingExit.cpp
   ABuildingExit.h
+  ABuildingParticles.cpp
   ABuildingParticles.h
   ABuildingSteer.cpp
   ABuildingSteer.h
@@ -193,31 +196,11 @@ set(game_sources
   ADriveVehicleState.h
   ADummyTask.cpp
   ADummyTask.h
+  AdvisorFace.h
   ADynamics.cpp
   ADynamics.h
   ADynamicsSteer.cpp
   ADynamicsSteer.h
-  AFireParticles.cpp
-  AFireParticles.h
-  AFoodDispComp.cpp
-  AFoodDispComp.h
-  ALensFlareGroupParticles.cpp
-  ALensFlareGroupParticles.h
-  ALensFlareLocatorParticles.cpp
-  ALensFlareLocatorParticles.h
-  ALensFlareParticles.cpp
-  ALensFlareParticles.h
-  AMusterPulseParticles.cpp
-  AMusterPulseParticles.h
-  AServoMotor.cpp
-  AServoMotor.h
-  ASmokeParticles.cpp
-  ASmokeParticles.h
-  ASparkParticles.cpp
-  ASparkParticles.h
-  AUnitFood.cpp
-  AUnitFood.h
-  AdvisorFace.h
   AEnclosureAnalyser.cpp
   AEnclosureAnalyser.h
   AEntertainmentSummaryDialog.cpp
@@ -234,6 +217,8 @@ set(game_sources
   AFeatureInfo.h
   AFenceBreakHudElement.cpp
   AFenceBreakHudElement.h
+  AFireParticles.cpp
+  AFireParticles.h
   AFlock.cpp
   AFlock.h
   AFlockManager.cpp
@@ -244,6 +229,8 @@ set(game_sources
   AFollowCamera.h
   AFollowState.cpp
   AFollowState.h
+  AFoodDispComp.cpp
+  AFoodDispComp.h
   AFossilHuntDialog.cpp
   AFossilHuntDialog.h
   AFossilHuntDigSite.cpp
@@ -372,6 +359,12 @@ set(game_sources
   AJeepsLeftHUDElement.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
+  ALensFlareGroupParticles.cpp
+  ALensFlareGroupParticles.h
+  ALensFlareLocatorParticles.cpp
+  ALensFlareLocatorParticles.h
+  ALensFlareParticles.cpp
+  ALensFlareParticles.h
   ALiftAnimation.cpp
   ALiftAnimation.h
   ALinkedAnimation.cpp
@@ -436,6 +429,8 @@ set(game_sources
   AMoviePlayer.h
   AMusicManager.cpp
   AMusicManager.h
+  AMusterPulseParticles.cpp
+  AMusterPulseParticles.h
   ANamedAnimation.cpp
   ANamedAnimation.h
   ANeuralNet.cpp
@@ -581,13 +576,19 @@ set(game_sources
   ASeparateAnimation.h
   AServiceTarget.cpp
   AServiceTarget.h
+  AServoMotor.cpp
+  AServoMotor.h
   AShellParticles.cpp
   AShellParticles.h
   ASimpleAnimation.cpp
   ASimpleAnimation.h
+  ASmokeParticles.cpp
+  ASmokeParticles.h
   ASound.h
   ASoundManager.cpp
   ASoundManager.h
+  ASparkParticles.cpp
+  ASparkParticles.h
   ASplashParticles.cpp
   ASplashParticles.h
   AStaffController.cpp
@@ -681,6 +682,8 @@ set(game_sources
   AUnitFactory.h
   AUnitFactoryUnitType.cpp
   AUnitFactoryUnitType.h
+  AUnitFood.cpp
+  AUnitFood.h
   AUnitHash.cpp
   AUnitHash.h
   AUnitHelicopter.cpp
@@ -748,8 +751,8 @@ set(game_sources
   AVisFoodData.cpp
   AVisFoodData.h
   AVisibleUnit.cpp
-  AVisibleUnitEffects.cpp
   AVisibleUnit.h
+  AVisibleUnitEffects.cpp
   AVisitorAllTypes.cpp
   AVisitorAllTypes.h
   AVisitorBehaviour.cpp

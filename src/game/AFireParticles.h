@@ -13,6 +13,7 @@ public:
 	bool Update(float deltaTime) override;
 
 	void SetRadius(float radius) { m_fRadius = radius; }
+	void SetSpeedFromSize(); // large fire rises faster
 	// The alphas aren't used.
 	void SetColours(const Toshi::TVector4& last, const Toshi::TVector4& first);
 

@@ -1,7 +1,6 @@
 // Unfinished functions that SimJP.exe doesn't export, so Unfinished.cpp can't have them. Most effects
 // of the particle system (AParticleSystem) are not written yet. Compiled as Unfinished.cpp is.
 
-#include "game/ABuildingParticles.h"
 #include "game/AHatcheryComponent.h"
 #include "game/ALensFlareGroupParticles.h"
 #include "game/AMiniGameState.h"
@@ -23,61 +22,6 @@ namespace
 }
 
 } // namespace
-
-// Called when the game starts; the settings have no use without the rest.
-void ABuildingParticles::LoadSettings()
-{
-}
-
-ABuildingParticles::ABuildingParticles(ALocator&)
-{
-	NotWritten("ABuildingParticles::ABuildingParticles");
-}
-
-void ABuildingParticles::SetStartHealth(int)
-{
-	NotWritten("ABuildingParticles::SetStartHealth");
-}
-
-void ABuildingParticles::SetEndHealth(int)
-{
-	NotWritten("ABuildingParticles::SetEndHealth");
-}
-
-void ABuildingParticles::SetSettings(const Toshi::TCString&)
-{
-	NotWritten("ABuildingParticles::SetSettings");
-}
-
-void ABuildingParticles::SetLinkedToAestheticEffect()
-{
-	NotWritten("ABuildingParticles::SetLinkedToAestheticEffect");
-}
-
-void ABuildingParticles::Create(int)
-{
-	NotWritten("ABuildingParticles::Create");
-}
-
-void ABuildingParticles::Update(float)
-{
-	NotWritten("ABuildingParticles::Update");
-}
-
-void ABuildingParticles::SetHealth(int)
-{
-	NotWritten("ABuildingParticles::SetHealth");
-}
-
-void ABuildingParticles::SetAestheticEffectActive(bool)
-{
-	NotWritten("ABuildingParticles::SetAestheticEffectActive");
-}
-
-void ABuildingParticles::SetRender(bool)
-{
-	NotWritten("ABuildingParticles::SetRender");
-}
 
 // Only for the looks.
 void jpog::ShowTerraformParticles(const Toshi::TVector3&, float, bool)

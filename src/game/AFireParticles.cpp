@@ -19,6 +19,13 @@ void AFireParticles::SetColours(const TVector4& last, const TVector4& first)
 	m_vFirstColour = first;
 }
 
+void AFireParticles::SetSpeedFromSize()
+{
+	const float size = m_fEndSize + m_fStartSize;
+	m_fRise = 0.4f + size;
+	SetLifeLostPerSecond(size / 1.2f);
+}
+
 void AFireParticles::Initialize()
 {
 	Toshi::TRandom& random = jpog::GetGameRandom();
