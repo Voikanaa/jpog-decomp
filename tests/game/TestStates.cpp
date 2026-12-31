@@ -2,6 +2,7 @@
 
 #include "game/AGUISystem.h"
 #include "game/AGameDialog.h"
+#include "game/AMiniGameState.h"
 #include "game/StateLink.h"
 #include "game/TestParkState.h"
 #include "toshi/gui/TGUIWidget.h"
@@ -138,6 +139,21 @@ void jpog::DeleteToolbar(AToolbarHudElement*)
 ARootState* jpog::CreateMainMenuState()
 {
 	return g_oStates.createMainMenu();
+}
+
+ARootState* jpog::CreateDefaultState()
+{
+	return g_oStates.createDefault();
+}
+
+ARootState* jpog::CreateScenarioState(bool isMissionMode)
+{
+	return g_oStates.createScenario(isMissionMode);
+}
+
+AMiniGameState* jpog::CreateMiniGameState(AUnit*, int, bool)
+{
+	return nullptr;
 }
 
 void jpog::LoadFrontEndController()

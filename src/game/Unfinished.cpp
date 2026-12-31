@@ -396,12 +396,6 @@ AVisSafariComponent::SafariState AVisSafariComponent::GetState() const
 	NotWritten("AVisSafariComponent::GetState");
 }
 
-// ?GetClass@AVisSafariComponent@@UBEAAVTClass@Toshi@@XZ
-Toshi::TClass& AVisSafariComponent::GetClass() const
-{
-	NotWritten("AVisSafariComponent::GetClass");
-}
-
 // ?SpawnDeadJeepInFrontOfDepot@AVisSafariComponent@@QAEXM@Z
 void AVisSafariComponent::SpawnDeadJeepInFrontOfDepot(float)
 {

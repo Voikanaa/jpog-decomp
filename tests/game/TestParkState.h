@@ -94,6 +94,7 @@ inline std::map<int, std::string> g_oKeyLabels;
 
 inline AFeatureInfo g_oFeatures;
 inline bool g_bMissionRunning = false;
+inline unsigned int g_uiDisabledSystems = 0; // AGameController::GAMESYSTEMS
 inline bool g_bMissionPaused = false;
 inline bool g_bMissionTutorial = false;
 inline bool g_bMissionSafari = false;

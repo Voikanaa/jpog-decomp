@@ -12,7 +12,6 @@ public:
 		SAFARI_DESTROYED = 6
 	};
 
-	Toshi::TClass& GetClass() const override;
 	static Toshi::TClass m_sClass;
 
 	SafariState GetState() const;

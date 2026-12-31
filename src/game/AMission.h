@@ -27,10 +27,16 @@ namespace Toshi
 class TWString;
 } // namespace Toshi
 
+namespace jpog::test
+{
+struct MissionAccess;
+} // namespace jpog::test
+
 // A mission that runs (SimJP.exe): the state of its script (AMissionFSM) and all functions that the scripts can call.
 // Those get their arguments and the variables of the mission. Where an argument is a variable, it is the index of it.
 class AMission : public Toshi::TObject, public Toshi::TNodeList<AMission>::TNode
 {
+	friend struct jpog::test::MissionAccess;
 	friend class AMissionController; // registers the SysInternal functions
 
 public:
