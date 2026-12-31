@@ -1,10 +1,12 @@
 #include "game/AAnimatableObject.h"
+#include "game/AAvoidanceBeconParticles.h"
 #include "game/ABloodParticles.h"
 #include "game/ACamera.h"
 #include "game/AFireParticles.h"
 #include "game/ALensFlareGroupParticles.h"
 #include "game/ALensFlareLocatorParticles.h"
 #include "game/AModel.h"
+#include "game/AMusterPulseParticles.h"
 #include "game/AOptions.h"
 #include "game/AParticleSystem.h"
 #include "game/ARopeParticles.h"
@@ -13,6 +15,7 @@
 #include "game/ASparkParticles.h"
 #include "game/AWorldCamera.h"
 #include "game/ParticlePark.h"
+#include "game/TestSoundManager.h"
 #include "render/FakeRenderer.h"
 #include "toshi/render/TRenderContext.h"
 
@@ -325,5 +328,60 @@ TEST_SUITE("AParticleSystem")
 		CHECK(edge.Magnitude() == doctest::Approx(1.0f));
 		CHECK(park.system->GetRightVertOffset().Magnitude() == doctest::Approx(0.5f));
 		CHECK(park.system->GetNumClipPlanes() == 0);
+	}
+
+	TEST_CASE("the rings of a beacon")
+	{
+		ParticlePark park;
+		ASoundManager sounds;
+		jpog::test::g_aChannels.clear();
+		park.CreateSystem();
+		const TVector3 place(1.0f, 0.0f, 2.0f);
+		AAvoidanceBeconParticles* rings = park.system->CreateAvoidanceBeconParticles(place);
+		REQUIRE(rings != nullptr);
+		CHECK(rings->GetNumParticles() == 2);
+		CHECK(rings->GetPosition() == place);
+		CHECK(rings->GetMaterial() == AParticleSystem::MATERIAL_WAVE);
+		CHECK(rings->IsPulsing());
+		// The first ring has a life of 0.8, loses 0.6 each second and starts again at -0.2, with a sound.
+		CHECK(rings->Update(1.6f));
+		CHECK(jpog::test::g_aChannels.empty());
+		CHECK(rings->Update(0.1f));
+		CHECK(jpog::test::g_aChannels.size() == 1);
+		rings->StopPulsing();
+		CHECK(rings->Update(0.1f));
+		CHECK(rings->IsPulsing());
+		rings->StopNow();
+		CHECK(rings->Update(0.1f)); // it waits
+		CHECK_FALSE(rings->IsPulsing());
+		rings->StartPulsing();
+		CHECK(rings->IsPulsing());
+		jpog::test::g_aChannels.clear();
+	}
+
+	TEST_CASE("the ring of a splash ends")
+	{
+		ParticlePark park;
+		park.CreateSystem();
+		AAvoidanceBeconParticles* ring = park.system->CreateWaterSplashParticles(TVector3::VEC_ZERO);
+		REQUIRE(ring != nullptr);
+		CHECK(ring->GetNumParticles() == 1);
+		CHECK(ring->Update(1.3f));
+		CHECK_FALSE(ring->Update(0.1f)); // 0.8 / 0.6 s
+	}
+
+	TEST_CASE("the wave of a ranger")
+	{
+		ParticlePark park;
+		park.CreateSystem();
+		AMusterPulseParticles* wave = park.system->CreateMusterPulseParticles();
+		REQUIRE(wave != nullptr);
+		CHECK(wave->GetNumParticles() == 0);
+		wave->Pulse(TVector3(3.0f, 0.0f, 4.0f), TVector3(0.0f, 0.0f, 1.0f), 100.0f);
+		CHECK(wave->GetNumParticles() == 2);
+		CHECK(wave->GetFadeFactor() == 1.0f / 40000.0f); // the range is 40
+		CHECK(wave->Update(1.1f));
+		CHECK(wave->Update(0.7f));
+		CHECK_FALSE(wave->Update(0.1f));
 	}
 }

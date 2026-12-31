@@ -59,6 +59,8 @@ set(game_sources
   AAutosaveManager.h
   AAuxAestheticComponent.cpp
   AAuxAestheticComponent.h
+  AAvoidanceBeconParticles.cpp
+  AAvoidanceBeconParticles.h
   AAwardItem.cpp
   AAwardItem.h
   AAwardManager.cpp
@@ -205,6 +207,8 @@ set(game_sources
   ALensFlareLocatorParticles.h
   ALensFlareParticles.cpp
   ALensFlareParticles.h
+  AMusterPulseParticles.cpp
+  AMusterPulseParticles.h
   AServoMotor.cpp
   AServoMotor.h
   ASmokeParticles.cpp

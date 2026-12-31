@@ -380,21 +380,3 @@ APuffCloudParticles* AParticleSystem::CreatePuffCloudParticles(const Toshi::TVec
 {
 	NotWritten("AParticleSystem::CreatePuffCloudParticles");
 }
-
-// ?CreateAvoidanceBeconParticles@AParticleSystem@@QAEPAVAAvoidanceBeconParticles@@ABVTVector3@Toshi@@@Z
-AAvoidanceBeconParticles* AParticleSystem::CreateAvoidanceBeconParticles(const Toshi::TVector3&)
-{
-	NotWritten("AParticleSystem::CreateAvoidanceBeconParticles");
-}
-
-// ?CreateWaterSplashParticles@AParticleSystem@@QAEPAVAAvoidanceBeconParticles@@ABVTVector3@Toshi@@@Z
-AAvoidanceBeconParticles* AParticleSystem::CreateWaterSplashParticles(const Toshi::TVector3&)
-{
-	NotWritten("AParticleSystem::CreateWaterSplashParticles");
-}
-
-// ?CreateMusterPulseParticles@AParticleSystem@@QAEPAVAMusterPulseParticles@@XZ
-AMusterPulseParticles* AParticleSystem::CreateMusterPulseParticles()
-{
-	NotWritten("AParticleSystem::CreateMusterPulseParticles");
-}
