@@ -14,6 +14,7 @@
 #include "game/AParkManager.h"
 #include "game/AParkStatistics.h"
 #include "game/AParkTime.h"
+#include "game/APhotoAlbum.h"
 #include "game/APlayerInfo.h"
 #include "game/ARangerControllerList.h"
 #include "game/AResearchManager.h"
@@ -73,7 +74,13 @@ struct Flare
 	bool bIsRemoved;
 };
 inline std::vector<Flare> g_aFlares; // of ALensFlareGroupParticles, by number
-inline int g_iElectricFences = 0;    // those that have sparks
+// Of cars and their garages.
+inline std::vector<bool> g_aGarageDoors; // each time one was opened or closed
+inline const AVisibleUnit* g_pRescuedUnit = nullptr;
+inline bool g_bPhotosKept = false;
+inline float g_fPhotoPenalty = 0.0f;
+inline int g_iAlbumResets = 0;
+inline int g_iElectricFences = 0; // those that have sparks
 // The regions that the minimap had to draw again, and how often the trees had to look at a section.
 struct Region
 {
@@ -141,6 +148,7 @@ struct ParkManagerAccess
 		AParkManager::m_pTerrainSelection = &selection;
 		AParkManager::m_pWeatherManager = &weather;
 		AParkManager::m_pTreeManager = &trees;
+		AParkManager::m_pPhotoAlbum = &album;
 		AParkManager::m_pUnitSelection = &unitSelection;
 		g_aRefreshed.clear();
 		g_iSteepnessUpdates = 0;
@@ -181,6 +189,7 @@ struct ParkManagerAccess
 		AParkManager::m_pTerrainSelection = nullptr;
 		AParkManager::m_pWeatherManager = nullptr;
 		AParkManager::m_pTreeManager = nullptr;
+		AParkManager::m_pPhotoAlbum = nullptr;
 		AParkManager::m_pMiniMap = nullptr;
 		AParkManager::m_pUnitSelection = nullptr;
 		AParkManager::m_pWallManager = nullptr;
@@ -216,6 +225,7 @@ struct ParkManagerAccess
 	}
 
 	AParkManager manager;
+	APhotoAlbum album;
 	ARoadNetwork roads;
 	ASafariNetworkManager safaris;
 	ALensFlareGroupParticles flares;

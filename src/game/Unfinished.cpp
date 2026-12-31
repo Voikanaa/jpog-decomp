@@ -46,6 +46,9 @@ namespace
 Toshi::TClass ADefaultState::m_sClass("ADefaultState", &AGameState::m_sClass, nullptr, nullptr, nullptr, nullptr,
                                       0x10000);
 
+// ?sm_bChangeCameraOnActivate@ADefaultState@@0_NA
+bool ADefaultState::sm_bChangeCameraOnActivate = true;
+
 // ?m_sClass@AShootingUnitComponent@@2VTClass@Toshi@@A
 Toshi::TClass AShootingUnitComponent::m_sClass("AShootingUnitComponent", nullptr, nullptr, nullptr, nullptr, nullptr,
                                                0x10000);
@@ -134,24 +137,6 @@ void AParkManager::TriggerDinoRampagePopup()
 void AParkManager::TriggerFenceBreakPopup()
 {
 	NotWritten("AParkManager::TriggerFenceBreakPopup");
-}
-
-// ?IsSteerState@ASafariSteer@@QAE_NABH@Z
-bool ASafariSteer::IsSteerState(const int&)
-{
-	NotWritten("ASafariSteer::IsSteerState");
-}
-
-// ?StartSteer@ASafariSteer@@QAEXXZ
-void ASafariSteer::StartSteer()
-{
-	NotWritten("ASafariSteer::StartSteer");
-}
-
-// ?StopSteer@ASafariSteer@@QAEXXZ
-void ASafariSteer::StopSteer()
-{
-	NotWritten("ASafariSteer::StopSteer");
 }
 
 // ?ReduceDensity@ATreeManager@@QAEXIII@Z

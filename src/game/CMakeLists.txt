@@ -42,6 +42,8 @@ set(game_sources
   AAnimationSystem.h
   AAnimBreakpoint.cpp
   AAnimBreakpoint.h
+  AAnimParticleLibrary.cpp
+  AAnimParticleLibrary.h
   AArtifactPlacementState.cpp
   AArtifactPlacementState.h
   AAttachedTransform.cpp
@@ -431,6 +433,7 @@ set(game_sources
   APathLayingState.h
   APerception.cpp
   APerception.h
+  APhotoAlbum.h
   APhotoAnalyserComponent.cpp
   APhotoAnalyserComponent.h
   APlayerInfo.cpp
@@ -521,6 +524,7 @@ set(game_sources
   ASound.h
   ASoundManager.cpp
   ASoundManager.h
+  ASplashParticles.h
   AStaffController.cpp
   AStaffController.h
   AStartMenuState.cpp
@@ -655,6 +659,8 @@ set(game_sources
   AUnitTypeList.cpp
   AUnitTypeList.h
   AUnitVaccinationOrderPopup.h
+  AUnitVehicle.cpp
+  AUnitVehicle.h
   AUpgradeAccessor.cpp
   AUpgradeAccessor.h
   AVaccinateServiceTarget.cpp
@@ -690,6 +696,7 @@ set(game_sources
   AVisitorTypeInfo.h
   AVisRestComponent.cpp
   AVisRestComponent.h
+  AVisRideComponent.h
   AVisShelterComponent.cpp
   AVisShelterComponent.h
   AVisShopComponent.cpp

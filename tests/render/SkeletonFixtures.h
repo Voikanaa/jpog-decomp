@@ -35,24 +35,28 @@ struct SkeletonOptions
 	const char* boneNames[3] = {"Root", "Neck", "Hat"};
 	const char* sequenceNames[2] = {"turn", "Nod"};
 	std::vector<const char*> moreSequences; // like "turn"
+	std::vector<const char*> moreBones;     // like the last one
 };
 
-// Three bones in a row along x, one apart, of which the last is manual. "turn" loops and moves and turns
-// the first bone; "Nod" is an overlay that plays once and only turns the second one.
+// Three bones in a row along x, one apart, of which the last is manual (as those in `moreBones`, which follow it).
+// "turn" loops and moves and turns the first bone; "Nod" is an overlay that plays once and only turns the second one.
 inline Bytes MakeSkeleton(const SkeletonOptions& options = {})
 {
-	constexpr std::uint32_t kSequences = 0x40 + 3 * 0xB0;
+	const auto boneCount = static_cast<std::uint32_t>(3 + options.moreBones.size());
+	const std::uint32_t kSequences = 0x40 + boneCount * 0xB0;
 	const auto sequenceCount = static_cast<std::uint32_t>(2 + options.moreSequences.size());
 	Bytes bytes;
 	Append(bytes, std::int32_t{0});
-	for (const std::int16_t value : {std::int16_t{3}, options.iManualBones, static_cast<std::int16_t>(sequenceCount),
-	                                 static_cast<std::int16_t>(sequenceCount), std::int16_t{0}, std::int16_t{0}})
+	for (const std::int16_t value :
+	     {static_cast<std::int16_t>(boneCount), static_cast<std::int16_t>(options.iManualBones + boneCount - 3),
+	      static_cast<std::int16_t>(sequenceCount), static_cast<std::int16_t>(sequenceCount), std::int16_t{0},
+	      std::int16_t{0}})
 		Append(bytes, value);
 	for (int i = 0; i < 10; ++i)
 		Append(bytes, std::uint32_t{0});
 	Append(bytes, options.uiBones);
 	Append(bytes, kBase + kSequences);
-	for (std::int16_t i = 0; i < 3; ++i)
+	for (std::int16_t i = 0; i < static_cast<std::int16_t>(boneCount); ++i)
 	{
 		Toshi::TMatrix44 transform, inverse;
 		transform.Identity();
@@ -62,14 +66,14 @@ inline Bytes MakeSkeleton(const SkeletonOptions& options = {})
 		Append(bytes, Toshi::TQuaternion(0.0f, 0.0f, 0.0f, 1.0f));
 		Append(bytes, transform);
 		Append(bytes, inverse);
-		AppendName(bytes, options.boneNames[i]);
+		AppendName(bytes, i < 3 ? options.boneNames[i] : options.moreBones[i - 3]);
 		Append(bytes, i == 0 ? options.iFirstParent : static_cast<std::int16_t>(i - 1));
-		Append(bytes, static_cast<std::uint16_t>(i == 2));
+		Append(bytes, static_cast<std::uint16_t>(i >= 2));
 		Append(bytes, Toshi::TVector3(i == 0 ? 0.0f : 1.0f, 0.0f, 0.0f));
 	}
 
 	constexpr std::uint32_t kKeysSize = 4 + 2 * 8;
-	constexpr std::uint32_t kSequenceSize = 0x20 + 3 * 4 + 3 * kKeysSize;
+	const std::uint32_t kSequenceSize = 0x20 + boneCount * 4 + boneCount * kKeysSize;
 	const std::uint32_t first = kSequences + sequenceCount * 4;
 	for (std::uint32_t i = 0; i < sequenceCount; ++i)
 		Append(bytes, kBase + first + i * kSequenceSize);
@@ -80,11 +84,11 @@ inline Bytes MakeSkeleton(const SkeletonOptions& options = {})
 		AppendName(bytes, index < 2 ? options.sequenceNames[index] : options.moreSequences[index - 2]);
 		Append(bytes, i); // overlay
 		Append(bytes, i); // once
-		Append(bytes, std::uint32_t{3});
+		Append(bytes, boneCount);
 		Append(bytes, 2.0f);
-		for (std::uint32_t bone = 0; bone < 3; ++bone)
-			Append(bytes, kBase + start + 0x2C + bone * kKeysSize);
-		for (std::uint32_t bone = 0; bone < 3; ++bone)
+		for (std::uint32_t bone = 0; bone < boneCount; ++bone)
+			Append(bytes, kBase + start + 0x20 + boneCount * 4 + bone * kKeysSize);
+		for (std::uint32_t bone = 0; bone < boneCount; ++bone)
 		{
 			const bool animated = bone == i;
 			Append(bytes, static_cast<std::uint16_t>(i == 1 ? (animated ? 0 : 2) : (animated ? 1 : 0)));
