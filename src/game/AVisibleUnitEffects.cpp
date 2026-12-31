@@ -198,7 +198,7 @@ void AVisibleUnit::LoadParticlesFromINX()
 		const PProperties* effect = it->GetValue()->GetProperties();
 		if (!effect)
 			continue;
-		const TCString& effectName = it->GetName().GetString().GetCString();
+		const TCString effectName = it->GetName().GetString().GetCString();
 		const Library::AAnimParticleSetting* setting = jpog::FindParticleSetting(effectName);
 		if (!setting)
 			continue;
