@@ -44,6 +44,8 @@ set(game_sources
   AAnimBreakpoint.h
   AAnimParticleLibrary.cpp
   AAnimParticleLibrary.h
+  AArrayParticles.cpp
+  AArrayParticles.h
   AArtifactPlacementState.cpp
   AArtifactPlacementState.h
   AAttachedTransform.cpp
@@ -67,6 +69,8 @@ set(game_sources
   ABehavoirSimLOD.h
   ABlockPath.cpp
   ABlockPath.h
+  ABloodParticles.cpp
+  ABloodParticles.h
   ABuildingAnimation.cpp
   ABuildingAnimation.h
   ABuildingAnimationSystem.cpp
@@ -187,6 +191,12 @@ set(game_sources
   ADriveVehicleState.h
   ADummyTask.cpp
   ADummyTask.h
+  AFireParticles.cpp
+  AFireParticles.h
+  ASmokeParticles.cpp
+  ASmokeParticles.h
+  ASparkParticles.cpp
+  ASparkParticles.h
   AdvisorFace.h
   AEnclosureAnalyser.cpp
   AEnclosureAnalyser.h
@@ -560,6 +570,7 @@ set(game_sources
   ASound.h
   ASoundManager.cpp
   ASoundManager.h
+  ASplashParticles.cpp
   ASplashParticles.h
   AStaffController.cpp
   AStaffController.h

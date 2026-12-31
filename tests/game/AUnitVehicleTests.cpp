@@ -1,6 +1,8 @@
 #include "game/AAnimatableObject.h"
+#include "game/AFireParticles.h"
 #include "game/AParkStatistics.h"
 #include "game/AScrollingState.h"
+#include "game/ASmokeParticles.h"
 #include "game/AUnitOrders.h"
 #include "game/JeepPark.h"
 #include "game/OriginalSaves.h"
@@ -22,7 +24,6 @@ using jpog::test::g_aEvents;
 using jpog::test::g_apParticles;
 using jpog::test::JeepPark;
 using jpog::test::SafariSteerAccess;
-using jpog::test::TestParticles;
 using Toshi::TVector3;
 using Events = std::vector<int>;
 
@@ -407,21 +408,22 @@ TEST_SUITE("AUnitVehicle")
 		REQUIRE(g_apParticles.size() == 4);
 		for (const auto& particles : g_apParticles)
 		{
-			CHECK(particles->m_pSetting == &jpog::test::g_aParticleSettings["Jeep_Dust"]);
-			CHECK(particles->m_iCount == 48); // 60 * (3 / 6 + 0.3)
-			CHECK(particles->m_eMaterial == ASplashParticles::MATERIAL_SMOKE);
-			CHECK(particles->m_fEmitTime == 2.0f);
-			CHECK(particles->m_pOwner == car);
-			CHECK(particles->m_pLocator != nullptr);
-			CHECK(particles->m_bLooping);
-			CHECK(particles->m_bConstant);
+			ASplashParticles& dust = dynamic_cast<ASplashParticles&>(*particles.particles);
+			CHECK(dust.GetLifeLostPerSecond() == 0.5f);
+			CHECK(dust.GetNumParticles() == 48); // 60 * (3 / 6 + 0.3)
+			CHECK(dust.GetMaterial() == AParticleSystem::MATERIAL_SMOKE);
+			CHECK(dust.GetEmitTime() == 2.0f);
+			CHECK(dust.GetOwner() == car);
+			CHECK(dust.GetLocator() != nullptr);
+			CHECK(dust.IsLooping());
+			CHECK(dust.IsConstant());
 		}
 		Drive(-6.0f);
 		CHECK(g_apParticles.size() == 4);
-		CHECK(g_apParticles[0]->m_iCount == 60);
+		CHECK(g_apParticles[0].particles->GetNumParticles() == 60);
 		Drive(0.0f);
-		CHECK_FALSE(g_apParticles[3]->m_bLooping);
-		CHECK(g_apParticles[3]->m_fEmitTime == 0.0f);
+		CHECK_FALSE(g_apParticles[3].AsSplash().IsLooping());
+		CHECK(g_apParticles[3].AsSplash().GetEmitTime() == 0.0f);
 
 		terrain.Get().SetUIFlags(30, 30, ASimJPTerrain::s_uiRoad);
 		Drive(3.0f);
@@ -437,18 +439,17 @@ TEST_SUITE("AUnitVehicle")
 		g_aChannels.clear();
 		Drive(3.0f);
 		REQUIRE(g_apParticles.size() >= 4);
-		const TestParticles& last = *g_apParticles.back();
-		CHECK(last.m_pSetting == &jpog::test::g_aParticleSettings["Medium_Splash"]);
-		CHECK(last.m_eMaterial == ASplashParticles::MATERIAL_WATER);
-		CHECK(last.m_fLifeLost == 0.5f); // that of the dust
-		CHECK(last.m_fEmitTime == 2.0f);
-		CHECK(last.m_iCount == 48);
+		const ASplashParticles& last = g_apParticles.back().AsSplash();
+		CHECK(last.GetMaterial() == AParticleSystem::MATERIAL_SPLASH);
+		CHECK(last.GetLifeLostPerSecond() == 0.5f); // that of the dust
+		CHECK(last.GetEmitTime() == 2.0f);
+		CHECK(last.GetNumParticles() == 48);
 		CHECK(GetSounds() == std::vector<int>{0xA6, 0xA9});
 		CHECK(g_aChannels.begin()->second.pitch == 2.0f);
 		Drive(3.0f);
 		CHECK(g_aChannels.size() == 2);
 		Drive(0.0f);
-		CHECK_FALSE(last.m_bLooping);
+		CHECK_FALSE(last.IsLooping());
 	}
 
 	TEST_CASE_FIXTURE(ParticlePark, "fire")
@@ -457,24 +458,24 @@ TEST_SUITE("AUnitVehicle")
 		car->Imp_UpdateAesthetics(0.5f);
 		car->Imp_UpdateAesthetics(0.5f);
 		REQUIRE(g_apParticles.size() == 1);
-		const TestParticles& fire = *g_apParticles[0];
-		CHECK(fire.m_sKind == "fire");
-		CHECK(fire.m_eMaterial == ASplashParticles::MATERIAL_FIRE);
-		CHECK(fire.m_iCount == 25);
+		const auto* fire = dynamic_cast<const AFireParticles*>(g_apParticles[0].particles.get());
+		REQUIRE(fire != nullptr);
+		CHECK(fire->GetMaterial() == AParticleSystem::MATERIAL_FIRE);
+		CHECK(fire->GetNumParticles() == 25);
 		car->Imp_UpdateAesthetics(3.5f);
 		car->Imp_UpdateAesthetics(1.5f);
-		CHECK_FALSE(fire.m_bStopped);
+		CHECK_FALSE(g_apParticles[0].isStopped);
 		car->Imp_UpdateAesthetics(0.5f);
-		CHECK(fire.m_bStopped);
+		CHECK(g_apParticles[0].isStopped);
 
 		Access access(*car);
 		access.RecreateParticles();
 		REQUIRE(g_apParticles.size() == 2);
-		CHECK(g_apParticles[1]->m_sKind == "smoke");
-		CHECK(g_apParticles[1]->m_iCount == 20);
+		CHECK(dynamic_cast<const ASmokeParticles*>(g_apParticles[1].particles.get()) != nullptr);
+		CHECK(g_apParticles[1].particles->GetNumParticles() == 20);
 		access.AddParticle(jpog::test::g_aParticleSettings["Medium_Splash"]);
 		REQUIRE(g_apParticles.size() == 3);
-		CHECK(g_apParticles[2]->m_eMaterial == ASplashParticles::MATERIAL_WATER);
+		CHECK(g_apParticles[2].particles->GetMaterial() == AParticleSystem::MATERIAL_SPLASH);
 	}
 
 	TEST_CASE_FIXTURE(JeepPark, "saving and loading")

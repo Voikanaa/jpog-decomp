@@ -50,10 +50,11 @@ class AUnit;
 
 // All effects in the park, a task under ARootTask (SimJP.exe; TClass version assumed). It makes a fixed number of each
 // type of effect at the start. The Create functions take one of those that wait, or give null if there is none; it
-// goes back when it has ended or is stopped. Only ropes and gun shells are written so far: the types without a class
-// have no effects, and their Create functions are in Unfinished.cpp.
+// goes back when it has ended or is stopped. The types without a class (see MakeParticles) have no effects yet, and
+// their Create functions are in Unfinished.cpp.
 class AParticleSystem : public Toshi::TTask
 {
+	friend class AArrayParticles;
 	friend class ARopeParticles;
 	friend class AShellParticles;
 
@@ -149,19 +150,19 @@ public:
 	void LoadParticleSettingsLibrary();
 	AAnimParticleLibrary* GetAnimParticleLibrary();
 
-	AParticles* CreateParticles(const Toshi::TVector3& position);
+	AParticles* CreateParticles(const Toshi::TVector3& position); // smoke with no particles yet
 	ASmokeParticles* CreateSmokeParticles(const Toshi::TVector3& position);
 	AFireParticles* CreateFireParticles(const Toshi::TVector3& position);
 	AFireDisasterParticles* CreateFireDisaster(const Toshi::TVector3& position);
 	ATornadoParticles* CreateTornadoParticles(AUnit* tornado);
 	ABloodParticles* CreateBloodParticles(const Toshi::TVector3& position, const Toshi::TVector3& direction,
-	                                      float startSize, float endSize, float force, float weight, float spread,
+	                                      float startSize, float endSize, float radius, float weight, float force,
 	                                      float amount);
 	ASplashParticles* CreateSplashParticles(const Toshi::TVector3& position, const Toshi::TVector3& direction,
-	                                        float startSize, float endSize, float force, float weight, float spread,
-	                                        float amount);
+	                                        float startSize, float endSize, float radius, float weight, float force,
+	                                        float amount); // 1 is 100 particles
 	ASparkParticles* CreateSparkParticles(const Toshi::TVector3& position, const Toshi::TVector3& direction,
-	                                      float force, float weight, float spread, float amount);
+	                                      float radius, float weight, float force, float amount);
 	// These two never create any.
 	ASparkParticles* CreateConstantSparkParticles(const Toshi::TVector3&, const Toshi::TVector3&, float, float, float,
 	                                              float, float, float);
@@ -266,6 +267,7 @@ private:
 
 	static std::unique_ptr<AParticles> MakeParticles(SYSTEM type); // null for those that aren't written yet
 	AParticlesNode* TakeWaiting(SYSTEM type);
+	template <class Function> AParticles* Start(SYSTEM type, const Function& setUp); // null if there are too many
 	void Activate(AParticlesNode* node);
 	void Finish(ParticlesList& list, AParticlesNode* node); // it waits again
 	void ReturnModel(AAnimatableObjectNode* node);          // from the used ones

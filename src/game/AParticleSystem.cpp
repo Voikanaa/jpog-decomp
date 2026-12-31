@@ -4,14 +4,18 @@
 #include "game/AAnimatableObject.h"
 #include "game/AAnimatableObjectCreateData.h"
 #include "game/AAnimationSystem.h"
+#include "game/ABloodParticles.h"
 #include "game/ACamera.h"
 #include "game/ACameraManager.h"
+#include "game/AFireParticles.h"
 #include "game/AModel.h"
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
 #include "game/AParticles.h"
 #include "game/ARopeParticles.h"
 #include "game/AShellParticles.h"
+#include "game/ASmokeParticles.h"
+#include "game/ASparkParticles.h"
 #include "game/Ground.h"
 #include "game/ParkState.h"
 #include "game/StateLink.h"
@@ -89,6 +93,7 @@ constexpr unsigned int OPEN_READ = 1; // of TFile
 constexpr unsigned short MESH_VERTICES = 0x400;
 constexpr unsigned short MESH_INDICES = 0x600;
 constexpr unsigned int MESH_FLAGS = TSysMesh::FLAG_VERTICES_4 | TSysMesh::FLAG_INDICES_4 | TSysMesh::FLAG_STRIP;
+const TVector4 BLOOD_COLOUR(1.0f, 0.0f, 0.0f, 1.0f);
 constexpr float FADE_START = 0.7f; // the effects get smaller from here to 0
 
 struct Picture
@@ -612,6 +617,115 @@ ARainParticles* AParticleSystem::CreateRainParticles()
 	return nullptr;
 }
 
+template <class Function> AParticles* AParticleSystem::Start(SYSTEM type, const Function& setUp)
+{
+	AParticlesNode* node = TakeWaiting(type);
+	if (node == nullptr)
+		return nullptr;
+	setUp(node->m_pParticles);
+	Activate(node);
+	return node->m_pParticles;
+}
+
+AParticles* AParticleSystem::CreateParticles(const TVector3& position)
+{
+	return Start(SYSTEM_SMOKE,
+	             [&](AParticles* smoke)
+	             {
+		             smoke->SetPosition(position);
+		             smoke->Initialize();
+	             });
+}
+
+ASmokeParticles* AParticleSystem::CreateSmokeParticles(const TVector3& position)
+{
+	return static_cast<ASmokeParticles*>(Start(SYSTEM_SMOKE,
+	                                           [&](AParticles* particles)
+	                                           {
+		                                           auto* smoke = static_cast<ASmokeParticles*>(particles);
+		                                           smoke->SetNumParticles(100);
+		                                           smoke->SetMaterial(MATERIAL_SMOKE);
+		                                           smoke->SetRadius(2.5f);
+		                                           smoke->SetPosition(position);
+		                                           smoke->SetSize(3.0f, 6.0f);
+		                                           smoke->Initialize();
+	                                           }));
+}
+
+AFireParticles* AParticleSystem::CreateFireParticles(const TVector3& position)
+{
+	return static_cast<AFireParticles*>(Start(SYSTEM_FIRE,
+	                                          [&](AParticles* fire)
+	                                          {
+		                                          fire->SetNumParticles(20);
+		                                          fire->SetMaterial(MATERIAL_FIRE);
+		                                          fire->SetPosition(position);
+		                                          fire->SetSize(0.1f, 7.5f);
+		                                          fire->Initialize();
+	                                          }));
+}
+
+ABloodParticles* AParticleSystem::CreateBloodParticles(const TVector3& position, const TVector3& direction,
+                                                       float startSize, float endSize, float radius, float weight,
+                                                       float force, float amount)
+{
+	return static_cast<ABloodParticles*>(Start(SYSTEM_BLOOD,
+	                                           [&](AParticles* particles)
+	                                           {
+		                                           auto* blood = static_cast<ABloodParticles*>(particles);
+		                                           blood->SetNumParticles(TMath::RoundToInt(amount * 100.0f));
+		                                           blood->SetPosition(position);
+		                                           blood->SetSize(startSize, endSize);
+		                                           blood->SetForce(force);
+		                                           blood->SetDirection(direction);
+		                                           blood->SetRadius(radius);
+		                                           blood->SetWeight(weight);
+		                                           blood->SetMaterial(MATERIAL_BLOOD);
+		                                           blood->SetStartColour(BLOOD_COLOUR);
+		                                           blood->SetChangingColour(false); // it does all the same
+		                                           blood->Initialize();
+	                                           }));
+}
+
+ASplashParticles* AParticleSystem::CreateSplashParticles(const TVector3& position, const TVector3& direction,
+                                                         float startSize, float endSize, float radius, float weight,
+                                                         float force, float amount)
+{
+	return static_cast<ASplashParticles*>(Start(SYSTEM_SPLASH,
+	                                            [&](AParticles* particles)
+	                                            {
+		                                            auto* splash = static_cast<ASplashParticles*>(particles);
+		                                            splash->SetMaterial(MATERIAL_SMOKE);
+		                                            splash->SetPosition(position);
+		                                            splash->SetSize(startSize, endSize);
+		                                            splash->SetForce(force);
+		                                            splash->SetDirection(direction);
+		                                            splash->SetRadius(radius);
+		                                            splash->SetWeight(weight);
+		                                            splash->Initialize();
+		                                            splash->SetNumParticles(TMath::RoundToInt(amount * 100.0f));
+	                                            }));
+}
+
+ASparkParticles* AParticleSystem::CreateSparkParticles(const TVector3& position, const TVector3& direction,
+                                                       float radius, float weight, float force, float amount)
+{
+	return static_cast<ASparkParticles*>(Start(SYSTEM_SPARK,
+	                                           [&](AParticles* particles)
+	                                           {
+		                                           auto* sparks = static_cast<ASparkParticles*>(particles);
+		                                           sparks->SetMaterial(MATERIAL_FIRE);
+		                                           sparks->SetPosition(position);
+		                                           sparks->SetForce(force);
+		                                           sparks->SetDirection(direction);
+		                                           sparks->SetRadius(radius);
+		                                           sparks->SetWeight(weight);
+		                                           sparks->SetShape(0.5f, -1.5f, 0.3f);
+		                                           sparks->Initialize();
+		                                           sparks->SetNumParticles(TMath::RoundToInt(amount * 100.0f));
+	                                           }));
+}
+
 ARopeParticles* AParticleSystem::CreateRopeParticles()
 {
 	AParticlesNode* node = TakeWaiting(SYSTEM_ROPE);
@@ -807,6 +921,16 @@ std::unique_ptr<AParticles> AParticleSystem::MakeParticles(SYSTEM type)
 {
 	switch (type)
 	{
+	case SYSTEM_SMOKE:
+		return std::make_unique<ASmokeParticles>();
+	case SYSTEM_SPARK:
+		return std::make_unique<ASparkParticles>();
+	case SYSTEM_FIRE:
+		return std::make_unique<AFireParticles>();
+	case SYSTEM_SPLASH:
+		return std::make_unique<ASplashParticles>();
+	case SYSTEM_BLOOD:
+		return std::make_unique<ABloodParticles>();
 	case SYSTEM_SHELL:
 		return std::make_unique<AShellParticles>();
 	case SYSTEM_ROPE:

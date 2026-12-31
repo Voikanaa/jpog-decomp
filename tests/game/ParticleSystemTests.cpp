@@ -1,10 +1,14 @@
 #include "game/AAnimatableObject.h"
+#include "game/ABloodParticles.h"
 #include "game/ACamera.h"
+#include "game/AFireParticles.h"
 #include "game/AModel.h"
 #include "game/AOptions.h"
 #include "game/AParticleSystem.h"
 #include "game/ARopeParticles.h"
 #include "game/AShellParticles.h"
+#include "game/ASmokeParticles.h"
+#include "game/ASparkParticles.h"
 #include "game/AWorldCamera.h"
 #include "game/CameraFixture.h"
 #include "game/SwitchShaders.h"
@@ -94,6 +98,106 @@ TEST_SUITE("AParticleSystem")
 		CHECK(AParticleSystem::FindMaterial("Data/Particle/Fire") == AParticleSystem::MATERIAL_FIRE);
 		CHECK(AParticleSystem::FindMaterial("data/particle/ROPE") == AParticleSystem::MATERIAL_ROPE);
 		CHECK(AParticleSystem::FindMaterial("Fire") == AParticleSystem::MATERIAL_NONE);
+	}
+
+	TEST_CASE("splashes come out over time and end")
+	{
+		ParticlePark park;
+		park.CreateSystem();
+		ASplashParticles* splash = park.system->CreateSplashParticles(TVector3(0.0f, 0.0f, 0.0f), TVector3::VEC_NEGY,
+		                                                              1.0f, 2.0f, 0.5f, 1.0f, 3.0f, 0.4f);
+		REQUIRE(splash != nullptr);
+		CHECK(splash->GetNumParticles() == 40);
+		splash->SetLifeLostPerSecond(1.0f);
+		splash->SetEmission(AAnimParticleLibrary::EMIT_LINEAR, 1.0f);
+		CHECK(splash->Update(0.25f));
+		CHECK(splash->GetNumParticles() == 10); // 39 * 0.25 + 1
+		CHECK(splash->Update(0.125f));          // the time goes twice as fast
+		CHECK(splash->GetNumParticles() == 25);
+		for (int i = 0; i < 3; ++i)
+			CHECK(splash->Update(0.125f));
+		CHECK(splash->GetNumParticles() == 40);
+		CHECK_FALSE(splash->Update(1.0f));
+
+		splash->SetConstant(true);
+		CHECK(splash->Update(1.0f));
+		splash->SetConstant(false);
+		splash->SetLooping(true);
+		CHECK(splash->Update(2.0f));
+		CHECK(splash->Update(0.5f));
+		splash->SetLooping(false);
+		CHECK_FALSE(splash->Update(2.0f));
+	}
+
+	TEST_CASE("too many particles change nothing")
+	{
+		ASmokeParticles smoke;
+		smoke.SetNumParticles(33);
+		CHECK(smoke.GetNumParticles() == 33);
+		smoke.SetNumParticles(321);
+		CHECK(smoke.GetNumParticles() == 64); // two blocks
+		smoke.SetNumParticles(320);
+		CHECK(smoke.GetNumParticles() == 320);
+	}
+
+	TEST_CASE("a setting")
+	{
+		AAnimParticleLibrary::AAnimParticleSetting setting;
+		setting.m_iNumParticles = 25;
+		setting.m_bLoop = true;
+		setting.m_fEmitTime = 3.0f;
+		ASplashParticles splash;
+		splash.SetSetting(setting);
+		CHECK(splash.GetNumParticles() == 25);
+		CHECK(splash.IsLooping());
+		CHECK_FALSE(splash.IsConstant());
+		CHECK(splash.GetEmitTime() == 3.0f);
+		CHECK(splash.GetLifeLostPerSecond() == 1.2f);
+		splash.Deinitialize();
+		CHECK(splash.GetNumParticles() == 0);
+		CHECK_FALSE(splash.IsLooping());
+	}
+
+	TEST_CASE("the effects draw a picture for each particle")
+	{
+		ParticlePark park;
+		park.CreateSystem();
+		const TVector3 place(0.0f, 0.0f, 0.0f);
+		AParticles* effect = nullptr;
+		int count = 0;
+		SUBCASE("smoke")
+		{
+			effect = park.system->CreateSmokeParticles(place);
+			count = 100;
+		}
+		SUBCASE("fire")
+		{
+			effect = park.system->CreateFireParticles(place);
+			count = 20;
+		}
+		SUBCASE("sparks")
+		{
+			effect = park.system->CreateSparkParticles(place, TVector3::VEC_NEGY, 0.1f, 1.0f, 2.0f, 0.3f);
+			count = 30;
+		}
+		SUBCASE("blood")
+		{
+			effect = park.system->CreateBloodParticles(place, TVector3::VEC_NEGY, 1.0f, 2.0f, 0.1f, 1.0f, 2.0f, 0.3f);
+			count = 30;
+		}
+		REQUIRE(effect != nullptr);
+		CHECK(effect->Update(0.01f)); // the blood comes out only now
+		effect->SetNumVisibleParticles(count);
+		CHECK(effect->GetNumParticles() == count);
+		park.Render();
+		REQUIRE_FALSE(FakeSysMesh::s_apRendered.empty());
+		const FakeSysMesh& mesh = *FakeSysMesh::s_apRendered.front();
+		const int drawn = effect->GetNumVisibleParticles();
+		CHECK(drawn > 0);
+		CHECK(mesh.m_uiNumVertices == drawn * 4);
+		park.system->StopParticles(effect);
+		park.Render();
+		CHECK(FakeSysMesh::s_apRendered.empty());
 	}
 
 	TEST_CASE("a rope is drawn as two strips between its points")

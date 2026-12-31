@@ -18,9 +18,12 @@ class TVector3;
 
 class AAnimationSystem;
 class AElectricFenceParticles;
+class AFireParticles;
 class ALensFlareLocatorParticles;
 class ALensFlareParticles;
+class AParticles;
 class ARootState;
+class ASmokeParticles;
 class ASplashParticles;
 class AUnit;
 class ASecurityCameraComponent;
@@ -95,9 +98,9 @@ void StopElectricFence(AElectricFenceParticles* particles);
 AAnimParticleLibrary::AAnimParticleSetting* FindParticleSetting(const Toshi::TCString& name);
 ASplashParticles* CreateSplash(const Toshi::TVector3& position, const Toshi::TVector3& direction,
                                const AAnimParticleLibrary::AAnimParticleSetting& setting, float amount);
-ASplashParticles* CreateFire(const Toshi::TVector3& position);
-ASplashParticles* CreateSmoke(const Toshi::TVector3& position);
-void StopParticles(ASplashParticles* particles);
+AFireParticles* CreateFire(const Toshi::TVector3& position);
+ASmokeParticles* CreateSmoke(const Toshi::TVector3& position);
+void StopParticles(AParticles* particles);
 
 // What AParticleSystem::StopOwnedParticles does: ends the effects that belong to a unit.
 void StopOwnedParticles(AUnit& unit);

@@ -63,7 +63,7 @@ bool AParticles::IsVisible()
 void AParticles::SetMaterial(MATERIAL material)
 {
 	m_eMaterial = material;
-	m_iBlendMode = 0;
+	m_iFrames = 0;
 }
 
 bool AParticles::IsBeforeScene()

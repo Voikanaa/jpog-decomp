@@ -348,24 +348,6 @@ void AWeatherManager::SetWeatherProbability(AWeatherManager::WEATHERTYPE, AWeath
 	NotWritten("AWeatherManager::SetWeatherProbability");
 }
 
-// ?CreateParticles@AParticleSystem@@QAEPAVAParticles@@ABVTVector3@Toshi@@@Z
-AParticles* AParticleSystem::CreateParticles(const Toshi::TVector3&)
-{
-	NotWritten("AParticleSystem::CreateParticles");
-}
-
-// ?CreateSmokeParticles@AParticleSystem@@QAEPAVASmokeParticles@@ABVTVector3@Toshi@@@Z
-ASmokeParticles* AParticleSystem::CreateSmokeParticles(const Toshi::TVector3&)
-{
-	NotWritten("AParticleSystem::CreateSmokeParticles");
-}
-
-// ?CreateFireParticles@AParticleSystem@@QAEPAVAFireParticles@@ABVTVector3@Toshi@@@Z
-AFireParticles* AParticleSystem::CreateFireParticles(const Toshi::TVector3&)
-{
-	NotWritten("AParticleSystem::CreateFireParticles");
-}
-
 // ?CreateFireDisaster@AParticleSystem@@QAEPAVAFireDisasterParticles@@ABVTVector3@Toshi@@@Z
 AFireDisasterParticles* AParticleSystem::CreateFireDisaster(const Toshi::TVector3&)
 {
@@ -376,27 +358,6 @@ AFireDisasterParticles* AParticleSystem::CreateFireDisaster(const Toshi::TVector
 ATornadoParticles* AParticleSystem::CreateTornadoParticles(AUnit*)
 {
 	NotWritten("AParticleSystem::CreateTornadoParticles");
-}
-
-// ?CreateBloodParticles@AParticleSystem@@QAEPAVABloodParticles@@ABVTVector3@Toshi@@0MMMMMM@Z
-ABloodParticles* AParticleSystem::CreateBloodParticles(const Toshi::TVector3&, const Toshi::TVector3&, float, float,
-                                                       float, float, float, float)
-{
-	NotWritten("AParticleSystem::CreateBloodParticles");
-}
-
-// ?CreateSplashParticles@AParticleSystem@@QAEPAVASplashParticles@@ABVTVector3@Toshi@@0MMMMMM@Z
-ASplashParticles* AParticleSystem::CreateSplashParticles(const Toshi::TVector3&, const Toshi::TVector3&, float, float,
-                                                         float, float, float, float)
-{
-	NotWritten("AParticleSystem::CreateSplashParticles");
-}
-
-// ?CreateSparkParticles@AParticleSystem@@QAEPAVASparkParticles@@ABVTVector3@Toshi@@0MMMM@Z
-ASparkParticles* AParticleSystem::CreateSparkParticles(const Toshi::TVector3&, const Toshi::TVector3&, float, float,
-                                                       float, float)
-{
-	NotWritten("AParticleSystem::CreateSparkParticles");
 }
 
 // ?CreateElectricFenceParticles@AParticleSystem@@QAEPAVAElectricFenceParticles@@ABVTVector3@Toshi@@W4ELECTRICFENCE@1@_N@Z

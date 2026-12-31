@@ -1,22 +1,25 @@
 #include "game/TestParticles.h"
 
+#include "game/AFireParticles.h"
+#include "game/ASmokeParticles.h"
 #include "game/UnitLink.h"
 #include "toshi/kernel/strings/TCString.h"
 
 using jpog::test::g_aParticleSettings;
 using jpog::test::g_apParticles;
-using jpog::test::TestParticles;
 using Setting = AAnimParticleLibrary::AAnimParticleSetting;
 
 namespace
 {
 
-ASplashParticles* Create(const char* kind)
+template <class T> T* Create()
 {
 	if (g_aParticleSettings.empty())
 		return nullptr;
-	g_apParticles.push_back(std::make_unique<TestParticles>(kind));
-	return g_apParticles.back().get();
+	auto particles = std::make_unique<T>();
+	T* created = particles.get();
+	g_apParticles.push_back({std::move(particles), false});
+	return created;
 }
 
 } // namespace
@@ -29,20 +32,21 @@ Setting* jpog::FindParticleSetting(const Toshi::TCString& name)
 
 ASplashParticles* jpog::CreateSplash(const Toshi::TVector3&, const Toshi::TVector3&, const Setting&, float)
 {
-	return Create("splash");
+	return Create<ASplashParticles>();
 }
 
-ASplashParticles* jpog::CreateFire(const Toshi::TVector3&)
+AFireParticles* jpog::CreateFire(const Toshi::TVector3&)
 {
-	return Create("fire");
+	return Create<AFireParticles>();
 }
 
-ASplashParticles* jpog::CreateSmoke(const Toshi::TVector3&)
+ASmokeParticles* jpog::CreateSmoke(const Toshi::TVector3&)
 {
-	return Create("smoke");
+	return Create<ASmokeParticles>();
 }
 
-void jpog::StopParticles(ASplashParticles* particles)
+void jpog::StopParticles(AParticles* particles)
 {
-	static_cast<TestParticles*>(particles)->m_bStopped = true;
+	for (jpog::test::TestParticles& test : g_apParticles)
+		test.isStopped |= test.particles.get() == particles;
 }

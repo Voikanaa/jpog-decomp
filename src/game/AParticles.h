@@ -49,7 +49,7 @@ protected:
 	unsigned short m_uiNumParticles = 0;
 	unsigned short m_uiNumVisible = 0;
 	Toshi::TVector3 m_vPosition;
-	int m_iBlendMode = 0;
+	int m_iFrames = 0;                                     // see AArrayParticles
 	MATERIAL m_eMaterial = AParticleSystem::MATERIAL_NONE; // models have none
 };
 

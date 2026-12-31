@@ -231,30 +231,32 @@ bool jpog::IsMissionAction(int mission)
 	return AMissionController::GetInstance()->IsMissionAction(mission);
 }
 
-// These effects of the particle system (AParticleSystem) are not written yet. Nothing shows any without a setting.
-AAnimParticleLibrary::AAnimParticleSetting* jpog::FindParticleSetting(const Toshi::TCString&)
+AAnimParticleLibrary::AAnimParticleSetting* jpog::FindParticleSetting(const Toshi::TCString& name)
 {
-	return nullptr;
+	return GetParticleSystem()->GetAnimParticleLibrary()->GetSetting(name);
 }
 
-ASplashParticles* jpog::CreateSplash(const Toshi::TVector3&, const Toshi::TVector3&,
-                                     const AAnimParticleLibrary::AAnimParticleSetting&, float)
+ASplashParticles* jpog::CreateSplash(const Toshi::TVector3& position, const Toshi::TVector3& direction,
+                                     const AAnimParticleLibrary::AAnimParticleSetting& setting, float amount)
 {
-	return nullptr;
+	return GetParticleSystem()->CreateSplashParticles(position, direction, setting.m_fStartSize, setting.m_fEndSize,
+	                                                  setting.m_fEjectRadius, setting.m_fWeight, setting.m_fEjectForce,
+	                                                  amount);
 }
 
-ASplashParticles* jpog::CreateFire(const Toshi::TVector3&)
+AFireParticles* jpog::CreateFire(const Toshi::TVector3& position)
 {
-	return nullptr;
+	return GetParticleSystem()->CreateFireParticles(position);
 }
 
-ASplashParticles* jpog::CreateSmoke(const Toshi::TVector3&)
+ASmokeParticles* jpog::CreateSmoke(const Toshi::TVector3& position)
 {
-	return nullptr;
+	return GetParticleSystem()->CreateSmokeParticles(position);
 }
 
-void jpog::StopParticles(ASplashParticles*)
+void jpog::StopParticles(AParticles* particles)
 {
+	GetParticleSystem()->StopParticles(particles);
 }
 
 bool jpog::IsMissionSafari(int mission)
