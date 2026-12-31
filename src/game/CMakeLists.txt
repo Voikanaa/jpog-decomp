@@ -123,6 +123,8 @@ set(game_sources
   ADialogFieldManager.h
   ADialogFields.cpp
   ADialogFields.h
+  ADinoAnalyserComponent.cpp
+  ADinoAnalyserComponent.h
   ADinoBehaviourLOD.cpp
   ADinoBehaviourLOD.h
   ADinoConstants.cpp
@@ -452,9 +454,15 @@ set(game_sources
   APathLayingState.h
   APerception.cpp
   APerception.h
+  APhotoAlbum.cpp
   APhotoAlbum.h
+  APhotoAlbumDialog.cpp
+  APhotoAlbumDialog.h
+  APhotoAnalyser.cpp
+  APhotoAnalyser.h
   APhotoAnalyserComponent.cpp
   APhotoAnalyserComponent.h
+  APhotoAnalyserDialog.cpp
   APhotoAnalyserDialog.h
   APlayerInfo.cpp
   APlayerInfo.h
@@ -596,6 +604,8 @@ set(game_sources
   AToshiAnimationSystem.cpp
   AToshiAnimationSystem.h
   ATransform.h
+  ATreeAnalyserComponent.cpp
+  ATreeAnalyserComponent.h
   ATreeDistribution.cpp
   ATreeDistribution.h
   ATrigger.cpp
@@ -748,6 +758,8 @@ set(game_sources
   AWallUnitNode.h
   AWeatherHudElement.cpp
   AWeatherHudElement.h
+  AWildLifeAnalyserComponent.cpp
+  AWildLifeAnalyserComponent.h
   AWindowsControlsOptionsDialog.cpp
   AWindowsControlsOptionsDialog.h
   AWindowsOptionsDialog.cpp
@@ -776,6 +788,7 @@ set(game_sources
   LeavePark.cpp
   LeavePark.h
   ParkState.h
+  PhotoScoreSettings.h
   PrivateProfile.cpp
   PrivateProfile.h
   PushButtonListener.h

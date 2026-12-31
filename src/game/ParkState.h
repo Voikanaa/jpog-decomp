@@ -14,6 +14,7 @@ class ACameraManager;
 class AFeatureInfo;
 class ARootStateController;
 class ASaveData;
+class AParticleSystem;
 class ATarget;
 
 // What the portable game code needs from the running game. The original asks its globals; here each program
@@ -48,8 +49,9 @@ Toshi::TRandom& GetGameRandom();
 AFeatureInfo& GetFeatureInfo();
 
 ARootStateController& GetRootStateController();
-ACameraManager* GetCameraManager(); // of the root task
-ATarget* GetTarget();               // what the mouse points at; of the AGameController
+ACameraManager* GetCameraManager();   // of the root task
+AParticleSystem* GetParticleSystem(); // of the AGameController
+ATarget* GetTarget();                 // what the mouse points at; of the AGameController
 
 // Whether the player gets no messages now (AGameController::DisableGameSystems with 0x80).
 bool AreParkEventsDisabled();

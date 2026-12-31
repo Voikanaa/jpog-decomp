@@ -458,6 +458,11 @@ ACameraManager* jpog::GetCameraManager()
 	return g_oTheApp.GetRootTask()->GetCameraManager();
 }
 
+AParticleSystem* jpog::GetParticleSystem()
+{
+	return g_oTheApp.GetRootTask()->GetParticleSystem();
+}
+
 ATarget* jpog::GetTarget()
 {
 	return nullptr;

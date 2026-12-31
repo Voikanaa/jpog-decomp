@@ -294,6 +294,11 @@ bool jpog::IsMusicPlaying()
 	return test::g_iMusic != -1;
 }
 
+AParticleSystem* jpog::GetParticleSystem()
+{
+	return nullptr;
+}
+
 ATarget* jpog::GetTarget()
 {
 	return test::g_pTarget;

@@ -12,6 +12,7 @@
 #include "game/AParkManager.h"
 #include "game/APhotoAlbum.h"
 #include "game/APhotoAlbumDialog.h"
+#include "game/APhotoAnalyser.h"
 #include "game/APlayerInfo.h"
 #include "game/APositionArrow.h"
 #include "game/AResearchManager.h"

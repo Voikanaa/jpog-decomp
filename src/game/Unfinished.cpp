@@ -16,6 +16,7 @@
 #include "game/AMiniGameState.h"
 #include "game/AMusterTrigger.h"
 #include "game/AParkManager.h"
+#include "game/AParticleSystem.h"
 #include "game/APhotoAlbum.h"
 #include "game/APhotoAlbumDialog.h"
 #include "game/APhotoAnalyserDialog.h"
@@ -78,13 +79,6 @@ Toshi::TClass AHatcheryComponent::m_sClass("AHatcheryComponent", nullptr, nullpt
 
 // ?m_sClass@AMiniGameState@@2VTClass@Toshi@@A
 Toshi::TClass AMiniGameState::m_sClass("AMiniGameState", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
-
-// ?m_sClass@APhotoAlbumDialog@@2VTClass@Toshi@@A
-Toshi::TClass APhotoAlbumDialog::m_sClass("APhotoAlbumDialog", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
-
-// ?m_sClass@APhotoAnalyserDialog@@2VTClass@Toshi@@A
-Toshi::TClass APhotoAnalyserDialog::m_sClass("APhotoAnalyserDialog", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                             0x10000);
 
 // ?m_sClass@AShootingUnitComponent@@2VTClass@Toshi@@A
 Toshi::TClass AShootingUnitComponent::m_sClass("AShootingUnitComponent", nullptr, nullptr, nullptr, nullptr, nullptr,
@@ -246,102 +240,6 @@ void AParkManager::TriggerFenceBreakPopup()
 	NotWritten("AParkManager::TriggerFenceBreakPopup");
 }
 
-// ?GetCurrentPhoto@APhotoAlbum@@QAEPAVAPhoto@1@XZ
-APhotoAlbum::APhoto* APhotoAlbum::GetCurrentPhoto()
-{
-	NotWritten("APhotoAlbum::GetCurrentPhoto");
-}
-
-// ?GetPhotoAnalyser@APhotoAlbum@@QAEPAVAPhotoAnalyser@@XZ
-APhotoAnalyser* APhotoAlbum::GetPhotoAnalyser()
-{
-	NotWritten("APhotoAlbum::GetPhotoAnalyser");
-}
-
-// ?AddPhotoObjective@APhotoAlbum@@QAE_NABVTCString@Toshi@@0ABH@Z
-bool APhotoAlbum::AddPhotoObjective(const Toshi::TCString&, const Toshi::TCString&, const int&)
-{
-	NotWritten("APhotoAlbum::AddPhotoObjective");
-}
-
-// ?AddPhotoObjective@APhotoAlbum@@QAE_NABVTCString@Toshi@@ABH@Z
-bool APhotoAlbum::AddPhotoObjective(const Toshi::TCString&, const int&)
-{
-	NotWritten("APhotoAlbum::AddPhotoObjective");
-}
-
-// ?HasMetRequirements@APhotoAlbum@@QAE_NXZ
-bool APhotoAlbum::HasMetRequirements()
-{
-	NotWritten("APhotoAlbum::HasMetRequirements");
-}
-
-// ?HasTakenPhotoOfDinosaur@APhotoAlbum@@QAE_NW4DinoImageState@1@AAH@Z
-bool APhotoAlbum::HasTakenPhotoOfDinosaur(APhotoAlbum::DinoImageState, int&)
-{
-	NotWritten("APhotoAlbum::HasTakenPhotoOfDinosaur");
-}
-
-// ?HasTakenPhotoOfDinosaurType@APhotoAlbum@@QAE_NABVTCString@Toshi@@0AAH@Z
-bool APhotoAlbum::HasTakenPhotoOfDinosaurType(const Toshi::TCString&, const Toshi::TCString&, int&)
-{
-	NotWritten("APhotoAlbum::HasTakenPhotoOfDinosaurType");
-}
-
-// ?HasTakenPhotoOfDinosaurType@APhotoAlbum@@QAE_NABVTCString@Toshi@@AAHHH@Z
-bool APhotoAlbum::HasTakenPhotoOfDinosaurType(const Toshi::TCString&, int&, int, int)
-{
-	NotWritten("APhotoAlbum::HasTakenPhotoOfDinosaurType");
-}
-
-// ?RemovePhotoObjective@APhotoAlbum@@QAE_NABVTCString@Toshi@@@Z
-bool APhotoAlbum::RemovePhotoObjective(const Toshi::TCString&)
-{
-	NotWritten("APhotoAlbum::RemovePhotoObjective");
-}
-
-// ?RemovePhotoObjective@APhotoAlbum@@QAE_NABVTCString@Toshi@@0@Z
-bool APhotoAlbum::RemovePhotoObjective(const Toshi::TCString&, const Toshi::TCString&)
-{
-	NotWritten("APhotoAlbum::RemovePhotoObjective");
-}
-
-// ?GetAccumulatedPhotoScores@APhotoAlbum@@QAEHXZ
-int APhotoAlbum::GetAccumulatedPhotoScores()
-{
-	NotWritten("APhotoAlbum::GetAccumulatedPhotoScores");
-}
-
-// ?PhotoCount@APhotoAlbum@@QAEHXZ
-int APhotoAlbum::PhotoCount()
-{
-	NotWritten("APhotoAlbum::PhotoCount");
-}
-
-// ?CacheAllPhotosTextures@APhotoAlbum@@QAEXXZ
-void APhotoAlbum::CacheAllPhotosTextures()
-{
-	NotWritten("APhotoAlbum::CacheAllPhotosTextures");
-}
-
-// ?SetMaxPhotoCount@APhotoAlbum@@QAEXABH@Z
-void APhotoAlbum::SetMaxPhotoCount(const int&)
-{
-	NotWritten("APhotoAlbum::SetMaxPhotoCount");
-}
-
-// ?SetObjectiveScore@APhotoAlbum@@QAEXABH@Z
-void APhotoAlbum::SetObjectiveScore(const int&)
-{
-	NotWritten("APhotoAlbum::SetObjectiveScore");
-}
-
-// ?AttachPhotoAlbum@APhotoAlbumDialog@@QAEXPAVAPhotoAlbum@@@Z
-void APhotoAlbumDialog::AttachPhotoAlbum(APhotoAlbum*)
-{
-	NotWritten("APhotoAlbumDialog::AttachPhotoAlbum");
-}
-
 // ?GetNextDissolveState@AScriptMoveState@@QAEPAVADissolveState@@XZ
 ADissolveState* AScriptMoveState::GetNextDissolveState()
 {
@@ -448,4 +346,10 @@ void AWeatherManager::SetWeather(AWeatherManager::WEATHERTYPE)
 void AWeatherManager::SetWeatherProbability(AWeatherManager::WEATHERTYPE, AWeatherManager::WEATHERSEASON, signed char)
 {
 	NotWritten("AWeatherManager::SetWeatherProbability");
+}
+
+// ?GetVisibleWildlifeScore@AParticleSystem@@QAEMXZ
+float AParticleSystem::GetVisibleWildlifeScore()
+{
+	NotWritten("AParticleSystem::GetVisibleWildlifeScore");
 }
