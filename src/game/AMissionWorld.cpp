@@ -285,13 +285,13 @@ AParam AMission::PlayTransition(const AParams& arguments, AParams&)
 	if (index >= moves.GetNumTransitions())
 		return true; // quirk: saving stays off
 	ACameraMove::Transition* transition = moves.GetTransition(index);
-	const bool canStop = arguments.NumParams() < 2 || arguments.GetParam(1).GetBool();
+	const bool isFromHere = arguments.NumParams() < 2 || arguments.GetParam(1).GetBool();
 	AMusicManager::GetInstance()->PlayTrack(AMissionController::GetInstance()->GetFlybyMusic(),
 	                                        AMusicManager::FLAG_AMBIENT_AFTER, AMusicManager::s_cfFadeLength, true);
 	AScriptMoveState* state;
 	if (arguments.NumParams() < 3)
 	{
-		state = new AScriptMoveState(transition, canStop, nullptr, TRANSITION_DARKEN_TIME, TRANSITION_BLACK_TIME,
+		state = new AScriptMoveState(transition, isFromHere, nullptr, TRANSITION_DARKEN_TIME, TRANSITION_BLACK_TIME,
 		                             TRANSITION_BRIGHTEN_TIME);
 	}
 	else
@@ -300,7 +300,7 @@ AParam AMission::PlayTransition(const AParams& arguments, AParams&)
 		AMiniGameState* next = nullptr;
 		if (game >= MINI_GAME_RANGER_ATTACK && game <= MINI_GAME_RANGER_ATTACK_2)
 			next = CreateMiniGame(game == MINI_GAME_SAFARI ? MINI_GAME_SAFARI : MINI_GAME_RANGER_ATTACK, true);
-		state = new AScriptMoveState(transition, canStop, next, TRANSITION_DARKEN_TIME, 0.0f, 0.0f);
+		state = new AScriptMoveState(transition, isFromHere, next, TRANSITION_DARKEN_TIME, 0.0f, 0.0f);
 	}
 	jpog::GetRootStateController().GetCurrentGameState().TransferControl(state);
 	m_oTransitionListener.Connect(&state->GetNextDissolveState()->GetDissolveEventEmitter(), this, OnTransitionEnd, 0);

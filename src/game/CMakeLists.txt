@@ -583,6 +583,7 @@ set(game_sources
   ASaveData.h
   AScriptMoveManager.cpp
   AScriptMoveManager.h
+  AScriptMoveState.cpp
   AScriptMoveState.h
   AScrollingState.cpp
   AScrollingState.h
@@ -840,6 +841,8 @@ set(game_sources
   AWindowsVideoOptionsDialog.h
   AWorldCamera.cpp
   AWorldCamera.h
+  CameraMovePlayer.cpp
+  CameraMovePlayer.h
   ColourCorrection.h
   DeclareClass.h
   DeclareWidget.h

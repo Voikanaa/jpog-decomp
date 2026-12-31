@@ -119,6 +119,7 @@ add_executable(jpog_tests
   game/ARootStateTests.cpp
   game/ASafariSteerTests.cpp
   game/ASaveDataTests.cpp
+  game/AScriptMoveStateTests.cpp
   game/AScrollingStateTests.cpp
   game/ASelectStateTests.cpp
   game/AServiceTargetTests.cpp

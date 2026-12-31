@@ -16,7 +16,6 @@
 #include "game/APhotoAlbumDialog.h"
 #include "game/APhotoAnalyserDialog.h"
 #include "game/ARootState.h"
-#include "game/AScriptMoveState.h"
 #include "game/AShootingUnitComponent.h"
 #include "game/ATacMapState.h"
 #include "game/ATreeManager.h"
@@ -183,24 +182,6 @@ void AParkManager::TriggerDinoRampagePopup()
 void AParkManager::TriggerFenceBreakPopup()
 {
 	NotWritten("AParkManager::TriggerFenceBreakPopup");
-}
-
-// ?GetNextDissolveState@AScriptMoveState@@QAEPAVADissolveState@@XZ
-ADissolveState* AScriptMoveState::GetNextDissolveState()
-{
-	NotWritten("AScriptMoveState::GetNextDissolveState");
-}
-
-// ??0AScriptMoveState@@QAE@PAVTransition@ACameraMove@@_NPAVARootState@@MMM@Z
-AScriptMoveState::AScriptMoveState(ACameraMove::Transition*, bool, ARootState*, float, float, float)
-{
-	NotWritten("AScriptMoveState::AScriptMoveState");
-}
-
-// ?GetClass@AScriptMoveState@@UBEAAVTClass@Toshi@@XZ
-Toshi::TClass& AScriptMoveState::GetClass() const
-{
-	NotWritten("AScriptMoveState::GetClass");
 }
 
 // ??0ATacMapState@@QAE@XZ
