@@ -9,10 +9,10 @@
 #include "ppropertyparser/PProperties.h"
 #include "ppropertyparser/PPropertyReader.h"
 #include "ppropertyparser/PPropertyValue.h"
-#include "toshi/kernel/strings/TCString.h"
 #include "toshi/kernel/TSystem.h"
 #include "toshi/kernel/math/TMath.h"
 #include "toshi/kernel/math/TVector4.h"
+#include "toshi/kernel/strings/TCString.h"
 
 #include <algorithm>
 #include <string>
@@ -34,10 +34,7 @@ template <class T> struct Range
 {
 	Range(const T& value) : start(value), end(value) {}
 
-	float At(float strength) const
-	{
-		return TMath::LERP(static_cast<float>(start), static_cast<float>(end), strength);
-	}
+	float At(float strength) const { return TMath::LERP(static_cast<float>(start), static_cast<float>(end), strength); }
 
 	T start;
 	T end;
@@ -418,8 +415,7 @@ bool ABuildingParticles::Start()
 		m_pParticles = system.CreateFireParticles(m_vPosition);
 		break;
 	case TYPE_SPARKS:
-		if (ASparkParticles* sparks =
-		        system.CreateSparkParticles(m_vPosition, m_vDirection, 0.38f, 1.88f, 11.4f, 1.0f))
+		if (ASparkParticles* sparks = system.CreateSparkParticles(m_vPosition, m_vDirection, 0.38f, 1.88f, 11.4f, 1.0f))
 		{
 			sparks->SetLooping(true);
 			sparks->SetChangingColour(true);
@@ -427,8 +423,8 @@ bool ABuildingParticles::Start()
 		}
 		break;
 	case TYPE_SPLASH:
-		if (ASplashParticles* splash = system.CreateSplashParticles(m_vPosition, TVector3::VEC_NEGY, 0.5f, 1.5f, 1.5f,
-		                                                            1.0f, 5.0f, 0.0f))
+		if (ASplashParticles* splash =
+		        system.CreateSplashParticles(m_vPosition, TVector3::VEC_NEGY, 0.5f, 1.5f, 1.5f, 1.0f, 5.0f, 0.0f))
 		{
 			splash->SetLooping(true);
 			splash->SetConstant(true);

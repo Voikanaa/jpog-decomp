@@ -21,6 +21,7 @@ public:
 	bool Deserialise(ASaveData& data) override;
 	void PostDeserialiseLink() override;
 	AAccessorTable* GetAccessorTable() override;
+	void Imp_UpdateControl(float time) override;
 
 	// For the interface.
 	void GetResponseState(PPropertyValue& value); // 1 if it is switched on
@@ -36,9 +37,6 @@ public:
 	static AAccessorTable* TSTDCALL StaticGetAccessorTable();
 
 	static Toshi::TClass m_sClass;
-
-protected:
-	void Imp_UpdateControl(float time) override;
 
 private:
 	enum BeaconResponseState : int // the names of the states are ours

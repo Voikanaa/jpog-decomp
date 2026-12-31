@@ -5,6 +5,7 @@
 #include "game/ABuildingParticles.h"
 #include "game/AConstants.h"
 #include "game/ASaveData.h"
+#include "game/ASteer.h"
 #include "game/AUnitBuilding.h"
 #include "game/AUnitDinosaur.h"
 #include "game/AUnitManager.h"
@@ -227,7 +228,7 @@ void AAvoidBeaconComponent::Imp_UpdateControl(float time)
 		auto* dinosaur = static_cast<AUnitDinosaur*>(proxy ? proxy->GetUnit() : nullptr);
 		if (dinosaur == nullptr)
 			continue;
-		TVector3 away = dinosaur->GetPosition() - owner.GetPosition();
+		TVector3 away = dinosaur->GetSteer().GetPosition() - owner.GetSteer().GetPosition();
 		away.Normalise();
 		dinosaur->MusterUnit(away, owner, static_cast<AUnitDinosaur::EMUSTERPRIORITY>(1));
 	}
@@ -283,12 +284,12 @@ void AAvoidBeaconComponent::RefreshUnitCache()
 {
 	unsigned int count = 0;
 	const AProxUnit* units = AUnitManager::GetUnitManager()->VicinityHashCompare(
-	    GetOwner()->GetPosition(), AConstants::GetFloatConstant(AConstantTypes::AvoidanceBeaconRadius), count, false,
-	    MAX_UNITS, false, nullptr);
+	    GetOwner()->GetSteer().GetPosition(), AConstants::GetFloatConstant(AConstantTypes::AvoidanceBeaconRadius),
+	    count, false, MAX_UNITS, false, nullptr);
 	m_aDinosaurs.clear();
 	for (unsigned int i = 0; i < count; ++i)
 		if (units[i].m_pUnit->IsDinosaur() && !units[i].m_pUnit->IsUnitDead())
-			m_aDinosaurs.push_back(GetUnitProxy(*units[i].m_pUnit));
+			m_aDinosaurs.push_back(jpog::GetUnitProxy(*units[i].m_pUnit));
 }
 
 // The original always uses its own timer, which is what it is called with.

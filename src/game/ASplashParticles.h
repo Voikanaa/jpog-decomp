@@ -53,7 +53,7 @@ public:
 	void SetLooping(bool isLooping) { SetFlag(FLAG_LOOPING, isLooping); }           // all start again together
 	void SetConstant(bool isConstant) { SetFlag(FLAG_CONSTANT, isConstant); }       // each starts again when it ends
 	void SetChangingColour(bool changes) { SetFlag(FLAG_CHANGES_COLOUR, changes); } // or only the first one
-	void SetOnTheWay(bool isOnTheWay) { SetFlag(FLAG_ON_THE_WAY, isOnTheWay); } // starts anywhere on the way
+	void SetOnTheWay(bool isOnTheWay) { SetFlag(FLAG_ON_THE_WAY, isOnTheWay); }     // starts anywhere on the way
 	bool IsLooping() const { return HasFlag(FLAG_LOOPING); }
 	bool IsConstant() const { return HasFlag(FLAG_CONSTANT); }
 	float GetEmitTime() const { return m_fEmitTime; }
