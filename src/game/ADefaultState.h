@@ -8,8 +8,10 @@ class ADefaultState : public ARootState
 public:
 	static Toshi::TClass m_sClass;
 
-private:
-	friend class AUnitVehicle;
+	// Whether it follows the selected unit when it comes back.
+	static bool TSTDCALL GetChangeCameraOnActivate() { return sm_bChangeCameraOnActivate; }
+	static void TSTDCALL ChangeCameraOnActivate(bool isChanged) { sm_bChangeCameraOnActivate = isChanged; }
 
+private:
 	static bool sm_bChangeCameraOnActivate;
 };

@@ -820,10 +820,10 @@ bool AUnitVehicle::ExecuteOrder_Move()
 	}
 	GetSafariSteer().StartSteer();
 	ARootState* safari = jpog::CreateSafariGame(*this);
-	ADefaultState::sm_bChangeCameraOnActivate = false;
+	ADefaultState::ChangeCameraOnActivate(false);
 	states.ReturnToState(ADefaultState::m_sClass);
 	states.GetCurrentGameState().TransferControl(safari);
-	ADefaultState::sm_bChangeCameraOnActivate = true;
+	ADefaultState::ChangeCameraOnActivate(true);
 	SetState_UserControlled();
 	CleanupBreakDownAesthetics();
 	return true;

@@ -161,7 +161,7 @@ HEADER_ONLY_CLASSES = ("?$TArray@", "?$TQList@", "?$TManagedPtr@", "?$TDList@", 
 
 
 # Classes that the original has but doesn't export; they are known by their TClass and vtable.
-NOT_EXPORTED_CLASSES = ("SelectedItem@AUnitSelectionHudElement@@",
+NOT_EXPORTED_CLASSES = ("SelectedItem@AUnitSelectionHudElement@@", "?GetCar@AMiniSafariState@@",
                         "??0Target@AMiniGameState@@", "??1Target@AMiniGameState@@", "??_7Target@AMiniGameState@@",
                         "@Target@AMiniGameState@@", "ProxUnit@AMiniGameState@@Q", "Arrow@AMiniGameState@@U",
                         "Arrow@AMiniGameState@@Q", "??_7Arrow@AMiniGameState@@", "@Features@AMiniGameState@@",

@@ -8,7 +8,9 @@
 #include "game/AHeadOfficeGameEventDialog.h"
 #include "game/AInputMap.h"
 #include "game/ALocale.h"
-#include "game/AMiniGameState.h"
+#include "game/AMiniBalloonState.h"
+#include "game/AMiniGameController.h"
+#include "game/AMiniSafariState.h"
 #include "game/AMinimap.h"
 #include "game/AMissionController.h"
 #include "game/AMusicManager.h"
@@ -302,14 +304,15 @@ bool jpog::IsMissionSafari(int mission)
 	return AMissionController::GetInstance()->IsMissionSafari(mission);
 }
 
-ARootState* jpog::CreateSafariGame(AUnit&)
+ARootState* jpog::CreateSafariGame(AUnit& vehicle)
 {
-	return nullptr;
+	return AParkManager::GetMiniGameController()->CreateMiniGame(&vehicle, AMiniGameController::MINI_GAME_SAFARI, -1,
+	                                                             false);
 }
 
-bool jpog::IsInSafariGame(const ARootState&, const AUnit&)
+bool jpog::IsInSafariGame(const ARootState& state, const AUnit& vehicle)
 {
-	return false;
+	return state.IsA(AMiniSafariState::m_sClass) && static_cast<const AMiniSafariState&>(state).GetOwner() == &vehicle;
 }
 
 bool jpog::IsMissionTutorial(int mission)
@@ -455,9 +458,23 @@ ARootState* jpog::CreateScenarioState(bool)
 	std::abort();
 }
 
-AMiniGameState* jpog::CreateMiniGameState(AUnit*, int, bool)
+AMiniGameState* jpog::CreateMiniGameState(AUnit* unit, int type, bool canShoot)
 {
-	std::abort();
+	switch (type)
+	{
+	case AMiniGameController::MINI_GAME_RANGER_ATTACK:
+		std::abort(); // not written yet
+	case AMiniGameController::MINI_GAME_SAFARI:
+	{
+		auto* safari = new AMiniSafariState(unit);
+		safari->CheatEnableShootMode(canShoot);
+		return safari;
+	}
+	case AMiniGameController::MINI_GAME_BALLOON:
+		return new AMiniBalloonState(unit);
+	default:
+		return nullptr;
+	}
 }
 
 void jpog::RequestScreenCapture(int, int)
