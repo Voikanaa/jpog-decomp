@@ -8,7 +8,12 @@
 // the application. The original also performs a CD check here, which the reimplementation omits.
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 {
-	InstallCrashHandler();
+	if (const auto report = jpog::GetCrashToReport())
+	{
+		jpog::ShowCrashMessage(*report);
+		return 0;
+	}
+	jpog::InstallCrashHandler();
 
 	HANDLE mutex = CreateMutexA(nullptr, TRUE, "JPOPERATIONGENESIS");
 	if (GetLastError() == ERROR_ALREADY_EXISTS)
