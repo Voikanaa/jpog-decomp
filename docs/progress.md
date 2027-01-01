@@ -20,14 +20,14 @@ an x86 build); do not edit it by hand.
 | PGUICore | 823 | 0 | 823 | 100.0% |
 | PGUIRenderer | 144 | 0 | 144 | 100.0% |
 | SimJPTerrain | 263 | 1 | 262 | 100.0% |
-| Units | 194 | 0 | 0 | 0.0% |
+| Units | 194 | 13 | 181 | 100.0% |
 | TLineShaderD3D | 58 | 0 | 58 | 100.0% |
 | TSkinShaderD3D | 81 | 0 | 81 | 100.0% |
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
 | SimJP | 13680 | 12 | 13302 | 97.3% |
-| **Total** | **20452** | **38** | **19839** | **97.2%** |
+| **Total** | **20452** | **51** | **20020** | **98.1%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,8 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2027-01-01: the units of `Units.dll` (#116), all 181 functions: 25 dinosaurs, buildings, fences, the cleaner, the rangers' and
+  visitors' helicopters, the balloon and the tornado. With them jpog.exe can start a park; the world isn't drawn yet.
 - 2027-01-01: the game around a park (`AGameController`): its lights, pictures on the ground, cheats and messages. The root
   task creates and deletes it with the bar that shows the loading, and saves it (#116, #21). jpog.exe can't start a park yet:
   the units' classes are in `Units.dll`, which isn't written.

@@ -78,6 +78,7 @@ struct TreeDensity
 inline std::vector<TreeDensity> g_aTreeDensities; // the changes in the whole park
 inline float g_fButterflies = -1.0f;
 inline int g_iAmbientWeather = -1; // what the park's surroundings sound like
+inline int g_iExcrements = 0;      // those that the environment knows
 inline int g_iVisibleTrees = 0;
 inline int g_iBuildingsWithTrees = 0;
 inline int g_iElectricFences = 0; // those that have sparks
@@ -157,6 +158,7 @@ struct ParkManagerAccess
 			ALensFlareGroupParticles::SetLight(type, Toshi::TVector3::VEC_ZERO);
 		flares.Initialize();
 		g_iElectricFences = 0;
+		g_iExcrements = 0;
 		AParkManager::m_pGroupLensFlares = &flares;
 		AParkManager::m_pParkTime = &time;
 		AParkManager::m_pParkStats = &statistics;

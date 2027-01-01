@@ -1005,6 +1005,47 @@ set(game_sources
 add_library(jpog_game STATIC ${game_sources})
 target_link_libraries(jpog_game PUBLIC pguicore pguirenderer ppropertyparser simjpterrain toshi_kernel toshi_render toshi_terrain)
 
+# The types of units that the game finds by their names (Units.dll, which imports the game's code from SimJP.exe). They
+# are part of jpog.exe instead of a DLL.
+set(unit_sources
+  units/AUnitBalloon.cpp
+  units/AUnitBalloon.h
+  units/AUnitBalloonRide.cpp
+  units/AUnitBalloonRide.h
+  units/AUnitCleaner.cpp
+  units/AUnitCleaner.h
+  units/AUnitCleanerDialog.cpp
+  units/AUnitCleanerDialog.h
+  units/AUnitHatchery.cpp
+  units/AUnitHatchery.h
+  units/AUnitHatcheryDialog.cpp
+  units/AUnitHatcheryDialog.h
+  units/AUnitInvisBeacon.cpp
+  units/AUnitInvisBeacon.h
+  units/AUnitJeep.cpp
+  units/AUnitJeep.h
+  units/AUnitRanger.cpp
+  units/AUnitRanger.h
+  units/AUnitRangerHelicopter.cpp
+  units/AUnitRangerHelicopter.h
+  units/AUnitTornado.cpp
+  units/AUnitTornado.h
+  units/AUnitVisitorDialog.cpp
+  units/AUnitVisitorDialog.h
+  units/AUnitWall.cpp
+  units/AUnitWall.h
+  units/AUnitWaypoint.cpp
+  units/AUnitWaypoint.h
+  units/Buildings.cpp
+  units/Buildings.h
+  units/Dinosaurs.cpp
+  units/Dinosaurs.h
+  units/Items.cpp
+  units/Items.h
+)
+add_library(jpog_units STATIC ${unit_sources})
+target_link_libraries(jpog_units PUBLIC jpog_game)
+
 if(NOT JPOG_X86)
   return()
 endif()
@@ -1013,6 +1054,7 @@ endif()
 # DLLs for every engine function we have not reimplemented yet.
 add_executable(jpog WIN32
   ${game_sources}
+  ${unit_sources}
   AApplication.cpp
   AApplication.h
   GameLink.cpp

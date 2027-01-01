@@ -47,7 +47,7 @@ MODULES = [
     ("PGUICore", "src/pguicore/pguicore.lib"),
     ("PGUIRenderer", "src/pguirenderer/pguirenderer.lib"),
     ("SimJPTerrain", "src/simjpterrain/simjpterrain.lib"),
-    ("Units", None),
+    ("Units", "src/game/jpog_units.lib"),
     ("TLineShaderD3D", "src/toshi/lineshader/toshi_lineshader.lib"),
     ("TSkinShaderD3D", "src/toshi/skinshader/toshi_skinshader.lib"),
     ("TSpriteShaderD3D", "src/toshi/spriteshader/toshi_spriteshader.lib"),
@@ -75,6 +75,8 @@ SUPERSEDED = {
         "?SetProcess@TMemory@", "?m_szInvalidMemoryBlockId@TMemory@", "?m_szUnsedMemory@TMemory@",
         "?m_szValidMemoryBlockId@TMemory@",
     ),
+    # Copies of inline functions of the game, which are counted for SimJP.
+    "Units": ("AActionValues@@", "AQualities@@"),
 }
 # Compiler-generated "default constructor closures" (emitted only where a class with default
 # arguments is default-constructed in an array); superseded in every module.
@@ -268,7 +270,13 @@ NOT_EXPORTED_CLASSES = ("SelectedItem@AUnitSelectionHudElement@@", "?GetCar@AMin
                         "@ASingleVisitorAnimInteractionNode@@", "??0ASingleVisitorAnimInteractionNode@@",
                         "??1ASingleVisitorAnimInteractionNode@@", "??_7ASingleVisitorAnimInteractionNode@@",
                         "HintInfo@AMission@@", "MissionInfo@AMissionController@@QAE",
-                        "AObjectiveInfo@AMissionController@@QAE")
+                        "AObjectiveInfo@AMissionController@@QAE",
+                        # Units.dll
+                        "AUnitNode@AUnitTornado@@Q", "?GetNumTraits@AUnitTornado@@",
+                        "?Imp_UpdateAesthetics@AUnitInvisBeacon@@", "?SetBalloonVisible@AUnitBalloon@@",
+                        "?SetModelsPosition@AUnitBalloon@@", "?StartCrash@AUnitBalloon@@",
+                        "?UpdateCrash@AUnitBalloon@@", "?UpdateSway@AUnitBalloon@@",
+                        "?ShowNewUnit@AUnitVisitorDialog@@")
 
 
 def original_exports(module):

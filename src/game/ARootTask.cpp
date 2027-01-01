@@ -67,8 +67,7 @@ ARootTask::ARootTask()
 	AllocateSoundSystem();
 	m_pParticleSystem = static_cast<AParticleSystem*>(
 	    g_oTheApp.GetKernel()->GetScheduler()->CreateTask(AParticleSystem::m_sClass, this));
-	// TODO(#21): the original also loads the Units interface, which imports from SimJP.exe and so needs jpog.exe's
-	// exports first.
+	// The original also loads the Units interface here; its classes are compiled in (src/game/units).
 }
 
 ARootTask::~ARootTask()

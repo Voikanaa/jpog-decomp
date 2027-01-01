@@ -163,3 +163,8 @@ Toshi::TVector3 AWeatherManager::GetTornadoPos()
 {
 	return jpog::test::g_vTornado;
 }
+
+float AWeatherManager::GetCleanerSpeedModifier()
+{
+	return 1.0f;
+}

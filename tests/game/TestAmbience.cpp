@@ -25,6 +25,16 @@ void AEnvironmentManager::AddToTerrainScore(unsigned int, unsigned int, unsigned
 {
 }
 
+void AEnvironmentManager::AddExcretement(AUnit*)
+{
+	++jpog::test::g_iExcrements;
+}
+
+void AEnvironmentManager::RemoveExcretement(AUnit*)
+{
+	--jpog::test::g_iExcrements;
+}
+
 JPOG_DEFINE_CLASS(AAmbientSoundManager, TObject)
 
 AAmbientSoundManager::AAmbientSoundManager() = default;

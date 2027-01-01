@@ -1387,6 +1387,11 @@ bool jpog::IsModelRendered(const AAnimatableObject& object)
 	return object.m_pModel && (object.m_pModel->m_uiFlags & Model::FLAG_RENDER) != 0;
 }
 
+AModelInstanceData* jpog::GetModel(AAnimatableObject& object)
+{
+	return object.m_pModel;
+}
+
 bool AAnimatableObject::SetFacingLock(bool isLocked)
 {
 	SetFlag(m_pModel->m_uiFlags, Model::FLAG_FACING_LOCKED, isLocked);

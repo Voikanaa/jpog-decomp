@@ -216,7 +216,9 @@ add_executable(jpog_tests
   game/TestTreeManager.cpp
   game/TestWeatherManager.cpp
   game/TriggerEditorTests.cpp
+  game/UnitClassesTests.cpp
   game/UnitFiles.h
+  game/UnitItemTests.cpp
   game/VisibleUnitEffectsTests.cpp
   game/WallPark.cpp
   gui/GuiStandIns.h
@@ -292,7 +294,7 @@ else()
   target_sources(jpog_tests PRIVATE shell/GameDataTests.cpp ../src/shell/GameData.cpp)
 endif()
 target_include_directories(jpog_tests PRIVATE .)
-target_link_libraries(jpog_tests PRIVATE jpog_test_support jpog_game toshi_kernel toshi_application toshi_input toshi_render toshi_lineshader pguicore simjpterrain toshi_terrain toshi_gui ppropertyparser doctest)
+target_link_libraries(jpog_tests PRIVATE jpog_test_support jpog_units jpog_game toshi_kernel toshi_application toshi_input toshi_render toshi_lineshader pguicore simjpterrain toshi_terrain toshi_gui ppropertyparser doctest)
 target_compile_definitions(jpog_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
 if(NOT JPOG_X86 AND NOT MSVC)
   # Helpers that only the x86 differential tests use are unused in portable builds.

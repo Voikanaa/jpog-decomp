@@ -78,8 +78,8 @@ public:
 	static bool TSTDCALL IsFinite(float value);
 	static void TSTDCALL Clip(float& value, float min, float max);
 	static float TSTDCALL LERP(float from, float to, float t);
-	static float TSTDCALL DecrMinf(float value, float decrement, float min);
-	static float TSTDCALL IncrMaxf(float value, float increment, float max);
+	[[nodiscard]] static float TSTDCALL DecrMinf(float value, float decrement, float min);
+	[[nodiscard]] static float TSTDCALL IncrMaxf(float value, float increment, float max);
 
 	// Transcendental functions.
 	static float TSTDCALL Sqrt(float value);

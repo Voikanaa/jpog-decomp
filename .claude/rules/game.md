@@ -43,7 +43,11 @@ paths:
   makes them. `AAnimParticleLibrary` has the settings of particle effects; the vehicle's tests keep
   the particles it creates (`tests/game/TestParticles.h`). `ParticlePark.h` is a park with the real particle system. `ABuildingParticles` plays the effects on buildings (`Data/Particle/buildpar.txt`).
   The tests replace the park's managers with ones that remember what was asked (`tests/game/TestParkManagers.h`, `TestVisitors.h`).
-- A park in jpog.exe needs the units' classes of `Units.dll` (`AUnitWall`, `AUnitTree`...), which aren't written yet: creating one ends in a crash in `AWallManager`.
+- **`src/game/units/`** (`jpog_units`): the unit classes of `Units.dll` (dinosaurs, fences, staff, tornado...), found by the name
+  in a unit's file. jpog.exe compiles them in, as the original DLL imports SimJP.exe. What Units.dll doesn't export is in
+  namespace `jpog`. Test with `UnitItemTests.cpp` (made-up files) and `tests/game/OriginalUnits.h` (the game's files).
+- A park starts in jpog.exe (transfer control to an `ADefaultState`) and its HUD works, but nothing in the menu does that yet
+  and the world isn't drawn: `ARenderer` is a skeleton.
 - `tests/game/TestTerrain.h`: a flat terrain for tests of what stands on it. It has no vtable (#66), so nothing virtual works, and
   the sanitizers of GCC and Clang skip those tests (`JPOG_TEST_TERRAIN`); MSVC's address sanitizer runs them.
 - **States:** `ARootStateController` runs a stack of `ARootState`s (test with `tests/game/StateFixture.h`; what they need of the GUI is in `StateLink.h`), those of the park being `AGameState`s, and `AScrollingState`s if the player can move the camera. The last one is current:
