@@ -8,6 +8,7 @@
 namespace Toshi
 {
 class TCString;
+class TGUIRectangle;
 class TVector3;
 } // namespace Toshi
 
@@ -42,6 +43,9 @@ public:
 	void EnableFadeIn();
 	void SetGenericDestinationTarget(const Toshi::TManagedPtr<AUnitProxy>& target); // on the radar
 
+	// The square on the screen in which the unit is. False if its middle can't be seen.
+	static bool TSTDCALL GetScreenBBox(const Toshi::TManagedPtr<AUnitProxy>& unit, Toshi::TGUIRectangle& rectangle);
+	static bool TSTDCALL GetScreenBBox(AUnit* unit, Toshi::TGUIRectangle& rectangle);
 	// The sphere in which something hits a unit.
 	static void TSTDCALL GetUnitCollisionCentre(AUnit* unit, Toshi::TVector3& centre);
 	static float TSTDCALL GetUnitCollisionRadius(AUnit* unit); // -1 without one
