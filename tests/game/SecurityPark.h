@@ -4,6 +4,7 @@
 
 #include "game/ASecurityCameraComponent.h"
 #include "game/ASecurityManager.h"
+#include "game/AWallManager.h"
 #include "game/BuildingFixture.h"
 #include "game/TestDinosaur.h"
 #include "game/TestParkManagers.h"
@@ -11,8 +12,10 @@
 #include "game/TestVisibleUnit.h"
 #include "game/TestVisitors.h"
 #include "game/UnitFiles.h"
+#include "game/WallPark.h"
 
 #include <doctest/doctest.h>
+#include <memory>
 #include <string>
 
 namespace jpog::test
@@ -45,10 +48,15 @@ struct SecurityPark : DinosaurPark, VisitorTypes
 			          "Unit { TClass = TestVisibleUnit; }\nAnimations { Model = tower; }\n");
 		ParkManagerAccess::SetTerrain(&terrain.Get());
 		ParkManagerAccess::SetSecurityManager(&security);
+		WriteWallUnits(folder);
+		walls = std::make_unique<AWallManager>();
+		ParkManagerAccess::SetWallManager(walls.get());
 	}
 	~SecurityPark()
 	{
 		units->DestroyAllUnits();
+		ParkManagerAccess::SetWallManager(nullptr);
+		walls.reset();
 		ParkManagerAccess::SetSecurityManager(nullptr);
 		ParkManagerAccess::SetTerrain(nullptr);
 	}
@@ -65,6 +73,7 @@ struct SecurityPark : DinosaurPark, VisitorTypes
 
 	TestTerrain terrain;
 	ASecurityManager security;
+	std::unique_ptr<AWallManager> walls; // without any walls
 	AnimatedBuilding* building = nullptr;
 };
 
