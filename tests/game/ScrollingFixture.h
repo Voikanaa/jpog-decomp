@@ -64,9 +64,10 @@ inline Toshi::TClass LoggedCamera<AFollowCamera>::m_sClass("LoggedFollowCamera",
 struct ScrollingFixture : CameraManagerFixture
 {
 	explicit ScrollingFixture(const char* folderName)
-	    : CameraManagerFixture(folderName), m_oGui(folder), m_pState(new AScrollingState),
-	      m_pCamera(&UseCamera<AWorldCamera>())
+	    : CameraManagerFixture(folderName), m_oGui(folder), m_pState(new AScrollingState)
 	{
+		WriteConstants();
+		m_pCamera = &UseCamera<AWorldCamera>();
 		g_pGuiScreen = m_oGui.m_pScreen;
 		GetScheduler().SetDebugSlowTime(true); // at most 0.01 s
 		Wait(12);

@@ -305,7 +305,6 @@ struct VisitorField : Airfield
 		             ToBytes("FloatConstants { DiseasePeriodCheck = 1000000; VisitorCopterStartPositionDist = 30; "
 		                     "VisitorCopterStartRandMargin = 0; }\n"));
 		AConstants::Initialise();
-		UnitManagerAccess::CreateManagers(*manager);
 		UnitManagerAccess::CreateDiseaseManager(*manager);
 		REQUIRE(steers.OnCreate());
 		ParkManagerAccess::SetSteerManager(&steers);

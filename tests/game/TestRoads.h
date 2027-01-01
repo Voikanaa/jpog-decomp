@@ -48,8 +48,12 @@ public:
 		for (const Toshi::TCString& name : AWallManager::sm_aszWallNames)
 			WriteUnit(folder, (std::string(name.GetString(0)) + ".ini").c_str(),
 			          "Unit { TClass = TestUnit; }\nUnitSpecific { UnitsAllowed = 20; }\n");
-		walls = std::make_unique<AWallManager>();
-		ParkManagerAccess::SetWallManager(walls.get());
+		// There can only be one, which may be that of the park.
+		if (AParkManager::GetWallManager() == nullptr)
+		{
+			walls = std::make_unique<AWallManager>();
+			ParkManagerAccess::SetWallManager(walls.get());
+		}
 		ParkManagerAccess::SetTerrain(&terrain.Get());
 		REQUIRE(steers.OnCreate());
 		ParkManagerAccess::SetSteerManager(&steers);
@@ -62,7 +66,8 @@ public:
 		AUnitManager::GetUnitManager()->DestroyAllUnits();
 		network.reset();
 		ParkManagerAccess::SetRoadNetwork(&m_oPark.roads);
-		ParkManagerAccess::SetWallManager(nullptr);
+		if (walls != nullptr)
+			ParkManagerAccess::SetWallManager(nullptr);
 		ParkManagerAccess::SetSteerManager(nullptr);
 		ParkManagerAccess::SetTerrain(nullptr);
 	}
@@ -75,7 +80,7 @@ public:
 
 	TestTerrain terrain;
 	ASteerManager steers;
-	std::unique_ptr<AWallManager> walls;
+	std::unique_ptr<AWallManager> walls; // null if the park has one
 	std::unique_ptr<ARoadNetwork> network;
 
 private:
