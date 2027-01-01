@@ -7,12 +7,14 @@
 #include "toshi/kernel/TSystem.h"
 #include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/memory/TMemory.h"
+#include "toshi/kernel/strings/TCString.h"
 #include "toshi/render/TRenderInterface.h"
 #include "toshi/render/TSpriteShader.h"
 #include "toshi/render/TTextureResource.h"
 
+#include <algorithm>
 #include <chrono>
-#include <cstdio>
+#include <cstring>
 #include <thread>
 #include <vector>
 
@@ -36,12 +38,27 @@ TTextureFactory* GetTextures()
 	return static_cast<TTextureFactory*>(jpog::GetRenderInterface()->GetSystemResource(TEXTURE_FACTORY));
 }
 
+// The original doesn't look at the length.
+void CopyText(char* target, const char* text, int size)
+{
+	const std::size_t length = std::min(std::strlen(text), static_cast<std::size_t>(size) - 1);
+	std::memcpy(target, text, length);
+	target[length] = 0;
+}
+
 void CopyName(char* target, const char* name, int size)
 {
 	if (name != nullptr)
-		std::snprintf(target, static_cast<std::size_t>(size), "%s", name); // the original doesn't look at the length
+		CopyText(target, name, size);
 	else
 		TSystem::MemSet(target, 0, size);
+}
+
+TCString GetPath(const char* movie)
+{
+	TCString path;
+	path.Format("Data\\Movies\\%s.bik", movie);
+	return path;
 }
 
 } // namespace
@@ -165,11 +182,11 @@ bool ABINKMoviePlayer::StartMovie(char* name, bool isLooping, char* sound, bool 
 	m_bLoop = isLooping;
 	CopyName(m_szMovie, name, PATH_SIZE);
 	CopyName(m_szSound, sound, PATH_SIZE);
-	char path[PATH_SIZE + 32];
+	char path[PATH_SIZE];
 	if (isLocalised)
 		SetLocaleInfoA(path);
 	else
-		std::snprintf(path, sizeof path, "Data\\Movies\\%s.bik", m_szMovie);
+		CopyText(path, GetPath(m_szMovie), PATH_SIZE);
 	m_bHasFrame = false;
 	m_bIsFrameDue = true;
 	SetFrameReady(false);
@@ -367,7 +384,7 @@ void ABINKMoviePlayer::BinkSleep(int microseconds)
 // Quirk: it isn't another path for any language.
 void ABINKMoviePlayer::SetLocaleInfoA(char* path)
 {
-	std::snprintf(path, PATH_SIZE, "Data\\Movies\\%s.bik", m_szMovie);
+	CopyText(path, GetPath(m_szMovie), PATH_SIZE);
 }
 
 void TSTDCALL ABINKMoviePlayer::RADMEMFREE(void* memory)

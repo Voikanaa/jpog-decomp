@@ -50,7 +50,7 @@ paths:
   picture behind the GUI in its `AGUIGameHUD` (also the hints, the parts of the HUD and its buttons); `AGUISystem::OnScreenPaint` draws it, then the movie.
 - **Dialogs:** an `AGameDialog` is a dialog of the `.gui` files with `ADialogField`s: widgets that show a value of the game by the name in
   its `AAccessorCollection`, and that let the player change it. `AModalDialogState` shows one (test with `AGameDialogTests.cpp`), `AMessagePopupState` a question with buttons
-  (`AMessagePopup`; test with `tests/game/PopupGui.h`). `AUnitDialog` and `AUnitBuildingDialog` show a unit's values.
+  (`AMessagePopup`, `AEndGamePopupState`; test with `tests/game/PopupGui.h`). `AUnitDialog` and `AUnitBuildingDialog` show a unit's values.
   `AFrontEndOptionsState` shows the options (`AWindows*Dialog`: sound, video, screen size, keys; test with `tests/game/OptionsDialogs.h`). A table or list of
   `src/pguicore/` shows nothing new until `RefreshItemList`. A dialog's `Create` runs only once. `AParkManagerDialogState` goes through the park manager's dialogs.
 - **Dinopedia:** `ADinopediaState` shows an `ADinopediaDialog`, one state for each page that the player came through: menus, texts with
@@ -70,18 +70,18 @@ paths:
 - **Fossils:** `ADNAInventoryDialog` (sell, get the DNA) and `AFossilMarketDialog` (buy) share `DNAItemPanel.h`; `ADinoSummaryDialog` lists the park's species. Test with
   `tests/game/SpeciesGui.h` (four species and the GUI system), as in `FossilDialogTests.cpp`. `AResearchDialog` and `ADNAModificationDialog` (genes; nothing opens it) are in `ResearchDialogTests.cpp`,
   `AFossilHuntDialog` with its maps (`AFossilHuntWorldMap`, `AFossilHuntGroundMap`) in `FossilHuntDialogTests.cpp`.
-- **States with the camera:** `AFollowState` (a unit), `ADriveVehicleState` (the player steers it), `ADemoState` (tutorials), `ASelectState` (a unit is selected) and `AUnitInfoState` (its dialog). Test with
+- **States with the camera:** `AFollowState` (a unit), `ADriveVehicleState` (the player steers it), `ADemoState` (tutorials), `ASelectState` (a unit is selected) `AUnitInfoState` (its dialog) and `AScriptMoveState` (a mission moves the camera; `CameraMovePlayer` plays recorded moves). Test with
   `tests/game/ScrollingFixture.h`, whose cameras write down how they are moved.
 - **States that change the park:** `ABuildPlacementState` places a building; `AWallAddonPlacementState`, `AGatePlacementState`, `ARoadAddonPlacementState`, `AArtifactPlacementState` (lures) and `AFloraPlacementState` are like it. `APathLayingState`,
   `AWallLayingState` and `ASafariLayingState` lay roads, fences and safaris' ways, `ATerraformPreset` shapes the ground, `ADemolishState` removes things (`WallSearch` finds the fence), `ADinoMoveState` carries a dinosaur to another place. Test with `tests/game/PlacementPark.h` (128x128) or `RoadStatePark.h`.
 - **GUI system:** `AGUISystem` owns the screen, the menus, the dialogs on it and the HUD: a list of `AHudElement`s (`AWidgetHudElement` with a
-  widget, `APopupHudElement` for some seconds, `AToolbarHudElement`, small ones in `HudElementTests.cpp`, `AGraphHudElement`). Test with `tests/game/GuiSystem.h`, which has small dialogs in
+  widget, `APopupHudElement` for some seconds, `AToolbarHudElement`, small ones in `HudElementTests.cpp`, `AGraphHudElement`, `AMinimap`, `AFloatHudElement` for texts that float over the park). Test with `tests/game/GuiSystem.h`, which has small dialogs in
   place of the game's; menus need texts there, as those with the same text are one menu.
   `JPOG_DECLARE_GAME_CLASS` (`DeclareClass.h`) declares what a class with a `TClass` needs, `JPOG_DECLARE_GAME_WIDGET` (`DeclareWidget.h`) what
   a widget needs. `WidgetText.h` sets texts. `AGUIRenderObject` shows a scene of its own in a dialog, `AGUIRenderModel` a unit's model.
 - **Menus:** `AMenuState` shows one (`AStartMenuState`, `AUnitOrdersState`, `AGameMenuState`: what the player can build, with an `ABuildPreviewPopup`). `AGUIMenu` loads the `*Menu.ini` files into `AGUIMenuItem`s (test with `AGUIMenuTests.cpp`); `AGUIInputContext` gives the screen's buttons and a pop-up menu
   the commands of the current state.
-- **Video and sound:** `ABINKMoviePlayer` (binkw32; its base `AMoviePlayer` is in `jpog_game`), `ASoundManager` with its `ASample`s (tested by `sound_tests` with
+- **Video and sound:** `ABINKMoviePlayer` (binkw32, test with the stand-in in its test file; `MovieSound.cpp` has its DirectSound device; initialise it before a movie starts and stop the movie before shutting it down), `ASoundManager` with its `ASample`s (tested by `sound_tests` with
   `tests/game/FakeFmod.h`; the other tests replace it: `TestSoundManager.h`) and `AMusicManager` (fmod; in `jpog_game`, test with `tests/game/TestFmod.h`), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's
   flags, so sounds and music are **silent while the window is not in front**; movies are not.
 - Without input the main menu shows about 2 min 45 s after the start (the intro is 2.5 min).
