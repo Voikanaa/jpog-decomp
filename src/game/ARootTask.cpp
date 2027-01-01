@@ -306,7 +306,7 @@ bool ARootTask::OnCreate()
 	m_pOptions->SaveOptions();
 	m_pMoviePlayer = std::make_unique<ABINKMoviePlayer>();
 	ResetOptions();
-	m_pRootStateController->TransferControl(new AFrontEndSplashState(AFrontEndSplashState::Step::Licences));
+	m_pRootStateController->TransferControl(new AFrontEndSplashState());
 	return TTask::OnCreate();
 }
 

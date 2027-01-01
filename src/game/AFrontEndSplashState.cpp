@@ -1,128 +1,234 @@
 #include "game/AFrontEndSplashState.h"
 
-#include "game/AApplication.h"
 #include "game/AFrontEndMainMenuState.h"
 #include "game/AGUISystem.h"
 #include "game/AMoviePlayer.h"
-#include "game/ARootTask.h"
 #include "game/ASoundManager.h"
+#include "game/StateLink.h"
 #include "toshi/input/TInputDevice.h"
+#include "toshi/kernel/TSystem.h"
+#include "toshi/kernel/strings/TCString.h"
+#include "toshi/kernel/strings/TCStringPool.h"
+#include "toshi/render/DefineClass.h"
 
-using namespace Toshi;
+#include <algorithm>
+#include <array>
+
+using Toshi::TClass;
+using Toshi::TCString;
+using Toshi::TGUIWidget;
+using Toshi::TInputDeviceKeyboard;
+using Toshi::TInputInterface;
+using Toshi::TObject;
+
+JPOG_DEFINE_CLASS(AFrontEndSplashState, AFrontEndState)
 
 namespace
 {
 
-constexpr float kLicencesTime = 5.0f;
-constexpr float kLogoTime = 2.5f;
-constexpr float kTitleTime = 3.0f;
+constexpr int LOGO_COUNT = 1;
+constexpr float LICENCE_TIME = 5.0f;
+constexpr const char* LICENCE_PICTURE = "Data/Matlibs/bkg_Lic_pc.tml";
+constexpr const char* TITLE_PICTURE = "Data/Matlibs/bkg_JPLogo.tml";
+
+// The buttons of a gamepad, the left button of the mouse, Space and Enter.
+constexpr std::array SKIP_DOODADS = {0x10006,
+                                     0x10005,
+                                     0x10009,
+                                     0x1000A,
+                                     0x1000B,
+                                     0x1000C,
+                                     0x30001,
+                                     static_cast<int>(TInputDeviceKeyboard::KEY_SPACE),
+                                     static_cast<int>(TInputDeviceKeyboard::KEY_RETURN)};
+
+// Shared by all splash states, and never set back.
+bool s_bPlaysIntro = true;
+float s_fLicenceTime = LICENCE_TIME; // what is left
+float s_fTitleTime = 3.0f;
+
+void StopMovie()
+{
+	if (Toshi::AMoviePlayer* player = jpog::GetMoviePlayer())
+		player->StopMovie();
+}
 
 } // namespace
 
-TClass AFrontEndSplashState::m_sClass("AFrontEndSplashState", &AFrontEndState::m_sClass, nullptr, nullptr, nullptr,
-                                      nullptr, 0x10000);
+bool AFrontEndSplashState::firstCmdPress = true;
+float AFrontEndSplashState::sm_fLogoDisplayTime = 2.5f;
+bool AFrontEndSplashState::s_bLoadedSound = false;
+TCString AFrontEndSplashState::sm_asLogoScreens[LOGO_COUNT] = {"Data/Matlibs/bkg_bink.tml"};
 
-AFrontEndSplashState::AFrontEndSplashState(Step firstStep) : m_eStep(firstStep)
+AFrontEndSplashState::AFrontEndSplashState(bool showsLogos, float time) : m_fTime(time), m_bShowsLogos(showsLogos)
 {
 	SetAllowExit(false);
 }
 
-TClass& AFrontEndSplashState::GetClass() const
+AFrontEndSplashState::~AFrontEndSplashState() = default;
+
+void AFrontEndSplashState::OpenMainMenu()
 {
-	return m_sClass;
+	if (Toshi::AMoviePlayer* player = jpog::GetMoviePlayer())
+	{
+		player->StopMovie();
+		player->ShutdownMoviePlayer();
+	}
+	TransferControl(jpog::CreateMainMenuState());
+}
+
+bool AFrontEndSplashState::ProcessLostInput(const TInputInterface::InputEvent*, AInputMap*)
+{
+	return true;
+}
+
+bool AFrontEndSplashState::ProcessInput(const TInputInterface::InputEvent* event, AInputMap* map)
+{
+	if (m_bHasStarted && event->GetEventType() == TInputInterface::EVENT_BUTTON_DOWN &&
+	    std::find(SKIP_DOODADS.begin(), SKIP_DOODADS.end(), event->GetDoodad()) != SKIP_DOODADS.end())
+	{
+		OpenMainMenu();
+		return true;
+	}
+	return ARootState::ProcessInput(event, map);
+}
+
+bool AFrontEndSplashState::ProcessCommand(AGUICommands::eSimJPCommandEnum command, TGUIWidget* widget)
+{
+	constexpr auto FIRST = AGUICommands::COMMAND_OK; // up to Start they close or confirm something
+	constexpr auto LAST = AGUICommands::COMMAND_START;
+	if (m_bHasStarted && command >= FIRST && command <= LAST)
+	{
+		OpenMainMenu();
+		jpog::SetPointerVisible(true);
+		return true;
+	}
+	return ARootState::ProcessCommand(command, widget);
+}
+
+bool AFrontEndSplashState::OnUpdate(float deltaTime)
+{
+	if (m_bShowsLogos)
+	{
+		if (s_fLicenceTime > 0.0f)
+		{
+			// The second update loads the sounds, so that the licences are already on the screen.
+			if (s_fLicenceTime < LICENCE_TIME && !s_bLoadedSound)
+			{
+				ASoundManager::GetInstance()->SetLocale();
+				ASoundManager::GetInstance()->LoadInitialSections();
+				s_bLoadedSound = true;
+			}
+			s_fLicenceTime -= deltaTime;
+			return ARootState::OnUpdate(deltaTime);
+		}
+		if (!m_bIsLogoShown)
+		{
+			GetHUDState().ClearBackgroundPicture();
+			GetHUDState().SetBackgroundMatLib(sm_asLogoScreens[m_iLogo].GetString(0));
+			m_bIsLogoShown = true;
+		}
+		if (RunLogoState(deltaTime))
+			return ARootState::OnUpdate(deltaTime);
+	}
+
+	m_bHasStarted = true;
+	Toshi::AMoviePlayer* player = jpog::GetMoviePlayer();
+	if (s_bPlaysIntro)
+	{
+		s_bPlaysIntro = false;
+		if (player != nullptr && !player->IsMoviePlaying())
+		{
+			char movie[] = "Intro";
+			char sound[] = "Intro";
+			player->StartMovie(movie, false, sound, true);
+			GetHUDState().ClearBackgroundPicture();
+		}
+		return ARootState::OnUpdate(deltaTime);
+	}
+	if (player == nullptr)
+	{
+		SetStartScreen(deltaTime);
+		m_fTime += deltaTime;
+		return ARootState::OnUpdate(deltaTime);
+	}
+	if (player->IsMoviePlaying())
+		player->RenderMovie(true);
+	else
+	{
+		player->RenderMovie(false);
+		SetStartScreen(deltaTime);
+		m_fTime += deltaTime;
+	}
+	if (m_fTime > m_fTimeLimit)
+	{
+		s_bPlaysIntro = true;
+		m_fTime = 0.0f;
+	}
+	return ARootState::OnUpdate(deltaTime);
+}
+
+void AFrontEndSplashState::SetStartScreen(float deltaTime)
+{
+	s_fTitleTime -= deltaTime;
+	if (s_fTitleTime < 0.0f)
+		TransferControl(jpog::CreateMainMenuState());
+	else
+		GetHUDState().SetBackgroundMatLib(TITLE_PICTURE);
+}
+
+bool AFrontEndSplashState::RunLogoState(float deltaTime)
+{
+	if (m_iLogo >= LOGO_COUNT)
+		return false;
+	const float time = m_fLogoTime + deltaTime;
+	if (time < sm_fLogoDisplayTime)
+	{
+		m_fLogoTime = time;
+		return true;
+	}
+	++m_iLogo;
+	m_fLogoTime = 0.0f;
+	if (m_iLogo >= LOGO_COUNT)
+		return false;
+	GetHUDState().ClearBackgroundPicture();
+	GetHUDState().SetBackgroundMatLib(sm_asLogoScreens[m_iLogo].GetString(0));
+	return true;
 }
 
 void AFrontEndSplashState::OnInsertion()
 {
 	AFrontEndState::OnInsertion();
-	SetStep(m_eStep);
+	if (m_bShowsLogos)
+		GetHUDState().SetBackgroundMatLib(LICENCE_PICTURE);
+}
+
+void AFrontEndSplashState::OnRemoval()
+{
+	AFrontEndState::OnRemoval();
+	StopMovie();
 }
 
 void AFrontEndSplashState::OnActivate()
 {
-	AFrontEndState::OnActivate();
-	AGUISystem::GetGUISystem()->GetScreen()->SetPointerVisible(false);
+	ARootState::OnActivate();
+	jpog::SetPointerVisible(false);
+	TGUIWidget* dialog =
+	    jpog::GetGUIInterface()->FindTopLevelInstance(Toshi::TSystem::GetCStringPool()->Get("LoadStatusDialog"), 0);
+	const auto height = static_cast<float>(dialog->GetScreen()->GetHeight());
+	int x = 0;
+	int y = 0;
+	dialog->GetPosition(x, y);
+	dialog->SetPosition(x, static_cast<int>(height - height / 480.0f * 70.0f));
+	if (Toshi::AMoviePlayer* player = jpog::GetMoviePlayer())
+	{
+		player->SetDoAudio(true);
+		player->InitializeMoviePlayer();
+	}
 }
 
 void AFrontEndSplashState::OnDeactivate()
 {
-	g_oTheApp.GetRootTask()->GetMoviePlayer()->StopMovie();
-	AFrontEndState::OnDeactivate();
-}
-
-void AFrontEndSplashState::SetStep(Step step)
-{
-	m_eStep = step;
-	m_fTime = 0.0f;
-	switch (step)
-	{
-	case Step::Licences:
-		GetHUDState().SetBackgroundMatLib("Data/Matlibs/bkg_Lic_pc.tml");
-		break;
-	case Step::Logo:
-		GetHUDState().SetBackgroundMatLib("Data/Matlibs/bkg_bink.tml");
-		break;
-	case Step::Intro:
-	{
-		AMoviePlayer* player = g_oTheApp.GetRootTask()->GetMoviePlayer();
-		player->SetDoAudio(true);
-		player->InitializeMoviePlayer();
-		char movie[] = "Intro";
-		player->StartMovie(movie, false, nullptr, false);
-		GetHUDState().ClearBackgroundPicture();
-		break;
-	}
-	case Step::Title:
-		GetHUDState().SetBackgroundMatLib("Data/Matlibs/bkg_JPLogo.tml");
-		break;
-	}
-}
-
-// The original gets Escape as the commands Back, Close and Cancel of `controls.ini`.
-bool AFrontEndSplashState::ProcessInput(const TInputInterface::InputEvent* event, AInputMap*)
-{
-	const int doodad = event->GetDoodad();
-	const bool skips = doodad == TInputDeviceMouse::BUTTON_1 || doodad == TInputDeviceKeyboard::KEY_SPACE ||
-	                   doodad == TInputDeviceKeyboard::KEY_RETURN || doodad == TInputDeviceKeyboard::KEY_ESCAPE;
-	if (!skips || event->GetEventType() != TInputInterface::EVENT_BUTTON_DOWN || m_eStep < Step::Intro)
-		return false;
-	AMoviePlayer* player = g_oTheApp.GetRootTask()->GetMoviePlayer();
-	player->StopMovie();
-	player->ShutdownMoviePlayer();
-	TransferControl(new AFrontEndMainMenuState());
-	return true;
-}
-
-bool AFrontEndSplashState::OnUpdate(float deltaTime)
-{
-	// The first update has a long time, as it includes loading; the sounds then load while the
-	// licences show.
-	const bool firstUpdate = m_eStep == Step::Licences && m_fTime == 0.0f;
-	if (m_eStep == Step::Licences && !firstUpdate && !m_bLoadedSound)
-	{
-		ASoundManager::GetInstance()->SetLocale();
-		ASoundManager::GetInstance()->LoadInitialSections();
-		m_bLoadedSound = true;
-	}
-	m_fTime += firstUpdate ? 0.001f : deltaTime;
-	switch (m_eStep)
-	{
-	case Step::Licences:
-		if (m_fTime > kLicencesTime)
-			SetStep(Step::Logo);
-		break;
-	case Step::Logo:
-		if (m_fTime >= kLogoTime)
-			SetStep(Step::Intro);
-		break;
-	case Step::Intro:
-		if (!g_oTheApp.GetRootTask()->GetMoviePlayer()->IsMoviePlaying())
-			SetStep(Step::Title);
-		break;
-	case Step::Title:
-		if (m_fTime > kTitleTime)
-			TransferControl(new AFrontEndMainMenuState());
-		break;
-	}
-	return true;
+	StopMovie();
+	ARootState::OnDeactivate();
 }

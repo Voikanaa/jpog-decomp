@@ -6,10 +6,12 @@
 #include "game/ACameraManager.h"
 #include "game/ACheatActivator.h"
 #include "game/ADefaultState.h"
+#include "game/ADummyTask.h"
 #include "game/AGUIGameHUD.h"
 #include "game/AGameController.h"
 #include "game/AParkManager.h"
 #include "game/AParticleSystem.h"
+#include "game/ARenderer.h"
 #include "game/ARootStateController.h"
 #include "game/ARootTask.h"
 #include "game/ASoundManager.h"
@@ -93,6 +95,22 @@ bool jpog::IsParkDrawn()
 void jpog::QuitGame()
 {
 	g_oTheApp.Destroy();
+}
+
+void jpog::DrawFrame()
+{
+	constexpr float FRAME_TIME = 1.0f / 30.0f;
+	GetRootTask().GetARenderer()->OnUpdate(FRAME_TIME);
+}
+
+void jpog::ShowLoadingMessage(const Toshi::TLString& message)
+{
+	GetRootTask().GetARenderer()->SetLoadingMessage(message);
+}
+
+Toshi::TTask* jpog::GetFirstUpdateTask()
+{
+	return g_oTheApp.GetUpdate1RootTask();
 }
 
 void jpog::SerialiseRootTask(ASaveData& data)

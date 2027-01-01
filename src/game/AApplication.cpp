@@ -311,11 +311,6 @@ ARootState* jpog::CreateTurretControlState(AUnitBuilding& building)
 	return new ATurretControlState(&building);
 }
 
-ARootState* jpog::CreateScenarioState(bool)
-{
-	std::abort();
-}
-
 AMiniGameState* jpog::CreateMiniGameState(AUnit* unit, int type, bool canShoot)
 {
 	switch (type)

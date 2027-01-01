@@ -35,6 +35,7 @@ public:
 	}
 	void Clear() { m_oElements.count = 0; } // keeps the memory
 	void RemoveLast() { m_oElements.RemoveAt(m_oElements.count - 1); }
+	void RemoveAt(int index) { m_oElements.RemoveAt(index); }
 
 private:
 	jpog::kernel::SortedArray<T> m_oElements;

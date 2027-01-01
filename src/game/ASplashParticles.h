@@ -50,6 +50,7 @@ public:
 	void SetLocatorOffset(const Toshi::TVector3& offset, bool isInWorld);
 	void SetLocatorDirection(const Toshi::TVector3& direction, bool isInWorld);
 
+	void SetFlat(bool isFlat) { SetFlag(FLAG_FLAT, isFlat); }                       // starts at the same height
 	void SetLooping(bool isLooping) { SetFlag(FLAG_LOOPING, isLooping); }           // all start again together
 	void SetConstant(bool isConstant) { SetFlag(FLAG_CONSTANT, isConstant); }       // each starts again when it ends
 	void SetChangingColour(bool changes) { SetFlag(FLAG_CHANGES_COLOUR, changes); } // or only the first one
@@ -64,7 +65,7 @@ protected:
 		FLAG_OFFSET_IN_WORLD = 0x1,
 		FLAG_DIRECTION_IN_WORLD = 0x2,
 		FLAG_OWNED = 0x4,
-		FLAG_FLAT = 0x8, // starts at the same height; nothing is known to set it
+		FLAG_FLAT = 0x8, // starts at the same height
 		FLAG_CHANGES_COLOUR = 0x10,
 		FLAG_LOOPING = 0x20,
 		FLAG_CONSTANT = 0x40,

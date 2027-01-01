@@ -28,8 +28,6 @@ add_library(jpog_test_support OBJECT
   game/TestWeatherLink.cpp
   game/TestWeatherLink.h
   ../src/game/AMaterialLibraryFiles.cpp
-  ../src/game/Unfinished.cpp
-  ../src/game/UnfinishedInternal.cpp
 )
 target_include_directories(jpog_test_support PRIVATE .)
 target_link_libraries(jpog_test_support PRIVATE jpog_game doctest)
