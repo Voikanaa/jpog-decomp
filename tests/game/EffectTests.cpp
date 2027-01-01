@@ -18,8 +18,6 @@
 #include <cmath>
 #include <doctest/doctest.h>
 
-#if JPOG_TEST_TERRAIN
-
 using doctest::Approx;
 using jpog::test::AmbiencePark;
 using jpog::test::FakeSysMesh;
@@ -422,5 +420,3 @@ TEST_CASE("ATornadoParticles: follows its unit, turns and fades")
 	CHECK(tornado->HasFadedOut());
 	CHECK(jpog::test::g_aChannels.empty());
 }
-
-#endif

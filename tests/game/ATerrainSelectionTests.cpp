@@ -24,8 +24,6 @@ using Toshi::TMath;
 using Toshi::TVector2;
 using Toshi::TVector3;
 
-#if JPOG_TEST_TERRAIN
-
 namespace
 {
 
@@ -313,5 +311,3 @@ TEST_SUITE("ATerrainSelection")
 		CHECK(park.Render().size() == 128);
 	}
 }
-
-#endif

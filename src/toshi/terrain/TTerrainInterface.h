@@ -5,13 +5,16 @@
 #include "toshi/kernel/TEvent.h"
 #include "toshi/kernel/TObject.h"
 #include "toshi/kernel/containers/TGenericDList.h"
+#include "toshi/kernel/containers/TManagedPtr.h"
 #include "toshi/kernel/math/TMatrix44.h"
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/render/TRenderInterface.h"
 
 namespace jpog
 {
+struct TerrainActivation;
 class TerrainQuadTree;
+struct TerrainResources;
 namespace test
 {
 struct TerrainAccess;
@@ -38,13 +41,15 @@ class TTerrainSectionSetElem;
 class TTerrainShader;
 class TTerrainVertexCache;
 class TTPatchStrip;
+class TResource;
+class TWaterShader;
 class TVector2;
 template <class T> class TQList;
 
 // The terrain engine (TTerrainInterface.dll): the height field, its sections and their level of
 // detail, the caches that feed the terrain shader, and the decals. One instance at a time
 // (ms_pTerrainInterface); the game subclasses it (ASimJPTerrain), which adds Create and Precache
-// to the vtable. Construction and rendering are not reimplemented yet.
+// to the vtable.
 class TTerrainInterface : public TObject
 {
 public:
@@ -221,8 +226,12 @@ protected:
 
 private:
 	friend class TTerrainSection;
+	friend struct jpog::TerrainActivation;
+	friend struct jpog::TerrainResources;
 	friend struct jpog::test::TerrainAccess;
 
+	static TObject* TSTDCALL CreateObject();
+	static TObject* TSTDCALL CreateObjectInPlace(void* memory);
 	static void TSTDCALL InitialiseStatic();
 	static void TSTDCALL DeinitialiseStatic();
 
@@ -239,27 +248,26 @@ private:
 	TTERRAIN_DATA static unsigned int s_ui32TStamp;
 	TTERRAIN_DATA static TTerrainVertexCache s_oTTerrainVertexCache[2023];
 
-	// The m_uiUnknown/m_aUnknown members are set by the constructor; their use is not known yet.
-	unsigned int m_uiActivationStamp; // a section is active when its time stamp equals this
-	int m_iActiveMeshCount;
-	bool m_bUnknownC;
-	TVector3 m_oSunColour;
-	TVector3 m_oAmbientColour;
-	THeightField* m_pHeightField;
-	jpog::TerrainQuadTree* m_pQuadTree;
-	TTerrainSection* m_pSections; // row by row, GetFieldSectionsX() per row
+	unsigned int m_uiActivationStamp = 1; // a section is active when its time stamp equals this
+	int m_iActiveMeshCount = 0;
+	bool m_bOutOfMeshes = false; // until the next scene
+	TVector3 m_oSunColour = TVector3(0.7f, 0.7f, 0.7f);
+	TVector3 m_oAmbientColour = TVector3(0.3f, 0.3f, 0.3f);
+	THeightField* m_pHeightField = nullptr;
+	jpog::TerrainQuadTree* m_pQuadTree = nullptr;
+	TTerrainSection* m_pSections = nullptr; // row by row, GetFieldSectionsX() per row
 	unsigned int m_uiStrataBufferCacheSize;
 	unsigned int m_uiShadowBufferCacheSize;
-	TRenderInterface* m_pRenderer;
+	TManagedPtr<TRenderInterface> m_pRenderer;
 	// Strata and shadow buffers: free, and in use with the most recently used first.
 	TDList<TStrataFieldBuffer> m_oFreeStrataBuffers;
 	TDList<TStrataFieldBuffer> m_oUsedStrataBuffers;
 	TDList<TShadowFieldBuffer> m_oFreeShadowBuffers;
 	TDList<TShadowFieldBuffer> m_oUsedShadowBuffers;
-	unsigned int m_uiNumStrataBuffers; // in use
-	unsigned int m_uiNumShadowBuffers;
-	unsigned int m_uiCachedSectionX; // the section in the height cache (-1: none)
-	unsigned int m_uiCachedSectionZ;
+	unsigned int m_uiNumStrataBuffers = 0; // in use
+	unsigned int m_uiNumShadowBuffers = 0;
+	unsigned int m_uiCachedSectionX = ~0u; // the section in the height cache (-1: none)
+	unsigned int m_uiCachedSectionZ = ~0u;
 	float* m_pHeightCache;
 	unsigned int m_uiHeightCacheWidth;
 	int m_iHeightCacheStamp; // decremented each time the cache is refilled
@@ -269,16 +277,16 @@ private:
 	// The active sections; GetFreeMesh takes from the end of the first or the start of the second.
 	TDList<TTerrainSection> m_aActiveSections[3];
 	TDList<TTerrainGrassMesh> m_oActiveGrassMeshes; // probably
-	TTerrainMeshEx* m_pMeshCache;                   // s_ui32DefaultMeshBufferCacheSize of them
-	TTerrainGrassMesh* m_pGrassMeshCache;           // s_ui32DefaultGrassMeshCacheSize of them
-	unsigned char m_aUnknownC8[0x10];
-	TTerrainShader* m_pTerrainShader;
-	TMaterial* m_apMaterials[7];
-	unsigned int m_uiUnknownF8;
+	TTerrainMeshEx* m_pMeshCache = nullptr;         // s_ui32DefaultMeshBufferCacheSize of them
+	TTerrainGrassMesh* m_pGrassMeshCache = nullptr; // s_ui32DefaultGrassMeshCacheSize of them
+	unsigned char m_aUnknownC8[0x10] = {};          // the original never sets it
+	TTerrainShader* m_pTerrainShader = nullptr;
+	TMaterial* m_apMaterials[7] = {};
+	TResource* m_pSystemShader = nullptr; // nobody uses it
 	TMatrix44 m_aUVMatrices[16];
-	bool m_bRenderEnvMap;
-	TGrassShader* m_pGrassShader;
-	unsigned int m_uiUnknown504;
+	bool m_bRenderEnvMap = false;
+	TGrassShader* m_pGrassShader = nullptr;
+	TWaterShader* m_pWaterShader = nullptr;
 };
 
 JPOG_ASSERT_SIZE(TTerrainInterface, 0x508);

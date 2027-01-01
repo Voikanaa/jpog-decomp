@@ -30,7 +30,7 @@ TTerrainDecal::TTerrainDecal(TTerrainInterface* terrain, unsigned int flags, TVe
 	{
 		TVector2& position = m_pPositions[i];
 		position = positions[i];
-		// Never true: the constructor has just cleared TYPE_SNAPPED from the flags.
+		// Quirk `decal-snapped`. Never true: the constructor has just cleared TYPE_SNAPPED from the flags.
 		if ((m_uiFlags & TYPE_MASK) == TYPE_SNAPPED)
 		{
 			position.x = static_cast<float>(TMath::FloorToInt(position.x));
@@ -115,6 +115,7 @@ TTerrainDecal::TTerrainDecal(TTerrainInterface* terrain, unsigned int flags, con
 	    TPlane(0.0f, 0.0f, 1.0f, back),
 	    TPlane(0.0f, 0.0f, -1.0f, -front),
 	};
+	// Quirk `decal-rectangle`: without bounds, only TYPE_MESH gets sections.
 	TTerrainSection* sections;
 	terrain->CullTerrain(planes, 4, &sections, 0xf, nullptr, 0);
 

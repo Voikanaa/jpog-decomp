@@ -328,13 +328,32 @@ float TSTDCALL TMath::Pow(float base, float exponent)
 	return static_cast<float>(std::pow(static_cast<double>(base), static_cast<double>(exponent)));
 }
 
+namespace
+{
+
+// The conversion that the original has here. It shifts the top 32 bits of the mantissa by 31 - exponent, of which the
+// processor only uses the lowest 5 bits. So a number that is too large for an int gives a wrong one.
+std::uint32_t TruncateLikeOriginal(double value)
+{
+	const auto bits = std::bit_cast<std::uint64_t>(value);
+	const auto exponent = static_cast<std::uint32_t>(bits >> 52) & 0x7FF;
+	if (exponent < 0x3FF)
+		return 0;
+	const std::uint32_t mantissa = static_cast<std::uint32_t>(bits >> 21) | 0x80000000;
+	const std::uint32_t magnitude = mantissa >> ((0x41E - exponent) & 31);
+	return bits >> 63 != 0 ? 0 - magnitude : magnitude;
+}
+
+} // namespace
+
 // Fast pow approximation that interpolates the float bit pattern linearly in log2 space:
 // bits(result) = bits(base) * exponent + bits(1.0f) * (1 - exponent).
+// The result is useless if it is out of range: for 0 and an exponent above 3 it is not a number.
 float TSTDCALL TMath::ApproxPow(float base, float exponent)
 {
 	constexpr float ONE_BITS = 1065353216.0f; // std::bit_cast<int32_t>(1.0f)
 	const float bits = MultiplyRounded(std::bit_cast<int32_t>(base), exponent) + (1.0f - exponent) * ONE_BITS;
-	return std::bit_cast<float>(static_cast<int32_t>(bits));
+	return std::bit_cast<float>(TruncateLikeOriginal(bits));
 }
 
 float TSTDCALL TMath::FMod(float value, float divisor)

@@ -84,9 +84,9 @@ JPOG_ASSERT_SIZE(TTerrainSectionSetElem, 0x10);
 class TTerrainMeshEx : public TGenericDList::TNode
 {
 public:
-	TTerrainSection* m_pSection;
-	TTerrainMesh* m_pMesh;
-	TTerrainMeshEx* m_pNextInSection;
+	TTerrainSection* m_pSection = nullptr;
+	TTerrainMesh* m_pMesh = nullptr;
+	TTerrainMeshEx* m_pNextInSection = nullptr;
 };
 
 JPOG_ASSERT_SIZE(TTerrainMeshEx, 0x14);
@@ -97,9 +97,9 @@ JPOG_ASSERT_OFFSET(TTerrainMeshEx, m_pNextInSection, 0x10);
 class TTerrainGrassMesh : public TGenericDList::TNode
 {
 public:
-	TGrassMesh* m_pMesh;
-	TTerrainSection* m_pSection;
-	unsigned int m_uiTimeStamp; // cleared with the sections' when the activation stamp wraps
+	TGrassMesh* m_pMesh = nullptr;
+	TTerrainSection* m_pSection = nullptr;
+	unsigned int m_uiTimeStamp = 0; // cleared with the sections' when the activation stamp wraps
 };
 
 JPOG_ASSERT_SIZE(TTerrainGrassMesh, 0x14);

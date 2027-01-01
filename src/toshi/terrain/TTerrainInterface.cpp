@@ -239,7 +239,7 @@ int TTerrainInterface::GetActiveMeshCount()
 
 TRenderInterface* TTerrainInterface::GetRenderer()
 {
-	return m_pRenderer;
+	return m_pRenderer.Get();
 }
 
 TTerrainShader* TTerrainInterface::GetTerrainShader()
@@ -652,8 +652,10 @@ int TTerrainInterface::GetNumThrashedStrata()
 void TTerrainInterface::Destroy()
 {
 	m_oBeginSceneListener.Disconnect();
-	ResetSections();
-	for (unsigned int i = 0; i < s_ui32DefaultMeshBufferCacheSize; i++)
+	// Quirk `terrain-destroy`: expects that Create was called, with a renderer. Differs: checks what is there.
+	if (m_pHeightField != nullptr)
+		ResetSections();
+	for (unsigned int i = 0; m_pMeshCache != nullptr && i < s_ui32DefaultMeshBufferCacheSize; i++)
 	{
 		TTerrainMeshEx& entry = m_pMeshCache[i];
 		if (entry.m_pMesh != nullptr)
@@ -662,7 +664,7 @@ void TTerrainInterface::Destroy()
 			entry.m_pMesh = nullptr;
 		}
 	}
-	for (unsigned int i = 0; i < s_ui32DefaultGrassMeshCacheSize; i++)
+	for (unsigned int i = 0; m_pGrassMeshCache != nullptr && i < s_ui32DefaultGrassMeshCacheSize; i++)
 	{
 		TTerrainGrassMesh& entry = m_pGrassMeshCache[i];
 		if (entry.m_pMesh != nullptr)
@@ -687,7 +689,8 @@ void TTerrainInterface::Destroy()
 	m_oActiveGrassMeshes.RemoveAll();
 	for (TMaterial*& material : m_apMaterials)
 	{
-		material->DestroyResource();
+		if (material != nullptr)
+			material->DestroyResource();
 		material = nullptr;
 	}
 	if (m_pGrassShader != nullptr)
@@ -710,7 +713,8 @@ void TTerrainInterface::Destroy()
 	m_pSections = nullptr;
 	m_pHeightField = nullptr;
 	m_pQuadTree = nullptr;
-	m_pTerrainShader->SetTerrain(nullptr);
+	if (m_pTerrainShader != nullptr)
+		m_pTerrainShader->SetTerrain(nullptr);
 	TTerrainDecalMesh::Destroy();
 }
 
@@ -1061,7 +1065,7 @@ bool TTerrainInterface::BeginSceneCallback(TTerrainInterface* terrain, TRenderIn
 	terrain->m_aActiveSections[1].MoveAllToHead(terrain->m_aActiveSections[0]);
 	terrain->m_aActiveSections[2].MoveAllToHead(terrain->m_aActiveSections[1]);
 	terrain->m_iActiveMeshCount = 0;
-	terrain->m_bUnknownC = false;
+	terrain->m_bOutOfMeshes = false;
 	if (terrain->m_uiActivationStamp + 1 == 0)
 	{
 		// Wrapped: no section may look active.

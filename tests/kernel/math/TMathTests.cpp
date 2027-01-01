@@ -5,6 +5,7 @@
 
 #include <bit>
 #include <cmath>
+#include <cstdint>
 #include <doctest/doctest.h>
 #include <limits>
 #include <vector>
@@ -422,6 +423,9 @@ TEST_SUITE("TMath differential" * doctest::skip(KernelMissing()))
 			CHECK(NearlyEqual(atan2(a, b), TMath::ATan2(a, b), 0));
 			CHECK(NearlyEqual(pow(base, exponent), TMath::Pow(base, exponent), 0));
 			CHECK(NearlyEqual(approxPow(base, exponent), TMath::ApproxPow(base, exponent), 0));
+			for (const float anyBase : {0.0f, base, a, a * 1.0e30f}) // also results that are out of range
+				CHECK(std::bit_cast<std::uint32_t>(approxPow(anyBase, b)) ==
+				      std::bit_cast<std::uint32_t>(TMath::ApproxPow(anyBase, b)));
 			CHECK(NearlyEqual(fmod(a, b), TMath::FMod(a, b), 0));
 			CHECK(NearlyEqual(gain(g, t), TMath::Gain(g, t), 0));
 		}

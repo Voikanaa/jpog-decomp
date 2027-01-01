@@ -34,7 +34,7 @@ public:
 	static const float E;
 	static const float SQRT_TWO;
 	static const float ONEOVER_SQRT_TWO;
-	static const float MINFLOAT;
+	TIMPORT_DATA static const float MINFLOAT;
 	TIMPORT_DATA static const float MAXFLOAT;
 	TIMPORT_DATA static const float FLOATEPSILON;
 	static const int MININT;

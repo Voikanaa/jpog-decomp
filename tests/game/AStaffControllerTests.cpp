@@ -499,7 +499,6 @@ TEST_SUITE("AUnitStaff")
 		CHECK(depot.GetStaff(0) == other);
 	}
 
-#if JPOG_TEST_TERRAIN
 	TEST_CASE("places on the edge of the map")
 	{
 		const jpog::test::ParkManagerAccess park;
@@ -532,5 +531,4 @@ TEST_SUITE("AUnitStaff")
 		CHECK(place == TVector3(127.0f, 0.0f, 60.0f));
 		ParkManagerAccess::SetTerrain(nullptr);
 	}
-#endif
 }

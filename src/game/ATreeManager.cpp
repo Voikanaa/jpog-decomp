@@ -139,6 +139,8 @@ ATreeManager::ATreeManager()
 ATreeManager::~ATreeManager()
 {
 	Destroy();
+	for (const AInstanceNode* model : m_apModels)
+		delete model;
 }
 
 bool ATreeManager::Create()

@@ -115,7 +115,7 @@ struct EffectPark : jpog::test::ParticlePark
 
 } // namespace
 
-TEST_CASE("AVisibleUnit: the effects of its file" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_CASE("AVisibleUnit: the effects of its file")
 {
 	EffectPark park;
 	const std::vector<const AAnimBreakpoint*> breakpoints = park.GetBreakpoints();
@@ -143,7 +143,7 @@ TEST_CASE("AVisibleUnit: the effects of its file" * doctest::skip(JPOG_TEST_TERR
 	      (Library::SETTING_OFFSET_IN_WORLD | Library::SETTING_DIRECTION_IN_WORLD | Library::SETTING_SMALL_SPLASH));
 }
 
-TEST_CASE("AVisibleUnit: blood, sparks and dust" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_CASE("AVisibleUnit: blood, sparks and dust")
 {
 	EffectPark park;
 	Library::AAnimParticleSetting setting;
@@ -211,7 +211,7 @@ TEST_CASE("AVisibleUnit: blood, sparks and dust" * doctest::skip(JPOG_TEST_TERRA
 	CHECK(count() == 5);
 }
 
-TEST_CASE("AVisibleUnit: a step" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_CASE("AVisibleUnit: a step")
 {
 	EffectPark park;
 	ASoundManager sounds;

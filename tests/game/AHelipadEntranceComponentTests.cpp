@@ -40,7 +40,7 @@ struct EntranceField : jpog::test::Airfield
 
 } // namespace
 
-TEST_SUITE("AHelipadEntranceComponent" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_SUITE("AHelipadEntranceComponent")
 {
 	TEST_CASE("a helicopter for each arrival")
 	{

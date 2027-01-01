@@ -274,7 +274,7 @@ void TGrassMeshHAL::Deallocate()
 	if (m_pVertexBuffer != nullptr)
 		m_pVertexBuffer->Release();
 	m_pVertexBuffer = nullptr;
-	m_iUnknown38 = 0;
+	m_iSectionFlags = 0;
 }
 
 bool TGrassMeshHAL::ComputeHeightStream()

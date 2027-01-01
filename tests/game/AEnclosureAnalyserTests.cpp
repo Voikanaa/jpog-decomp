@@ -168,7 +168,7 @@ std::string GetText(const Toshi::TLString& text)
 
 TEST_SUITE("AEnclosureAnalyser")
 {
-	TEST_CASE_FIXTURE(TerrainFixture, "counts the dinosaurs around it" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+	TEST_CASE_FIXTURE(TerrainFixture, "counts the dinosaurs around it")
 	{
 		CreateDinosaurs();
 		const auto analyser = CreateAnalyser();
@@ -200,7 +200,7 @@ TEST_SUITE("AEnclosureAnalyser")
 		CHECK(analyser->GetClassIndividualCountSingle(3) == 1);
 	}
 
-	TEST_CASE_FIXTURE(TerrainFixture, "sees only some of them" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+	TEST_CASE_FIXTURE(TerrainFixture, "sees only some of them")
 	{
 		CreateDinosaurs();
 		const auto analyser = CreateAnalyser();
@@ -227,7 +227,7 @@ TEST_SUITE("AEnclosureAnalyser")
 		CHECK(analyser->DetectedAnyDinosaurs());
 	}
 
-	TEST_CASE_FIXTURE(TerrainFixture, "the qualities of the area" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+	TEST_CASE_FIXTURE(TerrainFixture, "the qualities of the area")
 	{
 		CreateDinosaurs();
 		// It looks at the blocks from (40, 40) to (79, 79): one in every 8x8.
@@ -269,7 +269,7 @@ TEST_SUITE("AEnclosureAnalyser")
 		CHECK(analyser->GetExperienceScore() == Approx(0.06f * 1.5f));
 	}
 
-	TEST_CASE_FIXTURE(TerrainFixture, "hills look natural" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+	TEST_CASE_FIXTURE(TerrainFixture, "hills look natural")
 	{
 		terrain.SetCliff(64, 4.0f); // two of five columns
 		const auto analyser = CreateAnalyser();
@@ -278,7 +278,7 @@ TEST_SUITE("AEnclosureAnalyser")
 		CHECK(GetQuality(*analyser, QUALITY_ENVIRONMENTAL) == Approx(0.08f + 10.0f * 0.15f / 40.0f).epsilon(1e-5));
 	}
 
-	TEST_CASE_FIXTURE(TerrainFixture, "something happens" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+	TEST_CASE_FIXTURE(TerrainFixture, "something happens")
 	{
 		CreateDinosaurs();
 		SetText(TEXT_ATTACK_PREY, "%1 attacks %2");
@@ -305,7 +305,7 @@ TEST_SUITE("AEnclosureAnalyser")
 		CHECK(GetText(analyser->GetLastDinosaurEvent()).empty());
 	}
 
-	TEST_CASE_FIXTURE(TerrainFixture, "finds a dinosaur in a direction" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+	TEST_CASE_FIXTURE(TerrainFixture, "finds a dinosaur in a direction")
 	{
 		CreateDinosaurs();
 		const auto analyser = CreateAnalyser();
@@ -377,7 +377,7 @@ TEST_SUITE("AVisViewingComponent")
 		CHECK_FALSE(canIncrease);
 	}
 
-	TEST_CASE_FIXTURE(TerrainFixture, "visitors watch" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+	TEST_CASE_FIXTURE(TerrainFixture, "visitors watch")
 	{
 		CreateDinosaurs();
 		KnownGuest guest;

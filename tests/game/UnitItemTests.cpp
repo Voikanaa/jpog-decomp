@@ -26,8 +26,6 @@ using namespace jpog::test;
 using Toshi::TManagedPtr;
 using Toshi::TVector3;
 
-#if JPOG_TEST_TERRAIN
-
 namespace
 {
 
@@ -307,7 +305,6 @@ struct VisitorField : Airfield
 		             ToBytes("FloatConstants { DiseasePeriodCheck = 1000000; VisitorCopterStartPositionDist = 30; "
 		                     "VisitorCopterStartRandMargin = 0; }\n"));
 		AConstants::Initialise();
-		UnitManagerAccess::CreateManagers(*manager);
 		UnitManagerAccess::CreateDiseaseManager(*manager);
 		REQUIRE(steers.OnCreate());
 		ParkManagerAccess::SetSteerManager(&steers);
@@ -407,5 +404,3 @@ TEST_CASE_FIXTURE(Fixture, "AUnitHatchery: needs the box with its power")
 	manager->DestroyAllUnits();
 	ParkManagerAccess::SetDNAManager(nullptr);
 }
-
-#endif

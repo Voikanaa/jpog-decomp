@@ -59,7 +59,6 @@ constexpr auto COMMAND_LESS = static_cast<AGUICommands::eSimJPCommandEnum>(0xA5)
 
 } // namespace
 
-#if JPOG_TEST_TERRAIN
 TEST_SUITE("ADriveVehicleState")
 {
 	TEST_CASE_FIXTURE(DrivePark, "the sticks steer a helicopter")
@@ -104,16 +103,15 @@ TEST_SUITE("AGfxTuneStrata")
 			    Toshi::TCString(jpog::HudView{state->GetHUDState()}.GetStatusMessage().GetLocalisedString())
 			        .GetString(0));
 		};
-		CHECK(getMessage() == "Strata: m_fDeepWaterScale = 0.000000");
+		CHECK(getMessage() == "Strata: m_fDeepWaterScale = 0.050000");
 		CHECK(state->ProcessCommand(COMMAND_PREVIOUS, nullptr));
 		CHECK(state->ProcessCommand(COMMAND_MUCH_MORE, nullptr));
-		CHECK(getMessage() == "Strata: m_fDeepWaterScale = 0.500000");
+		CHECK(getMessage() == "Strata: m_fDeepWaterScale = 0.550000");
 		CHECK(state->ProcessCommand(COMMAND_NEXT, nullptr));
 		CHECK(state->ProcessCommand(COMMAND_LESS, nullptr));
 		CHECK(getMessage() == "Strata: m_fDeepWaterTranslate = -0.020000");
 		for (int i = 0; i < 20; ++i)
 			state->ProcessCommand(COMMAND_NEXT, nullptr);
-		CHECK(getMessage() == "Detection: m_fPureMountainHeight = 0.000000");
+		CHECK(getMessage() == "Detection: m_fPureMountainHeight = 21.180000");
 	}
 }
-#endif

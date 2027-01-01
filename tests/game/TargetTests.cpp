@@ -98,7 +98,6 @@ void CheckVector(const TVector3& vector, float x, float y, float z)
 
 TEST_SUITE("ATarget")
 {
-#if JPOG_TEST_TERRAIN
 	TEST_CASE("points at the ground")
 	{
 		TargetPark park("jpog_target_ground");
@@ -182,12 +181,10 @@ TEST_SUITE("ATarget")
 		CHECK(target.GetTargettedUnit(nullptr, &geom, &place) == &ball);
 		CHECK(geom == ball.GetCollisionGeom());
 	}
-#endif
 }
 
 TEST_SUITE("ACameraManager")
 {
-#if JPOG_TEST_TERRAIN
 	TEST_CASE("changes the camera")
 	{
 		CameraManagerFixture fixture("jpog_cameras_changes");
@@ -261,5 +258,4 @@ TEST_SUITE("ACameraManager")
 		    [&](ASaveData& data) { CHECK(fixture.cameras->Serialise(data)); }, "#QNAN");
 		CHECK((count == 19 || !std::filesystem::exists(jpog::test::ORIGINAL_ISLANDS)));
 	}
-#endif
 }

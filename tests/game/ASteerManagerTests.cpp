@@ -73,7 +73,7 @@ struct Way
 
 } // namespace
 
-TEST_SUITE("ASteerManager" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_SUITE("ASteerManager")
 {
 	TEST_CASE("lines push a circle")
 	{

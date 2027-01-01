@@ -56,7 +56,6 @@ struct EventCounter
 
 TEST_SUITE("ASafariSteer")
 {
-#if JPOG_TEST_TERRAIN
 	TEST_CASE_FIXTURE(JeepPark, "a new car stands still with a full battery")
 	{
 		ASafariSteer& steer = jeep->Steer();
@@ -508,11 +507,9 @@ TEST_SUITE("ASafariSteer")
 		CHECK(vibrations.GetInnerRadii() == std::vector<float>{10.0f});
 		CHECK(dinosaur.GetVar(AActiveUnit::VAR_HEALTH) < 1.0f);
 	}
-#endif
 
 	TEST_CASE("runs over small dinosaurs")
 	{
-#if JPOG_TEST_TERRAIN
 		JeepPark park("4.0");
 		ASafariSteer& steer = park.jeep->Steer();
 		SafariSteerAccess access(steer);
@@ -527,10 +524,8 @@ TEST_SUITE("ASafariSteer")
 		// Not again until it has driven on for 0.25 seconds.
 		access.AvoidUnits();
 		CHECK(AParkManager::GetPhotoAlbum()->GetPenalty() == 25.0f);
-#endif
 	}
 
-#if JPOG_TEST_TERRAIN
 	TEST_CASE_FIXTURE(JeepPark, "saving and loading")
 	{
 		ASafariSteer& steer = jeep->Steer();
@@ -572,5 +567,4 @@ TEST_SUITE("ASafariSteer")
 		    "$^", "$^", "Type = ASafariSteer;", "", "ASafariSteer");
 		CHECK(count == 5);
 	}
-#endif
 }

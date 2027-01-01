@@ -85,7 +85,7 @@ std::vector<std::uint8_t> Save(AWallManager& walls)
 
 } // namespace
 
-TEST_SUITE("AWallManager" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_SUITE("AWallManager")
 {
 	TEST_CASE("builds fences on a grid of 24")
 	{

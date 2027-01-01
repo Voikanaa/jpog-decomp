@@ -13,7 +13,6 @@ using jpog::test::GuiSystem;
 using jpog::test::Name;
 using Toshi::TVector3;
 
-#if JPOG_TEST_TERRAIN
 namespace
 {
 
@@ -176,4 +175,3 @@ TEST_SUITE("AUnitInfoState")
 		CHECK(dialog->GetGUIDialog()->GetParentWidget() == nullptr);
 	}
 }
-#endif

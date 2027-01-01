@@ -76,7 +76,7 @@ float GetGroundDistance(const TVector3& a, const TVector3& b)
 
 } // namespace
 
-TEST_SUITE("AHelicopterSteer" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_SUITE("AHelicopterSteer")
 {
 	TEST_CASE("flying to a place")
 	{

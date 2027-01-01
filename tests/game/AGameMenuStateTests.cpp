@@ -15,7 +15,6 @@
 #include "game/PlacementPark.h"
 #include "toshi/render/TSceneObject.h"
 
-#if JPOG_TEST_TERRAIN
 namespace
 {
 
@@ -295,4 +294,3 @@ TEST_SUITE("AGameMenuState")
 		CHECK(park.park.manager.IsEmergencyMode());
 	}
 }
-#endif

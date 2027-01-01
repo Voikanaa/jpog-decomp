@@ -141,7 +141,7 @@ TEST_SUITE("AParkInfo")
 		CHECK(listener.ratings == std::vector<int>{1, 102, 206, 604, 410, 1000, 10});
 	}
 
-	TEST_CASE("visitors come by helicopter" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+	TEST_CASE("visitors come by helicopter")
 	{
 		SpeciesPark park;
 		AParkInfo& info = park.park.info;

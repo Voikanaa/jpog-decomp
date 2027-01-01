@@ -140,8 +140,6 @@ TEST_CASE_FIXTURE(Fixture, "AUnitTerritory: the places that a dinosaur likes")
 	CHECK(other.GetTerritoryRating(TVector3(130.0f, 0.0f, 100.0f)) == 0.75f);
 }
 
-#if JPOG_TEST_TERRAIN
-
 TEST_CASE_FIXTURE(Fixture, "AUnitTerritory: its marks on the ground fade")
 {
 	AUnitTerritory territory;
@@ -164,8 +162,6 @@ TEST_CASE_FIXTURE(Fixture, "AUnitTerritory: its marks on the ground fade")
 	territory.EnableDecal(false);
 	CHECK(territory.GetDecalsList().Count() == 0);
 }
-
-#endif
 
 TEST_CASE_FIXTURE(Fixture, "ADinoBehaviourLOD: needs of dinosaurs that are far away")
 {

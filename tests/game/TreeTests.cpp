@@ -83,8 +83,6 @@ using Access = jpog::test::TreeAccess;
 namespace
 {
 
-#if JPOG_TEST_TERRAIN
-
 const char* const NAMES[] = {"jpalms",   "jpalmm",   "jpalml",   "tallpalm", "cocopalm", "greepalm",
                              "sagopalm", "chkferns", "chkfernm", "chkfernl", "treefrns", "treefrnm",
                              "treefrnl", "paleojp",  "paleocyc", "dpalml"};
@@ -184,11 +182,7 @@ struct TreePark : RendererClasses, jpog::test::ParticlePark
 	Trees* trees;
 };
 
-#endif
-
 } // namespace
-
-#if JPOG_TEST_TERRAIN
 
 TEST_CASE("ATreeManager: its file, and trees for buildings")
 {
@@ -646,5 +640,3 @@ TEST_CASE("ATreeManager: the game's trees")
 	park.GetScheduler().DestroyTask(*trees);
 	park.GetScheduler().Update();
 }
-
-#endif

@@ -265,7 +265,7 @@ TEST_CASE("ACamera: the screen")
 	CHECK(camera.GetWideScreenMarginInGuiCoords() == 60.0f);
 }
 
-TEST_CASE("AWorldCamera: over the park" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_CASE("AWorldCamera: over the park")
 {
 	CameraPark park;
 	TestWorldCamera camera;
@@ -352,7 +352,7 @@ TEST_CASE("AWorldCamera: over the park" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 	}
 }
 
-TEST_CASE("AFollowCamera: follows the selected unit" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_CASE("AFollowCamera: follows the selected unit")
 {
 	CameraPark park;
 	AFollowCamera camera;
@@ -414,7 +414,7 @@ TEST_CASE("AFollowCamera: follows the selected unit" * doctest::skip(JPOG_TEST_T
 	CheckVector(mini.GetFocalPoint(), unitPosition.x, 0.0f, unitPosition.z);
 }
 
-TEST_CASE("ATacMapCamera: looks down on the map" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_CASE("ATacMapCamera: looks down on the map")
 {
 	CameraPark park;
 	AWorldCamera world;
@@ -445,7 +445,7 @@ TEST_CASE("ATacMapCamera: looks down on the map" * doctest::skip(JPOG_TEST_TERRA
 	CHECK(camera.HasFinished());
 }
 
-TEST_CASE("AFreeCamera: flies" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_CASE("AFreeCamera: flies")
 {
 	CameraPark park;
 	AFreeCamera camera;

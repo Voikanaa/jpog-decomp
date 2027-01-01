@@ -12,8 +12,6 @@
 #include <typeinfo>
 #include <vector>
 
-#if JPOG_TEST_TERRAIN
-
 namespace jpog::test
 {
 
@@ -82,5 +80,3 @@ struct AmbiencePark : RendererClasses, ParticlePark
 };
 
 } // namespace jpog::test
-
-#endif

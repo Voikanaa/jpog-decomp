@@ -102,7 +102,6 @@ struct ParticlePark : JeepPark
 
 TEST_SUITE("AUnitVehicle")
 {
-#if JPOG_TEST_TERRAIN
 	TEST_CASE_FIXTURE(JeepPark, "a new car")
 	{
 		CHECK(jeep->GetUnitHealth() == 100.0f);
@@ -515,5 +514,4 @@ TEST_SUITE("AUnitVehicle")
 		    "UnitPtr = ", "$^", "Name = jeep;", "", "AUnitVehicle");
 		CHECK(count == 3);
 	}
-#endif
 }

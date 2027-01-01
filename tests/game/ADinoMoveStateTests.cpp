@@ -138,7 +138,6 @@ constexpr auto CANCEL = AGUICommands::COMMAND_CANCEL;
 
 TEST_SUITE("ADinoMoveState")
 {
-#if JPOG_TEST_TERRAIN
 	TEST_CASE_FIXTURE(MovePark, "the park waits while a dinosaur is moved")
 	{
 		jpog::GetFeatureInfo().SetFeatureAllowed(jpog::test::Name("LoadGame"), false);
@@ -267,5 +266,4 @@ TEST_SUITE("ADinoMoveState")
 		CHECK(position.x == 40.0f);
 		CHECK(position.z == 48.0f);
 	}
-#endif
 }

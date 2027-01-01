@@ -14,6 +14,7 @@
 
 #include <doctest/doctest.h>
 #include <string>
+#include <utility>
 #include <vector>
 
 class TestVisitor : public AVisitorInterface
@@ -33,7 +34,7 @@ public:
 		m_uiEntryFee = entryFee;
 	}
 	void SetTimeInPark(float time) { m_fEntryTime = AParkManager::GetParkTime()->GetTotalParkTime() - time; }
-	static void SetTypes(AVisitorAllTypes* types) { sm_poAllTypes = types; }
+	static AVisitorAllTypes* SetTypes(AVisitorAllTypes* types) { return std::exchange(sm_poAllTypes, types); }
 
 	AFlock* GetFlock() const override { return nullptr; }
 	void SetFlock(AFlock*) override {}
@@ -93,11 +94,12 @@ struct VisitorTypes
 		    "Attachments { NumAttachments=0; }\n";
 		folder.Write("Data/VTypes.ini", jpog::test::Bytes(text.begin(), text.end()));
 		types.CreateIfNeeded();
-		TestVisitor::SetTypes(&types);
+		oldTypes = TestVisitor::SetTypes(&types);
 	}
-	~VisitorTypes() { TestVisitor::SetTypes(nullptr); }
+	~VisitorTypes() { TestVisitor::SetTypes(oldTypes); }
 
 	AVisitorAllTypes types;
+	AVisitorAllTypes* oldTypes; // from InitialiseStatic
 };
 
 struct VisitorPark : jpog::test::SpeciesPark, VisitorTypes

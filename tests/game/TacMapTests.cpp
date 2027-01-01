@@ -16,7 +16,6 @@
 #include <string>
 #include <utility>
 
-#if JPOG_TEST_TERRAIN
 using Commands = AGUICommands;
 using jpog::test::FakeTexture;
 using jpog::test::GuiSystem;
@@ -394,4 +393,3 @@ TEST_SUITE("AWeatherForecastPopup")
 		CHECK(GetText(dialog, "ForecastText1") == "20 C Sunny");
 	}
 }
-#endif

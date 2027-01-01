@@ -12,7 +12,6 @@
 #include <string>
 #include <utility>
 
-#if JPOG_TEST_TERRAIN
 using Commands = AGUICommands;
 using jpog::test::g_aDecals;
 
@@ -131,4 +130,3 @@ TEST_SUITE("ATriggerPlaceState")
 		CHECK(triggers.GetTriggerCount() == 1);
 	}
 }
-#endif

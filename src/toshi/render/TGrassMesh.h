@@ -30,13 +30,16 @@ public:
 	{
 		if (IsCreated())
 			return true;
-		m_iUnknown38 = 0;
+		m_iSectionFlags = 0;
 		m_iType = type;
 		m_oPosition = position;
 		return Allocate() && TMesh::Create();
 	}
 	// Puts the grass onto the terrain.
 	virtual bool ComputeHeightStream() = 0;
+
+	void SetPosition(const TVector3& position) { m_oPosition = position; } // our names
+	void SetSectionFlags(int flags) { m_iSectionFlags = flags; }
 
 	using TMesh::Create;
 	using TMesh::SetMaterial;
@@ -47,7 +50,7 @@ protected:
 	virtual bool Allocate() = 0;
 	virtual void Deallocate() = 0;
 
-	int m_iUnknown38 = 0;
+	int m_iSectionFlags = 0; // of the terrain, when it was last drawn
 	int m_iType = 0;
 	TVector3 m_oPosition = TVector3(0.0f, 0.0f, 0.0f); // the corner with the lowest x and z
 };
