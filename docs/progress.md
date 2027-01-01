@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 13406 | 98.1% |
-| **Total** | **20452** | **51** | **20124** | **98.6%** |
+| SimJP | 13680 | 12 | 13542 | 99.1% |
+| **Total** | **20452** | **51** | **20260** | **99.3%** |
 <!-- coverage:end -->
 
 ## Verification

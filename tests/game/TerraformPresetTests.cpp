@@ -1,9 +1,12 @@
 // ATerraformPreset: the state in which the player makes lakes and mountains.
 
 #include "game/AConstants.h"
+#include "game/AParticleSystem.h"
 #include "game/ASoundManager.h"
+#include "game/ASplashParticles.h"
 #include "game/ATerraformPreset.h"
 #include "game/ATerrainSelection.h"
+#include "game/ParticlePark.h"
 #include "game/PlacementPark.h"
 #include "game/TestSoundManager.h"
 #include "render/FakeRenderer.h"
@@ -39,6 +42,12 @@ struct TerraformPark : PlacementPark
 		}
 		SetConstants(text + "}\nIntConstants { TerraformCost = 5; }\n");
 		REQUIRE(selection->Create());
+		jpog::test::WriteParticleFiles(folder);
+		jpog::test::UseSwitchShaders();
+		jpog::test::g_oStates.renderer = &renderer;
+		particles = static_cast<AParticleSystem*>(
+		    jpog::GetGameKernel()->GetScheduler()->CreateTask(AParticleSystem::m_sClass, nullptr));
+		REQUIRE(particles->Create());
 		jpog::test::ParkManagerAccess::SetTerrainSelection(selection);
 		park.player.SetInitialMoney(100000);
 		listener.Connect(&park.player.GetMoneyPreviewEmitter(), this, OnPreview, 0);
@@ -51,6 +60,7 @@ struct TerraformPark : PlacementPark
 		jpog::test::ParkManagerAccess::SetTerrainSelection(nullptr);
 		selection->Activate(false);
 		jpog::GetGameKernel()->GetScheduler()->DestroyTask(*selection);
+		jpog::GetGameKernel()->GetScheduler()->DestroyTask(*particles);
 		jpog::GetGameKernel()->GetScheduler()->Update();
 		SetConstants("FloatConstants { }\nIntConstants { TerraformCost = 0; }\n");
 	}
@@ -70,7 +80,23 @@ struct TerraformPark : PlacementPark
 	}
 	int GetMoney() { return park.player.GetPlayerMoney(); }
 
+	// The only effect, or null.
+	const ASplashParticles* GetEffect() const
+	{
+		const ASplashParticles* found = nullptr;
+		for (const auto& effect : jpog::test::ParticleSystemAccess::GetAll(*particles))
+		{
+			const auto* splash = dynamic_cast<const ASplashParticles*>(effect.get());
+			if (splash == nullptr || splash->GetNumParticles() == 0) // those that wait
+				continue;
+			CHECK(found == nullptr);
+			found = splash;
+		}
+		return found;
+	}
+
 	ATerrainSelection* selection;
+	AParticleSystem* particles = nullptr;
 	int preview = -1;
 	Toshi::TListener<TerraformPark, APlayerInfo, APlayerInfo::MoneyPreviewEvent> listener;
 };
@@ -99,6 +125,10 @@ TEST_SUITE("ATerraformPreset")
 			const int cost = park.preview;
 			CHECK(park.Do(state, Commands::COMMAND_PLACE));
 			CHECK(park.GetMoney() == 100000 - cost);
+			REQUIRE(park.GetEffect() != nullptr);
+			CHECK(park.GetEffect()->GetMaterial() == AParticleSystem::MATERIAL_SMOKE);
+			CHECK(park.GetEffect()->GetNumParticles() == 100);
+			CHECK_FALSE(park.GetEffect()->IsLooping());
 			CHECK(std::fabs(park.GetHeight(64, 64) - expected.middle) < expected.tolerance);
 			CHECK(park.GetHeight(48, 48) == 0.0f);
 			CHECK(park.GetHeight(47, 64) == 0.0f);
@@ -124,6 +154,9 @@ TEST_SUITE("ATerraformPreset")
 		CHECK(cost < 72); // the ground is lowered by 1 at most, without the 10 cm that are free
 		CHECK(park.Do(state, Commands::COMMAND_PLACE));
 		CHECK(park.GetMoney() == 100000 - cost);
+		REQUIRE(park.GetEffect() != nullptr);
+		CHECK(park.GetEffect()->GetMaterial() == AParticleSystem::MATERIAL_SPLASH);
+		CHECK(park.GetEffect()->GetPosition() == TVector3(64.0f, -1.0f, 64.0f));
 		CHECK(park.GetHeight(64, 64) < 0.0f);
 		CHECK(park.GetHeight(44, 64) == 0.0f);
 
