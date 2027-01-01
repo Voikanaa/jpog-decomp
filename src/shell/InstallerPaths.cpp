@@ -13,6 +13,7 @@ namespace
 {
 
 constexpr int kMaxFolderDepth = 64;
+constexpr std::size_t kMaxSectorSize = 4096;
 
 // Column types.
 constexpr unsigned kStringColumn = 0x0800;
@@ -57,8 +58,10 @@ std::string DecodeStreamName(const CFB::COMPOUND_FILE_ENTRY& entry)
 class InstallerDatabase
 {
 public:
-	explicit InstallerDatabase(const std::vector<char>& msi)
+	explicit InstallerDatabase(std::vector<char> msi)
 	{
+		// The reader only checks where an entry begins, so a file that ends within one needs whole sectors.
+		msi.resize((msi.size() + kMaxSectorSize - 1) / kMaxSectorSize * kMaxSectorSize);
 		const CFB::CompoundFileReader reader(msi.data(), msi.size());
 		ReadStreams(reader, msi.size());
 		ReadStrings();

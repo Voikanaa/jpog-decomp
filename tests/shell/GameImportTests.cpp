@@ -11,6 +11,7 @@
 #include <initializer_list>
 #include <iterator>
 #include <map>
+#include <random>
 #include <string>
 #include <utility>
 #include <vector>
@@ -450,6 +451,30 @@ TEST_SUITE("GameImport")
 		// The image ends early; its last bytes are padding.
 		for (std::size_t size = 0; size < good.size() - 2048; size += 9973)
 			check(good.substr(0, size));
+	}
+
+	TEST_CASE("an image with wrong bytes is refused or unpacked, but never does harm")
+	{
+		const TemporaryFolder temporary;
+		const fs::path game = temporary.path / "game";
+		const std::string image = (temporary.path / "disc.iso").string();
+		const std::string good = MakeImage({{"A.MSI", MakeInstaller()}, {"DATA1.CAB", MakeCabinet(CabinetFiles())}});
+		// The folder, the installer and the headers of the cabinet.
+		const std::size_t start = 16 * 2048;
+		const std::size_t end = good.find("MSCF") + 300;
+		std::mt19937 random(68);
+		for (int round = 0; round < 300; ++round)
+		{
+			CAPTURE(round);
+			std::string bad = good;
+			for (int i = 0; i < 4; ++i)
+				bad[start + random() % (end - start)] = static_cast<char>(random());
+			WriteAll(image, bad);
+			ImportProgress progress;
+			ImportGame(image, game.string(), progress);
+			for (const auto& entry : fs::directory_iterator(temporary.path))
+				CHECK((entry.path() == game || entry.path() == image));
+		}
 	}
 
 	// By hand, as it writes 490 MB: jpog_tests --no-skip --test-case="*the real disc*"
