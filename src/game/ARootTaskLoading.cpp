@@ -254,7 +254,7 @@ void ARootTask::IncrementLoadingProgress(float amount, const char*, int)
 	m_pARenderer->OnUpdate(FRAME_TIME);
 }
 
-// Quirk: the dialog itself stays visible, without its parts.
+// Quirk `loading-dialog`: the dialog itself stays visible, without its parts.
 void ARootTask::EndLoadingProgress()
 {
 	IncrementLoadingProgress(m_fMaxLoadingProgress - m_fLoadingProgress, nullptr, -1);

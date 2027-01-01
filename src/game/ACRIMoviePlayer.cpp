@@ -64,7 +64,7 @@ ACRIMoviePlayer::ACRIMoviePlayer()
 	SetDoAudio(true);
 }
 
-// Quirk: it doesn't shut the library down.
+// Quirk `cri-destructor`: it doesn't shut the library down.
 ACRIMoviePlayer::~ACRIMoviePlayer() = default;
 
 bool ACRIMoviePlayer::InitializeMoviePlayer()
@@ -126,7 +126,7 @@ bool ACRIMoviePlayer::InitializeVideoResource()
 	return false;
 }
 
-// Quirk: without sound it opens the device all the same, and then uses it.
+// Quirk `cri-sound-off`: without sound it opens the device all the same, and then uses it.
 bool ACRIMoviePlayer::InitializeAudioResource()
 {
 	if (!m_bDoAudio)
@@ -157,7 +157,7 @@ bool ACRIMoviePlayer::ShutdownMoviePlayer()
 	return false;
 }
 
-// Quirk: a movie that loops starts here without the extension of its file.
+// Quirk `cri-loop-name`: a movie that loops starts here without the extension of its file.
 bool ACRIMoviePlayer::Update(float)
 {
 	if (m_bStopped)
@@ -188,7 +188,7 @@ bool ACRIMoviePlayer::Update(float)
 	return isPlaying;
 }
 
-// Quirk: always the same movie, on the disk of a developer.
+// Quirk `cri-load`: always the same movie, on the disk of a developer.
 bool ACRIMoviePlayer::LoadMovie(char*)
 {
 	InitializeMoviePlayer();
@@ -304,8 +304,8 @@ bool ACRIMoviePlayer::GetTextureUVs(TVector2& topLeft, TVector2& bottomRight)
 	return false;
 }
 
-// Quirk: it only makes the pixels red or opaque, depending on their format, and starts at the fifth one, so it writes
-// four pixels behind the last one. Nothing calls it.
+// Quirk `cri-convert`: it only makes the pixels red or opaque, depending on their format, and starts at the fifth one,
+// so it writes four pixels behind the last one. Nothing calls it.
 void ACRIMoviePlayer::ConvertARGBToRGBA(unsigned char* pixels, int width, int height)
 {
 	constexpr unsigned char VALUE[4] = {0xFF, 0, 0, 0};

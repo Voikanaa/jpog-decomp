@@ -15,7 +15,7 @@ paths:
   (`Options.ini`, display mode), `CrashHandler`.
 - **`jpog_game`** (`game_sources` in `src/game/CMakeLists.txt`): the portable part of SimJP.exe's code (#51), a static library
   that the tests link and `tools/coverage.py` counts; jpog.exe compiles the same files. Every function in it must do all
-  that the original does; skeletons stay in jpog.exe only. So far collision: `APrim*` (shapes and their tests against each
+  that the original does. `AApplication` and `AInputHandler` are only in the x86 build; the tests don't construct it or `ARootTask`, so run the game after changing them. Collision: `APrim*` (shapes and their tests against each
   other and rays), `AGeom` (a shape with a place and a name), `AGeomResults`. Leaf classes (#116): models, animation
   data, timers, accessors, `AParser`, tables about dinosaurs and visitors. Then `ASaveData` (saved games and
   missions), `AParam(s)` (arguments of the units' scripts), `ASteer*` (movement), `AUnitProxy`, `APerception` and the
@@ -36,7 +36,7 @@ paths:
   contain, add a `CheckOriginalSaves` test (`tests/game/OriginalSaves.h`; its `firstLine` finds a part such as "Steer" by its type): what we load and save again must be the same text. Helpers that the original doesn't have go in
   namespace `jpog` or an anonymous one, or the coverage check fails.
 - What `jpog_game` needs of unfinished code is declared in `GameKernel.h` (the kernel), `ParkState.h` (the park and the root
-  task) and `UnitLink.h` (the animation system, units' links to unfinished classes), and defined by jpog.exe (`GameLink.cpp` with the root task's `AGameController`, `AApplication.cpp`, `StateLink.cpp`) and by the tests (`tests/game/Test*.cpp`).
+  task) and `UnitLink.h` (the animation system, units' links to unfinished classes), and defined by jpog.exe (`GameLink.cpp` with the root task's `AGameController`, `ApplicationLink.cpp`, `StateLink.cpp`) and by the tests (`tests/game/Test*.cpp`).
 - `AParticleSystem` keeps a fixed number of each effect (`AParticles`); `MakeParticles`
   makes them. `AAnimParticleLibrary` has the settings of particle effects; the vehicle's tests keep
   the particles it creates (`tests/game/TestParticles.h`). `ParticlePark.h` is a park with the real particle system. `ABuildingParticles` plays the effects on buildings (`Data/Particle/buildpar.txt`).
@@ -101,7 +101,7 @@ paths:
   a widget needs. `WidgetText.h` sets texts. `AGUIRenderObject` shows a scene of its own in a dialog, `AGUIRenderModel` a unit's model.
 - **Menus:** `AMenuState` shows one (`AStartMenuState`, `AUnitOrdersState`, `AGameMenuState`: what the player can build, with an `ABuildPreviewPopup`). `AGUIMenu` loads the `*Menu.ini` files into `AGUIMenuItem`s (test with `AGUIMenuTests.cpp`); `AGUIInputContext` gives the screen's buttons and a pop-up menu
   the commands of the current state.
-- **Video and sound:** `ABINKMoviePlayer` (binkw32, test with the stand-in in its test file; `MovieSound.cpp` has its DirectSound device; initialise it before a movie starts and stop the movie before shutting it down), `ASoundManager` with its `ASample`s (tested by `sound_tests` with
+- **Video and sound:** `ACRIMoviePlayer` is unused, and its library is only an interface (`CriLibrary.h`). `ABINKMoviePlayer` (binkw32, test with the stand-in in its test file; `MovieSound.cpp` has its DirectSound device; initialise it before a movie starts and stop the movie before shutting it down), `ASoundManager` with its `ASample`s (tested by `sound_tests` with
   `tests/game/FakeFmod.h`; the other tests replace it: `TestSoundManager.h`) and `AMusicManager` (fmod; in `jpog_game`, test with `tests/game/TestFmod.h`), declared in `BinkApi.h` and `FmodApi.h`. FMOD starts with the original's
   flags, so sounds and music are **silent while the window is not in front**; movies are not.
 - Without input the main menu shows about 2 min 45 s after the start (the intro is 2.5 min).

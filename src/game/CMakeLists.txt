@@ -393,8 +393,6 @@ set(game_sources
   AHQualities.h
   AHudElement.cpp
   AHudElement.h
-  AInputHandler.cpp
-  AInputHandler.h
   AInputMap.cpp
   AInputMap.h
   AInteriorAnimatingPath.cpp
@@ -1033,9 +1031,9 @@ set(game_sources
   WeightedChoice.h
   WidgetText.h
 )
-# The application prepares the engine's Direct3D renderer.
+# These use the engine's Direct3D renderer and DirectInput.
 if(JPOG_X86)
-  list(APPEND game_sources AApplication.cpp AApplication.h)
+  list(APPEND game_sources AApplication.cpp AApplication.h AInputHandler.cpp AInputHandler.h)
 endif()
 add_library(jpog_game STATIC ${game_sources})
 target_link_libraries(jpog_game PUBLIC pguicore pguirenderer ppropertyparser simjpterrain toshi_kernel toshi_render toshi_terrain)

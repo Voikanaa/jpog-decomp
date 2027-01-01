@@ -74,7 +74,7 @@ ARootTask::ARootTask()
 	// The original also loads the Units interface here; its classes are compiled in (src/game/units).
 }
 
-// Quirk: a movie that is playing isn't stopped.
+// Quirk `root-movie-playing`: a movie that is playing isn't stopped.
 ARootTask::~ARootTask()
 {
 	delete m_pFeatureInfo;
@@ -230,7 +230,8 @@ void ActivateTasks(std::initializer_list<TTask*> tasks, bool isActive)
 
 } // namespace
 
-// Quirk: with a state controller the input handler gets this twice, and the state controller doesn't.
+// Quirk `root-input-twice`: with a state controller the input handler gets this twice, and the state controller
+// doesn't.
 void ARootTask::OnActivate()
 {
 	ActivateTasks({m_pGUISystem, m_pARenderer, m_pAnimationSystem, m_pInputHandler,
@@ -465,7 +466,7 @@ void TSTDCALL ARootTask::ResetOptions()
 	                           : effects == 1 ? AParticleSystem::PARTICLEDETAIL_MEDIUM
 	                                          : AParticleSystem::PARTICLEDETAIL_HIGH);
 
-	// Quirk: the low offset compares the low to the medium draw distance whatever they are.
+	// Quirk `options-scattering`: the low offset compares the low to the medium draw distance whatever they are.
 	if (drawDistance == 0)
 	{
 		const float ratio = -(AConstants::GetFloatConstant(C::LOW_TerrainDrawDistance) /

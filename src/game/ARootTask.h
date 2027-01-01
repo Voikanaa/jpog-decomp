@@ -98,9 +98,8 @@ public:
 	const char* GetSkuName();
 	void TestMemoryPoint(); // does nothing
 
-	// Copy the graphics settings from the options to AOptionLogic and back. Quirk: the brightness
-	// is read as "ScreenBrightess" and written as "ScreenBrightness", and the windowed flag is
-	// only read, as in the original.
+	// Copy the graphics settings from the options to AOptionLogic and back. Quirks `options-brightness` and
+	// `options-windowed`: neither of the two is saved.
 	static void TSTDCALL DeserialiseOptions();
 	static void TSTDCALL SerialiseOptions();
 	// Applies the graphics options: far clip and fade distances (DrawDistance), terrain level of
