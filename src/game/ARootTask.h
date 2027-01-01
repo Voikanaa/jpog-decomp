@@ -1,14 +1,13 @@
 #pragma once
 
 #include "common/abi.h"
+#include "common/layout.h"
 #include "game/AMaterialLibraryFiles.h"
 #include "toshi/kernel/TScheduler.h"
 #include "toshi/kernel/containers/TManagedPtr.h"
 #include "toshi/kernel/math/TRandom.h"
 #include "toshi/kernel/strings/TCStringPool.h"
 #include "toshi/render/TRenderInterface.h"
-
-#include <memory>
 
 namespace Toshi
 {
@@ -36,7 +35,7 @@ class AVibrationManager;
 
 // The game's root task (SimJP.exe), a child of AApplication's Update2 task. Its constructor allocates the game's
 // systems and OnCreate brings them up. It also has the controllers of the front end and of the game around a park, the
-// material libraries and the graphics options. The layout is not the original's.
+// material libraries and the graphics options.
 class ARootTask : public Toshi::TTask
 {
 public:
@@ -99,14 +98,14 @@ public:
 	const char* GetSkuName();
 	void TestMemoryPoint(); // does nothing
 
-	// Copy the graphics settings from the options to AOptionLogic and back. Quirk: the brightness
-	// is read as "ScreenBrightess" and written as "ScreenBrightness", and the windowed flag is
-	// only read, as in the original.
+	// Copy the graphics settings from the options to AOptionLogic and back. Quirks `options-brightness` and
+	// `options-windowed`: neither of the two is saved.
 	static void TSTDCALL DeserialiseOptions();
 	static void TSTDCALL SerialiseOptions();
 	// Applies the graphics options: far clip and fade distances (DrawDistance), terrain level of
 	// detail (TerrainDetail), water (TerrainDetail, high with WaterReflection) and sky
-	// (TerrainQuality) settings, particle detail (Effects) and the weather's scattering offset.
+	// (TerrainQuality) settings, particle detail (Effects) and the weather's scattering offset; in a park also the
+	// weather's light and the distances at which trees and walls fade.
 	static void TSTDCALL ResetOptions();
 
 	static float TSTDCALL GetFarClip();
@@ -146,8 +145,7 @@ private:
 	const Toshi::TRenderAdapter::Mode::Device* CreateDisplayDevice(Toshi::TRenderInterface::DisplayParams& params,
 	                                                               bool bestDepth);
 	void InitialiseConstants();
-	void ActivateSystems(bool isActive); // our name
-	void FinishFrontEndLoading();        // shows the park
+	void FinishFrontEndLoading(); // shows the park
 	// Passes the water, sky and fade settings to the park's terrain, if there is one, and turns light
 	// scattering off when the terrain shader is not the high-end one.
 	void InitTerrain();
@@ -181,27 +179,28 @@ private:
 	static int sm_iWaterRings;
 	static bool sm_bShowLoadTip;
 
-	AOptions* m_pOptions = nullptr;                                 // original +0x24
-	Toshi::TManagedPtr<Toshi::TRenderInterface> m_pRenderInterface; // original +0xD0
-	ARenderer* m_pARenderer = nullptr;                              // original +0xD4
-	AFrontEndController* m_pFrontEndController = nullptr;           // original +0x28
-	AGameController* m_pGameController = nullptr;                   // original +0x2C
-	Toshi::TRandom m_oRandom;                                       // original +0x3C
-	AAnimationSystem* m_pAnimationSystem = nullptr;                 // original +0x30
-	AGUISystem* m_pGUISystem = nullptr;                             // original +0x34
-	AInputHandler* m_pInputHandler = nullptr;                       // original +0x38
-	ARootStateController* m_pRootStateController = nullptr;         // original +0xD8
-	ASoundManager* m_pSoundManager = nullptr;                       // original +0xDC
-	AMissionController* m_pMissionController = nullptr;             // original +0xE0
-	AFeatureInfo* m_pFeatureInfo = nullptr;                         // original +0xE4
-	AVibrationManager* m_pVibrationManager = nullptr;               // original +0xE8
-	ACameraManager* m_pCameraManager = nullptr;                     // original +0xEC
-	std::unique_ptr<Toshi::AMoviePlayer> m_pMoviePlayer;            // original +0xF0
-	AParticleSystem* m_pParticleSystem = nullptr;                   // original +0xF4
-
-	MaterialLibrary m_aMaterialLibraries[AMaterialLibraryFiles::COUNT]; // original +0xF8
-	bool m_bIsCheatMode = false;                                        // original +0x1C8
-	bool m_bIsDeserialising = false;                                    // original +0x1C9
-	float m_fLoadingProgress = 0.0f;                                    // original +0x1CC
-	float m_fMaxLoadingProgress = 0.0f;                                 // original +0x1D0
+	AOptions* m_pOptions = nullptr;
+	AFrontEndController* m_pFrontEndController = nullptr;
+	AGameController* m_pGameController = nullptr;
+	AAnimationSystem* m_pAnimationSystem = nullptr;
+	AGUISystem* m_pGUISystem = nullptr;
+	AInputHandler* m_pInputHandler = nullptr;
+	Toshi::TRandom m_oRandom;
+	Toshi::TManagedPtr<Toshi::TRenderInterface> m_pRenderInterface;
+	ARenderer* m_pARenderer = nullptr;
+	ARootStateController* m_pRootStateController = nullptr;
+	ASoundManager* m_pSoundManager = nullptr;
+	AMissionController* m_pMissionController = nullptr;
+	AFeatureInfo* m_pFeatureInfo = nullptr;
+	AVibrationManager* m_pVibrationManager; // undefined in the original until it is allocated
+	ACameraManager* m_pCameraManager = nullptr;
+	Toshi::AMoviePlayer* m_pMoviePlayer = nullptr;
+	AParticleSystem* m_pParticleSystem = nullptr;
+	MaterialLibrary m_aMaterialLibraries[AMaterialLibraryFiles::COUNT];
+	bool m_bIsCheatMode = false;
+	bool m_bIsDeserialising = false;
+	float m_fLoadingProgress = 0.0f;
+	float m_fMaxLoadingProgress = 0.0f;
 };
+
+JPOG_ASSERT_SIZE(ARootTask, 0x1D4);

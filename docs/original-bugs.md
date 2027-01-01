@@ -4,7 +4,7 @@ Our code keeps the behaviour of the original, bugs included. This list is the ba
 later ([#179](https://github.com/Voikanaa/jpog-decomp/issues/179)). Each flaw has an ID that never changes. "Differs" marks
 those where our code can't follow the original, as it would crash or be undefined behaviour.
 
-**Incomplete:** only the front end and the saved games are listed so far. The others are comments in the code, most of them
+**Incomplete:** only the front end, the saved games, the root task and the unused movie player are listed so far. The others are comments in the code, most of them
 with the word "Quirk" (`grep -rn Quirk src`); they still have to be moved here, and the comments have to get the IDs.
 
 ## Front end
@@ -38,3 +38,28 @@ with the word "Quirk" (`grep -rn Quirk src`); they still have to be moved here, 
 | `save-progress-dead` | `ALoadSaveState::UpdateProgress` | Nothing sets the size of the saved game, so the progress bar never moves |
 | `save-progress-shared` | `ALoadSaveState::s_pProgress` | The bar of the first popup is used for all later ones |
 | `save-destructor` | `ALoadSaveState` destructor | Crashes without a dialog. Differs: checks it |
+
+## Root task and options
+
+| ID | Where | Flaw |
+|---|---|---|
+| `root-input-twice` | `ARootTask::OnActivate`, `OnDeactivate` | The input handler is activated twice, and the state controller isn't |
+| `root-movie-playing` | `ARootTask` destructor | A movie that is playing isn't stopped |
+| `options-brightness` | `ARootTask::DeserialiseOptions` | Reads "ScreenBrightess", but "ScreenBrightness" is written, so the brightness is lost |
+| `options-windowed` | `ARootTask::SerialiseOptions` | Whether the game runs in a window is read, but never written |
+| `options-scattering` | `ARootTask::ResetOptions` | The offset for the low draw distance compares the constants for low and medium, whatever is chosen |
+| `options-unset` | `ARootTask::LoadMaterialLibrary` | The colour depth is undefined if its option is missing. Differs: 0 |
+| `loading-dialog` | `ARootTask::EndLoadingProgress` | The dialog itself stays visible, without its parts |
+
+## Movie player for CRI movies (unused)
+
+| ID | Where | Flaw |
+|---|---|---|
+| `cri-destructor` | `ACRIMoviePlayer` destructor | Doesn't shut the library down |
+| `cri-sound-off` | `ACRIMoviePlayer::InitializeAudioResource` | Without sound it opens the device all the same, and then uses it |
+| `cri-no-movie` | `ACRIMoviePlayer::InitializeMoviePlayer` | If the movie can't be created, its work memory is never freed, and the sound and the texture stay too |
+| `cri-loop-name` | `ACRIMoviePlayer::Update` | A movie that loops starts again without the extension of its file |
+| `cri-load` | `ACRIMoviePlayer::LoadMovie` | Always loads the same movie, from the disk of a developer |
+| `cri-convert` | `ACRIMoviePlayer::ConvertARGBToRGBA` | Only makes the pixels one colour, and writes four pixels behind the last one |
+| `cri-path-length` | `ACRIMoviePlayer::StartMovie` | Long names write behind the buffer. Differs: cuts them |
+| `cri-lock` | `ACRIMoviePlayer::RenderToTexture` | Expects that the texture can be locked. Differs: checks it |

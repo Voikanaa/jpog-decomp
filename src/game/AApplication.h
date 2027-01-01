@@ -1,5 +1,6 @@
 #pragma once
 
+#include "common/layout.h"
 #include "toshi/application/TApplication.h"
 
 class ADummyTask;
@@ -11,25 +12,30 @@ class ARootTask;
 class AApplication : public Toshi::TApplication
 {
 public:
+	AApplication();
+	AApplication(const AApplication& other);
+	~AApplication() override;
+	AApplication& operator=(AApplication& other);
+
 	bool OnCreate(int argc, char** const argv) override;
 	bool OnDestroy() override;
 
 	ARootTask* GetRootTask() const;
-	ADummyTask* GetInputRootTask();
-	ADummyTask* GetUpdate1RootTask();
-	ADummyTask* GetUpdate2RootTask();
-	ADummyTask* GetUpdate3RootTask();
-	ADummyTask* GetRenderRootTask();
+	ADummyTask* GetInputRootTask() const;
+	ADummyTask* GetUpdate1RootTask() const;
+	ADummyTask* GetUpdate2RootTask() const;
+	ADummyTask* GetUpdate3RootTask() const;
+	ADummyTask* GetRenderRootTask() const;
 
 private:
-	ADummyTask* CreateRootTask(char* name);
-
-	ARootTask* m_pRootTask = nullptr;
-	ADummyTask* m_pInputTask = nullptr;
-	ADummyTask* m_pUpdate1Task = nullptr;
-	ADummyTask* m_pUpdate2Task = nullptr;
-	ADummyTask* m_pUpdate3Task = nullptr;
-	ADummyTask* m_pRenderTask = nullptr;
+	ARootTask* m_pRootTask;
+	ADummyTask* m_pInputTask;
+	ADummyTask* m_pUpdate1Task;
+	ADummyTask* m_pUpdate2Task;
+	ADummyTask* m_pUpdate3Task;
+	ADummyTask* m_pRenderTask;
 };
+
+JPOG_ASSERT_SIZE(AApplication, 0x34);
 
 extern AApplication g_oTheApp;

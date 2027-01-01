@@ -27,7 +27,6 @@ add_library(jpog_test_support OBJECT
   game/TestVisibleUnit.cpp
   game/TestWeatherLink.cpp
   game/TestWeatherLink.h
-  ../src/game/AMaterialLibraryFiles.cpp
 )
 target_include_directories(jpog_test_support PRIVATE .)
 target_link_libraries(jpog_test_support PRIVATE jpog_game doctest)
@@ -60,6 +59,7 @@ add_executable(jpog_tests
   game/AConstantsTests.cpp
   game/ACreatureSteerTests.cpp
   game/ACreditsStateTests.cpp
+  game/ACRIMoviePlayerTests.cpp
   game/ADinoDataTests.cpp
   game/ADinoLureComponentTests.cpp
   game/ADinoMoveStateTests.cpp
