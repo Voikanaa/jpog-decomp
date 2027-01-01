@@ -4,48 +4,84 @@
 // play_game.exe <scenario> <log> <seed> [steps to skip, separated by commas]
 // Each step writes "begin <step>" and "end <step>" to the log, so a crash belongs to the last step that began.
 
+#include "game/AAccessor.h"
 #include "game/AApplication.h"
+#include "game/AArtifactPlacementState.h"
 #include "game/ABuildPlacementState.h"
+#include "game/ABuildingCamState.h"
 #include "game/ACamera.h"
 #include "game/ACameraManager.h"
 #include "game/ACheatActivator.h"
+#include "game/ACreditsState.h"
+#include "game/ADNAItem.h"
 #include "game/ADNAManager.h"
 #include "game/ADefaultState.h"
 #include "game/ADemolishState.h"
 #include "game/ADinoInfo.h"
 #include "game/ADinoList.h"
+#include "game/ADinoMoveState.h"
+#include "game/ADinopediaState.h"
+#include "game/ADissolveState.h"
 #include "game/ADriveVehicleState.h"
+#include "game/AEndGamePopupState.h"
 #include "game/AFloraPlacementState.h"
 #include "game/AFollowState.h"
+#include "game/AFossilHuntDigSite.h"
+#include "game/AFossilHuntGround.h"
+#include "game/AFossilHuntManager.h"
 #include "game/AFrontEndSplashState.h"
+#include "game/AGUIMenu.h"
+#include "game/AGUIMenuItem.h"
 #include "game/AGUISystem.h"
 #include "game/AGameController.h"
+#include "game/AGameMenuState.h"
 #include "game/AGatePlacementState.h"
+#include "game/AHatcheryComponent.h"
 #include "game/AInputHandler.h"
 #include "game/AInputMap.h"
+#include "game/ALoadSaveState.h"
 #include "game/AMailReadingState.h"
 #include "game/AMiniGameController.h"
 #include "game/AMiniGameState.h"
 #include "game/AMissionController.h"
 #include "game/AModalDialogState.h"
 #include "game/AParkEventSystem.h"
+#include "game/AParkInfo.h"
 #include "game/AParkManager.h"
+#include "game/AParkManagerDialogState.h"
 #include "game/APathLayingState.h"
+#include "game/APhotoAlbum.h"
+#include "game/APhotoAlbumDialog.h"
 #include "game/APlayerInfo.h"
+#include "game/AResearchItem.h"
 #include "game/AResearchManager.h"
+#include "game/ARoadAddonPlacementState.h"
 #include "game/ARootStateController.h"
 #include "game/ARootTask.h"
 #include "game/ASaveData.h"
 #include "game/AScrollingState.h"
+#include "game/ASecurityCameraState.h"
+#include "game/ASelectState.h"
+#include "game/AStartMenuState.h"
 #include "game/ASteer.h"
 #include "game/ATacMapState.h"
+#include "game/ATurretControlState.h"
 #include "game/AUnit.h"
+#include "game/AUnitComponent.h"
+#include "game/AUnitDinosaur.h"
+#include "game/AUnitFactoryUnitType.h"
 #include "game/AUnitInfoState.h"
 #include "game/AUnitManager.h"
 #include "game/AUnitOrders.h"
+#include "game/AVisBalloonComponent.h"
+#include "game/AVisSafariComponent.h"
+#include "game/AVisibleUnit.h"
+#include "game/AVisitorInterface.h"
+#include "game/AWallAddonPlacementState.h"
 #include "game/AWallLayingState.h"
 #include "game/AWallManager.h"
 #include "game/AWeatherManager.h"
+#include "game/AWindowsOptionsDialog.h"
 #include "game/CrashHandler.h"
 #include "game/GameKernel.h"
 #include "game/Ground.h"
@@ -69,6 +105,7 @@
 #include <cstring>
 #include <dinput.h>
 #include <functional>
+#include <map>
 #include <random>
 #include <set>
 #include <string>
@@ -235,6 +272,47 @@ int Random(int count)
 	return static_cast<int>(g_oRandom() % static_cast<unsigned int>(count));
 }
 
+ARootState& GetState()
+{
+	return jpog::GetRootStateController().GetCurrentGameState();
+}
+
+std::string GetStateName()
+{
+	return GetState().GetClass().GetName();
+}
+
+TVector3 GetPosition(AUnit& unit)
+{
+	return unit.GetSteer().GetPosition();
+}
+
+bool IsValid(const TVector3& position)
+{
+	constexpr float FAR_AWAY = 100'000.0f;
+	return std::fabs(position.x) < FAR_AWAY && std::fabs(position.y) < FAR_AWAY && std::fabs(position.z) < FAR_AWAY;
+}
+
+// Positions that aren't numbers any more only crash the game much later, somewhere else.
+void CheckPositions()
+{
+	if (AParkManager::GetParkManager() == nullptr || AUnitManager::GetUnitManager() == nullptr)
+		return;
+	std::string wrong;
+	Toshi::TNodeList<AUnit>& units = AUnitManager::GetUnitManager()->GetUnitList();
+	for (AUnit* unit = units.Begin(); unit != units.End(); unit = unit->Next())
+		if (!unit->IsDying() && unit->GetSteerPointer() != nullptr && !IsValid(GetPosition(*unit)))
+			wrong += std::string(" ") + unit->GetTypeInfo()->GetName();
+	const ACamera* camera = ACameraManager::GetCameraManager()->GetActiveCamera();
+	if (camera != nullptr && (!IsValid(camera->GetPosition()) || !IsValid(camera->GetFocalPoint())))
+		wrong += std::string(" ") + camera->GetClass().GetName();
+	if (wrong.empty())
+		return;
+	constexpr DWORD WRONG_POSITION = 0xE0000001;
+	Log("note", "no valid position in " + GetStateName() + ":" + wrong);
+	RaiseException(WRONG_POSITION, EXCEPTION_NONCONTINUABLE, 0, nullptr);
+}
+
 void Run(int pictures)
 {
 	for (int i = 0; i < pictures; ++i)
@@ -243,6 +321,7 @@ void Run(int pictures)
 		++g_iProgress;
 		if (!jpog::GetGameKernel()->Update())
 			Finish("the game ended itself");
+		CheckPositions();
 	}
 }
 
@@ -282,24 +361,9 @@ constexpr CommandName COMMANDS[] = {
 #include "game/AGUICommandList.inl"
 };
 
-ARootState& GetState()
-{
-	return jpog::GetRootStateController().GetCurrentGameState();
-}
-
-TVector3 GetPosition(AUnit& unit)
-{
-	return unit.GetSteer().GetPosition();
-}
-
 void Send(Commands::eSimJPCommandEnum command)
 {
 	GetState().ProcessCommand(command, nullptr);
-}
-
-std::string GetStateName()
-{
-	return GetState().GetClass().GetName();
 }
 
 // Back to the park without anything open, like a player who closes everything.
@@ -321,7 +385,7 @@ void CloseAll()
 	Log("note", "left " + GetStateName() + " by force");
 	if (jpog::GetRootStateController().GetState(ADefaultState::m_sClass) == nullptr)
 		Finish("no park any more");
-	jpog::GetRootStateController().ReturnToState(ADefaultState::m_sClass);
+	GetState().ReturnToExactState(ADefaultState::m_sClass);
 	Run(5);
 }
 
@@ -339,18 +403,27 @@ void OpenMenu()
 void GiveEverything()
 {
 	AParkManager::GetPlayerInfo()->CheatGiveMoney(50'000'000);
-	AParkManager::GetDNAManager()->GetDinoList()->CheatGiveAllFullDNA();
+	// The animations and pictures of a species only exist once a dig site with it is unlocked.
+	AFossilHuntManager& hunt = *AParkManager::GetFossilHuntManager();
+	for (int i = 0; AFossilHuntGround* ground = hunt.GetHuntingGroundForIndex(i); ++i)
+		ground->UnlockGround();
+	AParkManager::GetDNAManager()->GetDinoList()->CheatGiveValidFullDNA();
 	AParkManager::GetResearchManager()->CheatGiveAllResearch();
 }
 
 // As the menu's "New Game" does it.
-void StartPark()
+void StartEmptyPark()
 {
 	jpog::ResetForNewGame();
 	AParkManager::s_eIslandCreationType = AParkManager::ISLAND_CREATION{};
 	jpog::SetNewPark(true);
 	GetState().TransferControl(jpog::CreateDefaultState());
 	RunSeconds(3.0f);
+}
+
+void StartPark()
+{
+	StartEmptyPark();
 	GiveEverything();
 }
 
@@ -387,10 +460,27 @@ void LookAt(const TVector3& position)
 	ACameraManager::GetCameraManager()->GetActiveCamera()->SetFocalPoint(position, false);
 }
 
-const std::vector<const char*> BUILDINGS = {
-    "BllnRide", "CarnFDsp", "Hatchery", "HerbFDsp", "HuntPlat", "JPI",      "Kiosk",  "MaintDep", "PetZoo",
-    "Picnic",   "Stadium",  "Toilet",   "Vent",     "ViewPlat", "SCamera",  "turret", "abeacbld", "hvdome",
-    "lurebld",  "rangerdp", "safari",   "shelter",  "shop",     "vetDepot", "bench",  "bin",      "fountn"};
+// All of Data/GUI/BldMenu.ini except for fences and roads. Data/Units has more, which the released game doesn't use.
+constexpr const char* BUILDINGS[] = {"fountn",   "bin",      "bench",    "maintdep", "vent",     "hventry",
+                                     "viewplat", "bllnride", "safari",   "welccntr", "shop",     "kiosk",
+                                     "picnic",   "toilet",   "hatchery", "herbfdsp", "carnfdsp", "lurebld",
+                                     "rangerdp", "scamera",  "abeacbld", "turret",   "shelter"};
+
+// As the game does it.
+AUnit* CreateUnit(const char* type)
+{
+	const TVector3 position = FindPlace();
+	if (std::strcmp(type, "visitor") == 0)
+	{
+		AVisitorInterface* visitor = AVisitorInterface::SpawnNewVisitor(200, -1);
+		visitor->SetPosition(position);
+		return visitor;
+	}
+	ADinoList& species = *AParkManager::GetDNAManager()->GetDinoList();
+	const int dinosaur = species.FindDinosaur(type);
+	return dinosaur >= 0 ? species.SpawnNewDinosaur(dinosaur, position, TVector3::VEC_POSX)
+	                     : AUnitManager::GetUnitManager()->CreateUnit(type, position, TVector3::VEC_POSX);
+}
 
 // What a player can do with a unit: its window with the buttons, and every order.
 void UseUnit(AUnit& unit)
@@ -431,6 +521,9 @@ void UseUnit(AUnit& unit)
 		Log("order", name->GetString(0));
 		GetState().TransferControl(new AUnitInfoState(proxy));
 		Run(5);
+		ordered = proxy->GetUnit(); // it can have died
+		if (!ordered || !order->is_allowed(ordered))
+			continue;
 		order->execute(ordered);
 		RunSeconds(2.0f);
 		// Yes to a question, or a shot or a move in a game.
@@ -448,8 +541,7 @@ void PlayMenus()
 {
 	const auto reset = []
 	{
-		jpog::GetRootStateController().ReturnToState(ARootState::m_sClass);
-		jpog::GetRootStateController().GetCurrentGameState().TransferControl(jpog::CreateMainMenuState());
+		GetState().ReturnToFrontEnd();
 		Run(5);
 	};
 	const std::pair<const char*, std::function<ARootState*()>> STATES[] = {
@@ -539,14 +631,25 @@ void PlayDialogs()
 	const Toshi::TClass& unitDialog = *Toshi::TClass::Find("AUnitDialog", nullptr);
 	for (const Toshi::TClass* dialog : dialogs)
 	{
-		if (dialog->IsA(unitDialog))
+		const std::string name = dialog->GetName();
+		// Only bases of others, or without a layout in the game's files: the released game can't open them.
+		if (dialog->IsA(unitDialog) || name == "AGameDialog" || name == "AFullScreenDialog" ||
+		    name == "AHeadOfficeMainDialog" || name == "ADNAModificationDialog")
 			continue;
 		Step(dialog->GetName(),
 		     [&]
 		     {
-			     if (AGUISystem::GetGUISystem()->GetCachedGameDialog(dialog) == nullptr)
-				     return; // only a base of others
-			     GetState().TransferControl(new AModalDialogState(dialog));
+			     // The dinopedia has pictures of its own.
+			     if (name.starts_with("ADinopedia"))
+				     GetState().TransferControl(new ADinopediaState(dialog));
+			     else
+			     {
+				     auto* state = new AModalDialogState(dialog);
+				     if (name == "APhotoAlbumDialog")
+					     static_cast<APhotoAlbumDialog*>(jpog::GetDialog(*state))
+					         ->AttachPhotoAlbum(AParkManager::GetPhotoAlbum());
+				     GetState().TransferControl(state);
+			     }
 			     RunSeconds(1.0f);
 			     CloseAll();
 		     });
@@ -563,7 +666,7 @@ void PlayBuildings()
 		Step(name + " built",
 		     [&]
 		     {
-			     AUnit* unit = AUnitManager::GetUnitManager()->CreateUnit(type, FindPlace(), TVector3::VEC_POSX);
+			     AUnit* unit = CreateUnit(type);
 			     if (unit == nullptr)
 			     {
 				     Log("note", "no unit");
@@ -594,19 +697,22 @@ void PlayUnits()
 {
 	StartPark();
 	ADinoList& species = *AParkManager::GetDNAManager()->GetDinoList();
-	std::vector<std::string> types = {"visfenv1", "visfneu1", "visfnov1", "visfvln1", "vismenv1",
-	                                  "vismneu1", "vismnov1", "vismvln1", "vismvip",  "Cleaner",
-	                                  "Goat",     "Cow",      "Bale",     "Excrmnt",  "Tornado"};
+	std::vector<std::string> types = {"visitor", "Cleaner", "Goat", "Cow", "Bale", "Excrmnt", "Tornado"};
 	for (int i = 0; i < species.GetNumDinoTypes(); ++i)
-		types.emplace_back(species.GetDinoInfo(i)->GetTypeName()->GetString(0));
+	{
+		const std::string type = species.GetDinoInfo(i)->GetTypeName()->GetString(0);
+		if (species.GetDinoInfo(i)->IsSelectedSet())
+			types.push_back(type);
+		else
+			Log("note", "can't be dug up: " + type);
+	}
 	for (const std::string& type : types)
 	{
 		Toshi::TManagedPtr<AUnitProxy> proxy;
 		Step(type + " created",
 		     [&]
 		     {
-			     AUnit* unit =
-			         AUnitManager::GetUnitManager()->CreateUnit(type.c_str(), FindPlace(), TVector3::VEC_POSX);
+			     AUnit* unit = CreateUnit(type.c_str());
 			     if (unit == nullptr)
 			     {
 				     Log("note", "no unit");
@@ -636,10 +742,46 @@ void PlayUnits()
 
 void CreateSmallPark()
 {
-	for (const char* type : {"Hatchery", "rangerdp", "Kiosk", "Toilet", "HerbFDsp", "vetDepot", "safari", "steg",
-	                         "brach", "raptor", "trex", "visfenv1", "vismneu1", "vismvln1", "Cleaner"})
-		AUnitManager::GetUnitManager()->CreateUnit(type, FindPlace(), TVector3::VEC_POSX);
+	for (const char* type :
+	     {"hatchery", "rangerdp", "kiosk", "toilet", "herbfdsp", "safari", "visitor", "visitor", "visitor", "Cleaner"})
+		CreateUnit(type);
+	ADinoList& species = *AParkManager::GetDNAManager()->GetDinoList();
+	for (int i = 0; i < species.GetNumDinoTypes(); i += 4)
+		if (species.GetDinoInfo(i)->IsSelectedSet())
+			CreateUnit(species.GetDinoInfo(i)->GetTypeName()->GetString(0));
 	RunSeconds(20.0f);
+}
+
+int CountUnits()
+{
+	int count = 0;
+	Toshi::TNodeList<AUnit>& list = AUnitManager::GetUnitManager()->GetUnitList();
+	for (AUnit* unit = list.Begin(); unit != list.End(); unit = unit->Next())
+		++count;
+	return count;
+}
+
+// The developers' park: as much of everything as a park can have.
+void StartFullPark()
+{
+	StartPark();
+	Step("everything is built",
+	     []
+	     {
+		     constexpr int EVERYTHING = ~0;
+		     const bool isComplete = AParkManager::GetParkManager()->DebugPlaceThings(EVERYTHING);
+		     Log("note", isComplete ? "complete" : "some of it has no room");
+		     RunSeconds(60.0f);
+	     });
+}
+
+AUnit* FindUnit(const char* type)
+{
+	Toshi::TNodeList<AUnit>& list = AUnitManager::GetUnitManager()->GetUnitList();
+	for (AUnit* unit = list.Begin(); unit != list.End(); unit = unit->Next())
+		if (!unit->IsDying() && _stricmp(unit->GetTypeInfo()->GetName(), type) == 0)
+			return unit;
+	return nullptr;
 }
 
 void Save(const char* name, bool isText)
@@ -667,20 +809,10 @@ void Load(const char* name, bool isInPark)
 	jpog::SetNewPark(false);
 	if (!isInPark)
 	{
-		jpog::GetRootStateController().ReturnToState(ARootState::m_sClass);
-		GetState().TransferControl(jpog::CreateDefaultState());
+		GetState().ReturnToExactState(ARootState::m_sClass)->TransferControl(jpog::CreateDefaultState());
 	}
 	save.Deserialise();
 	save.Destroy();
-}
-
-int CountUnits()
-{
-	int count = 0;
-	Toshi::TNodeList<AUnit>& list = AUnitManager::GetUnitManager()->GetUnitList();
-	for (AUnit* unit = list.Begin(); unit != list.End(); unit = unit->Next())
-		++count;
-	return count;
 }
 
 void PlaySaves()
@@ -715,8 +847,7 @@ void PlaySaves()
 	Step("leave for the menu and start again",
 	     []
 	     {
-		     jpog::GetRootStateController().ReturnToState(ARootState::m_sClass);
-		     GetState().TransferControl(jpog::CreateMainMenuState());
+		     GetState().ReturnToFrontEnd();
 		     RunSeconds(2.0f);
 		     StartPark();
 		     RunSeconds(5.0f);
@@ -779,7 +910,6 @@ void PlayTools()
 	                                 std::pair("medium fence", AWallManager::WALLSIZE_MEDIUM),
 	                                 std::pair("high fence", AWallManager::WALLSIZE_LARGE)})
 		tools.emplace_back(name, [size] { return new AWallLayingState(size); });
-	tools.emplace_back("gate", [] { return new AGatePlacementState(AWallManager::WALLADDON_GATE); });
 	for (const char* type : BUILDINGS)
 		tools.emplace_back(type, [type] { return new ABuildPlacementState(type); });
 	for (const unsigned int types : {1u, 2u, 4u, 8u, 15u})
@@ -853,8 +983,7 @@ void PlayEvents()
 // The states in which the player controls something: helicopters, jeeps, balloons, guns and cameras.
 void PlayVehicles()
 {
-	StartPark();
-	Step("a small park", CreateSmallPark);
+	StartFullPark();
 	using MakeState = std::function<ARootState*(AUnit&)>;
 	const auto drive = [](AUnit& unit) -> ARootState* { return new ADriveVehicleState(jpog::GetUnitProxy(unit)); };
 	const auto follow = [](AUnit& unit) -> ARootState* { return new AFollowState(jpog::GetUnitProxy(unit)); };
@@ -863,25 +992,24 @@ void PlayVehicles()
 		return [type](AUnit& unit) -> ARootState* { return jpog::CreateMiniGameState(&unit, type, true); };
 	};
 	const std::tuple<const char*, const char*, MakeState> VEHICLES[] = {
-	    {"follow a visitor", "visfneu1", follow},
-	    {"follow a dinosaur", "trex", follow},
-	    {"follow a cleaner", "Cleaner", follow},
+	    {"follow a jeep", "jeep", follow},
+	    {"follow a helicopter", "rgrcopt", follow},
 	    {"drive a jeep", "jeep", drive},
-	    {"fly a ranger helicopter", "rgrcopt", drive},
-	    {"ranger helicopter game", "rgrcopt", miniGame(AMiniGameController::MINI_GAME_RANGER_ATTACK)},
+	    {"fly a helicopter", "rgrcopt", drive},
+	    {"ranger game", "rgrcopt", miniGame(AMiniGameController::MINI_GAME_RANGER_ATTACK)},
 	    {"safari game", "jeep", miniGame(AMiniGameController::MINI_GAME_SAFARI)},
-	    {"balloon game", "Balloon", miniGame(AMiniGameController::MINI_GAME_BALLOON)}};
+	    {"balloon game", "balloon", miniGame(AMiniGameController::MINI_GAME_BALLOON)}};
 	for (const auto& [name, type, create] : VEHICLES)
 		Step(name,
 		     [&]
 		     {
-			     AUnit* unit = AUnitManager::GetUnitManager()->CreateUnit(type, FindPlace(), TVector3::VEC_POSX);
+			     AUnit* unit = FindUnit(type);
 			     if (unit == nullptr)
 			     {
 				     Log("note", "no unit");
 				     return;
 			     }
-			     RunSeconds(1.0f);
+			     LookAt(GetPosition(*unit));
 			     GetState().TransferControl(create(*unit));
 			     RunSeconds(2.0f);
 			     for (const auto& [command, commandName] : COMMANDS)
@@ -901,6 +1029,429 @@ void PlayVehicles()
 			     RunSeconds(20.0f);
 			     CloseAll();
 		     });
+}
+
+// Uses one unit of every type that is in a full park, and lets that run.
+void PlayFullPark()
+{
+	StartFullPark();
+	std::map<std::string, Toshi::TManagedPtr<AUnitProxy>> units;
+	Step("find the units",
+	     [&]
+	     {
+		     Toshi::TNodeList<AUnit>& list = AUnitManager::GetUnitManager()->GetUnitList();
+		     for (AUnit* unit = list.Begin(); unit != list.End(); unit = unit->Next())
+			     if (!unit->IsTree())
+				     units.try_emplace(unit->GetTypeInfo()->GetName(), jpog::GetUnitProxy(*unit));
+		     Log("note", std::to_string(units.size()) + " types, " + std::to_string(CountUnits()) + " units");
+	     });
+	for (const auto& [type, proxy] : units)
+		if (proxy->GetUnit() && !proxy->GetUnit()->IsDying())
+			Step(type + " used", [&] { UseUnit(*proxy->GetUnit()); });
+	Step("ten minutes", [] { RunSeconds(600.0f); });
+	Step("save and load",
+	     []
+	     {
+		     Save("fullpark", false);
+		     RunSeconds(1.0f);
+		     Load("fullpark", true);
+		     RunSeconds(60.0f);
+	     });
+}
+
+// Every entry of a menu, chosen as the player does it.
+class MenuPlayer : public AGameMenuState
+{
+public:
+	using AGameMenuState::AGameMenuState;
+
+	bool Choose(const char* command)
+	{
+		AGUIMenuItem* item = AGUISystem::GetGUISystem()->GetMenu()->FindItemByCommand(
+		    Toshi::TSystem::GetCStringPool()->Get(command), true);
+		if (item == nullptr)
+			return false;
+		DoMenuChange(item);
+		RunSeconds(1.0f);
+		if (DoMenuPreCommand(item))
+			DoMenuCommand(item);
+		return true;
+	}
+};
+
+// Places something wherever the camera looks.
+void PlaceAt(const TVector3& position)
+{
+	LookAt(position);
+	Run(5);
+	const Toshi::TGUIScreen& screen = *AGUISystem::GetGUISystem()->GetScreen();
+	PointAt(screen.GetWidth() / 2, screen.GetHeight() / 2);
+	Send(Commands::COMMAND_PLACE);
+	Run(10);
+}
+
+void PlayGameMenus()
+{
+	StartFullPark();
+	for (const char* command : {"PaleoFlora",
+	                            "ModernFlora",
+	                            "Flatten",
+	                            "Lake",
+	                            "Mountain",
+	                            "Demolish",
+	                            "GotoSafari",
+	                            "GotoParkEntrance",
+	                            "GotoChopper",
+	                            "BuildParkEntrance",
+	                            "Dinopedia",
+	                            "ADinoSummaryDialog",
+	                            "AStructureSummaryDialog",
+	                            "AResearchDialog",
+	                            "AParkSafetyDialog",
+	                            "AParkGuestbookDialog",
+	                            "AParkFinanceDialog",
+	                            "AHeadOfficePerformanceDialog",
+	                            "AHeadOfficeObjectivesDialog",
+	                            "AFossilMarketDialog",
+	                            "AFossilHuntDialog",
+	                            "AEntertainmentSummaryDialog",
+	                            "ADNAInventoryDialog",
+	                            "EmergencyOn",
+	                            "EmergencyOff",
+	                            "road",
+	                            "fountn",
+	                            "bin",
+	                            "bench",
+	                            "maintdep",
+	                            "vent",
+	                            "hventry",
+	                            "viewplat",
+	                            "bllnride",
+	                            "safari",
+	                            "welccntr",
+	                            "shop",
+	                            "kiosk",
+	                            "picnic",
+	                            "toilet",
+	                            "hatchery",
+	                            "herbfdsp",
+	                            "carnfdsp",
+	                            "lurebld",
+	                            "wt1sct90",
+	                            "wt2sct90",
+	                            "wt3sct90",
+	                            "rangerdp",
+	                            "scamera",
+	                            "abeacbld",
+	                            "turret",
+	                            "shelter",
+	                            "StartMenu"})
+		Step(command,
+		     [&]
+		     {
+			     auto* menu = new MenuPlayer;
+			     GetState().TransferControl(menu);
+			     RunSeconds(1.0f);
+			     if (!menu->Choose(command))
+				     Log("note", "not in the menus");
+			     RunSeconds(2.0f);
+			     Log("note", GetStateName());
+			     for (const auto key : {Commands::COMMAND_PLACE, Commands::COMMAND_YES, Commands::COMMAND_OK})
+				     Send(key);
+			     RunSeconds(3.0f);
+			     CloseAll();
+		     });
+}
+
+// What the buttons of the windows do to one part of a unit or the park.
+void UseAccessors(AAccessorTable* table, Toshi::TObject& object, const std::function<bool()>& exists,
+                  const std::function<ARootState*()>& openWindow)
+{
+	if (table == nullptr)
+		return;
+	std::vector<ABaseAccessor*> accessors;
+	for (int i = 0; i < table->GetAccessors().GetNumElements(); ++i)
+		accessors.push_back(table->GetAccessors()[i]);
+	for (ABaseAccessor* accessor : accessors)
+	{
+		PPropertyValue value;
+		accessor->CallAccessGet(&object, value);
+		for (const int change : {1, 1, 0, -1, -1})
+		{
+			bool canDecrease = false;
+			bool canIncrease = false;
+			accessor->CallAccessCanModify(&object, canDecrease, canIncrease);
+			if (!(change < 0 ? canDecrease : change > 0 ? canIncrease : canDecrease || canIncrease))
+				continue;
+			Log("change", std::string(accessor->GetName()->GetString(0)) + " " + std::to_string(change));
+			GetState().TransferControl(openWindow()); // some buttons close their window
+			Run(5);
+			accessor->CallAccessModify(&object, PPropertyValue(change));
+			Run(20);
+			if (!GetState().GetClass().IsExactly(ADefaultState::m_sClass))
+			{
+				Log("note", GetStateName());
+				Send(Commands::COMMAND_YES);
+				Send(Commands::COMMAND_OK);
+				RunSeconds(1.0f);
+				CloseAll();
+			}
+			if (!exists())
+				return;
+			accessor->CallAccessGet(&object, value);
+		}
+	}
+}
+
+void PlaySettings()
+{
+	StartPark();
+	std::vector<Toshi::TManagedPtr<AUnitProxy>> units;
+	for (const char* type : {"maintdep", "viewplat", "bllnride", "safari",   "welccntr", "shop",    "kiosk",
+	                         "picnic",   "toilet",   "hatchery", "herbfdsp", "carnfdsp", "lurebld", "rangerdp",
+	                         "scamera",  "abeacbld", "turret",   "shelter",  "visitor",  "brach",   "trex"})
+		Step(std::string(type) + " built",
+		     [&]
+		     {
+			     if (AUnit* unit = CreateUnit(type))
+				     units.push_back(jpog::GetUnitProxy(*unit));
+			     Run(30);
+			     CloseAll();
+		     });
+	for (const Toshi::TManagedPtr<AUnitProxy>& proxy : units)
+	{
+		if (!proxy->GetUnit())
+			continue;
+		const std::string type = proxy->GetUnit()->GetTypeInfo()->GetName();
+		Step(type + " settings",
+		     [&]
+		     {
+			     const auto exists = [&] { return proxy->GetUnit() != nullptr && !proxy->GetUnit()->IsDying(); };
+			     auto& unit = static_cast<AVisibleUnit&>(*proxy->GetUnit());
+			     AAccessorCollection collection;
+			     unit.FillAccessorCollection(collection);
+			     for (const auto& [table, object] : collection.GetTables())
+				     if (exists())
+					     UseAccessors(table, *object, exists, [&] { return new AUnitInfoState(proxy); });
+			     CloseAll();
+		     });
+	}
+	const auto always = [] { return true; };
+	Step("park settings",
+	     [&]
+	     {
+		     UseAccessors(AParkManager::GetParkInfo()->GetAccessorTable(), *AParkManager::GetParkInfo(), always,
+		                  [] { return new AParkManagerDialogState("AParkFinanceDialog"); });
+	     });
+	Step("open, close and emergency",
+	     []
+	     {
+		     for (int i = 0; i < 2; ++i)
+		     {
+			     AParkManager::GetParkManager()->ToggleParkOpenClosed();
+			     RunSeconds(20.0f);
+			     AParkManager::GetParkManager()->ToggleParkEmergencyMode();
+			     RunSeconds(20.0f);
+		     }
+	     });
+}
+
+// From the dig site to the hatched dinosaur, without cheats except for money.
+void PlayScience()
+{
+	StartEmptyPark();
+	AParkManager::GetPlayerInfo()->CheatGiveMoney(50'000'000);
+	AFossilHuntManager& hunt = *AParkManager::GetFossilHuntManager();
+	ADNAManager& dna = *AParkManager::GetDNAManager();
+	Step("dig",
+	     [&]
+	     {
+		     for (int i = 0; AFossilHuntGround* ground = hunt.GetHuntingGroundForIndex(i); ++i)
+		     {
+			     if (!ground->IsUnlocked())
+				     ground->UnlockGround();
+			     Toshi::TNodeList<AFossilHuntRegion>& sites = ground->GetDigSites();
+			     for (AFossilHuntRegion* site = sites.Begin(); site != sites.End(); site = site->Next())
+				     static_cast<AFossilHuntDigSite*>(site)->SetAllocatedTeams(1);
+		     }
+		     hunt.SetMaxTeams(50);
+		     for (int i = 0; i < 20; ++i)
+		     {
+			     RunSeconds(30.0f);
+			     while (dna.GetItemsStored().Count() > 0 && !dna.IsQueueFull())
+				     dna.Sequence(dna.GetItemsStored().Begin());
+			     if (dna.GetItemsStored().Count() > 1)
+				     dna.Sell(dna.GetItemsStored().Last());
+			     if (dna.GetItemsQueued().Count() > 1)
+				     dna.MoveUp(dna.GetItemsQueued().Last());
+		     }
+		     Log("note", std::to_string(dna.GetItemsStored().Count()) + " fossils stored");
+	     });
+	Step("market",
+	     [&]
+	     {
+		     for (int i = 0; i < 10; ++i)
+		     {
+			     dna.UpdateFossilMarket(6);
+			     while (dna.GetMarketItems().Count() > 0 && !dna.IsStorageFull())
+				     if (!dna.Purchase(dna.GetMarketItems().Begin()))
+					     break;
+			     while (dna.GetItemsStored().Count() > 0)
+				     dna.Sell(dna.GetItemsStored().Begin());
+			     RunSeconds(5.0f);
+		     }
+	     });
+	Step("research",
+	     [&]
+	     {
+		     AResearchManager& research = *AParkManager::GetResearchManager();
+		     research.SetTeamSize(research.GetMaxTeamSize());
+		     int count = 0;
+		     for (; count < 200 && research.GetAvailableItems().Count() > 0; ++count)
+		     {
+			     AResearchItem* item = research.GetAvailableItems().Begin();
+			     Log("research", item->GetName()->GetString(0));
+			     research.StartResearch(item);
+			     RunSeconds(2.0f);
+			     research.GiveItem(item, true);
+			     research.UpdateItems();
+			     RunSeconds(1.0f);
+			     CloseAll();
+		     }
+		     Log("note", std::to_string(count) + " items");
+	     });
+	Step("hatch",
+	     [&]
+	     {
+		     dna.GetDinoList()->CheatGiveValidFullDNA();
+		     auto& building = static_cast<AVisibleUnit&>(*CreateUnit("hatchery"));
+		     auto* hatchery = static_cast<AHatcheryComponent*>(building.GetComponent(AHatcheryComponent::m_sClass));
+		     hatchery->RefreshDinoType();
+		     const int before = CountUnits();
+		     for (int i = 0; i < hatchery->GetMaxDinoTypes(); ++i)
+		     {
+			     hatchery->ModifyCurrentDinoType(PPropertyValue(1));
+			     hatchery->ModifyCurrentDinoNumber(PPropertyValue(1));
+			     PPropertyValue isActive;
+			     hatchery->GetActivateToggle(isActive);
+			     hatchery->SetActivateToggle(PPropertyValue(true));
+			     RunSeconds(60.0f);
+		     }
+		     Log("note", std::to_string(CountUnits() - before) + " new units");
+	     });
+}
+
+// The ways of the rides, also through a fence.
+void PlayRides()
+{
+	StartPark();
+	for (const bool hasFence : {false, true})
+		Step(hasFence ? "safari through a fence" : "safari",
+		     [&]
+		     {
+			     auto& depot = static_cast<AVisibleUnit&>(*CreateUnit("safari"));
+			     auto* safari = static_cast<AVisSafariComponent*>(depot.GetComponent(AVisSafariComponent::m_sClass));
+			     const Toshi::TVector2 start = safari->GetSafariStart();
+			     const TVector3 facing = depot.GetSteer().GetFacingDir();
+			     const auto place = [&](float forward, float side)
+			     {
+				     const float x = start.x + facing.x * forward - facing.z * side;
+				     const float z = start.y + facing.z * forward + facing.x * side;
+				     return TVector3(x, jpog::GetGroundHeight(x, z), z);
+			     };
+			     if (hasFence)
+				     for (const float side : {-48.0f, 48.0f})
+					     AParkManager::GetWallManager()->CreateWall(AWallManager::WALLSIZE_SMALL, place(-64.0f, side),
+					                                                place(64.0f, side), 1.0f);
+			     Run(10);
+			     GetState().TransferControl(new AUnitInfoState(jpog::GetUnitProxy(depot)));
+			     Run(10);
+			     safari->CreatePath(PPropertyValue(0));
+			     Run(10);
+			     for (const auto& [forward, side] : {std::pair(0.0f, 80.0f), std::pair(80.0f, 80.0f),
+			                                         std::pair(80.0f, -80.0f), std::pair(0.0f, -80.0f)})
+				     PlaceAt(place(forward, side));
+			     Send(Commands::COMMAND_DELETE);
+			     Run(10);
+			     PlaceAt(place(0.0f, -80.0f));
+			     PlaceAt(place(0.0f, 0.0f));
+			     Log("note", GetStateName() + ", " + std::to_string(safari->GetState()));
+			     CloseAll();
+			     RunSeconds(120.0f);
+		     });
+	Step("balloon",
+	     [&]
+	     {
+		     auto& ride = static_cast<AVisibleUnit&>(*CreateUnit("bllnride"));
+		     auto* balloon = static_cast<AVisBalloonComponent*>(ride.GetComponent(AVisBalloonComponent::m_sClass));
+		     const TVector3 position = GetPosition(ride);
+		     GetState().TransferControl(new AUnitInfoState(jpog::GetUnitProxy(ride)));
+		     Run(10);
+		     balloon->RunPostCreatedGameState();
+		     Run(10);
+		     for (const float distance : {60.0f, 120.0f, 180.0f})
+		     {
+			     const float x = position.x + distance;
+			     PlaceAt(TVector3(x, jpog::GetGroundHeight(x, position.z), position.z));
+		     }
+		     Send(Commands::COMMAND_DELETE);
+		     Send(Commands::COMMAND_FINISH);
+		     CloseAll();
+		     RunSeconds(120.0f);
+		     balloon->StartCrash(true);
+		     RunSeconds(60.0f);
+	     });
+}
+
+// The states that only a unit, a mission or the end of the game begins.
+void PlayViews()
+{
+	StartPark();
+	Step("a small park", CreateSmallPark);
+	AUnit* camera = CreateUnit("scamera");
+	AUnit* turret = CreateUnit("turret");
+	AUnit* dinosaur = CreateUnit("trex");
+	const std::pair<const char*, std::function<ARootState*()>> VIEWS[] = {
+	    {"security camera", [&] { return new ASecurityCameraState(camera); }},
+	    {"turret", [&] { return new ATurretControlState(turret); }},
+	    {"building's camera", [&] { return new ABuildingCamState(turret); }},
+	    {"selection", [&] { return new ASelectState(jpog::GetUnitProxy(*dinosaur)); }},
+	    {"move a dinosaur", [&] { return new ADinoMoveState(static_cast<AUnitDinosaur*>(dinosaur)); }},
+	    {"lure", [] { return new AArtifactPlacementState(AArtifactPlacementState::ARTIFACT_CARNIVORE_LURE); }},
+	    {"other lure", [] { return new AArtifactPlacementState(AArtifactPlacementState::ARTIFACT_HERBIVORE_LURE); }},
+	    {"bin", [] { return new ARoadAddonPlacementState("bin"); }},
+	    {"vent", [] { return new AWallAddonPlacementState(AWallManager::WALLADDON_VENT, "vent"); }},
+	    {"start menu", [] { return new AStartMenuState; }},
+	    {"load", [] { return ALoadSaveState::CreateState(ALoadSaveState::MODE_LOAD | ALoadSaveState::MODE_IN_PARK); }},
+	    {"save", [] { return ALoadSaveState::CreateState(ALoadSaveState::MODE_SAVE | ALoadSaveState::MODE_IN_PARK); }},
+	    {"options", [] { return new AModalDialogState(&AWindowsOptionsDialog::m_sClass); }},
+	    {"credits", [] { return new ACreditsState("FrontEndCredits1"); }},
+	    {"dissolve", [] { return new ADissolveState; }}};
+	for (const auto& [name, create] : VIEWS)
+		Step(name,
+		     [&]
+		     {
+			     GetState().TransferControl(create());
+			     RunSeconds(2.0f);
+			     const std::string state = GetStateName();
+			     for (const auto command : {Commands::COMMAND_ROTATE_RIGHT, Commands::COMMAND_SHOOT,
+			                                Commands::COMMAND_PLACE, Commands::COMMAND_SELECT, Commands::COMMAND_OK})
+				     if (GetStateName() == state)
+				     {
+					     Send(command);
+					     RunSeconds(2.0f);
+				     }
+			     CloseAll();
+		     });
+	Step("end of the game",
+	     []
+	     {
+		     GetState().TransferControl(new AEndGamePopupState(AEndGamePopupState::REASON_WITH_MESSAGE));
+		     RunSeconds(3.0f);
+		     Send(Commands::COMMAND_OK);
+		     RunSeconds(10.0f);
+		     Log("note", GetStateName());
+	     });
 }
 
 // A player who clicks and presses at random.
@@ -977,6 +1528,18 @@ void Play(const std::string& scenario)
 		PlayTools();
 	else if (scenario == "events")
 		PlayEvents();
+	else if (scenario == "park")
+		PlayFullPark();
+	else if (scenario == "gamemenus")
+		PlayGameMenus();
+	else if (scenario == "settings")
+		PlaySettings();
+	else if (scenario == "science")
+		PlayScience();
+	else if (scenario == "rides")
+		PlayRides();
+	else if (scenario == "views")
+		PlayViews();
 	else if (scenario == "vehicles")
 		PlayVehicles();
 	else if (scenario == "random")

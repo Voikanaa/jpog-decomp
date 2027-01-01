@@ -15,14 +15,17 @@ import shutil
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build" / "x86-debug"
 OUTPUT = ROOT / "build" / "play"
 MISSIONS = 22
-SCENARIOS = ["menus", "commands", "dialogs", "buildings", "units", "tools", "events", "vehicles", "saves"]
+SCENARIOS = [
+    "menus", "commands", "dialogs", "buildings", "units", "tools", "events",
+    "vehicles", "park", "saves", "gamemenus", "settings", "science", "rides", "views",
+]  # fmt: skip
 SILENCE = 400  # seconds without a new line in the log; the program itself notices a hang after 60
 MAX_RESTARTS = 25
 # What a program writes to or what is different for each of them; the rest are links to the one copy.
@@ -124,16 +127,17 @@ def play(scenario, seed, game):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("scenario", nargs="*", help="default: all")
-    parser.add_argument("--jobs", type=int, default=6, help="games at the same time")
-    parser.add_argument("--seeds", type=int, default=4, help="how many players that click at random")
+    parser.add_argument("--jobs", type=int, default=os.cpu_count(), help="games at the same time")
+    parser.add_argument("--seeds", type=int, help="how often, with other random numbers (4 for random, else 1)")
     arguments = parser.parse_args()
     game = game_folder()
     scenarios = arguments.scenario or [*SCENARIOS, *(f"mission{i}" for i in range(MISSIONS)), "random"]
-    runs = [(s, seed) for s in scenarios for seed in (range(1, arguments.seeds + 1) if s == "random" else [1])]
+    runs = [(s, seed) for s in scenarios for seed in range(1, (arguments.seeds or (4 if s == "random" else 1)) + 1)]
     failed = 0
     start = time.monotonic()
     with ThreadPoolExecutor(arguments.jobs) as pool:
-        for scenario, seed, failures in pool.map(lambda run: play(*run, game), runs):
+        for future in as_completed([pool.submit(play, *run, game) for run in runs]):
+            scenario, seed, failures = future.result()
             failed += bool(failures)
             print(f"{'FAILED' if failures else 'ok    '} {scenario} {seed}", flush=True)
             for what, where in failures:
