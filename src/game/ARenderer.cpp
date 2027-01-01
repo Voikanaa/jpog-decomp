@@ -85,6 +85,11 @@ bool ARenderer::OnUpdate(float deltaTime)
 	return true;
 }
 
+// The original frees its list of the terrain's sections, which this one doesn't have yet.
+void ARenderer::LeaveInGameState()
+{
+}
+
 namespace
 {
 

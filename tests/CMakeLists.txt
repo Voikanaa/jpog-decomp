@@ -80,6 +80,7 @@ add_executable(jpog_tests
   game/AFossilHuntTests.cpp
   game/AFrontEndMovieStateTests.cpp
   game/AFSMParserTests.cpp
+  game/AGameControllerTests.cpp
   game/AGameDialogTests.cpp
   game/AGameMenuStateTests.cpp
   game/AGeomTemplateTests.cpp

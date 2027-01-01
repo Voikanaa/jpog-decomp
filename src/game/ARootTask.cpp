@@ -7,9 +7,10 @@
 #include "game/ADummyTask.h"
 #include "game/AFadeDist.h"
 #include "game/AFeatureInfo.h"
-#include "game/AFrontEndMainMenuState.h"
+#include "game/AFrontEndController.h"
 #include "game/AFrontEndSplashState.h"
 #include "game/AGUISystem.h"
+#include "game/AGameController.h"
 #include "game/AInputHandler.h"
 #include "game/AMaterialLibraryFiles.h"
 #include "game/AMissionController.h"
@@ -20,14 +21,17 @@
 #include "game/ARenderer.h"
 #include "game/ARootStateController.h"
 #include "game/ASoundManager.h"
+#include "game/ATacMapState.h"
 #include "game/AToshiAnimationSystem.h"
 #include "game/AVibrationManager.h"
 #include "game/AWeatherManager.h"
 #include "game/StateLink.h"
 #include "pguirenderer/PGUITRDisplayContext.h"
 #include "toshi/kernel/TKernelInterface.h"
+#include "toshi/kernel/TSystem.h"
 #include "toshi/kernel/file/TFile.h"
 #include "toshi/kernel/strings/TCString.h"
+#include "toshi/kernel/strings/TCStringPool.h"
 #include "toshi/render/TMaterialLibraryManager.h"
 #include "toshi/render/TResource.h"
 #include "toshi/terrain/TTerrainInterface.h"
@@ -46,35 +50,7 @@ int ARootTask::sm_iSkySlices = 20;
 float ARootTask::sm_fSkyHeight = 100.0f;
 int ARootTask::sm_iWaterSegs = 24;
 int ARootTask::sm_iWaterRings = 24;
-
-void jpog::LoadFrontEndController()
-{
-	g_oTheApp.GetRootTask()->LoadFrontEndController();
-}
-
-void jpog::UnloadFrontEndController()
-{
-	g_oTheApp.GetRootTask()->UnloadFrontEndController();
-}
-
-ARootState* jpog::CreateMainMenuState()
-{
-	return new AFrontEndMainMenuState();
-}
-
-// There are no parks yet (#116).
-void jpog::LoadGameController()
-{
-}
-
-void jpog::UnloadGameController()
-{
-}
-
-bool jpog::HasGameController()
-{
-	return false;
-}
+bool ARootTask::sm_bShowLoadTip = true;
 
 ARootTask::ARootTask()
 {
@@ -119,9 +95,59 @@ AOptions* ARootTask::GetOptions()
 	return m_pOptions;
 }
 
+AFrontEndController* ARootTask::GetFrontEndController() const
+{
+	return m_pFrontEndController;
+}
+
+AGameController* ARootTask::GetGameController()
+{
+	return m_pGameController;
+}
+
+AUnitManager* ARootTask::GetUnitManager()
+{
+	return m_pGameController == nullptr ? nullptr : m_pGameController->GetUnitManager();
+}
+
+AAnimationSystem* ARootTask::GetAnimationSystem()
+{
+	return m_pAnimationSystem;
+}
+
 AGUISystem* ARootTask::GetGUISystem()
 {
 	return m_pGUISystem;
+}
+
+AInputHandler* ARootTask::GetInputSystem()
+{
+	return m_pInputHandler;
+}
+
+TRandom& ARootTask::GetRandom()
+{
+	return m_oRandom;
+}
+
+ARenderer* ARootTask::GetARenderer()
+{
+	return m_pARenderer;
+}
+
+ARootStateController* ARootTask::GetRootStateController() const
+{
+	return m_pRootStateController;
+}
+
+ASoundManager* ARootTask::GetSoundSystem()
+{
+	return m_pSoundManager;
+}
+
+AMissionController* ARootTask::GetMissionController()
+{
+	return m_pMissionController;
 }
 
 AFeatureInfo* ARootTask::GetFeatureInfo()
@@ -129,23 +155,123 @@ AFeatureInfo* ARootTask::GetFeatureInfo()
 	return m_pFeatureInfo;
 }
 
+ACameraManager* ARootTask::GetCameraManager() const
+{
+	return m_pCameraManager;
+}
+
 AMoviePlayer* ARootTask::GetMoviePlayer()
 {
 	return m_pMoviePlayer.get();
 }
 
-// The original also creates an AFrontEndController task, and clears the dialogs' drawings when
-// unloading (#53).
-void ARootTask::LoadFrontEndController()
+AParticleSystem* ARootTask::GetParticleSystem() const
 {
-	LoadMaterialLibrary(1);
-	LoadMaterialLibrary(25);
+	return m_pParticleSystem;
 }
 
-void ARootTask::UnloadFrontEndController()
+bool ARootTask::IsDeserialising()
 {
-	UnloadMaterialLibrary(1);
-	UnloadMaterialLibrary(25);
+	return m_bIsDeserialising;
+}
+
+void ARootTask::SetCheatMode(bool isCheatMode)
+{
+	m_bIsCheatMode = isCheatMode;
+}
+
+bool ARootTask::IsCheatMode() const
+{
+	return m_bIsCheatMode;
+}
+
+TPCString ARootTask::GetSkuString()
+{
+	return TSystem::GetCStringPool()->Get(GetSkuName());
+}
+
+const char* ARootTask::GetSkuName()
+{
+	return "win";
+}
+
+void ARootTask::TestMemoryPoint()
+{
+}
+
+float TSTDCALL ARootTask::GetFarClip()
+{
+	return sm_fFarClip;
+}
+
+void TSTDCALL ARootTask::SetFarClip(float farClip)
+{
+	sm_fFarClip = farClip;
+}
+
+void TSTDCALL ARootTask::ShowLoadTip(bool isShown)
+{
+	sm_bShowLoadTip = isShown;
+}
+
+// Quirk: with a state controller the input handler gets this twice, and the state controller doesn't.
+void ARootTask::ActivateSystems(bool isActive)
+{
+	TTask* const tasks[] = {m_pGUISystem,
+	                        m_pARenderer,
+	                        m_pAnimationSystem,
+	                        m_pInputHandler,
+	                        m_pRootStateController == nullptr ? nullptr : m_pInputHandler,
+	                        m_pMissionController,
+	                        m_pCameraManager,
+	                        m_pParticleSystem};
+	for (TTask* task : tasks)
+	{
+		if (task != nullptr)
+			task->Activate(isActive);
+	}
+}
+
+void ARootTask::OnActivate()
+{
+	ActivateSystems(true);
+	TTask::OnActivate();
+}
+
+void ARootTask::OnDeactivate()
+{
+	ActivateSystems(false);
+	TTask::OnDeactivate();
+}
+
+void ARootTask::OnDestroy()
+{
+	UnloadMaterialLibrary(7);
+	UnloadMaterialLibrary(11);
+	UnloadMaterialLibrary(8);
+	TTask::OnDestroy();
+}
+
+void ARootTask::OnChildDied(const TClass&, const TTask* child)
+{
+	if (child == m_pFrontEndController)
+		m_pFrontEndController = nullptr;
+	else if (child == m_pGameController)
+		m_pGameController = nullptr;
+	else if (child == m_pAnimationSystem)
+		m_pAnimationSystem = nullptr;
+	else if (child == m_pGUISystem)
+		m_pGUISystem = nullptr;
+	else if (child == m_pInputHandler)
+		m_pInputHandler = nullptr;
+	else if (child == m_pARenderer)
+		m_pARenderer = nullptr;
+	else if (child == m_pRootStateController)
+		m_pRootStateController = nullptr;
+	else if (child == m_pSoundManager)
+		m_pSoundManager = nullptr;
+	else if (child == m_pMissionController)
+		m_pMissionController = nullptr;
 }
 
 bool ARootTask::OnCreate()
@@ -171,7 +297,13 @@ bool ARootTask::OnCreate()
 	LoadMaterialLibrary(11);
 	LoadMaterialLibrary(8);
 	m_pParticleSystem->Create();
-	// The original then creates the tac map textures and the terrain shader.
+	ATacMapState::CreateTextures();
+	TRenderInterface* renderer = TRenderInterface::GetInterface();
+	if (renderer->FindOrphanedResource("SHTERRAIN", nullptr) == nullptr)
+	{
+		TResource* parent = renderer->GetSystemResource(static_cast<TRenderInterface::SYSRESOURCES>(7));
+		renderer->CreateResource(TClass::Find("TTerrainShaderHAL", nullptr), "SHTERRAIN", parent)->Create();
+	}
 	m_pOptions->SaveOptions();
 	m_pMoviePlayer = std::make_unique<ABINKMoviePlayer>();
 	ResetOptions();
@@ -481,8 +613,10 @@ void ARootTask::AllocateAnimationSystem()
 void ARootTask::AllocateInputSystem()
 {
 	TScheduler* scheduler = g_oTheApp.GetKernel()->GetScheduler();
-	m_pInputHandler = scheduler->CreateTask(AInputHandler::m_sClass, g_oTheApp.GetInputRootTask());
-	m_pVibrationManager = scheduler->CreateTask(AVibrationManager::m_sClass, g_oTheApp.GetInputRootTask());
+	m_pInputHandler =
+	    static_cast<AInputHandler*>(scheduler->CreateTask(AInputHandler::m_sClass, g_oTheApp.GetInputRootTask()));
+	m_pVibrationManager = static_cast<AVibrationManager*>(
+	    scheduler->CreateTask(AVibrationManager::m_sClass, g_oTheApp.GetInputRootTask()));
 }
 
 void ARootTask::AllocateGameStateController()
@@ -493,12 +627,14 @@ void ARootTask::AllocateGameStateController()
 
 void ARootTask::AllocateMissionController()
 {
-	m_pMissionController = g_oTheApp.GetKernel()->GetScheduler()->CreateTask(AMissionController::m_sClass, this);
+	m_pMissionController = static_cast<AMissionController*>(
+	    g_oTheApp.GetKernel()->GetScheduler()->CreateTask(AMissionController::m_sClass, this));
 }
 
 void ARootTask::AllocateSoundSystem()
 {
-	m_pSoundManager = g_oTheApp.GetKernel()->GetScheduler()->CreateTask(ASoundManager::m_sClass, this);
+	m_pSoundManager =
+	    static_cast<ASoundManager*>(g_oTheApp.GetKernel()->GetScheduler()->CreateTask(ASoundManager::m_sClass, this));
 }
 
 bool ARootTask::CreateRenderInterface()
@@ -575,26 +711,6 @@ const TRenderAdapter::Mode::Device* ARootTask::CreateDisplayDevice(TRenderInterf
 void ARootTask::InitialiseConstants()
 {
 	AConstants::Initialise();
-}
-
-void ARootTask::InitTerrain()
-{
-	// TODO(#21): with a created game controller, the original first passes the sky, water,
-	// terrain fade and grass settings to the park's terrain.
-	TRenderInterface* renderer = TRenderInterface::GetInterface();
-	auto* terrain = static_cast<TTerrainShader*>(renderer->FindOrphanedResource("SHTERRAIN", nullptr));
-	if (terrain == nullptr || terrain->IsHighEndTerrain())
-		return;
-	auto* skin = static_cast<TSkinShader*>(renderer->GetSystemResource(static_cast<TRenderInterface::SYSRESOURCES>(9)));
-	auto* system =
-	    static_cast<TSysShader*>(renderer->GetSystemResource(static_cast<TRenderInterface::SYSRESOURCES>(8)));
-	auto* grass = static_cast<TGrassShader*>(renderer->FindOrphanedResource("SHGRASS", nullptr));
-	if (skin != nullptr)
-		skin->SetLightScattering(false);
-	if (system != nullptr)
-		system->SetLightScattering(false);
-	if (grass != nullptr)
-		grass->SetLightScattering(false);
 }
 
 void ARootTask::CreateARenderer()

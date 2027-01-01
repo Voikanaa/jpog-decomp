@@ -89,3 +89,13 @@ void AParkManager::TriggerDinoRampagePopup()
 void AParkManager::TriggerFenceBreakPopup()
 {
 }
+
+bool AParkManager::Serialise(ASaveData&)
+{
+	return true;
+}
+
+bool AParkManager::Deserialise(ASaveData&)
+{
+	return true;
+}

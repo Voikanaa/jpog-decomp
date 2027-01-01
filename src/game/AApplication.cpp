@@ -65,8 +65,6 @@ void* jpog::GetGameWindow()
 	return static_cast<TRenderD3DInterface*>(TRenderInterface::GetInterface())->GetMSWindow()->GetHWND();
 }
 
-// Nothing to save yet, and no missions.
-
 jpog::ParkSummary jpog::GetParkSummary()
 {
 	ParkSummary summary;
@@ -79,109 +77,9 @@ jpog::ParkSummary jpog::GetParkSummary()
 	return summary;
 }
 
-void jpog::SerialiseRootTask(ASaveData&)
-{
-}
-
-void jpog::DeserialiseRootTask(ASaveData&)
-{
-}
-
-// jpog.exe has no park with a terrain yet.
-float jpog::GetGroundHeight(float, float)
-{
-	return 0.0f;
-}
-
-void jpog::PutOnGround(Toshi::TVector3& position)
-{
-	position.y = 0.0f;
-}
-
-float jpog::GetDistanceToGround(const Toshi::TVector3&, const Toshi::TVector3&, float)
-{
-	return -1.0f;
-}
-
-Toshi::TTerrainDecal* jpog::CreateDecal(Toshi::TVector2 (&)[4], Toshi::TVector2 (&)[4], Toshi::TMaterial*,
-                                        const Toshi::TVector3&, int, float)
-{
-	return nullptr;
-}
-
-void jpog::DestroyDecal(Toshi::TTerrainDecal*)
-{
-}
-
-Toshi::TMaterial* jpog::GetGameMaterial(unsigned int)
-{
-	return nullptr;
-}
-
-Toshi::TTextureResource* jpog::GetGameTexture(unsigned int)
-{
-	return nullptr;
-}
-
-Toshi::TMaterial* jpog::GetRoadMaterial(RoadMaterial)
-{
-	return nullptr;
-}
-
-Toshi::TMaterial* jpog::GetSafariPointMaterial()
-{
-	return nullptr;
-}
-
-Toshi::TLightingNode* jpog::GetSceneLights(SceneLights)
-{
-	return nullptr;
-}
-
-APerlinNoise& jpog::GetNoiseTexture()
-{
-	return AParkManager::GetTerrain()->GetNoiseTexture();
-}
-
-bool jpog::IsLineObstructed(const Toshi::TVector3&, const Toshi::TVector3&, float*)
-{
-	return false;
-}
-
-Toshi::TRandom& jpog::GetGameRandom()
-{
-	static TRandom random; // the root task doesn't have it yet
-	return random;
-}
-
 AAnimationSystem* jpog::GetAnimationSystem()
 {
 	return g_oTheApp.GetRootTask()->GetAnimationSystem();
-}
-
-Toshi::TResource* jpog::GetSceneNode()
-{
-	return nullptr;
-}
-
-Toshi::TResource* jpog::GetSceneNode(bool, int)
-{
-	return nullptr;
-}
-
-Toshi::TResource* jpog::GetFlockSceneNode()
-{
-	return nullptr;
-}
-
-Toshi::TResource* jpog::GetAttachmentSceneNode()
-{
-	return nullptr;
-}
-
-Toshi::TVector3 jpog::GetCameraPosition()
-{
-	return Toshi::TVector3::VEC_ZERO;
 }
 
 void jpog::StopOwnedParticles(AUnit& unit)
@@ -223,11 +121,6 @@ Toshi::TLString jpog::GetCommandKeyName(const TPCString& command)
 	return AInputMap::GetInputMap()->GetMappedName(AGUICommands::FindCommand(command));
 }
 
-float jpog::GetWaterHeight()
-{
-	return 0.0f;
-}
-
 Toshi::TGUIScreen* jpog::GetGUIScreen()
 {
 	return g_oTheApp.GetRootTask()->GetGUISystem()->GetScreen();
@@ -241,11 +134,6 @@ Toshi::TGUITextureSection* jpog::FindTextureSection(const TPCString& name)
 PGUIMenuTreeItemStyle* jpog::GetOrderMenuStyle()
 {
 	return AGUISystem::GetGUISystem()->GetDiscMenuStyle();
-}
-
-bool jpog::AreUnitIconsShown()
-{
-	return false;
 }
 
 void jpog::ConvertToScreenCoords(Toshi::TVector3&)
@@ -362,16 +250,6 @@ bool jpog::IsLoadedMaterialLibrary(int library)
 	return g_oTheApp.GetRootTask()->IsLoadedMaterialLibrary(library);
 }
 
-// There is no park yet.
-void jpog::SetParkVisible(bool)
-{
-}
-
-bool jpog::IsNewPark()
-{
-	return true;
-}
-
 void jpog::FadeInHeadOfficeEvent(int type)
 {
 	AHeadOfficeGameEventDialog::FadeInEvent(static_cast<AHeadOfficeGameEventDialog::EventType>(type));
@@ -387,62 +265,6 @@ bool jpog::IsMissionPaused()
 	return AMissionController::GetInstance()->IsPaused();
 }
 
-bool jpog::IsCheatMode()
-{
-	return false;
-}
-
-void jpog::QueueGameEvent(GameEvent)
-{
-}
-
-void jpog::QueueMovie(GameMovie, float, float)
-{
-}
-
-void jpog::ShowHintMessage(const Toshi::TLString&)
-{
-}
-
-bool jpog::IsMoneyIgnored()
-{
-	return false;
-}
-
-bool jpog::IsCheatActive(int)
-{
-	return false;
-}
-
-void jpog::ActivateCheat(int)
-{
-}
-
-bool jpog::ProcessCheatCodeInput(const Toshi::TInputInterface::InputEvent*, AInputMap*)
-{
-	return false;
-}
-
-void jpog::ResetCheatCodeInput()
-{
-}
-
-void jpog::ResetForNewGame()
-{
-}
-
-void jpog::SetNewPark(bool)
-{
-}
-
-void jpog::DisableGameSystems(unsigned int)
-{
-}
-
-void jpog::EnableGameSystems(unsigned int)
-{
-}
-
 void jpog::PlayMusic(int music, float fadeLength)
 {
 	AMusicManager::GetInstance()->PlayTrack(static_cast<AMusic::MUSICID>(music), AMusicManager::FLAG_AMBIENT_AFTER,
@@ -453,16 +275,6 @@ bool jpog::IsMusicPlaying()
 {
 	return AMusicManager::GetInstance()->GetCurrentTrack() != AMusic::MUSICID_NONE;
 }
-
-void jpog::CreateFootstepSplash(const Toshi::TVector3&, const Toshi::TVector3&)
-{
-}
-
-void jpog::CreateSparks(const Toshi::TVector3&)
-{
-}
-
-// The states of the park and the mini games are not written yet (#116); nothing asks for them before there is a park.
 
 ARootState* jpog::CreateDefaultState()
 {
@@ -523,30 +335,9 @@ void jpog::FreeScreenCaptureBuffer()
 	std::abort();
 }
 
-void jpog::UseCameraManagerAsTarget(bool)
-{
-	std::abort();
-}
-
-// No saved games and no sounds in the park yet.
-
 AFeatureInfo& jpog::GetFeatureInfo()
 {
 	return *g_oTheApp.GetRootTask()->GetFeatureInfo();
-}
-
-bool jpog::AreParkEventsDisabled()
-{
-	return false;
-}
-
-bool jpog::IsLoadingGame()
-{
-	return false;
-}
-
-void jpog::IncrementLoadingProgress(float)
-{
 }
 
 TVector2 jpog::GetGUIScreenSize()
@@ -563,10 +354,6 @@ TVector2 jpog::GetRenderScreenSize()
 	                static_cast<float>(static_cast<int>(params->uiHeight)));
 }
 
-void jpog::StopSound(int)
-{
-}
-
 ACameraManager* jpog::GetCameraManager()
 {
 	return g_oTheApp.GetRootTask()->GetCameraManager();
@@ -575,11 +362,6 @@ ACameraManager* jpog::GetCameraManager()
 AParticleSystem* jpog::GetParticleSystem()
 {
 	return g_oTheApp.GetRootTask()->GetParticleSystem();
-}
-
-ATarget* jpog::GetTarget()
-{
-	return nullptr;
 }
 
 ARootStateController& jpog::GetRootStateController()

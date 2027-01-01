@@ -233,3 +233,11 @@ bool ASoundManager::SerialiseOptions(AOptions& options)
 	options.PutOption("SFXVolume", s_fSFXVolume);
 	return true;
 }
+
+void ASoundManager::ResetPause()
+{
+}
+
+void ASample::EndVoice()
+{
+}
