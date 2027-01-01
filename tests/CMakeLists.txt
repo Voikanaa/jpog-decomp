@@ -28,8 +28,6 @@ add_library(jpog_test_support OBJECT
   game/TestWeatherLink.cpp
   game/TestWeatherLink.h
   ../src/game/AMaterialLibraryFiles.cpp
-  ../src/game/Unfinished.cpp
-  ../src/game/UnfinishedInternal.cpp
 )
 target_include_directories(jpog_test_support PRIVATE .)
 target_link_libraries(jpog_test_support PRIVATE jpog_game doctest)
@@ -182,17 +180,20 @@ add_executable(jpog_tests
   game/DinopediaTests.cpp
   game/FossilDialogTests.cpp
   game/FossilHuntDialogTests.cpp
+  game/FrontEndStateTests.cpp
   game/GuiSystem.h
   game/HeadOfficeTests.cpp
   game/HudElementTests.cpp
   game/JeepPark.cpp
   game/JeepPark.h
   game/LayingStatesTests.cpp
+  game/LoadSaveStateTests.cpp
   game/MiniGameHudTests.cpp
   game/MiniGamePark.cpp
   game/MiniGamesTests.cpp
   game/MiniRangerTests.cpp
   game/MovieStateTests.cpp
+  game/NewGameTests.cpp
   game/OptionsDialogs.h
   game/OptionsDialogTests.cpp
   game/ParkDialogTests.cpp

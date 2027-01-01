@@ -263,3 +263,28 @@ void jpog::QuitGame()
 {
 	g_oStates.hasQuit = true;
 }
+
+void jpog::DrawFrame()
+{
+	++g_oStates.framesDrawn;
+}
+
+void jpog::ShowLoadingMessage(const Toshi::TLString& message)
+{
+	g_oStates.loadingMessage = message;
+}
+
+Toshi::TTask* jpog::GetFirstUpdateTask()
+{
+	return nullptr;
+}
+
+void jpog::SetCheatMode(bool isCheatMode)
+{
+	g_oStates.isCheatMode = isCheatMode;
+}
+
+void jpog::SetFarClip(float distance)
+{
+	g_oStates.farClip = distance;
+}

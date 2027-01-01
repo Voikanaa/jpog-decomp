@@ -290,12 +290,22 @@ set(game_sources
   AFreeCamera.h
   AFrontEndController.cpp
   AFrontEndController.h
+  AFrontEndDemoState.cpp
+  AFrontEndDemoState.h
   AFrontEndDialogState.cpp
   AFrontEndDialogState.h
+  AFrontEndMainMenuState.cpp
+  AFrontEndMainMenuState.h
   AFrontEndMovieState.cpp
   AFrontEndMovieState.h
+  AFrontEndNewGameState.cpp
+  AFrontEndNewGameState.h
   AFrontEndOptionsState.cpp
   AFrontEndOptionsState.h
+  AFrontEndScenarioState.cpp
+  AFrontEndScenarioState.h
+  AFrontEndSplashState.cpp
+  AFrontEndSplashState.h
   AFrontEndState.cpp
   AFrontEndState.h
   AFSM.cpp
@@ -308,6 +318,8 @@ set(game_sources
   AGameController.h
   AGameDialog.cpp
   AGameDialog.h
+  AGameLoaderState.cpp
+  AGameLoaderState.h
   AGameMenuState.cpp
   AGameMenuState.h
   AGameState.cpp
@@ -415,7 +427,10 @@ set(game_sources
   ALiftAnimation.h
   ALinkedAnimation.cpp
   ALinkedAnimation.h
+  ALoadSaveState.cpp
   ALoadSaveState.h
+  ALoadSaveStateWin.cpp
+  ALoadSaveStateWin.h
   ALoadTimeProfiler.cpp
   ALoadTimeProfiler.h
   ALocale.cpp
@@ -681,6 +696,8 @@ set(game_sources
   AShellParticles.h
   AShootingUnitComponent.cpp
   AShootingUnitComponent.h
+  ASimJPTerrainPreview.cpp
+  ASimJPTerrainPreview.h
   ASimpleAnimation.cpp
   ASimpleAnimation.h
   ASky.cpp
@@ -984,6 +1001,7 @@ set(game_sources
   PushButtonListener.h
   RainEffect.cpp
   RainEffect.h
+  SaveItem.h
   SaveLists.h
   SaveSection.h
   ScreenShade.h
@@ -1061,10 +1079,6 @@ add_executable(jpog WIN32
   AApplication.cpp
   AApplication.h
   GameLink.cpp
-  AFrontEndMainMenuState.cpp
-  AFrontEndMainMenuState.h
-  AFrontEndSplashState.cpp
-  AFrontEndSplashState.h
   AInputHandler.cpp
   AInputHandler.h
   AMaterialLibraryFiles.cpp
@@ -1077,8 +1091,6 @@ add_executable(jpog WIN32
   main.cpp
   Memory.cpp
   MovieSound.cpp
-  Unfinished.cpp
-  UnfinishedInternal.cpp
   StateLink.cpp
   WeatherLink.cpp
 )

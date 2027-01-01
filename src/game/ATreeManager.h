@@ -131,15 +131,24 @@ public:
 	class ATreeRegionsPreview
 	{
 	public:
+		// Without any trees. The sizes are those of the island, in metres.
+		ATreeRegionsPreview(int width, int depth, ASimJPHeightFieldGeneration* heights);
+		ATreeRegionsPreview(const ATreeRegionsPreview&) = delete;
+		ATreeRegionsPreview& operator=(const ATreeRegionsPreview&) = delete;
+
+		bool IsSet(int x, int z) const; // in metres
+		void Set(int x, int z);
+		void Clear();
+
 		ASimJPHeightFieldGeneration* m_pHeights;
-		int m_iUnknown4;
-		int m_iUnknown8;
-		int m_iCellShift;  // from metres to cells
-		int m_iGroupShift; // from cells to groups of 4x4
-		int m_iUnknown14;
-		int m_iWidth; // in groups
+
+	private:
+		unsigned int GetGroup(int x, int z) const;
+		unsigned int GetMask(int x, int z) const;
+
+		int m_iWidth; // in groups of 4x4 cells
 		int m_iHeight;
-		unsigned short* m_pBits;
+		std::vector<unsigned short> m_aBits;
 	};
 
 	ATreeManager();

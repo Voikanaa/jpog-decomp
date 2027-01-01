@@ -37,9 +37,7 @@ paths:
   namespace `jpog` or an anonymous one, or the coverage check fails.
 - What `jpog_game` needs of unfinished code is declared in `GameKernel.h` (the kernel), `ParkState.h` (the park and the root
   task) and `UnitLink.h` (the animation system, units' links to unfinished classes), and defined by jpog.exe (`GameLink.cpp` with the root task's `AGameController`, `AApplication.cpp`, `StateLink.cpp`) and by the tests (`tests/game/Test*.cpp`).
-- Large classes land in parts: the header declares the whole class, and `Unfinished.cpp` (jpog.exe and the tests only, so it never
-  counts) has a loud stub for each function that finished code calls but that is not written yet. Delete the stub with the real function.
-  `UnfinishedInternal.cpp` has what SimJP.exe doesn't export. `AParticleSystem` keeps a fixed number of each effect (`AParticles`); `MakeParticles`
+- `AParticleSystem` keeps a fixed number of each effect (`AParticles`); `MakeParticles`
   makes them. `AAnimParticleLibrary` has the settings of particle effects; the vehicle's tests keep
   the particles it creates (`tests/game/TestParticles.h`). `ParticlePark.h` is a park with the real particle system. `ABuildingParticles` plays the effects on buildings (`Data/Particle/buildpar.txt`).
   The tests replace the park's managers with ones that remember what was asked (`tests/game/TestParkManagers.h`, `TestVisitors.h`).
@@ -48,11 +46,11 @@ paths:
   namespace `jpog`. Test with `UnitItemTests.cpp` (made-up files) and `tests/game/OriginalUnits.h` (the game's files).
 - **`ARenderer`** (`ARendererPark.cpp` draws the park) is in `jpog_game`; `RenderLink.h` has what it needs of the program. Its tests have no
   park, as the terrain can't be constructed there. A park starts in jpog.exe (transfer control to an `ADefaultState`) and is
-  drawn, but nothing in the menu does that yet.
+  drawn; "New Game" in the menu does that.
 - `tests/game/TestTerrain.h`: a flat terrain for tests of what stands on it. It has no vtable (#66), so nothing virtual works, and
   the sanitizers of GCC and Clang skip those tests (`JPOG_TEST_TERRAIN`); MSVC's address sanitizer runs them.
 - **States:** `ARootStateController` runs a stack of `ARootState`s (test with `tests/game/StateFixture.h`; what they need of the GUI is in `StateLink.h`), those of the park being `AGameState`s, and `AScrollingState`s if the player can move the camera. The last one is current:
-  `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState`. `ACreditsState` shows the slides of `Credits.ini`. Each names the
+  `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState` → `AFrontEndNewGameState`, `AFrontEndScenarioState` (exercises, missions) or `ALoadSaveStateWin`. `ACreditsState` shows the slides of `Credits.ini`. Each names the
   picture behind the GUI in its `AGUIGameHUD` (also the hints, the parts of the HUD and its buttons); `AGUISystem::OnScreenPaint` draws it, then the movie.
 - **Dialogs:** an `AGameDialog` is a dialog of the `.gui` files with `ADialogField`s: widgets that show a value of the game by the name in
   its `AAccessorCollection`, and that let the player change it. `AModalDialogState` shows one (test with `AGameDialogTests.cpp`), `AMessagePopupState` a question with buttons

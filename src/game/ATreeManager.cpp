@@ -31,13 +31,6 @@ using namespace Toshi;
 
 JPOG_DEFINE_CLASS(ATreeManager, TTask)
 
-int ATreeManager::sm_iDefaultNoOfClumpingPoints = 128;
-int ATreeManager::sm_iDefaultClumpingDist = 34;
-float ATreeManager::sm_fDefaultChanceOfTreesOutsideClump = 1.0f / 6.0f;
-float ATreeManager::sm_fDefaultChanceOfTreesOnFlatGround = 1.0f;
-float ATreeManager::sm_fDefaultChanceOfTreesOnSteepGround = 1.0f / 6.0f;
-float ATreeManager::sm_fDefaultNoise = 0.1f;
-float ATreeManager::sm_fDefaultChanceOfAppearingHigh = 0.2f;
 TLightingNode* ATreeManager::m_pLightingNode = nullptr;
 const AGeom* const ATreeManager::ms_cpTreeCollisionGeom = nullptr;
 

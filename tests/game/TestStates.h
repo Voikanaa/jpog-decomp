@@ -1,6 +1,7 @@
 #pragma once
 
 #include "game/AGUICommands.h"
+#include "toshi/kernel/TLocale.h"
 
 #include <functional>
 #include <string>
@@ -65,6 +66,10 @@ struct TestStates
 	std::vector<AGameDialog*> gameDialogs; // that are shown
 	bool isParkDrawn = false;
 	bool hasQuit = false;
+	float farClip = 0.0f;
+	bool isCheatMode = false;
+	int framesDrawn = 0;
+	Toshi::TLString loadingMessage;
 };
 inline TestStates g_oStates;
 

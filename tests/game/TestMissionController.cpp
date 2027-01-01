@@ -8,6 +8,64 @@
 #include "game/TestParkState.h"
 #include "game/UnitLink.h"
 
+#include <string>
+
+using jpog::test::g_aMissions;
+
+namespace
+{
+
+bool IsMission(int mission)
+{
+	return mission >= 0 && mission < static_cast<int>(g_aMissions.size());
+}
+
+bool HasFlag(int mission, AMissionController::MissionFlag flag)
+{
+	return IsMission(mission) && (g_aMissions[mission].flags & flag) != 0;
+}
+
+Toshi::TLString MakeText(const std::string& text)
+{
+	return Toshi::TSystem::GetLocale()->GetTemporary(Toshi::TWString(text.c_str()));
+}
+
+} // namespace
+
+int AMissionController::GetNumMissions() const
+{
+	return static_cast<int>(g_aMissions.size());
+}
+
+const Toshi::TLString& AMissionController::GetMissionName(int mission) const
+{
+	static Toshi::TLString name;
+	name = MakeText(g_aMissions[mission].name);
+	return name;
+}
+
+const Toshi::TLString& AMissionController::GetMissionDescription(int mission) const
+{
+	static Toshi::TLString description;
+	description = MakeText("About " + g_aMissions[mission].name);
+	return description;
+}
+
+Toshi::TCString AMissionController::GetMissionPreviewName(int mission) const
+{
+	return g_aMissions[mission].preview.c_str();
+}
+
+int AMissionController::FindMissionForName(const Toshi::TLString& name)
+{
+	for (int i = 0; i < GetNumMissions(); ++i)
+	{
+		if (GetMissionName(i) == name)
+			return i;
+	}
+	return -1;
+}
+
 void AMissionController::OpenAllMissions()
 {
 }
@@ -43,54 +101,65 @@ bool AMissionController::IsFossilGroundUnlocked(const Toshi::TPCString& ground)
 	return ground.GetCString() == jpog::test::g_sUnlockedGround.c_str();
 }
 
-bool AMissionController::IsMissionSiteB(int) const
+bool AMissionController::SetCurrentMission(int mission)
 {
-	return jpog::test::g_bMissionSiteB;
+	jpog::test::g_iChosenMission = mission;
+	return true;
 }
 
-bool AMissionController::IsMissionEnabled(int) const
+int AMissionController::FindMissionForFilename(const Toshi::TCString&)
 {
-	return false;
+	return -1;
 }
 
-bool AMissionController::IsMissionOpen(int) const
+bool AMissionController::IsMissionSiteB(int mission) const
 {
-	return false;
+	return jpog::test::g_bMissionSiteB || HasFlag(mission, MISSION_SITE_B);
 }
 
-bool AMissionController::IsMissionTutorial(int) const
+bool AMissionController::IsMissionEnabled(int mission) const
 {
-	return false;
+	return HasFlag(mission, MISSION_ENABLED);
 }
 
-bool AMissionController::IsMissionAction(int) const
+bool AMissionController::IsMissionOpen(int mission) const
 {
-	return false;
+	return HasFlag(mission, MISSION_OPEN);
 }
 
-bool AMissionController::IsMissionComplete(int) const
+bool AMissionController::IsMissionTutorial(int mission) const
 {
-	return false;
+	return HasFlag(mission, MISSION_TUTORIAL);
 }
 
-bool AMissionController::IsMissionMuster(int) const
+bool AMissionController::IsMissionAction(int mission) const
 {
-	return false;
+	return HasFlag(mission, MISSION_ACTION);
 }
 
-bool AMissionController::IsMissionSafari(int) const
+bool AMissionController::IsMissionComplete(int mission) const
 {
-	return false;
+	return HasFlag(mission, MISSION_COMPLETE);
 }
 
-bool AMissionController::IsMissionAttack(int) const
+bool AMissionController::IsMissionMuster(int mission) const
 {
-	return false;
+	return HasFlag(mission, MISSION_MUSTER);
 }
 
-bool AMissionController::IsMissionRescue(int) const
+bool AMissionController::IsMissionSafari(int mission) const
 {
-	return false;
+	return HasFlag(mission, MISSION_SAFARI);
+}
+
+bool AMissionController::IsMissionAttack(int mission) const
+{
+	return HasFlag(mission, MISSION_ATTACK);
+}
+
+bool AMissionController::IsMissionRescue(int mission) const
+{
+	return HasFlag(mission, MISSION_RESCUE);
 }
 
 bool AMissionController::IsMissionRunning()

@@ -31,6 +31,7 @@
 #include "game/GameKernel.h"
 #include "game/Ground.h"
 #include "game/ParkState.h"
+#include "game/RenderLink.h"
 #include "game/StateLink.h"
 #include "game/UnitLink.h"
 #include "ppropertyparser/PProperties.h"
@@ -115,6 +116,11 @@ void jpog::ShowFloatingName(const Toshi::TLString& text, const Toshi::TGUIColour
 void jpog::RefreshMinimap(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom)
 {
 	AParkManager::GetMiniMap()->Refresh(left, top, right, bottom);
+}
+
+void jpog::SetFarClip(float distance)
+{
+	GetRenderer().SetFarClip(distance);
 }
 
 float jpog::GetFarClip()
@@ -303,11 +309,6 @@ ARootState* jpog::CreateSecurityCameraState(AUnitBuilding& building)
 ARootState* jpog::CreateTurretControlState(AUnitBuilding& building)
 {
 	return new ATurretControlState(&building);
-}
-
-ARootState* jpog::CreateScenarioState(bool)
-{
-	std::abort();
 }
 
 AMiniGameState* jpog::CreateMiniGameState(AUnit* unit, int type, bool canShoot)

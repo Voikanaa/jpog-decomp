@@ -13,7 +13,7 @@ and load when a matching file is read or edited.
 - Order: TKernelInterface → file formats → other engine modules → SimJP game code → platform swap;
   the portable foundation (phase P: multi-OS CI, `src/platform/`, shell) runs in parallel.
 - **Current state:** kernel, PPropertyParser, TApplication, TInputInterface, TInputDXInterface,
-  TRenderInterface, TRenderD3DInterface, TLineShaderD3D, TSysShaderD3D, TSpriteShaderD3D, TSkinShaderD3D, TTerrainShaderD3D, TGuiInterface, PGUIRenderer, PGUICore and SimJPTerrain 100% (drop-in DLLs), Units 100% (`jpog_units`); the game code of SimJP.exe at 97.7% (`jpog_game`); 98.4% of all. M2 reached:
+  TRenderInterface, TRenderD3DInterface, TLineShaderD3D, TSysShaderD3D, TSpriteShaderD3D, TSkinShaderD3D, TTerrainShaderD3D, TGuiInterface, PGUIRenderer, PGUICore and SimJPTerrain 100% (drop-in DLLs), Units 100% (`jpog_units`); the game code of SimJP.exe at 99.1% (`jpog_game`); 99.3% of all. M2 reached:
   `jpog.exe` boots to the main menu with video, audio, mouse and keyboard on our kernel (L2, #21). Phase P done: kernel, tests and the portable shell
   `jpog` pass on Windows, Linux (GCC, Clang, ASan/UBSan) and macOS in CI.
 - Portable stack: SDL3, bgfx, miniaudio, FFmpeg (loaded at run time), Dear ImGui, Tracy,
@@ -39,6 +39,9 @@ and load when a matching file is read or edited.
    circumvention (tools, internals, patched/no-CD exes), and don't help run a cracked exe. There is
    no runnable original: verify with differential tests against the unprotected engine DLLs and
    static analysis.
+6. **Stay 1:1 with the original:** same results bit for bit, same order of calls and side effects, its bugs included.
+   Document every bug and flaw: a comment in the code and a line in `docs/original-bugs.md`. Only where following it
+   would crash or be undefined behaviour in C++ does our code differ, and the comment says how.
 
 ## License
 GPL-3.0-or-later (`LICENSE`), covering our code/tools/docs only: not the game, its assets or

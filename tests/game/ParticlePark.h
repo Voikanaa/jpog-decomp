@@ -42,24 +42,30 @@ inline Bytes ToBytes(const std::string& text)
 	return {text.begin(), text.end()};
 }
 
+// What AParticleSystem::Create loads.
+inline void WriteParticleFiles(const TemporaryFolder& folder)
+{
+	for (const char* model :
+	     {"bird02", "fish", "object01", "object02", "object03", "object04", "object05", "object06", "object07",
+	      "object08", "object09", "object10", "object11", "object12", "object14", "object15", "GunShell"})
+		folder.Write((std::string("Data/Models/") + model + ".tmd").c_str(), MakeModel(MakeSkeleton()));
+	SkeletonOptions wall;
+	wall.moreBones = {"Object04_01", "Other", "object05_02"};
+	for (const char* model : {"wall_s", "wall_m", "wall_l"})
+		folder.Write((std::string("Data/Models/") + model + ".tmd").c_str(), MakeModel(MakeSkeleton(wall)));
+	std::filesystem::create_directories(folder.Get() / "Data/Particle");
+	folder.Write("Data/Particle/rope.dds", ToBytes("12345678"));
+	folder.Write("Data/Particle/Smoke2.ppm", ToBytes("P6\n# test\n2 1\n255\n\x01\x02\x03\x04\x05\x06"));
+	folder.Write("Data/Particle/Fire.ppm", ToBytes("P7\n1 1\n255\nBGRA"));
+}
+
 // A park with particles, at the default detail (low).
 struct ParticlePark : CameraManagerFixture
 {
 	ParticlePark()
 	    : CameraManagerFixture("ParticleSystem"), context(renderer), oldContext(renderer.GetCurrentRenderContext())
 	{
-		for (const char* model :
-		     {"bird02", "fish", "object01", "object02", "object03", "object04", "object05", "object06", "object07",
-		      "object08", "object09", "object10", "object11", "object12", "object14", "object15", "GunShell"})
-			folder.Write((std::string("Data/Models/") + model + ".tmd").c_str(), MakeModel(MakeSkeleton()));
-		SkeletonOptions wall;
-		wall.moreBones = {"Object04_01", "Other", "object05_02"};
-		for (const char* model : {"wall_s", "wall_m", "wall_l"})
-			folder.Write((std::string("Data/Models/") + model + ".tmd").c_str(), MakeModel(MakeSkeleton(wall)));
-		std::filesystem::create_directories(folder.Get() / "Data/Particle");
-		folder.Write("Data/Particle/rope.dds", ToBytes("12345678"));
-		folder.Write("Data/Particle/Smoke2.ppm", ToBytes("P6\n# test\n2 1\n255\n\x01\x02\x03\x04\x05\x06"));
-		folder.Write("Data/Particle/Fire.ppm", ToBytes("P7\n1 1\n255\nBGRA"));
+		WriteParticleFiles(folder);
 		REQUIRE(cameras->SetCameraType(&AWorldCamera::m_sClass));
 		UseSwitchShaders();
 		renderer.SetCurrentRenderContext(&context);

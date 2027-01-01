@@ -4,8 +4,10 @@
 #include "game/ACameraManager.h"
 #include "game/AConstants.h"
 #include "game/AParkManager.h"
+#include "game/AParticleSystem.h"
 #include "game/APlayerInfo.h"
 #include "game/ASoundManager.h"
+#include "game/ASplashParticles.h"
 #include "game/ASteer.h"
 #include "game/ATacMapState.h"
 #include "game/ATarget.h"
@@ -183,6 +185,50 @@ TVector3 GetMiddle(const TVector3& start, const TVector3& end)
 	middle.Multiply(0.5f);
 	middle.Add(start);
 	return middle;
+}
+
+// The splash of a new lake, or the earth that new terrain throws up.
+void ShowParticles(const TVector3& position, float size, bool isLake)
+{
+	AParticleSystem& system = *jpog::GetParticleSystem();
+	const TVector3& up = TVector3::VEC_NEGY;
+	ASplashParticles* particles = isLake
+	                                  ? system.CreateSplashParticles(position, up, 0.0f, 1.0f, 3.0f, 1.0f, 5.0f, 0.0f)
+	                                  : system.CreateSplashParticles(position, up, 0.5f, 1.5f, 1.5f, 1.0f, 5.0f, 1.0f);
+	if (particles == nullptr)
+		return; // there are too many
+	if (isLake)
+	{
+		particles->SetSize(1.14f, 8.07f);
+		particles->SetMaterial(AParticleSystem::MATERIAL_SPLASH);
+		particles->SetLifeLostPerSecond(0.820008f);
+		particles->SetForce(7.143f);
+		particles->SetWeight(1.5432f);
+		particles->SetColours(Toshi::TVector4(82.0f / 255.0f, 91.0f / 255.0f, 142.0f / 255.0f, 108.0f / 255.0f),
+		                      Toshi::TVector4(238.0f / 255.0f, 238.0f / 255.0f, 244.0f / 255.0f, 0.0f));
+		particles->SetForceRandoms(0.0f, 8.0f, 1.0f);
+		particles->SetDirection(up);
+	}
+	else
+	{
+		particles->SetNumParticles(0);
+		particles->SetSize(1.14f, 12.37f);
+		particles->SetLifeLostPerSecond(1.171646f);
+		particles->SetForce(0.0f);
+		particles->SetWeight(0.0f);
+		particles->SetColours(Toshi::TVector4(130.0f / 255.0f, 100.0f / 255.0f, 60.0f / 255.0f, 108.0f / 255.0f),
+		                      Toshi::TVector4(184.0f / 255.0f, 147.0f / 255.0f, 111.0f / 255.0f, 0.0f));
+		particles->SetForceRandoms(0.0f, 20.0f, 1.0f);
+		particles->SetDirection(TVector3::VEC_ZERO);
+		particles->SetFlat(true);
+	}
+	particles->SetLooping(false);
+	particles->SetRadius(0.3f * size);
+	particles->SetChangingColour(true);
+	particles->SetStartSizeRandom(0.0f);
+	particles->SetLifeLostRandom(0.4f);
+	particles->Initialize();
+	particles->SetNumParticles(100);
 }
 
 } // namespace
@@ -627,7 +673,7 @@ void ATerraformPreset::TerraformSelection()
 		if (m_eType == TERRAFORM_MOUNTAIN)
 			middle.y += PARTICLES_IN_MOUNTAIN;
 	}
-	jpog::ShowTerraformParticles(middle, halfSize, m_eType == TERRAFORM_LAKE);
+	ShowParticles(middle, halfSize, m_eType == TERRAFORM_LAKE);
 	AParkManager::GetTerrainSelection()->RefreshTerrainObjects();
 }
 

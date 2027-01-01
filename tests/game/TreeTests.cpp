@@ -596,9 +596,10 @@ TEST_CASE("ATreeManager: a new island")
 	for (int z = 0; z < 128; ++z)
 		for (int x = 0; x < 128; ++x)
 			heights.SetData(x, z, 2.0f);
-	unsigned short bits[16];
-	std::ranges::fill(bits, static_cast<unsigned short>(0xFFFF));
-	Trees::ATreeRegionsPreview preview = {&heights, 0, 0, 3, 2, 0, 4, 4, bits};
+	Trees::ATreeRegionsPreview preview(128, 128, &heights);
+	for (int z = 0; z < 128; z += 8)
+		for (int x = 0; x < 128; x += 8)
+			preview.Set(x, z);
 	Trees::GenererateTreeRegions(
 	    nullptr, 1234, 128, 128, &preview, Trees::sm_iDefaultNoOfClumpingPoints, Trees::sm_iDefaultClumpingDist,
 	    Trees::sm_fDefaultChanceOfTreesOutsideClump, Trees::sm_fDefaultChanceOfTreesOnFlatGround,
@@ -608,7 +609,7 @@ TEST_CASE("ATreeManager: a new island")
 		{
 			CAPTURE(x);
 			CAPTURE(z);
-			CHECK(((bits[x / 4 + z / 4 * 4] >> (x % 4 + z % 4 * 4)) & 1) == park.IsTree(x * 8, z * 8));
+			CHECK(preview.IsSet(static_cast<int>(x) * 8, static_cast<int>(z) * 8) == park.IsTree(x * 8, z * 8));
 		}
 
 	// Half a section is 10 metres higher.

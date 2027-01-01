@@ -29,3 +29,8 @@ void ASimJPTerrain::GenerateCustom(unsigned int, float, float, float, float, int
                                    float)
 {
 }
+
+void ASimJPTerrain::Copy(ASimJPHeightFieldGeneration* source)
+{
+	static_cast<ASimJPHeightField*>(GetHeightField())->Copy(source);
+}

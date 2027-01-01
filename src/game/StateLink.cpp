@@ -5,6 +5,7 @@
 
 #include "game/AApplication.h"
 #include "game/AFrontEndMainMenuState.h"
+#include "game/AFrontEndScenarioState.h"
 #include "game/AGUISystem.h"
 #include "game/AGameDialog.h"
 #include "game/AMoviePlayer.h"
@@ -109,6 +110,12 @@ Toshi::TRenderInterface* jpog::GetRenderInterface()
 ARootState* jpog::CreateMainMenuState()
 {
 	return new AFrontEndMainMenuState();
+}
+
+ARootState* jpog::CreateScenarioState(bool isMissionMode)
+{
+	AFrontEndScenarioState::SetMissionMode(isMissionMode);
+	return new AFrontEndScenarioState();
 }
 
 Toshi::AMoviePlayer* jpog::GetMoviePlayer()

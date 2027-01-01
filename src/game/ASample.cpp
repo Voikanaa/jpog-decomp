@@ -85,7 +85,7 @@ float GetTime()
 	return jpog::GetGameKernel()->GetSystemTimer()->GetCurrent();
 }
 
-signed char TSTDCALL OnVoiceEnd(FSOUND_STREAM*, void*, int, void*)
+signed char OnVoiceEnd(FSOUND_STREAM*, void*, int, void*)
 {
 	ASample::EndVoice();
 	return 1;

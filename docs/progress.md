@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 13349 | 97.7% |
-| **Total** | **20452** | **51** | **20067** | **98.4%** |
+| SimJP | 13680 | 12 | 13542 | 99.1% |
+| **Total** | **20452** | **51** | **20260** | **99.3%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,7 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2027-01-01: the new game dialog with its island, the lists of exercises, missions and saved games, the demo, and the dust and splashes of new terrain (#116). No stubs are left; `docs/original-bugs.md` starts the list of the original's flaws.
 - 2027-01-01: the game's renderer (`ARenderer`, #21, #116): the sky, what the water reflects, the terrain with what stands on it, the GUI,
   movies and the photos' small pictures. A park in jpog.exe is drawn: an island with its coast, sea, clouds, trees and the HUD.
 - 2027-01-01: the units of `Units.dll` (#116), all 181 functions: 25 dinosaurs, buildings, fences, the cleaner, the rangers' and
