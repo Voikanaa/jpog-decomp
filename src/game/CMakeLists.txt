@@ -75,6 +75,8 @@ set(game_sources
   ABalloonWaypointState.h
   ABehavoirSimLOD.cpp
   ABehavoirSimLOD.h
+  ABINKMoviePlayer.cpp
+  ABINKMoviePlayer.h
   ABlockPath.cpp
   ABlockPath.h
   ABloodParticles.cpp
@@ -842,6 +844,7 @@ set(game_sources
   AWindowsVideoOptionsDialog.h
   AWorldCamera.cpp
   AWorldCamera.h
+  BinkApi.h
   CameraMovePlayer.cpp
   CameraMovePlayer.h
   ColourCorrection.h
@@ -891,8 +894,6 @@ add_executable(jpog WIN32
   ${game_sources}
   AApplication.cpp
   AApplication.h
-  ABINKMoviePlayer.cpp
-  ABINKMoviePlayer.h
   AFrontEndMainMenuState.cpp
   AFrontEndMainMenuState.h
   AFrontEndSplashState.cpp
@@ -907,11 +908,11 @@ add_executable(jpog WIN32
   ARootTask.h
   AWeatherManager.cpp
   AWeatherManager.h
-  BinkApi.h
   CrashHandler.cpp
   CrashHandler.h
   main.cpp
   Memory.cpp
+  MovieSound.cpp
   Unfinished.cpp
   UnfinishedPark.cpp
   UnfinishedInternal.cpp

@@ -97,6 +97,8 @@ ARootTask::ARootTask()
 
 ARootTask::~ARootTask()
 {
+	if (m_pMoviePlayer != nullptr)
+		m_pMoviePlayer->StopMovie();
 	m_pMoviePlayer.reset();
 	delete m_pFeatureInfo;
 	delete m_pOptions;

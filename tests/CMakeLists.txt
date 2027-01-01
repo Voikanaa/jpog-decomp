@@ -49,6 +49,7 @@ add_executable(jpog_tests
   game/AAutoLoadingDataTests.cpp
   game/AAutosaveManagerTests.cpp
   game/AAvoidBeaconComponentTests.cpp
+  game/ABINKMoviePlayerTests.cpp
   game/ABuildingAnimationSystemTests.cpp
   game/ABuildingAnimationTests.cpp
   game/ABuildingParticlesTests.cpp
