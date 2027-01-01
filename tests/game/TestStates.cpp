@@ -101,6 +101,32 @@ Toshi::TRenderInterface* jpog::GetRenderInterface()
 	return g_oStates.renderer;
 }
 
+void jpog::RequestScreenCapture(int width, int height)
+{
+	++g_oStates.captureRequests;
+	g_oStates.capture.resize(static_cast<size_t>(width) * static_cast<size_t>(height));
+}
+
+jpog::ScreenCapture jpog::GetScreenCaptureState()
+{
+	return static_cast<ScreenCapture>(g_oStates.captureState);
+}
+
+void* jpog::GetScreenCaptureBuffer()
+{
+	return g_oStates.capture.data();
+}
+
+void jpog::FreeScreenCaptureBuffer()
+{
+	++g_oStates.captureFrees;
+}
+
+void jpog::UseCameraManagerAsTarget(bool isUsed)
+{
+	g_oStates.isAimingWithCamera = isUsed;
+}
+
 void jpog::RenderMovie()
 {
 	++g_oStates.movieRenders;

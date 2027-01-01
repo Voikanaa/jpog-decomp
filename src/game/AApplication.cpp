@@ -460,6 +460,31 @@ AMiniGameState* jpog::CreateMiniGameState(AUnit*, int, bool)
 	std::abort();
 }
 
+void jpog::RequestScreenCapture(int, int)
+{
+	std::abort();
+}
+
+jpog::ScreenCapture jpog::GetScreenCaptureState()
+{
+	std::abort();
+}
+
+void* jpog::GetScreenCaptureBuffer()
+{
+	std::abort();
+}
+
+void jpog::FreeScreenCaptureBuffer()
+{
+	std::abort();
+}
+
+void jpog::UseCameraManagerAsTarget(bool)
+{
+	std::abort();
+}
+
 // No saved games and no sounds in the park yet.
 
 AFeatureInfo& jpog::GetFeatureInfo()

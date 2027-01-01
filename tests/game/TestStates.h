@@ -53,6 +53,11 @@ struct TestStates
 	std::function<AGameDialog*(const Toshi::TClass*)> getGameDialog;
 	ADialogFieldManager* fieldManager = nullptr;
 	std::vector<AGUIRenderObject*> renderObjects;
+	int captureRequests = 0;
+	int captureFrees = 0;
+	int captureState = 0; // a jpog::ScreenCapture
+	std::vector<unsigned int> capture;
+	bool isAimingWithCamera = false;
 	std::vector<AGameDialog*> gameDialogs; // that are shown
 };
 inline TestStates g_oStates;

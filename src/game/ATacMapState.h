@@ -7,4 +7,6 @@ class ATacMapState : public ARootState
 {
 public:
 	ATacMapState();
+
+	void SetGotoEnabled(bool isEnabled); // whether a click there moves the camera
 };

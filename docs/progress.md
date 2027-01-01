@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 12324 | 90.2% |
-| **Total** | **20452** | **38** | **18861** | **92.4%** |
+| SimJP | 13680 | 12 | 12527 | 91.7% |
+| **Total** | **20452** | **38** | **19064** | **93.4%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,8 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2027-01-01: what the small games share (#116): `AMiniGameState` (cameras, aiming, weapons, photos, hints, targets, radar,
+  zoom) and the HUD's score, statistics, radar and marks around the selected unit. 93.4% of all functions.
 - 2027-01-01: the last buildings with a job of their own (#116): the hatchery (`AHatcheryComponent`), security cameras
   (`ASecurityCameraComponent`, compared with 5 original saves) and turrets (`ATurretComponent`), and the scope camera that
   the small games aim with (`AScopeCamera`). 92.4% of all functions.

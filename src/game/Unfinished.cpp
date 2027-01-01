@@ -8,7 +8,6 @@
 #include "game/AEnvironmentManager.h"
 #include "game/AGameState.h"
 #include "game/ALoadSaveState.h"
-#include "game/AMiniGameState.h"
 #include "game/AParkManager.h"
 #include "game/AParticleSystem.h"
 #include "game/APhotoAlbum.h"
@@ -56,9 +55,6 @@ Toshi::TClass ADefaultState::m_sClass("ADefaultState", &AGameState::m_sClass, nu
 // ?sm_bChangeCameraOnActivate@ADefaultState@@0_NA
 bool ADefaultState::sm_bChangeCameraOnActivate = true;
 
-// ?m_sClass@AMiniGameState@@2VTClass@Toshi@@A
-Toshi::TClass AMiniGameState::m_sClass("AMiniGameState", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
-
 // ?m_sClass@AUnitDinosaurDebugDialog@@2VTClass@Toshi@@A
 Toshi::TClass AUnitDinosaurDebugDialog::m_sClass("AUnitDinosaurDebugDialog", nullptr, nullptr, nullptr, nullptr,
                                                  nullptr, 0x10000);
@@ -89,36 +85,6 @@ void AEnvironmentManager::RecomputeTerrainScore(unsigned int, unsigned int)
 ALoadSaveState* ALoadSaveState::CreateState(unsigned int)
 {
 	NotWritten("ALoadSaveState::CreateState");
-}
-
-// ?GetOwner@AMiniGameState@@QBEPAVAUnit@@XZ
-AUnit* AMiniGameState::GetOwner() const
-{
-	NotWritten("AMiniGameState::GetOwner");
-}
-
-// ?IsShooting@AMiniGameState@@QAE_NXZ
-bool AMiniGameState::IsShooting()
-{
-	NotWritten("AMiniGameState::IsShooting");
-}
-
-// ?IsTakingPhoto@AMiniGameState@@QAE_NXZ
-bool AMiniGameState::IsTakingPhoto()
-{
-	NotWritten("AMiniGameState::IsTakingPhoto");
-}
-
-// ?EnableFadeIn@AMiniGameState@@QAEXXZ
-void AMiniGameState::EnableFadeIn()
-{
-	NotWritten("AMiniGameState::EnableFadeIn");
-}
-
-// ?SetGenericDestinationTarget@AMiniGameState@@QAEXABV?$TManagedPtr@VAUnitProxy@@@Toshi@@@Z
-void AMiniGameState::SetGenericDestinationTarget(const Toshi::TManagedPtr<AUnitProxy>&)
-{
-	NotWritten("AMiniGameState::SetGenericDestinationTarget");
 }
 
 // ?GetClass@AParkManager@@UBEAAVTClass@Toshi@@XZ
@@ -173,6 +139,12 @@ void AParkManager::TriggerFenceBreakPopup()
 ATacMapState::ATacMapState()
 {
 	NotWritten("ATacMapState::ATacMapState");
+}
+
+// ?SetGotoEnabled@ATacMapState@@QAEX_N@Z
+void ATacMapState::SetGotoEnabled(bool)
+{
+	NotWritten("ATacMapState::SetGotoEnabled");
 }
 
 // ?ReduceDensity@ATreeManager@@QAEXIII@Z

@@ -101,6 +101,7 @@ add_executable(jpog_tests
   game/AMaterialLibraryFilesTests.cpp
   game/AMenuStateTests.cpp
   game/AMessagePopupTests.cpp
+  game/AMiniGameStateTests.cpp
   game/AMinimapTests.cpp
   game/AModelReposTests.cpp
   game/AMusicManagerTests.cpp

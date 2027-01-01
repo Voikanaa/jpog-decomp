@@ -2,7 +2,6 @@
 // of the particle system (AParticleSystem) are not written yet. Compiled as Unfinished.cpp is.
 
 #include "game/ALensFlareGroupParticles.h"
-#include "game/AMiniGameState.h"
 #include "game/APhotoAlbum.h"
 #include "game/AVisRideComponent.h"
 #include "game/Ground.h"
@@ -25,9 +24,4 @@ namespace
 // Only for the looks.
 void jpog::ShowTerraformParticles(const Toshi::TVector3&, float, bool)
 {
-}
-
-Toshi::TEmitter<AMiniGameState, AMiniGameState::MiniGameEvent>& AMiniGameState::GetMiniGameEvent()
-{
-	NotWritten("AMiniGameState::GetMiniGameEvent");
 }

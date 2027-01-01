@@ -419,6 +419,9 @@ set(game_sources
   AMiniGameMsgHudElement.h
   AMiniGameState.cpp
   AMiniGameState.h
+  AMiniGameStatePaint.cpp
+  AMiniGameStateTargets.cpp
+  AMiniGameStateWeapons.cpp
   AMiniGameStatsHudElement.cpp
   AMiniGameStatsHudElement.h
   AMinimap.cpp

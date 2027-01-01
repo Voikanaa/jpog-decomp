@@ -223,7 +223,8 @@ void ARadarHudElement::DrawTarget(TGUIDisplayContext& context, const Target& tar
 	TGUIColour colour = target.m_oColour;
 	if (target.HasFlags(Target::FLAG_BLINKING))
 	{
-		const float wave = (std::cos(TMath::PI * 2.0f * target.m_fAge) + 1.0f) / 2.0f;
+		const float wave =
+		    (static_cast<float>(std::cos(static_cast<double>(TMath::PI * 2.0f * target.m_fAge))) + 1.0f) / 2.0f;
 		colour.m_uiAlpha = static_cast<unsigned char>(
 		    static_cast<int>(0.55f * wave * static_cast<float>(colour.m_uiAlpha) + 0.45f * 255.0f));
 	}
@@ -239,7 +240,8 @@ void ARadarHudElement::DrawCorners(TGUIDisplayContext& context, float age, int x
 	const TGUITextureSection* const* corners = m_apPictures + PICTURE_CORNERS;
 	const int cornerWidth = corners[0]->GetWidth();
 	const int cornerHeight = corners[0]->GetHeight();
-	const int distance = TMath::RoundToInt(std::sin(TMath::TWO_PI * age) * 2.0f) + 5;
+	const int distance =
+	    TMath::RoundToInt(static_cast<float>(std::sin(static_cast<double>(TMath::TWO_PI * age))) * 2.0f) + 5;
 	const int left = x - distance;
 	const int top = y - distance;
 	const int right = left + std::max(width + 2 * distance, 0) - cornerWidth;
