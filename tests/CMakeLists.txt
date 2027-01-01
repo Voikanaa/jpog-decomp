@@ -88,6 +88,7 @@ add_executable(jpog_tests
   game/AGUIMenuTests.cpp
   game/AGUIRenderModelTests.cpp
   game/AGUISystemTests.cpp
+  game/AHatcheryComponentTests.cpp
   game/AHelicopterSteerTests.cpp
   game/AHelipadEntranceComponentTests.cpp
   game/AInputMapTests.cpp

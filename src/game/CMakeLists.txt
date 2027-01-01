@@ -328,6 +328,7 @@ set(game_sources
   AGUITempSoundFactory.h
   AGUITextureFactory.cpp
   AGUITextureFactory.h
+  AHatcheryComponent.cpp
   AHatcheryComponent.h
   AHeadOfficeDialogState.cpp
   AHeadOfficeDialogState.h
