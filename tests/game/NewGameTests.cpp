@@ -24,6 +24,7 @@
 #include <cmath>
 #include <doctest/doctest.h>
 #include <string>
+#include <utility>
 #include <vector>
 
 using doctest::Approx;
@@ -38,7 +39,10 @@ using Trees = ATreeManager;
 
 struct jpog::PreviewAccess
 {
-	static void SetTerrain(ASimJPTerrainPreview& preview, ASimJPTerrain* terrain) { preview.m_pTerrain = terrain; }
+	static ASimJPTerrain* SetTerrain(ASimJPTerrainPreview& preview, ASimJPTerrain* terrain)
+	{
+		return std::exchange(preview.m_pTerrain, terrain);
+	}
 	static ASimJPHeightFieldGeneration& GetHeights(ASimJPTerrainPreview& preview) { return *preview.m_aHeights[0]; }
 	static Trees::ATreeRegionsPreview& GetRegions(ASimJPTerrainPreview& preview) { return *preview.m_aTreeRegions[0]; }
 	static std::vector<TVector3> GetTrees(const ASimJPTerrainPreview& preview)
@@ -242,7 +246,7 @@ TEST_SUITE("New game") // for the cameras
 		jpog::test::TestTerrain ground(7);
 		ground.SetCliff(64, 2.0f);
 		ASimJPTerrainPreview preview;
-		Access::SetTerrain(preview, &ground.Get());
+		ASimJPTerrain* ownTerrain = Access::SetTerrain(preview, &ground.Get());
 		Trees::ATreeRegionsPreview& regions = Access::GetRegions(preview);
 		regions.Clear();
 		for (int z = 0; z < 1008; z += 8)
@@ -276,7 +280,7 @@ TEST_SUITE("New game") // for the cameras
 		regions.Set(768, 328);
 		preview.GenTextureFromTerrain(true);
 		CHECK(Access::GetTrees(preview).size() == 1);
-		Access::SetTerrain(preview, nullptr);
+		Access::SetTerrain(preview, ownTerrain);
 	}
 
 	TEST_CASE_FIXTURE(IslandFixture, "the heights of a saved park")
