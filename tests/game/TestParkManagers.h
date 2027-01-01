@@ -51,6 +51,14 @@ struct Objective
 };
 inline std::vector<Objective> g_aObjectives; // of the mission
 inline std::string g_sUnlockedGround;        // by the mission
+struct TestMission
+{
+	std::string name;
+	unsigned int flags; // AMissionController::MissionFlag
+	std::string preview = "";
+};
+inline std::vector<TestMission> g_aMissions; // all of them; the description is the name with "About " before it
+inline int g_iChosenMission = -1;            // by AMissionController::SetCurrentMission
 
 inline std::vector<int> g_aEventDialogs; // the messages of the head office
 inline AWeatherManager::WEATHERTYPE g_eWeather = AWeatherManager::WEATHER_NORMAL;
@@ -142,6 +150,8 @@ struct ParkManagerAccess
 		AParkManager::m_pRoadNetwork = &roads;
 		g_bMissionSiteB = false;
 		g_sUnlockedGround.clear();
+		g_aMissions.clear();
+		g_iChosenMission = -1;
 		AParkManager::m_pSafariNetworkManager = &safaris;
 		AParkManager::m_pSteerInteractionManager = &interactions;
 		AParkManager::m_pTerrainSelection = &selection;

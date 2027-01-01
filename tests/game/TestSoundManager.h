@@ -21,6 +21,7 @@ struct TestSound
 	Toshi::TVector3 position = Toshi::TVector3(0.0f, 0.0f, 0.0f);
 };
 
+inline int g_iInitialSounds = 0;             // how often the sounds were loaded that the menus need
 inline std::map<int, TestSound> g_aChannels; // what plays, by its channel
 inline std::vector<std::string> g_aSections; // of the units whose sounds were loaded
 // Where the player hears the sounds from.

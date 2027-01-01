@@ -69,8 +69,8 @@ void AFrontEndScenarioState::SetMissionMode(bool isMissionMode)
 	s_bMissionMode = isMissionMode;
 }
 
-// -1 if there is none. The original crashes if the list has no selection, such as when all exercises are complete and
-// the player hasn't chosen one.
+// -1 if there is none. The original crashes if the list has no selection, which is only possible when it is empty: it
+// selects its first item when it gets the focus.
 int AFrontEndScenarioState::GetSelectedMission() const
 {
 	PGUIItemData* item = m_pList->GetSelectedItem();
@@ -126,8 +126,8 @@ int AFrontEndScenarioState::FillList()
 		auto* item = new PGUIItemData(1, TGUIWidget::STATE_VISIBLE | enabled);
 		item->GetParameterValues()[0] = PPropertyValue(GetMissions().GetMissionName(i));
 		m_pList->AddItem(item);
-		// Quirk: only the list of the missions has a first item, so that of the exercises starts without a selection
-		// when all of them are complete.
+		// Quirk: only the list of the missions has a first item. When all exercises are complete, the list box itself
+		// selects one later, with the focus.
 		if (firstItem == nullptr && shown == m_iFirstMission)
 		{
 			firstItem = item;

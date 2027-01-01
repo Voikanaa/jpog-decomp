@@ -32,7 +32,7 @@ namespace
 {
 
 constexpr int MATERIAL_LIBRARY = 6;
-constexpr int TEXT_JANUARY = 0x1C20;
+constexpr int TEXT_JANUARY = 0x1C1F; // "Jan"
 constexpr int TEXT_PM = 0x1C3A;
 constexpr int TEXT_AM = 0x1C3B;
 constexpr float UPDATE_STEP = 15.0f; // the progress between two frames
@@ -293,7 +293,7 @@ TWString ALoadSaveState::CreateSaveName()
 	TSystem::GetLocalTime(now);
 	const bool isAfternoon = now.m_ucHour >= 12 && now.m_ucHour < 24;
 	const int hour = isAfternoon && now.m_ucHour > 12 ? now.m_ucHour - 12 : now.m_ucHour;
-	const TLString month = locale->Get(TEXT_JANUARY - 1 + now.m_ucMonth);
+	const TLString month = locale->Get(TEXT_JANUARY + now.m_ucMonth);
 	const TLString half = locale->Get(isAfternoon ? TEXT_PM : TEXT_AM);
 	TWString name;
 	name.Format(TWString("%s - %d %s %d-%02d %s"), base.GetLocalisedString().GetString(0),

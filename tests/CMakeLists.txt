@@ -180,12 +180,14 @@ add_executable(jpog_tests
   game/DinopediaTests.cpp
   game/FossilDialogTests.cpp
   game/FossilHuntDialogTests.cpp
+  game/FrontEndStateTests.cpp
   game/GuiSystem.h
   game/HeadOfficeTests.cpp
   game/HudElementTests.cpp
   game/JeepPark.cpp
   game/JeepPark.h
   game/LayingStatesTests.cpp
+  game/LoadSaveStateTests.cpp
   game/MiniGameHudTests.cpp
   game/MiniGamePark.cpp
   game/MiniGamesTests.cpp

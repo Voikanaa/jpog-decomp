@@ -245,3 +245,13 @@ void ASample::EndVoice()
 void ASoundManager::StopVoice()
 {
 }
+
+void ASoundManager::SetLocale()
+{
+}
+
+bool ASoundManager::LoadInitialSections()
+{
+	++jpog::test::g_iInitialSounds;
+	return true;
+}
