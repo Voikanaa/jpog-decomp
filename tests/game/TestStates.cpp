@@ -263,3 +263,13 @@ void jpog::QuitGame()
 {
 	g_oStates.hasQuit = true;
 }
+
+void jpog::SetCheatMode(bool isCheatMode)
+{
+	g_oStates.isCheatMode = isCheatMode;
+}
+
+void jpog::SetFarClip(float distance)
+{
+	g_oStates.farClip = distance;
+}

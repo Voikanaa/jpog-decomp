@@ -92,6 +92,8 @@ ARootState* CreateScenarioState(bool isMissionMode);
 ARootState* CreateSecurityCameraState(AUnitBuilding& building); // ASecurityCameraState: the view of its camera
 ARootState* CreateTurretControlState(AUnitBuilding& building);  // ATurretControlState: the player has its gun
 
+void SetCheatMode(bool isCheatMode); // of the ARootTask
+
 // What the root task has while there is an AFrontEndState, and the game around a park, which it has while there is an
 // AGameState.
 void LoadFrontEndController();

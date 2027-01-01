@@ -81,23 +81,46 @@ private:
 	float m_fScaleZ = 1.0f;
 };
 
-void ClearPreview(ATreeManager::ATreeRegionsPreview& preview)
-{
-	std::fill_n(preview.m_pBits, preview.m_iWidth * preview.m_iHeight, static_cast<unsigned short>(0));
-}
-
-void AddToPreview(ATreeManager::ATreeRegionsPreview& preview, int x, int z)
-{
-	const int cellX = x >> preview.m_iCellShift;
-	const int cellZ = z >> preview.m_iCellShift;
-	const int groupX = cellX >> preview.m_iGroupShift;
-	const int groupZ = cellZ >> preview.m_iGroupShift;
-	const int bit = cellX - (groupX << preview.m_iGroupShift) + (cellZ - (groupZ << preview.m_iGroupShift)) * 4;
-	unsigned short& bits = preview.m_pBits[groupX + groupZ * preview.m_iWidth];
-	bits = static_cast<unsigned short>(bits | 1 << bit);
-}
+constexpr int CELL_SHIFT = 3;  // from metres to cells
+constexpr int GROUP_SHIFT = 2; // from cells to groups
+constexpr int GROUP_SIZE = 1 << GROUP_SHIFT;
 
 } // namespace
+
+ATreeManager::ATreeRegionsPreview::ATreeRegionsPreview(int width, int depth, ASimJPHeightFieldGeneration* heights)
+    : m_pHeights(heights), m_iWidth((width >> (CELL_SHIFT + GROUP_SHIFT)) + 1),
+      m_iHeight((depth >> (CELL_SHIFT + GROUP_SHIFT)) + 1),
+      m_aBits(static_cast<std::size_t>(m_iWidth) * static_cast<std::size_t>(m_iHeight))
+{
+}
+
+unsigned int ATreeManager::ATreeRegionsPreview::GetGroup(int x, int z) const
+{
+	return static_cast<unsigned int>((x >> (CELL_SHIFT + GROUP_SHIFT)) + (z >> (CELL_SHIFT + GROUP_SHIFT)) * m_iWidth);
+}
+
+unsigned int ATreeManager::ATreeRegionsPreview::GetMask(int x, int z) const
+{
+	const int cellX = (x >> CELL_SHIFT) & (GROUP_SIZE - 1);
+	const int cellZ = (z >> CELL_SHIFT) & (GROUP_SIZE - 1);
+	return 1u << (cellX + cellZ * GROUP_SIZE);
+}
+
+bool ATreeManager::ATreeRegionsPreview::IsSet(int x, int z) const
+{
+	return (m_aBits[GetGroup(x, z)] & GetMask(x, z)) != 0;
+}
+
+void ATreeManager::ATreeRegionsPreview::Set(int x, int z)
+{
+	unsigned short& bits = m_aBits[GetGroup(x, z)];
+	bits = static_cast<unsigned short>(bits | GetMask(x, z));
+}
+
+void ATreeManager::ATreeRegionsPreview::Clear()
+{
+	std::ranges::fill(m_aBits, static_cast<unsigned short>(0));
+}
 
 void ATreeManager::GenererateTreeRegions(ATreeManager* manager, unsigned int seed, int width, int depth,
                                          ATreeRegionsPreview* preview, int clumpingPoints, int clumpingDistance,
@@ -119,7 +142,7 @@ void ATreeManager::GenererateTreeRegions(ATreeManager* manager, unsigned int see
 	if (manager != nullptr)
 		preview = nullptr;
 	else
-		ClearPreview(*preview);
+		preview->Clear();
 	const Ground ground(preview, width, depth);
 	TRandom random;
 	random.SetSeed(seed);
@@ -164,7 +187,7 @@ void ATreeManager::GenererateTreeRegions(ATreeManager* manager, unsigned int see
 			if (!hasTrees)
 				continue;
 			if (preview != nullptr)
-				AddToPreview(*preview, x, z);
+				preview->Set(x, z);
 			else
 				AParkManager::GetTerrain()->PlaceTreeRegion(static_cast<unsigned int>(x), static_cast<unsigned int>(z),
 				                                            static_cast<unsigned int>(x + size - 1),

@@ -65,6 +65,8 @@ struct TestStates
 	std::vector<AGameDialog*> gameDialogs; // that are shown
 	bool isParkDrawn = false;
 	bool hasQuit = false;
+	float farClip = 0.0f;
+	bool isCheatMode = false;
 };
 inline TestStates g_oStates;
 

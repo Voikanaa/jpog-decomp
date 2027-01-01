@@ -200,6 +200,11 @@ bool jpog::IsNewPark()
 	return AGameController::IsInitialisePark();
 }
 
+void jpog::SetCheatMode(bool isCheatMode)
+{
+	GetRootTask().SetCheatMode(isCheatMode);
+}
+
 void jpog::SetNewPark(bool isNew)
 {
 	AGameController::SetInitialisePark(isNew);

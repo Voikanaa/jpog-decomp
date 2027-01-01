@@ -275,8 +275,7 @@ private:
 	TTerrainShader* m_pTerrainShader;
 	TMaterial* m_apMaterials[7];
 	unsigned int m_uiUnknownF8;
-	TMatrix44 m_aUVMatrices[4];
-	unsigned char m_aUnknown1FC[0x300];
+	TMatrix44 m_aUVMatrices[16];
 	bool m_bRenderEnvMap;
 	TGrassShader* m_pGrassShader;
 	unsigned int m_uiUnknown504;

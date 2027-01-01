@@ -294,6 +294,8 @@ set(game_sources
   AFrontEndDialogState.h
   AFrontEndMovieState.cpp
   AFrontEndMovieState.h
+  AFrontEndNewGameState.cpp
+  AFrontEndNewGameState.h
   AFrontEndOptionsState.cpp
   AFrontEndOptionsState.h
   AFrontEndState.cpp
@@ -681,6 +683,8 @@ set(game_sources
   AShellParticles.h
   AShootingUnitComponent.cpp
   AShootingUnitComponent.h
+  ASimJPTerrainPreview.cpp
+  ASimJPTerrainPreview.h
   ASimpleAnimation.cpp
   ASimpleAnimation.h
   ASky.cpp
