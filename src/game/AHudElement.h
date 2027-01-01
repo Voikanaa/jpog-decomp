@@ -71,8 +71,11 @@ public:
 
 protected:
 	void OnChangeVisibility(bool isShown) override;
+
+public:
 	virtual void EnableInput(bool isEnabled);
 
+protected:
 	// Shows a copy of a dialog, invisible at first.
 	void LoadWidget(const Toshi::TCString& name);
 	// Puts the widget on the screen, if it isn't anywhere yet. The element deletes it if it is the owner.

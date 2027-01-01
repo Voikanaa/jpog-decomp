@@ -345,6 +345,7 @@ void AMiniGameState::SetState_TakePhoto()
 {
 	SetCameraType(CAMERA_SCOPE);
 	m_bMessageShown = false;
+	m_bMoneyPaidShown = false;
 	ResetMoneyPaidHUD();
 	m_eState = STATE_TAKE_PHOTO;
 	m_fFlashTime = 0.0f;
@@ -355,6 +356,7 @@ void AMiniGameState::SetState_TakePhoto()
 void AMiniGameState::ClearState_TakePhoto()
 {
 	m_bMessageShown = false;
+	m_bMoneyPaidShown = false;
 	for (AMiniGameMsgHudElement& hud : m_aMoneyHuds)
 		hud.SetVisible(false);
 }
@@ -432,6 +434,7 @@ void AMiniGameState::TakePhoto()
 	GetMessageHUD()->SetLocalisedMessage(text, LINES_PER_HUD - 1);
 	m_pPhotoAlbum->SetPhotoPrice(photo, money);
 	m_bMessageShown = m_bDinoPhotoScores;
+	m_bMoneyPaidShown = m_bDinoPhotoScores;
 	ResetMoneyPaidHUD();
 	if (m_pPhotoAlbum->IsPhotoAlbumDialogEnabled())
 	{

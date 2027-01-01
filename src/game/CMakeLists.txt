@@ -409,6 +409,8 @@ set(game_sources
   AMessagePopup.h
   AMessagePopupState.cpp
   AMessagePopupState.h
+  AMiniBalloonState.cpp
+  AMiniBalloonState.h
   AMiniGameController.cpp
   AMiniGameController.h
   AMiniGameFollowCamera.cpp
@@ -424,8 +426,12 @@ set(game_sources
   AMiniGameStateWeapons.cpp
   AMiniGameStatsHudElement.cpp
   AMiniGameStatsHudElement.h
+  AMiniHuntingState.cpp
+  AMiniHuntingState.h
   AMinimap.cpp
   AMinimap.h
+  AMiniSafariState.cpp
+  AMiniSafariState.h
   AMission.cpp
   AMission.h
   AMissionAreas.cpp

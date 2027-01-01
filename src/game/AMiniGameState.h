@@ -338,6 +338,7 @@ protected:
 	bool m_bMouseContextShown = true;
 	bool m_bStatsShown = false; // and the messages at first
 	bool m_bMessageShown = false;
+	bool m_bMoneyPaidShown = false; // what the last photo was worth
 	APhotoAlbum* m_pPhotoAlbum = nullptr;
 
 private:

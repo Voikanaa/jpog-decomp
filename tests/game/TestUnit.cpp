@@ -135,7 +135,7 @@ float jpog::GetFarClip()
 
 bool jpog::IsMissionAction(int)
 {
-	return false;
+	return test::g_bMissionAction;
 }
 
 bool jpog::IsMissionSafari(int)

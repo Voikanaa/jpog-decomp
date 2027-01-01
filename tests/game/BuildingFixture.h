@@ -27,6 +27,7 @@ public:
 	Toshi::TClass& GetClass() const override;
 	AFlock* GetFlock() const override { return nullptr; }
 	void SetFlock(AFlock*) override {}
+	const AGeom* GetCollisionGeom() override { return m_pShape ? m_pShape : AUnitBuilding::GetCollisionGeom(); }
 	AUnitOrders* GetOrders() override { return m_pOrders ? m_pOrders : AUnitBuilding::GetOrders(); }
 	bool CountOrder() // can be an order's function
 	{
@@ -35,10 +36,12 @@ public:
 	}
 
 	using AUnitBuilding::AttachSafariPaths;
+	using AUnitBuilding::DeleteComponents;
 	using AUnitBuilding::DetermineRelativeRoadPosition;
 
 	static Toshi::TClass m_sClass;
 
+	const AGeom* m_pShape = nullptr;  // instead of that of its file
 	AUnitOrders* m_pOrders = nullptr; // instead of those of all buildings
 	int m_iOrderCount = 0;
 

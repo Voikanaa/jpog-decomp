@@ -13,27 +13,19 @@
 #include "game/APlayerInfo.h"
 #include "game/APrimShapes.h"
 #include "game/AScopeCamera.h"
-#include "game/ATarget.h"
-#include "game/AUnitProxy.h"
 #include "game/AUnitSelection.h"
 #include "game/AUnitTraits.h"
-#include "game/AWallManager.h"
-#include "game/JeepPark.h"
-#include "game/ParkGui.h"
-#include "game/WallPark.h"
+#include "game/MiniGamePark.h"
 #include "pguirenderer/PGUITRDisplayContext.h"
 #include "toshi/kernel/math/TMath.h"
 #include "toshi/kernel/strings/TCStringPool.h"
-#include "toshi/render/TRenderInterface.h"
 
 #include <doctest/doctest.h>
-#include <memory>
 #include <string>
 
 using Commands = AGUICommands;
 using jpog::test::g_oStates;
-using jpog::test::GuiSystem;
-using jpog::test::JeepPark;
+using jpog::test::MiniGamePark;
 using jpog::test::Name;
 using Toshi::TInputInterface;
 using Toshi::TManagedPtr;
@@ -128,92 +120,13 @@ public:
 	bool m_bAddsAll = false;
 };
 
-std::string Picture(const char* name, int width, int height)
+struct Fixture : MiniGamePark
 {
-	return std::string(name) + "\tPictures\t0\t0\t" + std::to_string(width) + "\t" + std::to_string(height) +
-	       "\t0\tfalse\tfalse\tfalse;\n";
-}
-
-std::string GetDialogs()
-{
-	const auto widget = [](const char* name) { return GuiSystem::Widget("PGUIDialog", name, "Label"); };
-	std::string text = "[texturesections]\n" + Picture("blob_red", 8, 8) + Picture("blob_blue", 8, 8) +
-	                   Picture("radar_north", 6, 6) + Picture("hunt_target", 10, 10) + Picture("Scope", 20, 10);
-	for (const char* side : {"Left", "Right", "Up", "Down"})
-	{
-		text += Picture(("ScopeMarkerBig_" + std::string(side)).c_str(), 12, 8);
-		text += Picture(("ScopeMarkerSmall_" + std::string(side)).c_str(), 6, 4);
-	}
-	for (const char* side : {"up", "right", "down", "left"})
-		text += Picture(("target_arrow_" + std::string(side)).c_str(), 16, 8);
-	for (const char* number : {"1", "2", "3", "4"})
-	{
-		text += Picture(("sniper_scope_zoom" + std::string(number)).c_str(), 40, 30);
-		text += Picture(("sniper_scope_blackout_corner" + std::string(number)).c_str(), 20, 10);
-		text += Picture(("CMask_Center" + std::string(number)).c_str(), 50, 50);
-		text += Picture(("CMask_Corner" + std::string(number)).c_str(), 40, 24);
-	}
-	for (const char* number : {"1", "2"})
-	{
-		text += Picture(("CMask_VerticalEdge" + std::string(number)).c_str(), 5, 30);
-		text += Picture(("CMask_HorizontalEdge" + std::string(number)).c_str(), 30, 7);
-	}
-	text += "\n[font]\ntype = TGUIFont;\nname = Jungle14;\nheight = 12;\nspacing = 1;\n\n" +
-	        GuiSystem::Style("Slider", "PGUISliderBar") + GuiSystem::Dialog("ScoreHUD") + widget("Score") +
-	        GuiSystem::Dialog("RadarHUD") + widget("PreRadarImg") + widget("Radar") + widget("PostRadarImg") +
-	        GuiSystem::Dialog("TimeLeftHUD") + widget("TimeLeft") + GuiSystem::Dialog("MiniGameMouseContextHUD") +
-	        widget("LeftButtonContext") + widget("RightButtonContext") + GuiSystem::Dialog("MiniGameMsgHUD") +
-	        widget("MessageLine1") + widget("MessageLine2") + widget("MessageLine3") + widget("MessageLine4") +
-	        GuiSystem::Dialog("MiniGameStatsHUD");
-	for (const char* name :
-	     {"FuelIcon", "HealthIcon", "TargetPanel", "TargetCountIcon", "TargetCount", "VisitorPanel", "VisitorCountIcon",
-	      "VisitorCount", "ItemCountPanel", "ItemCountIcon", "ItemCount", "ItemMaxCount"})
-		text += widget(name);
-	return text + GuiSystem::Widget("PGUISliderBar", "FuelSlider", "Slider") +
-	       GuiSystem::Widget("PGUISliderBar", "HealthSlider", "Slider");
-}
-
-// The player is in the car at (30, 0, 30).
-struct Fixture : jpog::test::ParkGui<JeepPark>
-{
-	Fixture() : ParkGui(GetDialogs(), {})
-	{
-		REQUIRE(m_oGui.m_oLastError == "");
-		AddConstants("MiniGameScopeMouseXMult = 2; MiniGameScopeMouseYMult = 3; MiniGameScopeStickXMult = 4; "
-		             "MiniGameScopeStickYMult = 5; MiniGameScopeZoomedXMult = .5; MiniGameScopeZoomedYMult = .25; "
-		             "MiniGameMaxReticalTime = 2; TargetRecticalZoomTime = 1; MiniGameShotMissedFreqVO = 1000; ",
-		             "MiniGameMinReticalPtDistX = 60; MiniGameMaxReticalPtDistX = 100; "
-		             "MiniGameMinReticalPtDistY = 40; MiniGameMaxReticalPtDistY = 80; "
-		             "MiniGameMinReticalPtDistX_Zoomed = 100; MiniGameMaxReticalPtDistX_Zoomed = 200; "
-		             "MiniGameMinReticalPtDistY_Zoomed = 100; MiniGameMaxReticalPtDistY_Zoomed = 200; ");
-		g_oStates.renderer = Toshi::TRenderInterface::GetRenderer(); // for the arrow
-		game = new TestMiniGame(jeep);
-		// Dinosaurs are hit around this bone.
-		jpog::test::SkeletonOptions options;
-		options.boneNames[1] = "Center";
-		options.sequenceNames[0] = "idle_brth_lp";
-		options.sequenceNames[1] = "walk_lp";
-		folder.Write("Data/Models/raptor.tmd", jpog::test::MakeModel(jpog::test::MakeSkeleton(options)));
-		jpog::test::WriteWallUnits(folder);
-		for (const Toshi::TCString& name : AWallManager::sm_aszWallNames)
-			folder.Write(("Data/Models/" + std::string(name.GetString(0)) + ".tmd").c_str(),
-			             jpog::test::MakeModel(jpog::test::MakeSkeleton()));
-		walls = std::make_unique<AWallManager>();
-		jpog::test::ParkManagerAccess::SetWallManager(walls.get());
-		REQUIRE(walls->Create());
-		jpog::test::g_pTarget = &aim;
-		aim.SetTargetPoint(TVector3(100.0f, 0.0f, 100.0f));
-	}
+	Fixture() : game(new TestMiniGame(jeep)) {}
 	~Fixture()
 	{
 		if (!isStarted)
 			delete game;
-		while (&GetState() != m_pState)
-			GetState().RemoveSelf();
-		jpog::test::g_pTarget = nullptr;
-		units->DestroyAllUnits();
-		walls->Destroy();
-		jpog::test::ParkManagerAccess::SetWallManager(nullptr);
 	}
 
 	TestMiniGame& Start()
@@ -222,26 +135,13 @@ struct Fixture : jpog::test::ParkGui<JeepPark>
 		GetState().TransferControl(game);
 		return *game;
 	}
-	static TManagedPtr<AUnitProxy> Proxy(AUnit& unit) { return jpog::GetUnitProxy(unit); }
 	bool Send(int doodad, TInputInterface::EventType type, float x = 0.0f, float y = 0.0f)
 	{
-		const TInputInterface::InputEvent event(&device, doodad, type, x, y);
-		return game->ProcessInput(&event, &m_pStates->m_oKeys.m_oMap);
-	}
-	bool Paints(const std::string& line)
-	{
-		const std::string log = m_oGui.Paint(0.0f);
-		const bool isThere = log.find(" " + line) != std::string::npos;
-		if (!isThere)
-			MESSAGE(log);
-		return isThere;
+		return MiniGamePark::Send(*game, doodad, type, x, y);
 	}
 
 	TestMiniGame* game;
 	bool isStarted = false;
-	jpog::test::TestController device;
-	ATarget aim;
-	std::unique_ptr<AWallManager> walls; // without any walls
 };
 
 } // namespace

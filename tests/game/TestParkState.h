@@ -91,6 +91,7 @@ inline unsigned int g_uiDisabledSystems = 0; // AGameController::GAMESYSTEMS
 inline bool g_bMissionPaused = false;
 inline bool g_bMissionTutorial = false;
 inline bool g_bMissionSafari = false;
+inline bool g_bMissionAction = false;
 inline const AUnit* g_pSafariGameVehicle = nullptr; // of the mini game that runs
 inline std::function<ARootState*()> g_makeSafariGame;
 inline int g_iMaterialLibrary = -1; // the last one loaded
