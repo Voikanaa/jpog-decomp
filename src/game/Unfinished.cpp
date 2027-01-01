@@ -152,6 +152,12 @@ void AWeatherManager::LockCurrentWeatherType(bool)
 	NotWritten("AWeatherManager::LockCurrentWeatherType");
 }
 
+// ?SetCheat@AWeatherManager@@QAEXW4WEATHERCHEAT@1@@Z
+void AWeatherManager::SetCheat(AWeatherManager::WEATHERCHEAT)
+{
+	NotWritten("AWeatherManager::SetCheat");
+}
+
 // ?SetWeather@AWeatherManager@@QAEXW4WEATHERTYPE@1@@Z
 void AWeatherManager::SetWeather(AWeatherManager::WEATHERTYPE)
 {

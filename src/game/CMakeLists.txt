@@ -103,6 +103,8 @@ set(game_sources
   ACameraManager.h
   ACameraMove.cpp
   ACameraMove.h
+  ACheatActivator.cpp
+  ACheatActivator.h
   ACleanerControllerList.cpp
   ACleanerControllerList.h
   ACollider2D.cpp
@@ -703,6 +705,8 @@ set(game_sources
   ATrigger.h
   ATriggerManager.cpp
   ATriggerManager.h
+  ATriggerPlaceState.cpp
+  ATriggerPlaceState.h
   ATurretComponent.cpp
   ATurretComponent.h
   ATurretControlState.cpp
