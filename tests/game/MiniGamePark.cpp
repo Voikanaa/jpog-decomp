@@ -24,7 +24,8 @@ std::string GetMiniGameDialogs()
 {
 	const auto widget = [](const char* name) { return GuiSystem::Widget("PGUIDialog", name, "Label"); };
 	std::string text = "[texturesections]\n" + Picture("blob_red", 8, 8) + Picture("blob_blue", 8, 8) +
-	                   Picture("radar_north", 6, 6) + Picture("hunt_target", 10, 10) + Picture("Scope", 20, 10);
+	                   Picture("radar_north", 6, 6) + Picture("hunt_target", 10, 10) + Picture("Scope", 20, 10) +
+	                   Picture("cfilter1", 16, 16) + Picture("icon_bubble_health", 8, 8);
 	for (const char* side : {"Left", "Right", "Up", "Down"})
 	{
 		text += Picture(("ScopeMarkerBig_" + std::string(side)).c_str(), 12, 8);

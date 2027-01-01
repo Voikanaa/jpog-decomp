@@ -85,6 +85,7 @@ set(game_sources
   ABuildingAnimation.h
   ABuildingAnimationSystem.cpp
   ABuildingAnimationSystem.h
+  ABuildingCamState.cpp
   ABuildingCamState.h
   ABuildingExit.cpp
   ABuildingExit.h
@@ -617,6 +618,8 @@ set(game_sources
   AScrollingState.h
   ASecurityCameraComponent.cpp
   ASecurityCameraComponent.h
+  ASecurityCameraState.cpp
+  ASecurityCameraState.h
   ASecurityManager.cpp
   ASecurityManager.h
   ASelectState.cpp
@@ -702,6 +705,8 @@ set(game_sources
   ATriggerManager.h
   ATurretComponent.cpp
   ATurretComponent.h
+  ATurretControlState.cpp
+  ATurretControlState.h
   ATutorialPopup.cpp
   ATutorialPopup.h
   AUnit.cpp

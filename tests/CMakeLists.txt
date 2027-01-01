@@ -167,6 +167,7 @@ add_executable(jpog_tests
   game/AVisSafariComponentTests.cpp
   game/AWallManagerTests.cpp
   game/BuildingFixture.cpp
+  game/BuildingViewTests.cpp
   game/CameraFixture.h
   game/CameraTests.cpp
   game/DinopediaTests.cpp

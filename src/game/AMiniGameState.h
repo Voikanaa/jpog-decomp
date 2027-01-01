@@ -340,6 +340,7 @@ protected:
 	bool m_bMessageShown = false;
 	bool m_bMoneyPaidShown = false; // what the last photo was worth
 	APhotoAlbum* m_pPhotoAlbum = nullptr;
+	Toshi::TGUITextureSection* m_apZoomScope[8] = {};
 
 private:
 	static constexpr int MAX_TARGETS = 70;
@@ -502,7 +503,6 @@ private:
 	float m_fFadeDuration = 0.0f;
 	Toshi::TGUITextureSection* m_apAimCursor[13] = {};
 	Toshi::TGUITextureSection* m_apArrows[4] = {}; // up, right, down, left
-	Toshi::TGUITextureSection* m_apZoomScope[8] = {};
 	Toshi::TGUITextureSection* m_apPhotoFrame[12] = {};
 	Toshi::TGUITextureSection* m_pTargetMark = nullptr;
 	Toshi::TGUITextureSection* m_pBlank = nullptr; // not used

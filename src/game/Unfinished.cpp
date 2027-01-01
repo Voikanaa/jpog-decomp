@@ -2,7 +2,6 @@
 // file, the library jpog_game does not, so nothing here counts as done. Remove a function when the real one exists.
 
 #include "game/AAnimBreakpoint.h"
-#include "game/ABuildingCamState.h"
 #include "game/ADefaultState.h"
 #include "game/ADissolveState.h"
 #include "game/AEnvironmentManager.h"
@@ -62,12 +61,6 @@ Toshi::TClass AUnitDinosaurDebugDialog::m_sClass("AUnitDinosaurDebugDialog", nul
 // ?m_sClass@AUnitVaccinationOrderPopup@@2VTClass@Toshi@@A
 Toshi::TClass AUnitVaccinationOrderPopup::m_sClass("AUnitVaccinationOrderPopup", nullptr, nullptr, nullptr, nullptr,
                                                    nullptr, 0x10000);
-
-// ??0ABuildingCamState@@QAE@PAVAUnit@@@Z
-ABuildingCamState::ABuildingCamState(AUnit*)
-{
-	NotWritten("ABuildingCamState::ABuildingCamState");
-}
 
 // ?AddToTerrainScore@AEnvironmentManager@@QAEXIIIIM@Z
 void AEnvironmentManager::AddToTerrainScore(unsigned int, unsigned int, unsigned int, unsigned int, float)
