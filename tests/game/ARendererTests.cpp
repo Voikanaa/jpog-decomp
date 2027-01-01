@@ -11,6 +11,7 @@
 #include "game/CameraFixture.h"
 #include "game/GuiSystem.h"
 #include "game/SwitchShaders.h"
+#include "game/WholeScene.h"
 #include "toshi/kernel/math/TMath.h"
 #include "toshi/render/TCameraObject.h"
 #include "toshi/render/TRenderCapture.h"
@@ -37,15 +38,6 @@ namespace
 {
 
 using Log = std::vector<std::string>;
-
-// The fakes' scene is an empty resource. The class registered last is the one the renderer finds.
-class WholeScene : public TScene
-{
-};
-struct WholeSceneClass
-{
-	WholeSceneClass() { static jpog::test::FakeClass<WholeScene> s_oClass("TScene", Toshi::TResource::m_sClass); }
-};
 
 class TestCapture : public Toshi::TRenderCapture
 {
@@ -108,7 +100,7 @@ private:
 	Log& m_rLog;
 };
 
-struct RendererFixture : WholeSceneClass, jpog::test::CameraManagerFixture
+struct RendererFixture : jpog::test::WholeSceneClass, jpog::test::CameraManagerFixture
 {
 	RendererFixture() : CameraManagerFixture("jpog_renderer"), gui(folder), system(gui)
 	{

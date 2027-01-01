@@ -241,3 +241,7 @@ void ASoundManager::ResetPause()
 void ASample::EndVoice()
 {
 }
+
+void ASoundManager::StopVoice()
+{
+}

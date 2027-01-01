@@ -193,6 +193,7 @@ add_executable(jpog_tests
   game/MiniGamesTests.cpp
   game/MiniRangerTests.cpp
   game/MovieStateTests.cpp
+  game/NewGameTests.cpp
   game/OptionsDialogs.h
   game/OptionsDialogTests.cpp
   game/ParkDialogTests.cpp

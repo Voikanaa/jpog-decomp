@@ -43,6 +43,16 @@ bool AMissionController::IsFossilGroundUnlocked(const Toshi::TPCString& ground)
 	return ground.GetCString() == jpog::test::g_sUnlockedGround.c_str();
 }
 
+bool AMissionController::SetCurrentMission(int)
+{
+	return true;
+}
+
+int AMissionController::FindMissionForFilename(const Toshi::TCString&)
+{
+	return -1;
+}
+
 bool AMissionController::IsMissionSiteB(int) const
 {
 	return jpog::test::g_bMissionSiteB;
