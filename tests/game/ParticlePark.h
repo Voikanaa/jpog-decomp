@@ -30,6 +30,11 @@ struct ParticleSystemAccess
 				owned.push_back(splash);
 		return owned;
 	}
+	static const auto& GetAll(const AParticleSystem& system) { return system.m_aParticles; }
+	static int CountFreeModels(const AParticleSystem& system, AParticleSystem::MESH mesh)
+	{
+		return system.m_aFreeModels[mesh].Count();
+	}
 };
 
 inline Bytes ToBytes(const std::string& text)

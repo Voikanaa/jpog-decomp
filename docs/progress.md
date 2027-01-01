@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 13081 | 95.7% |
-| **Total** | **20452** | **38** | **19618** | **96.1%** |
+| SimJP | 13680 | 12 | 13136 | 96.1% |
+| **Total** | **20452** | **38** | **19673** | **96.4%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,7 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2027-01-01: the scores of the landscape with its butterflies, fish and birds (`AEnvironmentManager`) and the ambient sounds (`AAmbientSoundManager`), and the effects of insects, butterflies, birds, fish and rats (#116).
 - 2027-01-01: the trees (`ATreeManager`): where they grow, how dense they are, their cache, wind, animations, fire and drawing (#116).
 - 2027-01-01: the weather (`AWeatherManager`): its light, rain, lightning, wind and tornado, and the sky (`ASky`) (#116).
 - 2027-01-01: the state in which the player looks around the park and selects units (`ADefaultState`), and aiming with

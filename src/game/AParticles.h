@@ -61,6 +61,8 @@ protected:
 
 	// Draws pictures of four corners each, as many as there is room for.
 	void DrawPictures(int count, const std::function<void(int index, Vertex* corners)>& fill);
+	// The same with strips of triangles that have this many corners.
+	void DrawShapes(int count, int vertices, const std::function<void(int index, Vertex* corners)>& fill);
 	// Sets the corners of a picture: the left ones first, each from the top.
 	static void SetTexture(Vertex* corners, Frames frames, int frame);
 	static void SetCorners(Vertex* corners, const Toshi::TVector3& position, float size);

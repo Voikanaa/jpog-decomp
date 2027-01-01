@@ -83,10 +83,13 @@ int ASoundManager::PlayVoice(VOICE voice, VOICETYPE)
 	return static_cast<int>(voice);
 }
 
-int ASoundManager::PlaySound3D(int sound, const Toshi::TVector3&, unsigned int, float)
+int ASoundManager::PlaySound3D(int sound, const Toshi::TVector3& position, unsigned int, float)
 {
+	if (sound == -1)
+		return -1;
 	static int channel = 0;
 	g_aChannels[++channel].sound = sound;
+	g_aChannels[channel].position = position;
 	return channel;
 }
 
@@ -124,18 +127,24 @@ void ASoundManager::SetListenerOrientation(const Toshi::TVector3& forward, const
 
 bool ASoundManager::SetVolume(int channel, float volume)
 {
+	if (channel == -1)
+		return false;
 	g_aChannels.at(channel).volume = volume;
 	return true;
 }
 
 bool ASoundManager::SetPitch(int channel, float pitch)
 {
+	if (channel == -1)
+		return false;
 	g_aChannels.at(channel).pitch = pitch;
 	return true;
 }
 
 bool ASoundManager::SetPaused(int channel, bool isPaused)
 {
+	if (channel == -1)
+		return false;
 	g_aChannels.at(channel).isPaused = isPaused;
 	return true;
 }

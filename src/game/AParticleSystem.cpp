@@ -6,9 +6,13 @@
 #include "game/AAnimationSystem.h"
 #include "game/AAvoidanceBeconParticles.h"
 #include "game/ABloodParticles.h"
+#include "game/AButterflyParticles.h"
 #include "game/ACamera.h"
 #include "game/ACameraManager.h"
 #include "game/AFireParticles.h"
+#include "game/AFishParticles.h"
+#include "game/AFlyingModelParticles.h"
+#include "game/ALandModelParticles.h"
 #include "game/ALensFlareGroupParticles.h"
 #include "game/ALensFlareLocatorParticles.h"
 #include "game/AModel.h"
@@ -21,6 +25,7 @@
 #include "game/AShellParticles.h"
 #include "game/ASmokeParticles.h"
 #include "game/ASparkParticles.h"
+#include "game/ASwarmParticles.h"
 #include "game/Ground.h"
 #include "game/ParkState.h"
 #include "game/StateLink.h"
@@ -567,6 +572,11 @@ void StartFlares(AParticles* flares)
 	flares->Initialize();
 }
 
+unsigned int ToCount(float amount)
+{
+	return static_cast<unsigned int>(static_cast<int>(amount));
+}
+
 } // namespace
 
 template <class Function> AParticles* AParticleSystem::Start(SYSTEM type, const Function& setUp)
@@ -708,6 +718,70 @@ AAvoidanceBeconParticles* AParticleSystem::CreateWaterSplashParticles(const TVec
 AMusterPulseParticles* AParticleSystem::CreateMusterPulseParticles()
 {
 	return static_cast<AMusterPulseParticles*>(Start(SYSTEM_MUSTER_PULSE, [](AParticles*) {})); // see Pulse
+}
+
+AFlyingModelParticles* AParticleSystem::CreateBirds(const TVector3& position, const TVector3& direction, float amount,
+                                                    MESH mesh, bool isFlock)
+{
+	return static_cast<AFlyingModelParticles*>(Start(SYSTEM_FLYING_MODEL,
+	                                                 [&](AParticles* particles)
+	                                                 {
+		                                                 auto* birds = static_cast<AFlyingModelParticles*>(particles);
+		                                                 birds->SetMesh(mesh);
+		                                                 birds->SetFlock(isFlock);
+		                                                 birds->SetDirection(direction);
+		                                                 birds->SetNumParticles(ToCount(amount * 15.0f));
+		                                                 birds->SetPosition(position);
+		                                                 birds->Initialize();
+	                                                 }));
+}
+
+AFishParticles* AParticleSystem::CreateFish(const TVector3& position, float amount, MESH)
+{
+	return static_cast<AFishParticles*>(Start(SYSTEM_FISH,
+	                                          [&](AParticles* fish)
+	                                          {
+		                                          fish->SetNumParticles(ToCount(amount * 10.0f));
+		                                          fish->SetPosition(position);
+		                                          fish->Initialize();
+	                                          }));
+}
+
+ALandModelParticles* AParticleSystem::CreateRatParticles(ARoadPoint* road, unsigned int count)
+{
+	return static_cast<ALandModelParticles*>(Start(SYSTEM_LAND_MODEL,
+	                                               [&](AParticles* particles)
+	                                               {
+		                                               auto* rats = static_cast<ALandModelParticles*>(particles);
+		                                               rats->SetNumParticles(count);
+		                                               rats->SetRoad(road);
+		                                               rats->Initialize();
+	                                               }));
+}
+
+AButterflyParticles* AParticleSystem::CreateButterflyParticles(const TVector3& position)
+{
+	return static_cast<AButterflyParticles*>(Start(SYSTEM_BUTTERFLY,
+	                                               [&](AParticles* butterflies)
+	                                               {
+		                                               butterflies->SetNumParticles(15);
+		                                               butterflies->SetPosition(position);
+		                                               butterflies->Initialize();
+	                                               }));
+}
+
+ASwarmParticles* AParticleSystem::CreateSwarmParticles(const TVector3& position, float amount)
+{
+	return static_cast<ASwarmParticles*>(Start(SYSTEM_SWARM,
+	                                           [&](AParticles* particles)
+	                                           {
+		                                           auto* swarm = static_cast<ASwarmParticles*>(particles);
+		                                           swarm->SetNumParticles(ToCount(amount * 15.0f));
+		                                           swarm->SetSize(0.25f, 0.25f);
+		                                           swarm->SetHeight(position.y, 4.0f);
+		                                           swarm->SetPosition(position);
+		                                           swarm->Initialize();
+	                                           }));
 }
 
 ALensFlareParticles* AParticleSystem::CreateLensFlareParticles()
@@ -940,6 +1014,16 @@ std::unique_ptr<AParticles> AParticleSystem::MakeParticles(SYSTEM type)
 		return std::make_unique<ALensFlareLocatorParticles>();
 	case SYSTEM_BLOOD:
 		return std::make_unique<ABloodParticles>();
+	case SYSTEM_FLYING_MODEL:
+		return std::make_unique<AFlyingModelParticles>();
+	case SYSTEM_FISH:
+		return std::make_unique<AFishParticles>();
+	case SYSTEM_SWARM:
+		return std::make_unique<ASwarmParticles>();
+	case SYSTEM_LAND_MODEL:
+		return std::make_unique<ALandModelParticles>();
+	case SYSTEM_BUTTERFLY:
+		return std::make_unique<AButterflyParticles>();
 	case SYSTEM_SHELL:
 		return std::make_unique<AShellParticles>();
 	case SYSTEM_ROPE:

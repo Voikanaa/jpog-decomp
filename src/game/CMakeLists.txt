@@ -26,6 +26,7 @@ set(game_sources
   AAdvisorSystem.h
   AAirSteer.cpp
   AAirSteer.h
+  AAmbientSoundManager.cpp
   AAmbientSoundManager.h
   AAnimatableObject.cpp
   AAnimatableObject.h
@@ -98,6 +99,8 @@ set(game_sources
   ABuildPlacementState.h
   ABuildPreviewPopup.cpp
   ABuildPreviewPopup.h
+  AButterflyParticles.cpp
+  AButterflyParticles.h
   ACamera.cpp
   ACamera.h
   ACameraManager.cpp
@@ -221,6 +224,8 @@ set(game_sources
   AEndGamePopupState.h
   AEntertainmentSummaryDialog.cpp
   AEntertainmentSummaryDialog.h
+  AEnvironmentManager.cpp
+  AEnvironmentManager.h
   AEQualities.cpp
   AEQualities.h
   AExperienceModifiers.cpp
@@ -235,6 +240,8 @@ set(game_sources
   AFenceBreakHudElement.h
   AFireParticles.cpp
   AFireParticles.h
+  AFishParticles.cpp
+  AFishParticles.h
   AFloatHudElement.cpp
   AFloatHudElement.h
   AFlock.cpp
@@ -243,6 +250,8 @@ set(game_sources
   AFlockManager.h
   AFloraPlacementState.cpp
   AFloraPlacementState.h
+  AFlyingModelParticles.cpp
+  AFlyingModelParticles.h
   AFollowCamera.cpp
   AFollowCamera.h
   AFollowState.cpp
@@ -384,6 +393,8 @@ set(game_sources
   AJeepsLeftHUDElement.h
   AKinematicsObstruction.cpp
   AKinematicsObstruction.h
+  ALandModelParticles.cpp
+  ALandModelParticles.h
   ALensFlareGroupParticles.cpp
   ALensFlareGroupParticles.h
   ALensFlareLocatorParticles.cpp
@@ -682,6 +693,8 @@ set(game_sources
   ASteerTraits.h
   AStructureSummaryDialog.cpp
   AStructureSummaryDialog.h
+  ASwarmParticles.cpp
+  ASwarmParticles.h
   ATacMapCamera.cpp
   ATacMapCamera.h
   ATacMapDialog.cpp
