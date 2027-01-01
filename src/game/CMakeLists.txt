@@ -75,6 +75,8 @@ set(game_sources
   ABalloonWaypointState.h
   ABehavoirSimLOD.cpp
   ABehavoirSimLOD.h
+  ABINKMoviePlayer.cpp
+  ABINKMoviePlayer.h
   ABlockPath.cpp
   ABlockPath.h
   ABloodParticles.cpp
@@ -209,6 +211,8 @@ set(game_sources
   ADynamicsSteer.h
   AEnclosureAnalyser.cpp
   AEnclosureAnalyser.h
+  AEndGamePopupState.cpp
+  AEndGamePopupState.h
   AEntertainmentSummaryDialog.cpp
   AEntertainmentSummaryDialog.h
   AEQualities.cpp
@@ -225,6 +229,8 @@ set(game_sources
   AFenceBreakHudElement.h
   AFireParticles.cpp
   AFireParticles.h
+  AFloatHudElement.cpp
+  AFloatHudElement.h
   AFlock.cpp
   AFlock.h
   AFlockManager.cpp
@@ -412,6 +418,7 @@ set(game_sources
   AMiniGameMsgHudElement.h
   AMiniGameState.cpp
   AMiniGameState.h
+  AMinimap.cpp
   AMinimap.h
   AMission.cpp
   AMission.h
@@ -579,6 +586,7 @@ set(game_sources
   ASaveData.h
   AScriptMoveManager.cpp
   AScriptMoveManager.h
+  AScriptMoveState.cpp
   AScriptMoveState.h
   AScrollingState.cpp
   AScrollingState.h
@@ -594,6 +602,8 @@ set(game_sources
   AServoMotor.h
   AShellParticles.cpp
   AShellParticles.h
+  AShootingUnitComponent.cpp
+  AShootingUnitComponent.h
   ASimpleAnimation.cpp
   ASimpleAnimation.h
   ASmokeParticles.cpp
@@ -836,6 +846,9 @@ set(game_sources
   AWindowsVideoOptionsDialog.h
   AWorldCamera.cpp
   AWorldCamera.h
+  BinkApi.h
+  CameraMovePlayer.cpp
+  CameraMovePlayer.h
   ColourCorrection.h
   DeclareClass.h
   DeclareWidget.h
@@ -883,8 +896,6 @@ add_executable(jpog WIN32
   ${game_sources}
   AApplication.cpp
   AApplication.h
-  ABINKMoviePlayer.cpp
-  ABINKMoviePlayer.h
   AFrontEndMainMenuState.cpp
   AFrontEndMainMenuState.h
   AFrontEndSplashState.cpp
@@ -899,11 +910,11 @@ add_executable(jpog WIN32
   ARootTask.h
   AWeatherManager.cpp
   AWeatherManager.h
-  BinkApi.h
   CrashHandler.cpp
   CrashHandler.h
   main.cpp
   Memory.cpp
+  MovieSound.cpp
   Unfinished.cpp
   UnfinishedPark.cpp
   UnfinishedInternal.cpp

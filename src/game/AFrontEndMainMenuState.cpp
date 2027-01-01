@@ -57,7 +57,9 @@ void AFrontEndMainMenuState::OnInsertion()
 void AFrontEndMainMenuState::OnRemoval()
 {
 	m_oQuitListener.Disconnect();
-	g_oTheApp.GetRootTask()->GetMoviePlayer()->ShutdownMoviePlayer();
+	AMoviePlayer* player = g_oTheApp.GetRootTask()->GetMoviePlayer();
+	player->StopMovie();
+	player->ShutdownMoviePlayer();
 	AFrontEndDialogState::OnRemoval();
 }
 
@@ -119,6 +121,7 @@ bool AFrontEndMainMenuState::OnUpdate(float deltaTime)
 	if (!player->IsMoviePlaying())
 	{
 		player->SetDoAudio(false);
+		player->InitializeMoviePlayer();
 		char movie[] = "JPGtloop";
 		if (player->StartMovie(movie, true, nullptr, false))
 			GetHUDState().ClearBackgroundPicture();

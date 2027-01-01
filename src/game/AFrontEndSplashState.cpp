@@ -66,6 +66,7 @@ void AFrontEndSplashState::SetStep(Step step)
 	{
 		AMoviePlayer* player = g_oTheApp.GetRootTask()->GetMoviePlayer();
 		player->SetDoAudio(true);
+		player->InitializeMoviePlayer();
 		char movie[] = "Intro";
 		player->StartMovie(movie, false, nullptr, false);
 		GetHUDState().ClearBackgroundPicture();
@@ -85,7 +86,9 @@ bool AFrontEndSplashState::ProcessInput(const TInputInterface::InputEvent* event
 	                   doodad == TInputDeviceKeyboard::KEY_RETURN || doodad == TInputDeviceKeyboard::KEY_ESCAPE;
 	if (!skips || event->GetEventType() != TInputInterface::EVENT_BUTTON_DOWN || m_eStep < Step::Intro)
 		return false;
-	g_oTheApp.GetRootTask()->GetMoviePlayer()->ShutdownMoviePlayer();
+	AMoviePlayer* player = g_oTheApp.GetRootTask()->GetMoviePlayer();
+	player->StopMovie();
+	player->ShutdownMoviePlayer();
 	TransferControl(new AFrontEndMainMenuState());
 	return true;
 }

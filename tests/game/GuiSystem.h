@@ -23,6 +23,8 @@
 #include "pguirenderer/PGUITRDisplayContext.h"
 #include "pguirenderer/PGUITRFontFactory.h"
 #include "toshi/kernel/TSystem.h"
+#include "toshi/render/TRenderInterface.h"
+#include "toshi/render/TSpriteShader.h"
 
 #include <doctest/doctest.h>
 #include <filesystem>
@@ -70,6 +72,14 @@ struct GuiSystemAccess
 		m_oSystem.m_pTextureFactory = new AGUITextureFactory();
 		m_oSystem.m_pDisplayContext->Create(Toshi::TManagedPtr<Toshi::TRenderInterface>(&renderer),
 		                                    m_oSystem.m_pTextureFactory, new PGUITRFontFactory());
+		m_oSystem.m_pSpriteShader = static_cast<Toshi::TSpriteShader*>(renderer.FindResource(
+		    "SHSPRITE", renderer.GetSystemResource(Toshi::TRenderInterface::SYSRESOURCE_SHADERS)));
+	}
+	// Before CreateTextures.
+	void SetDisplayContext(PGUITRDisplayContext* display)
+	{
+		delete m_oSystem.m_pDisplayContext;
+		m_oSystem.m_pDisplayContext = display;
 	}
 	Toshi::TGUIWidget& GetStatusDialog() { return *m_oSystem.m_pStatusDialog; }
 	int CountDialogs() { return m_oSystem.m_oDialogs.Count(); }

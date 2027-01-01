@@ -49,6 +49,7 @@ add_executable(jpog_tests
   game/AAutoLoadingDataTests.cpp
   game/AAutosaveManagerTests.cpp
   game/AAvoidBeaconComponentTests.cpp
+  game/ABINKMoviePlayerTests.cpp
   game/ABuildingAnimationSystemTests.cpp
   game/ABuildingAnimationTests.cpp
   game/ABuildingParticlesTests.cpp
@@ -69,6 +70,7 @@ add_executable(jpog_tests
   game/ADynamicsTests.cpp
   game/AEnclosureAnalyserTests.cpp
   game/AFeatureTests.cpp
+  game/AFloatHudElementTests.cpp
   game/AFlockTests.cpp
   game/AFollowStateTests.cpp
   game/AFoodDispCompTests.cpp
@@ -98,6 +100,7 @@ add_executable(jpog_tests
   game/AMaterialLibraryFilesTests.cpp
   game/AMenuStateTests.cpp
   game/AMessagePopupTests.cpp
+  game/AMinimapTests.cpp
   game/AModelReposTests.cpp
   game/AMusicManagerTests.cpp
   game/ANeuralNetTests.cpp
@@ -118,9 +121,11 @@ add_executable(jpog_tests
   game/ARootStateTests.cpp
   game/ASafariSteerTests.cpp
   game/ASaveDataTests.cpp
+  game/AScriptMoveStateTests.cpp
   game/AScrollingStateTests.cpp
   game/ASelectStateTests.cpp
   game/AServiceTargetTests.cpp
+  game/AShootingUnitComponentTests.cpp
   game/AStaffControllerTests.cpp
   game/ASteerKinematics2DTests.cpp
   game/ASteerManagerTests.cpp

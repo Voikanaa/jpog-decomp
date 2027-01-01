@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 11918 | 87.2% |
-| **Total** | **20452** | **38** | **18455** | **90.4%** |
+| SimJP | 13680 | 12 | 12096 | 88.5% |
+| **Total** | **20452** | **38** | **18633** | **91.3%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,9 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2027-01-01: more of the HUD and the units' weapons (#116): the map in the corner (`AMinimap`), texts that float over
+  the park, the end of a game, the camera moves of missions, units that shoot (`AShootingUnitComponent`, compared with 11
+  original saves), and the movie player as in the original (`ABINKMoviePlayer`). 91.3% of all functions.
 - 2026-12-31: the mission system (#116): `AMissionController`, `AMissionParser`, `AMissionFSM`, `AMission` with the functions that
   scripts call (goals, messages, timers, dinosaurs, visitors, buildings, areas, photos) and `AMiniGameController`. `mission_tests`
   reads all 21 original scripts of `Data/Missions/` and runs small ones. Finding: four of them (`DngrIsld`, `JuraClsc`, `LostWrld`,

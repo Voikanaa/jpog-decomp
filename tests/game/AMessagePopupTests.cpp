@@ -1,3 +1,4 @@
+#include "game/AEndGamePopupState.h"
 #include "game/AFrontEndDialogState.h"
 #include "game/AGUICommands.h"
 #include "game/AMessagePopupState.h"
@@ -152,5 +153,16 @@ TEST_SUITE("AMessagePopup")
 		CHECK(getFocus(Commands::COMMAND_NOT_FOUND) == "Button1");
 		CHECK(getFocus(Commands::COMMAND_NO) == "Button3");
 		CHECK(AMessagePopupState::m_sClass.CreateObject() == nullptr);
+	}
+
+	TEST_CASE_FIXTURE(PopupFixture, "the end of the game")
+	{
+		ARootState* menu = nullptr;
+		g_oStates.createMainMenu = [&menu] { return menu = new ARootState(); };
+		states->TransferControl(new AEndGamePopupState(AEndGamePopupState::REASON_WITH_MESSAGE));
+		CHECK(IsShown());
+		gui.Press("Button1");
+		CHECK(menu != nullptr);
+		CHECK(&states->GetCurrentGameState() == menu);
 	}
 }

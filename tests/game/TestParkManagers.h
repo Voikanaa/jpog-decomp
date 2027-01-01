@@ -7,7 +7,6 @@
 #include "game/ADinoVetControllerList.h"
 #include "game/AFossilHuntManager.h"
 #include "game/ALensFlareGroupParticles.h"
-#include "game/AMinimap.h"
 #include "game/AMissionController.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkInfo.h"
@@ -139,7 +138,6 @@ struct ParkManagerAccess
 		g_aRefreshed.clear();
 		g_iSteepnessUpdates = 0;
 		TerrainSelectionAccess::AddFreeFootPrints(selection, 128);
-		AParkManager::m_pMiniMap = &minimap;
 		for (int type = 0; type < ALensFlareGroupParticles::NUM_TYPES; ++type)
 			ALensFlareGroupParticles::SetLight(type, Toshi::TVector3::VEC_ZERO);
 		flares.Initialize();
@@ -177,7 +175,6 @@ struct ParkManagerAccess
 		AParkManager::m_pWeatherManager = nullptr;
 		AParkManager::m_pTreeManager = nullptr;
 		AParkManager::m_pPhotoAlbum = nullptr;
-		AParkManager::m_pMiniMap = nullptr;
 		AParkManager::m_pUnitSelection = nullptr;
 		AParkManager::m_pWallManager = nullptr;
 		AParkManager::m_pGroupLensFlares = nullptr;
@@ -197,6 +194,7 @@ struct ParkManagerAccess
 
 	static void SetDNAManager(ADNAManager* manager) { AParkManager::m_pDNAManager = manager; }
 	static void SetMiniGameController(AMiniGameController* games) { AParkManager::m_pMiniGameController = games; }
+	static void SetScriptMoveManager(AScriptMoveManager* moves) { AParkManager::m_pScriptMoveManager = moves; }
 	static void SetFossilHuntManager(AFossilHuntManager* manager) { AParkManager::m_pFossilHuntManager = manager; }
 
 	static void SetRoadNetwork(ARoadNetwork* network) { AParkManager::m_pRoadNetwork = network; }
@@ -221,7 +219,6 @@ struct ParkManagerAccess
 	ATerrainSelection selection;
 	AWeatherManager weather;
 	ATreeManager trees;
-	AMinimap minimap;
 	AUnitSelection unitSelection;
 	AParkTime time;
 	AParkStatistics statistics;

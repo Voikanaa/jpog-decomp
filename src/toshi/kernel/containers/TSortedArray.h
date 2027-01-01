@@ -9,7 +9,7 @@ namespace Toshi
 template <class T, class Comparator> class TSortedArray
 {
 public:
-	explicit TSortedArray(int growSize) : m_oElements(growSize) {}
+	explicit TSortedArray(int growSize, int capacity = 0) : m_oElements(growSize, capacity) {}
 	TSortedArray(const TSortedArray& other) : m_oElements(other.m_oElements.growSize)
 	{
 		m_oElements.CopyFrom(other.m_oElements);
@@ -33,6 +33,8 @@ public:
 		m_oElements[index] = element;
 		return index;
 	}
+	void Clear() { m_oElements.count = 0; } // keeps the memory
+	void RemoveLast() { m_oElements.RemoveAt(m_oElements.count - 1); }
 
 private:
 	jpog::kernel::SortedArray<T> m_oElements;

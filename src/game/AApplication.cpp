@@ -2,12 +2,14 @@
 
 #include "game/AAnimParticleLibrary.h"
 #include "game/ADummyTask.h"
+#include "game/AFloatHudElement.h"
 #include "game/AGUICommands.h"
 #include "game/AGUISystem.h"
 #include "game/AHeadOfficeGameEventDialog.h"
 #include "game/AInputMap.h"
 #include "game/ALocale.h"
 #include "game/AMiniGameState.h"
+#include "game/AMinimap.h"
 #include "game/AMissionController.h"
 #include "game/AMusicManager.h"
 #include "game/AParkInfo.h"
@@ -179,12 +181,28 @@ void jpog::StopOwnedParticles(AUnit& unit)
 	GetParticleSystem()->StopOwnedParticles(&unit);
 }
 
-void jpog::ShowFloatingText(const Toshi::TLString&, const Toshi::TGUIColour&, const Toshi::TVector3&, float, float)
+void jpog::ShowFloatingText(const Toshi::TLString& text, const Toshi::TGUIColour& colour,
+                            const Toshi::TVector3& position, float duration, float height)
 {
+	if (AFloatHudElement* element = AParkManager::GetParkManager()->GetFloatHudElement())
+		element->AddTimedFloat(text, colour, position, duration, height);
 }
 
-void jpog::ShowFloatingName(const Toshi::TLString&, const Toshi::TGUIColour&, const Toshi::TVector3&)
+void jpog::ShowFloatingName(const Toshi::TLString& text, const Toshi::TGUIColour& colour,
+                            const Toshi::TVector3& position)
 {
+	if (AFloatHudElement* element = AParkManager::GetParkManager()->GetFloatHudElement())
+		element->AddFloat(text, colour, position);
+}
+
+void jpog::RefreshMinimap(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom)
+{
+	AParkManager::GetMiniMap()->Refresh(left, top, right, bottom);
+}
+
+float jpog::GetFarClip()
+{
+	return ARootTask::GetFarClip();
 }
 
 AVisitorTypeInfo::VisitorExperienceType jpog::GetRandomVisitorExperienceType()

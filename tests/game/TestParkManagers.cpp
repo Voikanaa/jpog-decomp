@@ -193,7 +193,7 @@ void jpog::StopElectricFence(AElectricFenceParticles* particles)
 	delete particles;
 }
 
-void AMinimap::Refresh(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom)
+void jpog::RefreshMinimap(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom)
 {
 	jpog::test::g_aRefreshed.push_back({left, top, right, bottom});
 }
