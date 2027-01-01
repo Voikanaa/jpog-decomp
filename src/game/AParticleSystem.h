@@ -59,6 +59,7 @@ struct ParticleSystemAccess;
 // their Create functions are in Unfinished.cpp.
 class AParticleSystem : public Toshi::TTask
 {
+	friend class AFlyingModelParticles;
 	friend class AParticles;
 	friend class ARopeParticles;
 	friend class AShellParticles;

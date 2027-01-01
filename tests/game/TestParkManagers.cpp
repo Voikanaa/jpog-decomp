@@ -74,16 +74,6 @@ void jpog::RefreshMinimap(unsigned int left, unsigned int top, unsigned int righ
 	jpog::test::g_aRefreshed.push_back({left, top, right, bottom});
 }
 
-void AEnvironmentManager::SetGlobalButterflyMag(float magnitude, float)
-{
-	jpog::test::g_fButterflies = magnitude;
-}
-
-void AAmbientSoundManager::SetNewWeather(ESOUNDWEATHER weather, float)
-{
-	jpog::test::g_iAmbientWeather = weather;
-}
-
 void AParkManager::TriggerTornadoPopup()
 {
 	jpog::test::g_aEvents.push_back(jpog::test::EVENT_TORNADO_POPUP);

@@ -11,8 +11,7 @@ using Toshi::TVector3;
 namespace
 {
 
-constexpr int VERTICES = 4;
-constexpr int INDICES = 6;
+constexpr int VERTICES = 4; // of a picture
 
 } // namespace
 
@@ -103,27 +102,33 @@ unsigned int AParticles::GetColour(float red, float green, float blue, float alp
 
 void AParticles::DrawPictures(int count, const std::function<void(int index, Vertex* corners)>& fill)
 {
+	DrawShapes(count, VERTICES, fill);
+}
+
+void AParticles::DrawShapes(int count, int vertices, const std::function<void(int index, Vertex* corners)>& fill)
+{
 	int done = 0;
 	while (done < count)
 	{
-		const unsigned int left = static_cast<unsigned int>(count - done) * VERTICES;
+		const auto left = static_cast<unsigned int>((count - done) * vertices);
 		AParticleSystem::ALockedMesh* mesh =
 		    AParticleSystem::GetInstance()->GetMesh(left, GetVertsPerNumParticles(1), m_eMaterial);
 		if (mesh == nullptr)
 			return;
-		const int free = std::min(mesh->GetNumFreeVertices() / VERTICES, count - done);
+		const int free = std::min(mesh->GetNumFreeVertices() / vertices, count - done);
 		if (free <= 0)
 			return;
-		Vertex* vertices = mesh->GetVertices();
+		Vertex* corners = mesh->GetVertices();
 		unsigned short* indices = mesh->GetIndices();
 		for (int i = 0; i < free; ++i)
 		{
-			fill(done + i, vertices + i * VERTICES);
-			// The pictures are joined by triangles without a size.
-			for (const int corner : {0, 0, 1, 2, 3, 3})
-				*indices++ = static_cast<unsigned short>(mesh->GetNumVertices() + i * VERTICES + corner);
+			fill(done + i, corners + i * vertices);
+			// They are joined by triangles without a size: the first and the last corner count twice.
+			for (int corner = -1; corner <= vertices; ++corner)
+				*indices++ = static_cast<unsigned short>(mesh->GetNumVertices() + i * vertices +
+				                                         std::clamp(corner, 0, vertices - 1));
 		}
-		mesh->Add(free * VERTICES, free * INDICES);
+		mesh->Add(free * vertices, free * (vertices + 2));
 		done += free;
 	}
 }

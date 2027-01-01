@@ -2,11 +2,10 @@
 
 #include "game/AAccessor.h"
 #include "game/AActualStaffControllerList.h"
-#include "game/AAmbientSoundManager.h"
 #include "game/ACleanerControllerList.h"
-#include "game/AEnvironmentManager.h"
 #include "game/AGeom.h"
 #include "game/AParkManager.h"
+#include "game/AParticleSystem.h"
 #include "game/APhotoAlbum.h"
 #include "game/ARangerControllerList.h"
 #include "game/ATreeManager.h"
@@ -82,18 +81,6 @@ AElectricFenceParticles* jpog::CreateElectricFence(const Toshi::TVector3&, int, 
 void jpog::StopElectricFence(AElectricFenceParticles*)
 {
 	NotWritten("AParticleSystem::StopParticles");
-}
-
-// ?SetGlobalButterflyMag@AEnvironmentManager@@QAEXMM@Z
-void AEnvironmentManager::SetGlobalButterflyMag(float, float)
-{
-	NotWritten("AEnvironmentManager::SetGlobalButterflyMag");
-}
-
-// ?SetNewWeather@AAmbientSoundManager@@QAEXW4ESOUNDWEATHER@1@M@Z
-void AAmbientSoundManager::SetNewWeather(ESOUNDWEATHER, float)
-{
-	NotWritten("AAmbientSoundManager::SetNewWeather");
 }
 
 // ?TriggerTornadoPopup@AParkManager@@QAEXXZ

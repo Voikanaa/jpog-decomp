@@ -3,7 +3,6 @@
 
 #include "game/AAnimBreakpoint.h"
 #include "game/ADissolveState.h"
-#include "game/AEnvironmentManager.h"
 #include "game/AGameState.h"
 #include "game/ALoadSaveState.h"
 #include "game/AParkManager.h"
@@ -51,18 +50,6 @@ Toshi::TClass AUnitDinosaurDebugDialog::m_sClass("AUnitDinosaurDebugDialog", nul
 // ?m_sClass@AUnitVaccinationOrderPopup@@2VTClass@Toshi@@A
 Toshi::TClass AUnitVaccinationOrderPopup::m_sClass("AUnitVaccinationOrderPopup", nullptr, nullptr, nullptr, nullptr,
                                                    nullptr, 0x10000);
-
-// ?AddToTerrainScore@AEnvironmentManager@@QAEXIIIIM@Z
-void AEnvironmentManager::AddToTerrainScore(unsigned int, unsigned int, unsigned int, unsigned int, float)
-{
-	NotWritten("AEnvironmentManager::AddToTerrainScore");
-}
-
-// ?RecomputeTerrainScore@AEnvironmentManager@@QAEXII@Z
-void AEnvironmentManager::RecomputeTerrainScore(unsigned int, unsigned int)
-{
-	NotWritten("AEnvironmentManager::RecomputeTerrainScore");
-}
 
 // ?CreateState@ALoadSaveState@@SGPAV1@I@Z
 ALoadSaveState* ALoadSaveState::CreateState(unsigned int)
@@ -141,36 +128,6 @@ ADebrisParticles* AParticleSystem::CreateDebris(const Toshi::TVector3&, const To
                                                 DEBRIS, const Toshi::TVector3&, float)
 {
 	NotWritten("AParticleSystem::CreateDebris");
-}
-
-// ?CreateBirds@AParticleSystem@@QAEPAVAFlyingModelParticles@@ABVTVector3@Toshi@@0MW4MESH@1@_N@Z
-AFlyingModelParticles* AParticleSystem::CreateBirds(const Toshi::TVector3&, const Toshi::TVector3&, float, MESH, bool)
-{
-	NotWritten("AParticleSystem::CreateBirds");
-}
-
-// ?CreateFish@AParticleSystem@@QAEPAVAFishParticles@@ABVTVector3@Toshi@@MW4MESH@1@@Z
-AFishParticles* AParticleSystem::CreateFish(const Toshi::TVector3&, float, MESH)
-{
-	NotWritten("AParticleSystem::CreateFish");
-}
-
-// ?CreateRatParticles@AParticleSystem@@QAEPAVALandModelParticles@@PAVARoadPoint@@I@Z
-ALandModelParticles* AParticleSystem::CreateRatParticles(ARoadPoint*, unsigned int)
-{
-	NotWritten("AParticleSystem::CreateRatParticles");
-}
-
-// ?CreateButterflyParticles@AParticleSystem@@QAEPAVAButterflyParticles@@ABVTVector3@Toshi@@@Z
-AButterflyParticles* AParticleSystem::CreateButterflyParticles(const Toshi::TVector3&)
-{
-	NotWritten("AParticleSystem::CreateButterflyParticles");
-}
-
-// ?CreateSwarmParticles@AParticleSystem@@QAEPAVASwarmParticles@@ABVTVector3@Toshi@@M@Z
-ASwarmParticles* AParticleSystem::CreateSwarmParticles(const Toshi::TVector3&, float)
-{
-	NotWritten("AParticleSystem::CreateSwarmParticles");
 }
 
 // ?CreateMistParticles@AParticleSystem@@QAEPAVAMistParticles@@ABVTVector3@Toshi@@MMM@Z
