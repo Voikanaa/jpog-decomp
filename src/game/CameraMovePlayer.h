@@ -7,7 +7,7 @@ namespace jpog
 
 // Moves the game's camera along a transition. The original isn't exported either.
 //
-// Deviation: it listens to ARenderer's PreRenderEvent. The renderer isn't written yet, so here its owner calls Update.
+// Deviation: it listens to ARenderer's PreRenderEvent. Here its owner calls Update, once for each picture as well.
 class CameraMovePlayer
 {
 public:

@@ -10,7 +10,7 @@ paths:
 # jpog.exe on the original engine (x86)
 
 - `src/game/` (**jpog.exe**): WinMain, `AApplication` with the original task tree,
-  `ARootTask` (also loads and deletes the game around a park), an `ARenderer` skeleton, `AMaterialLibraryFiles` (which `.tml` to load),
+  `ARootTask` (also loads and deletes the game around a park), `AMaterialLibraryFiles` (which `.tml` to load),
   `AOptions` with `AOptionLogic` (in `jpog_game`; test with `tests/game/SwitchShaders.h`)
   (`Options.ini`, display mode), `CrashHandler`.
 - **`jpog_game`** (`game_sources` in `src/game/CMakeLists.txt`): the portable part of SimJP.exe's code (#51), a static library
@@ -46,8 +46,9 @@ paths:
 - **`src/game/units/`** (`jpog_units`): the unit classes of `Units.dll` (dinosaurs, fences, staff, tornado...), found by the name
   in a unit's file. jpog.exe compiles them in, as the original DLL imports SimJP.exe. What Units.dll doesn't export is in
   namespace `jpog`. Test with `UnitItemTests.cpp` (made-up files) and `tests/game/OriginalUnits.h` (the game's files).
-- A park starts in jpog.exe (transfer control to an `ADefaultState`) and its HUD works, but nothing in the menu does that yet
-  and the world isn't drawn: `ARenderer` is a skeleton.
+- **`ARenderer`** (`ARendererPark.cpp` draws the park) is in `jpog_game`; `RenderLink.h` has what it needs of the program. Its tests have no
+  park, as the terrain can't be constructed there. A park starts in jpog.exe (transfer control to an `ADefaultState`) and is
+  drawn, but nothing in the menu does that yet.
 - `tests/game/TestTerrain.h`: a flat terrain for tests of what stands on it. It has no vtable (#66), so nothing virtual works, and
   the sanitizers of GCC and Clang skip those tests (`JPOG_TEST_TERRAIN`); MSVC's address sanitizer runs them.
 - **States:** `ARootStateController` runs a stack of `ARootState`s (test with `tests/game/StateFixture.h`; what they need of the GUI is in `StateLink.h`), those of the park being `AGameState`s, and `AScrollingState`s if the player can move the camera. The last one is current:

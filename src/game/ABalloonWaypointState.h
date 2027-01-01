@@ -12,8 +12,8 @@ class AUnitStaff;
 
 // The player places the waypoints of a balloon ride (SimJP.exe). One more follows the mouse.
 //
-// The original moves that one before each picture (ARenderer's PreRenderEvent). The renderer isn't written yet, so
-// here OnUpdate does it.
+// The original moves that one before each picture (ARenderer's PreRenderEvent). Here OnUpdate does it, which comes to
+// the same.
 class ABalloonWaypointState : public AScrollingState
 {
 	JPOG_DECLARE_GAME_CLASS()

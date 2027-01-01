@@ -419,7 +419,7 @@ void TSTDCALL ARootTask::ResetOptions()
 	                                           : drawDistance == 1 ? C::MEDIUM_TerrainDrawDistance
 	                                                               : C::HIGH_TerrainDrawDistance);
 	AFadeDist::LoadFadeData(drawDistance);
-	g_oTheApp.GetRootTask()->m_pARenderer->m_fFarClip = sm_fFarClip;
+	g_oTheApp.GetRootTask()->m_pARenderer->SetFarClip(sm_fFarClip);
 
 	int terrainDetail = 2;
 	options->GetOption("TerrainDetail", terrainDetail);

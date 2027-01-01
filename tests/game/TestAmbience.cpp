@@ -45,3 +45,7 @@ void AAmbientSoundManager::SetNewWeather(ESOUNDWEATHER weather, float)
 {
 	jpog::test::g_iAmbientWeather = weather;
 }
+
+void AEnvironmentManager::Render(Toshi::TTerrainSection*)
+{
+}

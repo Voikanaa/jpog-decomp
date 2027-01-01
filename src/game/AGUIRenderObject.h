@@ -8,6 +8,11 @@
 
 class AAnimatableObject;
 
+namespace jpog
+{
+class RenderObjectList;
+}
+
 namespace Toshi
 {
 class TCameraObject;
@@ -25,6 +30,7 @@ class TViewport;
 // OnUpdate and OnRender of those it knows (ARenderer::AddRenderObject), as OnPaint can't draw into another scene.
 class AGUIRenderObject : public Toshi::TGUIWidget, public Toshi::TGenericPriList::TNode
 {
+	friend class jpog::RenderObjectList;
 	JPOG_DECLARE_GAME_WIDGET()
 
 public:

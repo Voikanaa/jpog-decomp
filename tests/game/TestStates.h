@@ -63,6 +63,8 @@ struct TestStates
 	std::vector<unsigned int> capture;
 	bool isAimingWithCamera = false;
 	std::vector<AGameDialog*> gameDialogs; // that are shown
+	bool isParkDrawn = false;
+	bool hasQuit = false;
 };
 inline TestStates g_oStates;
 

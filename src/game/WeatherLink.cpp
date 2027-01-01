@@ -1,7 +1,10 @@
 // WeatherLink.h for jpog.exe, with the shaders and the renderer of the game.
 #include "game/WeatherLink.h"
 
+#include "game/AApplication.h"
 #include "game/AParkManager.h"
+#include "game/ARenderer.h"
+#include "game/ARootTask.h"
 #include "game/StateLink.h"
 #include "simjpterrain/ASimJPTerrain.h"
 #include "toshi/render/TRenderInterface.h"
@@ -94,12 +97,12 @@ void jpog::SetGrassWind(const TVector3& direction)
 
 TRenderContext& jpog::GetParkRenderContext()
 {
-	return *GetRenderInterface()->GetCurrentRenderContext();
+	return *g_oTheApp.GetRootTask()->GetARenderer()->GetViewport()->GetRenderContext();
 }
 
-// Our ARenderer has no viewports yet.
-void jpog::SetRenderBackground(unsigned char, unsigned char, unsigned char)
+void jpog::SetRenderBackground(unsigned char red, unsigned char green, unsigned char blue)
 {
+	g_oTheApp.GetRootTask()->GetARenderer()->SetBackgroundColour(red, green, blue);
 }
 
 bool jpog::HasSkyTextures()

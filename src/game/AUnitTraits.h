@@ -22,6 +22,7 @@ enum UnitTrait : unsigned int
 	TRAIT_SIZE,
 	TRAIT_PREY_VALUE,
 	TRAIT_DECAY_TIME,
+	TRAIT_CAMERA_RADIUS = 9, // how far its model reaches
 	TRAIT_ANIMATION_SPEED = 0xB,
 	TRAIT_WALK_SPEED,
 	TRAIT_RUN_SPEED,
