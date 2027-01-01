@@ -3,13 +3,14 @@
 #include "game/AAnimatableObjectType.h"
 #include "game/AInteriorAnimatingPath.h"
 #include "game/AUnitFactoryUnitType.h"
+#include "game/StringParsing.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/TSystem.h"
 #include "toshi/kernel/math/TMath.h"
 #include "toshi/kernel/math/TQuaternion.h"
 #include "toshi/render/DefineClass.h"
 
-#include <cstdlib>
+#include <string>
 
 using Toshi::TClass;
 using Toshi::TCString;
@@ -39,17 +40,6 @@ template <class T> void DeleteAll(TQList<T>& list)
 TPCString GetPooled(const TCString& name)
 {
 	return Toshi::TSystem::GetCStringPool()->Get(name);
-}
-
-// "x y z".
-TVector3 ReadVector(const char* text)
-{
-	TVector3 vector;
-	char* end = nullptr;
-	vector.x = std::strtof(text, &end);
-	vector.y = std::strtof(end, &end);
-	vector.z = std::strtof(end, &end);
-	return vector;
 }
 
 bool IsSet(const char* name, const PProperties* properties)
@@ -103,7 +93,8 @@ void AInteriorAnimatingPathData::Create(AUnitBuilding& building, const PProperti
 	}
 	if (Type::GetUnitAttribute(text, "UserEndFacing", properties))
 	{
-		m_vUserEndFacing = ReadVector(text.GetCString().GetString(0));
+		std::string facing = text.GetCString().GetString(0); // the original copies it to a buffer of 200 bytes
+		ConvertWhitespacedStringToVector3(facing.data(), m_vUserEndFacing);
 		m_vUserEndFacing.Normalise();
 	}
 	if (const PPropertyValue* value = Type::GetUnitAttribute("AnimationHead", properties))

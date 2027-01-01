@@ -200,18 +200,19 @@ add_executable(jpog_tests
   game/SaveFixture.h
   game/SpeciesPark.h
   game/StateFixture.h
+  game/StringParsingTests.cpp
   game/TacMapTests.cpp
   game/TargetTests.cpp
   game/TerraformPresetTests.cpp
+  game/TestAmbience.cpp
   game/TestMissionController.cpp
   game/TestParkEventSystem.cpp
-  game/TestAmbience.cpp
   game/TestTreeManager.cpp
   game/TestWeatherManager.cpp
-  game/WallPark.cpp
   game/TriggerEditorTests.cpp
   game/UnitFiles.h
   game/VisibleUnitEffectsTests.cpp
+  game/WallPark.cpp
   gui/GuiStandIns.h
   gui/PGUICoreTests.cpp
   gui/Player.h

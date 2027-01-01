@@ -239,9 +239,12 @@ AParam AActiveUnit::IsTargetMedFence(const AParams&)
 AParam AActiveUnit::IsFenceElectrified(const AParams&)
 {
 	AUnit* fence = GetTargetedUnit();
-	if (!fence)
-		return false;
-	AWallUnitNode* wall = AParkManager::GetWallManager()->GetWall(fence);
+	return fence && IsFenceElectrified(fence);
+}
+
+bool AActiveUnit::IsFenceElectrified(AUnit* unit)
+{
+	AWallUnitNode* wall = AParkManager::GetWallManager()->GetWall(unit);
 	return wall && wall->IsElectric();
 }
 

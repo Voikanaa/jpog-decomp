@@ -6,7 +6,6 @@
 #include "game/AGameState.h"
 #include "game/ALoadSaveState.h"
 #include "game/AParkManager.h"
-#include "game/AParticleSystem.h"
 #include "game/APhotoAlbum.h"
 #include "game/APhotoAlbumDialog.h"
 #include "game/APhotoAnalyserDialog.h"
@@ -103,17 +102,4 @@ void AParkManager::TriggerDinoRampagePopup()
 void AParkManager::TriggerFenceBreakPopup()
 {
 	NotWritten("AParkManager::TriggerFenceBreakPopup");
-}
-
-// ?CreateTornadoParticles@AParticleSystem@@QAEPAVATornadoParticles@@PAVAUnit@@@Z
-ATornadoParticles* AParticleSystem::CreateTornadoParticles(AUnit*)
-{
-	NotWritten("AParticleSystem::CreateTornadoParticles");
-}
-
-// ?CreateDebris@AParticleSystem@@QAEPAVADebrisParticles@@ABVTVector3@Toshi@@00W4DEBRIS@1@0M@Z
-ADebrisParticles* AParticleSystem::CreateDebris(const Toshi::TVector3&, const Toshi::TVector3&, const Toshi::TVector3&,
-                                                DEBRIS, const Toshi::TVector3&, float)
-{
-	NotWritten("AParticleSystem::CreateDebris");
 }

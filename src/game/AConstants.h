@@ -8,6 +8,8 @@
 class AConstantTypes
 {
 public:
+	AConstantTypes& operator=(const AConstantTypes& other);
+
 	enum eFloatConstants
 	{
 #define JPOG_FLOAT_CONSTANT(name) name,

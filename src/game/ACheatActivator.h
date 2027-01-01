@@ -72,7 +72,7 @@ public:
 
 	void TriggerCheatPopup(Cheats cheat);
 	void ActivateCheat(Cheats cheat);
-	bool IsCheatActive(Cheats cheat) { return m_abActive[cheat]; } // only of those that last
+	bool IsCheatActive(Cheats cheat); // only of those that last
 	void ResetActiveCheats();
 
 private:

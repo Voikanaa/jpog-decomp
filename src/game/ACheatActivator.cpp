@@ -393,3 +393,8 @@ void ACheatActivator::ResetActiveCheats()
 	for (bool& isActive : m_abActive)
 		isActive = false;
 }
+
+bool ACheatActivator::IsCheatActive(Cheats cheat)
+{
+	return m_abActive[cheat];
+}

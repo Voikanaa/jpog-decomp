@@ -46,6 +46,14 @@ private:
 	static constexpr int STAR_COUNT = 5;
 	static constexpr int PICTURE_COUNT = 25;
 
+	enum // our names
+	{
+		CARNIVORES,
+		HERBIVORES
+	};
+
+	// The species that the pictures of each page show in turn; each list ends with -1 unless it is full.
+	static const int s_aRotationLoop[][2][MAX_SPECIES];
 	static int s_iCurHerb; // that the pictures show
 	static int s_iCurCarn;
 	static float s_fRoationCount; // seconds since they changed

@@ -6,6 +6,7 @@
 #include "game/AModel.h"
 #include "game/AUnitBuilding.h"
 #include "game/AUnitFactoryUnitType.h"
+#include "game/StringParsing.h"
 #include "toshi/render/DefineClass.h"
 #include "toshi/render/TGFXFileObject.h"
 #include "toshi/render/TModel.h"
@@ -145,12 +146,12 @@ bool AInteriorPathData::GetFlag(PathFlags flag)
 // Unlike the original, this ignores what isn't a number and more paths than there is room for.
 void AInteriorPathData::SetNextPathList(char* list)
 {
-	char* end = list;
-	for (long path = std::strtol(list, &end, 10); end != list && m_iNumNextPaths < MAX_NEXT_PATHS;
-	     path = std::strtol(list, &end, 10))
+	char* rest = list;
+	for (; BreakWhitespacedString(list, rest) && m_iNumNextPaths < MAX_NEXT_PATHS; list = rest)
 	{
-		m_aiNextPaths[m_iNumNextPaths++] = static_cast<signed char>(path);
-		list = end;
+		char* end = nullptr;
+		const long path = std::strtol(list, &end, 10);
+		m_aiNextPaths[m_iNumNextPaths++] = static_cast<signed char>(end == list ? -1 : path);
 	}
 }
 

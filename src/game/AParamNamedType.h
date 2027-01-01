@@ -17,6 +17,8 @@ struct ParamNameComparator
 
 } // namespace jpog
 
+bool TSTDCALL operator<(const AParamNamedType& a, const AParamNamedType& b); // by name
+
 // A named variable of an object's data that is loaded from the game's files (SimJP.exe): its name, its default value
 // and how to change it. "Real" variables have a place in the data; "fake" ones only act like variables.
 class AParamNamedType

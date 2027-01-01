@@ -20,8 +20,9 @@ class ADinoAnalyserComponent : public APhotoAnalyserComponent
 	JPOG_DECLARE_GAME_CLASS()
 
 public:
-	struct DinoInfo // the members' names are ours
+	class DinoInfo // the members' names are ours
 	{
+	public:
 		Toshi::TLString sName;
 		int iScore; // of all with the name
 		int iCount;

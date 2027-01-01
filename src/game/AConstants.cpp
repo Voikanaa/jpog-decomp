@@ -87,3 +87,6 @@ const TVector3& TSTDCALL AConstants::GetVector3Constant(AConstantTypes::eVector3
 {
 	return m_aVector3Constants[constant];
 }
+
+// The original has it out of line.
+AConstantTypes& AConstantTypes::operator=(const AConstantTypes&) = default;

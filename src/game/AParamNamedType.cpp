@@ -29,6 +29,11 @@ int jpog::ParamNameComparator::Compare(AParamNamedType* const& a, AParamNamedTyp
 	return a->GetNamePString().Compare(b->GetNamePString());
 }
 
+bool TSTDCALL operator<(const AParamNamedType& a, const AParamNamedType& b)
+{
+	return a.GetNamePString().Compare(b.GetNamePString()) < 0;
+}
+
 AParamNamedType::AParamNamedType(const TPCString& name, const AParam& defaultValue)
     : m_oDefault(defaultValue), m_sName(name)
 {

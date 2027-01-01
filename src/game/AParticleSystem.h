@@ -55,14 +55,15 @@ struct ParticleSystemAccess;
 
 // All effects in the park, a task under ARootTask (SimJP.exe; TClass version assumed). It makes a fixed number of each
 // type of effect at the start. The Create functions take one of those that wait, or give null if there is none; it
-// goes back when it has ended or is stopped. The types without a class (see MakeParticles) have no effects yet, and
-// their Create functions are in Unfinished.cpp.
+// goes back when it has ended or is stopped.
 class AParticleSystem : public Toshi::TTask
 {
+	friend class ADebrisParticles;
 	friend class AFlyingModelParticles;
 	friend class AParticles;
 	friend class ARopeParticles;
 	friend class AShellParticles;
+	friend class ATornadoParticles;
 	friend struct jpog::test::ParticleSystemAccess;
 
 public:
@@ -176,8 +177,10 @@ public:
 	ARainParticles* CreateRainParticles();
 	AElectricFenceParticles* CreateElectricFenceParticles(const Toshi::TVector3& position, ELECTRICFENCE size,
 	                                                      bool isAlongZ);
-	ADebrisParticles* CreateDebris(const Toshi::TVector3& position, const Toshi::TVector3&, const Toshi::TVector3&,
-	                               DEBRIS type, const Toshi::TVector3&, float);
+	// The pieces of a wall. Those near the centre of the blast are the fastest.
+	ADebrisParticles* CreateDebris(const Toshi::TVector3& position, const Toshi::TVector3& velocity,
+	                               const Toshi::TVector3& direction, DEBRIS type, const Toshi::TVector3& blastCentre,
+	                               float blastRadius);
 	AFlyingModelParticles* CreateBirds(const Toshi::TVector3& position, const Toshi::TVector3&, float amount, MESH mesh,
 	                                   bool);
 	AFishParticles* CreateFish(const Toshi::TVector3& position, float amount, MESH mesh);

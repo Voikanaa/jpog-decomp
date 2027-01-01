@@ -10,6 +10,7 @@
 #include "game/ACamera.h"
 #include "game/ACameraManager.h"
 #include "game/ACloudParticles.h"
+#include "game/ADebrisParticles.h"
 #include "game/AElectricFenceParticles.h"
 #include "game/AFireDisasterParticles.h"
 #include "game/AFireParticles.h"
@@ -31,6 +32,7 @@
 #include "game/ASmokeParticles.h"
 #include "game/ASparkParticles.h"
 #include "game/ASwarmParticles.h"
+#include "game/ATornadoParticles.h"
 #include "game/Ground.h"
 #include "game/ParkState.h"
 #include "game/StateLink.h"
@@ -804,6 +806,36 @@ AFireDisasterParticles* AParticleSystem::CreateFireDisaster(const TVector3& posi
 	                                                  }));
 }
 
+ATornadoParticles* AParticleSystem::CreateTornadoParticles(AUnit* tornado)
+{
+	return static_cast<ATornadoParticles*>(Start(SYSTEM_TORNADO,
+	                                             [&](AParticles* particles)
+	                                             {
+		                                             auto* effect = static_cast<ATornadoParticles*>(particles);
+		                                             effect->SetNumParticles(50);
+		                                             effect->SetMaterial(MATERIAL_TORNADO);
+		                                             effect->SetOwner(tornado);
+		                                             effect->Initialize();
+	                                             }));
+}
+
+ADebrisParticles* AParticleSystem::CreateDebris(const TVector3& position, const TVector3& velocity,
+                                                const TVector3& direction, DEBRIS type, const TVector3& blastCentre,
+                                                float blastRadius)
+{
+	return static_cast<ADebrisParticles*>(Start(SYSTEM_DEBRIS,
+	                                            [&](AParticles* particles)
+	                                            {
+		                                            auto* debris = static_cast<ADebrisParticles*>(particles);
+		                                            debris->SetPosition(position);
+		                                            debris->SetVelocity(velocity);
+		                                            debris->SetDirection(direction);
+		                                            debris->SetType(type);
+		                                            debris->SetBlast(blastCentre, blastRadius);
+		                                            debris->Initialize();
+	                                            }));
+}
+
 AMistParticles* AParticleSystem::CreateMistParticles(const TVector3& position, float red, float green, float blue)
 {
 	return static_cast<AMistParticles*>(Start(SYSTEM_MIST,
@@ -1111,6 +1143,10 @@ std::unique_ptr<AParticles> AParticleSystem::MakeParticles(SYSTEM type)
 		return std::make_unique<AMistParticles>();
 	case SYSTEM_PUFF_CLOUD:
 		return std::make_unique<APuffCloudParticles>();
+	case SYSTEM_TORNADO:
+		return std::make_unique<ATornadoParticles>();
+	case SYSTEM_DEBRIS:
+		return std::make_unique<ADebrisParticles>();
 	case SYSTEM_SHELL:
 		return std::make_unique<AShellParticles>();
 	case SYSTEM_ROPE:
@@ -1167,7 +1203,10 @@ void AParticleSystem::CreateMeshes()
 	if (!m_aNodes.empty())
 		return;
 	if (jpog::GetAnimationSystem() != nullptr)
+	{
 		ALensFlareGroupParticles::LoadLights();
+		ADebrisParticles::LoadPieces();
+	}
 	for (int type = 0; type < kSystemTypes; ++type)
 	{
 		for (int i = 0; i < m_aiNumSystems[type]; ++i)

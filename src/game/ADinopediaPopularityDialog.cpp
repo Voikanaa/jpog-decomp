@@ -35,32 +35,15 @@ constexpr const char* SPECIES[] = {"spino",  "trex",   "raptor",  "brach",  "tri
 struct PageData
 {
 	const char* description;
-	int carnivores[7]; // up to the first NO_SPECIES
-	int herbivores[7];
 	bool stars[5];
 };
 
 constexpr PageData PAGES[] = {
-    {"Dinopedia_Popularity5Star",
-     {0, 1, 2, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES},
-     {3, 4, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES},
-     {true, true, true, true, true}},
-    {"Dinopedia_Popularity4Star",
-     {5, 6, 7, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES},
-     {8, 16, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES},
-     {false, true, true, true, true}},
-    {"Dinopedia_Popularity3Star",
-     {9, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES},
-     {10, 11, 12, 13, 14, 15, NO_SPECIES},
-     {false, true, true, true, false}},
-    {"Dinopedia_Popularity2Star",
-     {17, 18, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES},
-     {19, 20, 21, 22, 23, NO_SPECIES, NO_SPECIES},
-     {false, false, true, true, false}},
-    {"Dinopedia_Popularity1Star",
-     {NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES},
-     {24, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES},
-     {false, false, true, false, false}},
+    {"Dinopedia_Popularity5Star", {true, true, true, true, true}},
+    {"Dinopedia_Popularity4Star", {false, true, true, true, true}},
+    {"Dinopedia_Popularity3Star", {false, true, true, true, false}},
+    {"Dinopedia_Popularity2Star", {false, false, true, true, false}},
+    {"Dinopedia_Popularity1Star", {false, false, true, false, false}},
 };
 
 int GetNext(const int (&species)[7], int current)
@@ -70,6 +53,18 @@ int GetNext(const int (&species)[7], int current)
 }
 
 } // namespace
+
+const int ADinopediaPopularityDialog::s_aRotationLoop[][2][MAX_SPECIES] = {
+    {{0, 1, 2, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES},
+     {3, 4, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES}},
+    {{5, 6, 7, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES},
+     {8, 16, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES}},
+    {{9, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES}, {10, 11, 12, 13, 14, 15, NO_SPECIES}},
+    {{17, 18, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES},
+     {19, 20, 21, 22, 23, NO_SPECIES, NO_SPECIES}},
+    {{NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES},
+     {24, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES, NO_SPECIES}},
+};
 
 struct jpog::PopularityPage
 {
@@ -83,9 +78,11 @@ struct jpog::PopularityPage
 	}
 	void ShowPictures() const
 	{
-		const PageData& page = PAGES[dialog.m_iPage];
-		ShowPicture(*dialog.m_pCarnivorePicture, page.carnivores[ADinopediaPopularityDialog::s_iCurCarn]);
-		ShowPicture(*dialog.m_pHerbivorePicture, page.herbivores[ADinopediaPopularityDialog::s_iCurHerb]);
+		const auto& species = ADinopediaPopularityDialog::s_aRotationLoop[dialog.m_iPage];
+		ShowPicture(*dialog.m_pCarnivorePicture,
+		            species[ADinopediaPopularityDialog::CARNIVORES][ADinopediaPopularityDialog::s_iCurCarn]);
+		ShowPicture(*dialog.m_pHerbivorePicture,
+		            species[ADinopediaPopularityDialog::HERBIVORES][ADinopediaPopularityDialog::s_iCurHerb]);
 	}
 	static void ShowName(TGUIWidget& widget, int species)
 	{
@@ -136,8 +133,8 @@ bool ADinopediaPopularityDialog::OnActivate()
 	m_pScrollUp->SetState(TGUIWidget::STATE_VISIBLE, false);
 	m_pScrollDown->SetState(TGUIWidget::STATE_VISIBLE, true);
 	const jpog::PopularityPage page{*this};
-	page.ShowPicture(*m_pCarnivorePicture, PAGES[0].carnivores[0]);
-	page.ShowPicture(*m_pHerbivorePicture, PAGES[0].herbivores[0]);
+	page.ShowPicture(*m_pCarnivorePicture, s_aRotationLoop[0][CARNIVORES][0]);
+	page.ShowPicture(*m_pHerbivorePicture, s_aRotationLoop[0][HERBIVORES][0]);
 	page.ResetPictures();
 	UpdatePage();
 	return true;
@@ -157,8 +154,8 @@ bool ADinopediaPopularityDialog::OnUpdate(float deltaTime)
 	s_fRoationCount += deltaTime;
 	if (s_fRoationCount <= s_cfRotationChange)
 		return true;
-	s_iCurCarn = GetNext(PAGES[m_iPage].carnivores, s_iCurCarn);
-	s_iCurHerb = GetNext(PAGES[m_iPage].herbivores, s_iCurHerb);
+	s_iCurCarn = GetNext(s_aRotationLoop[m_iPage][CARNIVORES], s_iCurCarn);
+	s_iCurHerb = GetNext(s_aRotationLoop[m_iPage][HERBIVORES], s_iCurHerb);
 	jpog::PopularityPage{*this}.ShowPictures();
 	s_fRoationCount = 0.0f;
 	return true;
@@ -216,9 +213,9 @@ void ADinopediaPopularityDialog::UpdatePage()
 	}
 	m_pDescription->SetParameter(0, Toshi::TSystem::GetLocale()->Get(page.description));
 	for (int i = 0; i < CARNIVORE_NAMES; ++i)
-		jpog::PopularityPage::ShowName(*m_apCarnivores[i], page.carnivores[i]);
+		jpog::PopularityPage::ShowName(*m_apCarnivores[i], s_aRotationLoop[m_iPage][CARNIVORES][i]);
 	for (int i = 0; i < MAX_SPECIES; ++i)
-		jpog::PopularityPage::ShowName(*m_apHerbivores[i], page.herbivores[i]);
+		jpog::PopularityPage::ShowName(*m_apHerbivores[i], s_aRotationLoop[m_iPage][HERBIVORES][i]);
 	for (int i = 0; i < STAR_COUNT; ++i)
 	{
 		TGUIWidget& star = *m_apStars[i];

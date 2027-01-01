@@ -25,7 +25,7 @@ public:
 	void FlushUnitProxy() override;
 
 	// Whether it shows the HUD and follows the selected unit when it comes back.
-	static bool TSTDCALL GetChangeCameraOnActivate() { return sm_bChangeCameraOnActivate; }
+	static bool TSTDCALL GetChangeCameraOnActivate();
 	static void TSTDCALL ChangeCameraOnActivate(bool isChanged) { sm_bChangeCameraOnActivate = isChanged; }
 
 private:
