@@ -5,6 +5,8 @@ paths:
 ---
 # C++ code
 
+- **Clean, modern C++20 after the official C++ Core Guidelines** (Stroustrup, Sutter; the user's rule). What that means here,
+  and where the original's ABI and behaviour come first: "Code style" in `CONTRIBUTING.md`.
 - Portable code, everywhere: no pointer↔int casts, no 32-bit-pointer assumptions, fixed-width ints
   (`long` is 64-bit on Linux/macOS), UTF-16 game strings (`wchar_t` is 32-bit off Windows),
   case-insensitive `\` data paths, no fast-math or FMA contraction.

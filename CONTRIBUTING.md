@@ -98,7 +98,15 @@ Without a preset it builds `x86-debug` or your system's debug build.
   reproduced on purpose.
 
 ## Code style
-- C++20, formatted by `.clang-format` (tabs, Allman braces, 120 columns). Run
+- **Write clean, modern C++20 that follows the [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines)**
+  (Bjarne Stroustrup and Herb Sutter): resources owned by objects (RAII, `std::unique_ptr`, no bare `new`/`delete`),
+  `std::span` and containers instead of a pointer with a length, `enum class`, `constexpr`, `const` by default,
+  `override`, `nullptr`, no C-style casts, small functions with clear names.
+  - The original comes first: its signatures, class layouts, virtual function order, ownership across DLLs, order of float
+    operations and behaviour must stay, even where a guideline says otherwise. Keep such code at the boundary, and
+    write what is inside our functions, and all new code, in the modern way.
+  - Improve old code when you change it anyway; no rewrites only for style.
+- Formatted by `.clang-format` (tabs, Allman braces, 120 columns). Run
   `python tools/format.py` before committing; it uses the pinned clang-format 20.1.8, and CI and
   the pre-commit hook reject unformatted code. Code must build warning-free (`JPOG_WERROR=ON`).
 - Names follow the original symbols (`Toshi::TCString`, `AUnitDinosaur::...`), and member

@@ -62,7 +62,8 @@ dependencies.
   `GamePrecisionScope` and must match bit for bit. Never build with fast-math, and disable FMA
   contraction (`-ffp-contract=off` on GCC/Clang; Clang contracts by default on arm64).
 - Every reimplemented function gets a differential test against the original export (x86).
-- Write clean, readable C++, not Ghidra transliteration. Cite the original symbol or address only
+- Write clean, modern C++20 after the C++ Core Guidelines (see "Code style" in [CONTRIBUTING.md](../CONTRIBUTING.md)),
+  not Ghidra transliteration. Cite the original symbol or address only
   where it helps re-verification.
 
 ## Phases and milestones
