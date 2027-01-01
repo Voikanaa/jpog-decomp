@@ -146,3 +146,7 @@ void ATreeManager::IncreaseEntireDensity(unsigned int amount, bool isShown)
 {
 	jpog::test::g_aTreeDensities.push_back({static_cast<int>(amount), isShown});
 }
+
+void ATreeManager::BurnTrees(unsigned int, unsigned int)
+{
+}

@@ -344,7 +344,7 @@ add_executable(tree_tests main.cpp game/BuildingFixture.cpp game/TestAmbience.cp
 target_link_libraries(tree_tests PRIVATE jpog_test_support toshi_lineshader)
 target_compile_definitions(tree_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
 add_executable(ambience_tests main.cpp game/AmbienceTests.cpp game/BuildingFixture.cpp
-                              game/TestMissionController.cpp game/TestParkEventSystem.cpp game/TestTreeManager.cpp
+                              game/EffectTests.cpp game/TestMissionController.cpp game/TestParkEventSystem.cpp game/TestTreeManager.cpp
                               game/TestWeatherManager.cpp game/WallPark.cpp)
 target_link_libraries(ambience_tests PRIVATE jpog_test_support toshi_lineshader)
 target_compile_definitions(ambience_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")

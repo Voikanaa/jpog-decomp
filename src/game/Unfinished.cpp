@@ -105,22 +105,10 @@ void AParkManager::TriggerFenceBreakPopup()
 	NotWritten("AParkManager::TriggerFenceBreakPopup");
 }
 
-// ?CreateFireDisaster@AParticleSystem@@QAEPAVAFireDisasterParticles@@ABVTVector3@Toshi@@@Z
-AFireDisasterParticles* AParticleSystem::CreateFireDisaster(const Toshi::TVector3&)
-{
-	NotWritten("AParticleSystem::CreateFireDisaster");
-}
-
 // ?CreateTornadoParticles@AParticleSystem@@QAEPAVATornadoParticles@@PAVAUnit@@@Z
 ATornadoParticles* AParticleSystem::CreateTornadoParticles(AUnit*)
 {
 	NotWritten("AParticleSystem::CreateTornadoParticles");
-}
-
-// ?CreateElectricFenceParticles@AParticleSystem@@QAEPAVAElectricFenceParticles@@ABVTVector3@Toshi@@W4ELECTRICFENCE@1@_N@Z
-AElectricFenceParticles* AParticleSystem::CreateElectricFenceParticles(const Toshi::TVector3&, ELECTRICFENCE, bool)
-{
-	NotWritten("AParticleSystem::CreateElectricFenceParticles");
 }
 
 // ?CreateDebris@AParticleSystem@@QAEPAVADebrisParticles@@ABVTVector3@Toshi@@00W4DEBRIS@1@0M@Z
@@ -128,22 +116,4 @@ ADebrisParticles* AParticleSystem::CreateDebris(const Toshi::TVector3&, const To
                                                 DEBRIS, const Toshi::TVector3&, float)
 {
 	NotWritten("AParticleSystem::CreateDebris");
-}
-
-// ?CreateMistParticles@AParticleSystem@@QAEPAVAMistParticles@@ABVTVector3@Toshi@@MMM@Z
-AMistParticles* AParticleSystem::CreateMistParticles(const Toshi::TVector3&, float, float, float)
-{
-	NotWritten("AParticleSystem::CreateMistParticles");
-}
-
-// ?CreateClouds@AParticleSystem@@QAEPAVACloudParticles@@ABVTVector3@Toshi@@MM@Z
-ACloudParticles* AParticleSystem::CreateClouds(const Toshi::TVector3&, float, float)
-{
-	NotWritten("AParticleSystem::CreateClouds");
-}
-
-// ?CreatePuffCloudParticles@AParticleSystem@@QAEPAVAPuffCloudParticles@@ABVTVector3@Toshi@@M_N@Z
-APuffCloudParticles* AParticleSystem::CreatePuffCloudParticles(const Toshi::TVector3&, float, bool)
-{
-	NotWritten("AParticleSystem::CreatePuffCloudParticles");
 }

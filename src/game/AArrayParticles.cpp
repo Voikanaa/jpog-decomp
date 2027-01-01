@@ -45,6 +45,12 @@ void AArrayParticles::SetSize(float start, float end)
 	m_fEndSize = end;
 }
 
+bool AArrayParticles::IsAnyVisible(float radius) const
+{
+	return std::any_of(m_aParticles.begin(), m_aParticles.begin() + m_uiNumParticles,
+	                   [&](const Particle& particle) { return IsBallVisible(particle.vPosition, radius); });
+}
+
 void AArrayParticles::Render()
 {
 	DrawPictures(std::min(m_uiNumVisible, m_uiNumParticles),

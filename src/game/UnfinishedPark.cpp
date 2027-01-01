@@ -73,16 +73,6 @@ void AParkManager::Pause(bool)
 	NotWritten("AParkManager::Pause");
 }
 
-AElectricFenceParticles* jpog::CreateElectricFence(const Toshi::TVector3&, int, bool)
-{
-	return nullptr;
-}
-
-void jpog::StopElectricFence(AElectricFenceParticles*)
-{
-	NotWritten("AParticleSystem::StopParticles");
-}
-
 // ?TriggerTornadoPopup@AParkManager@@QAEXXZ
 void AParkManager::TriggerTornadoPopup()
 {

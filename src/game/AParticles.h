@@ -65,6 +65,7 @@ protected:
 	void DrawShapes(int count, int vertices, const std::function<void(int index, Vertex* corners)>& fill);
 	// Sets the corners of a picture: the left ones first, each from the top.
 	static void SetTexture(Vertex* corners, Frames frames, int frame);
+	static void TurnTextureOver(Vertex* corners); // top to bottom
 	static void SetCorners(Vertex* corners, const Toshi::TVector3& position, float size);
 	static void SetColour(Vertex* corners, unsigned int colour);
 

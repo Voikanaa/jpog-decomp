@@ -111,6 +111,8 @@ set(game_sources
   ACheatActivator.h
   ACleanerControllerList.cpp
   ACleanerControllerList.h
+  ACloudParticles.cpp
+  ACloudParticles.h
   ACollider2D.cpp
   ACollider2D.h
   ACommonBuildingComponent.cpp
@@ -218,6 +220,8 @@ set(game_sources
   ADynamics.h
   ADynamicsSteer.cpp
   ADynamicsSteer.h
+  AElectricFenceParticles.cpp
+  AElectricFenceParticles.h
   AEnclosureAnalyser.cpp
   AEnclosureAnalyser.h
   AEndGamePopupState.cpp
@@ -238,6 +242,8 @@ set(game_sources
   AFeatureInfo.h
   AFenceBreakHudElement.cpp
   AFenceBreakHudElement.h
+  AFireDisasterParticles.cpp
+  AFireDisasterParticles.h
   AFireParticles.cpp
   AFireParticles.h
   AFishParticles.cpp
@@ -472,6 +478,8 @@ set(game_sources
   AMissionPhotos.cpp
   AMissionUnits.cpp
   AMissionWorld.cpp
+  AMistParticles.cpp
+  AMistParticles.h
   AModalDialogState.cpp
   AModalDialogState.h
   AModel.cpp
@@ -570,6 +578,8 @@ set(game_sources
   APrimShapes.h
   APrimWallManagerPlugin.cpp
   APrimWallManagerPlugin.h
+  APuffCloudParticles.cpp
+  APuffCloudParticles.h
   AQualities.cpp
   AQualities.h
   ARadarHudElement.cpp

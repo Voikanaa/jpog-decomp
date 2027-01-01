@@ -24,6 +24,7 @@ void AFlyingModelParticles::Initialize()
 	FreeModels();
 	m_bIsSeen = true;
 	m_fTime = 0.0f;
+	SetFarDistance(110.0f);
 	if (m_eMesh == AParticleSystem::MESH_BIRD)
 	{
 		if (ASoundManager* sounds = ASoundManager::GetInstance())
@@ -118,6 +119,11 @@ void AFlyingModelParticles::SetNumVisibleParticles(unsigned int count)
 	TakeModels();
 }
 
+float AFlyingModelParticles::GetFadeFactor()
+{
+	return m_fFadeFactor;
+}
+
 bool AFlyingModelParticles::IsVisible()
 {
 	return m_eMesh == AParticleSystem::MESH_BIRD && m_bIsSeen;
@@ -158,15 +164,53 @@ AFlyingModelParticles::Model* AFlyingModelParticles::MoveModel(Model* model, flo
 	return model->Next();
 }
 
-// Those of the map preview circle around a place, which isn't written yet.
+void AFlyingModelParticles::Circle(float deltaTime)
+{
+	constexpr float MIN_RADIUS = 10.0f;
+	constexpr float MAX_RADIUS = 30.0f;
+	constexpr float SPEED = 6.0f;
+	Model* model = m_oModels.Begin();
+	for (unsigned int i = 0; i < m_uiNumParticles; ++i)
+	{
+		Particle& particle = m_aParticles[i];
+		const auto group = static_cast<float>(i % 8);
+		TVector3 inwards = m_vPosition;
+		inwards.Subtract(particle.vPosition);
+		inwards.RotateY(group * (TMath::PI / 5.0f) * deltaTime);
+		const float distance = inwards.Magnitude();
+		inwards.Divide(distance);
+		particle.vVelocity.CrossProduct(inwards, TVector3::VEC_NEGY);
+		particle.vVelocity.y = 0.0f;
+		particle.vPosition.Add(particle.vVelocity * ((group / 16.0f + SPEED) * deltaTime));
+		if (distance > MAX_RADIUS)
+			particle.vPosition.Add(inwards * (SPEED * deltaTime));
+		else if (distance < MIN_RADIUS)
+			particle.vPosition.Subtract(inwards * (SPEED * deltaTime));
+		model = MoveModel(model, deltaTime, particle, particle.vVelocity);
+	}
+}
+
 bool AFlyingModelParticles::Update(float deltaTime)
 {
-	constexpr float MIN_TIME = 5.0f;
 	m_fTime += deltaTime;
 	if (m_uiNumVisible > m_oModels.Count())
 		TakeModels();
 	if (m_eMesh != AParticleSystem::MESH_BIRD)
 		return false;
+	if (m_bIsCircling)
+	{
+		Circle(deltaTime);
+		return true;
+	}
+	const bool isSeen = FlyAway(deltaTime);
+	if (!isSeen)
+		FreeModels();
+	return isSeen;
+}
+
+bool AFlyingModelParticles::FlyAway(float deltaTime)
+{
+	constexpr float MIN_TIME = 5.0f;
 	Model* model = m_oModels.Begin();
 	for (unsigned int i = 0; i < m_uiNumParticles; ++i)
 	{
@@ -182,7 +226,5 @@ bool AFlyingModelParticles::Update(float deltaTime)
 	if (m_fTime < MIN_TIME)
 		return true;
 	m_bIsSeen = IsAnyVisible(1.0f);
-	if (!m_bIsSeen)
-		FreeModels();
 	return m_bIsSeen;
 }

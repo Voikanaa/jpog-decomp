@@ -184,9 +184,9 @@ public:
 	ALandModelParticles* CreateRatParticles(ARoadPoint* road, unsigned int count);
 	AButterflyParticles* CreateButterflyParticles(const Toshi::TVector3& position);
 	ASwarmParticles* CreateSwarmParticles(const Toshi::TVector3& position, float amount);
-	AMistParticles* CreateMistParticles(const Toshi::TVector3& position, float, float, float);
-	ACloudParticles* CreateClouds(const Toshi::TVector3& position, float, float);
-	APuffCloudParticles* CreatePuffCloudParticles(const Toshi::TVector3& position, float, bool);
+	AMistParticles* CreateMistParticles(const Toshi::TVector3& position, float red, float green, float blue);
+	ACloudParticles* CreateClouds(const Toshi::TVector3& position, float radius, float height);
+	APuffCloudParticles* CreatePuffCloudParticles(const Toshi::TVector3& position, float, bool followsCamera);
 	AAvoidanceBeconParticles* CreateAvoidanceBeconParticles(const Toshi::TVector3& position);
 	AAvoidanceBeconParticles* CreateWaterSplashParticles(const Toshi::TVector3& position);
 	AMusterPulseParticles* CreateMusterPulseParticles();

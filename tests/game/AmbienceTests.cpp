@@ -5,102 +5,28 @@
 #include "game/AEnvironmentManager.h"
 #include "game/AFishParticles.h"
 #include "game/AFlyingModelParticles.h"
-#include "game/ALandModelParticles.h"
-#include "game/ARoadPoint.h"
-#include "game/ASwarmParticles.h"
-#include "game/ParticlePark.h"
-#include "game/TestParkManagers.h"
-#include "game/TestRoads.h"
+#include "game/AmbiencePark.h"
 #include "game/TestSoundManager.h"
-#include "toshi/lineshader/TLineShader.h"
 
 #include <doctest/doctest.h>
 #include <filesystem>
 #include <memory>
 #include <string>
-#include <typeinfo>
 #include <vector>
 
+#if JPOG_TEST_TERRAIN
+
 using doctest::Approx;
-using jpog::test::FakeSysMesh;
+using jpog::test::AmbiencePark;
 using jpog::test::g_aChannels;
 using Toshi::TVector3;
 using Sounds = AAmbientSoundManager;
-
-#if JPOG_TEST_TERRAIN
 
 namespace
 {
 
 const unsigned int TREE = ASimJPTerrain::s_uiPaleoTree;
 const unsigned int WATER = ASimJPTerrain::s_uiWater;
-
-// The renderer finds these by name, so the linker would drop them.
-struct RendererClasses
-{
-	RendererClasses() { REQUIRE(Toshi::TClass::Find("TLineShaderHAL", nullptr) == &Toshi::TLineShaderHAL::m_sClass); }
-};
-
-// 128x128 metres, which are 2x2 blocks.
-struct AmbiencePark : RendererClasses, jpog::test::ParticlePark
-{
-	AmbiencePark()
-	{
-		// As in the game, which creates it when the detail is set already: one effect of each kind. Creating it with
-		// another detail gives no fish.
-		AParticleSystem::SetDetail(AParticleSystem::PARTICLEDETAIL_LOW);
-		system = static_cast<AParticleSystem*>(GetScheduler().CreateTask(AParticleSystem::m_sClass, nullptr));
-		REQUIRE(system->Create());
-		REQUIRE(system->CreateModels());
-		jpog::test::g_oRandom.SetSeed(1);
-		jpog::test::g_eWeather = AWeatherManager::WEATHER_NORMAL;
-		jpog::test::g_fWind = 0.0f;
-		g_aChannels.clear();
-	}
-	~AmbiencePark()
-	{
-		jpog::test::ParkManagerAccess::SetTerrain(&terrain->Get()); // TestRoads removes it
-		jpog::test::g_eWeather = AWeatherManager::WEATHER_NORMAL;
-		jpog::test::g_fWind = 0.0f;
-		g_aChannels.clear();
-	}
-
-	// The one effect of a kind, whether it plays or not.
-	template <class T> const T& Find()
-	{
-		const T* found = nullptr;
-		for (const auto& particles : jpog::test::ParticleSystemAccess::GetAll(*system))
-		{
-			const AParticles& effect = *particles;
-			if (typeid(effect) == typeid(T))
-				found = static_cast<const T*>(&effect);
-		}
-		REQUIRE(found != nullptr);
-		return *found;
-	}
-	int CountFreeModels(AParticleSystem::MESH mesh)
-	{
-		return jpog::test::ParticleSystemAccess::CountFreeModels(*system, mesh);
-	}
-	static std::vector<AParticleSystem::Vertex> GetCorners() // of what was drawn
-	{
-		std::vector<AParticleSystem::Vertex> corners;
-		for (const FakeSysMesh* mesh : FakeSysMesh::s_apRendered)
-		{
-			const auto* vertices = reinterpret_cast<const AParticleSystem::Vertex*>(mesh->m_aVertices.data());
-			corners.insert(corners.end(), vertices, vertices + mesh->m_uiNumVertices);
-		}
-		return corners;
-	}
-
-	// Cells of 8x8 metres, from a corner in metres.
-	void Fill(unsigned int left, unsigned int top, unsigned int cellsX, unsigned int cellsZ, unsigned int content)
-	{
-		for (unsigned int z = 0; z < cellsZ; ++z)
-			for (unsigned int x = 0; x < cellsX; ++x)
-				terrain->Get().SetUIFlags(left + x * 8, top + z * 8, content);
-	}
-};
 
 // Most in the first place of the grid is ocean, in the second trees, in the third barren and in the fourth high.
 struct SoundPark : AmbiencePark
@@ -263,120 +189,6 @@ TEST_CASE("AEnvironmentManager: birds fly up in good weather")
 	TVector3 distance = birds.GetPosition();
 	distance.Subtract(park.cameras->GetActiveCamera()->GetFocalPoint());
 	CHECK(distance.Magnitude() == Approx(50.0f).epsilon(0.01));
-}
-
-TEST_CASE("ASwarmParticles: insects stay around their place")
-{
-	AmbiencePark park;
-	ASwarmParticles* swarm = park.system->CreateSwarmParticles(TVector3(50.0f, -3.0f, 60.0f), 1.0f);
-	REQUIRE(swarm != nullptr);
-	CHECK(park.system->CreateSwarmParticles(TVector3(0.0f, 0.0f, 0.0f), 1.0f) == nullptr); // there is only one
-	CHECK(swarm->GetNumParticles() == 15);
-	park.Render(); // it only moves while it can be seen
-	for (int i = 0; i < 300; ++i)
-		CHECK(swarm->Update(0.1f));
-	park.Render();
-	REQUIRE(FakeSysMesh::s_apRendered.size() == 1);
-	const auto corners = park.GetCorners();
-	REQUIRE(swarm->GetNumVisibleParticles() > 5); // fewer the farther away they are
-	REQUIRE(corners.size() == static_cast<std::size_t>(swarm->GetNumVisibleParticles()) * 4);
-	for (const auto& corner : corners)
-	{
-		CHECK(corner.uiColour == 0xFF000000u);
-		CHECK(std::abs(static_cast<double>(corner.vPosition.x) - 50.0) < 60.0);
-		CHECK(corner.vPosition.y < -4.0f);
-		CHECK(corner.vPosition.y > -14.0f);
-	}
-}
-
-TEST_CASE("AButterflyParticles: four triangles each")
-{
-	AmbiencePark park;
-	AButterflyParticles* butterflies = park.system->CreateButterflyParticles(TVector3(50.0f, -3.0f, 60.0f));
-	REQUIRE(butterflies != nullptr);
-	CHECK(butterflies->GetNumParticles() == 15);
-	park.Render();
-	CHECK(butterflies->Update(0.1f));
-	park.Render();
-	const auto corners = park.GetCorners();
-	REQUIRE(butterflies->GetNumVisibleParticles() > 5);
-	REQUIRE(corners.size() == static_cast<std::size_t>(butterflies->GetNumVisibleParticles()) * 6);
-	CHECK(FakeSysMesh::s_apRendered[0]->m_uiNumIndices == corners.size() / 6 * 8);
-	for (std::size_t i = 0; i < corners.size(); i += 6)
-	{
-		// The wings are as long and as wide on both sides.
-		const auto get = [&](std::size_t corner) { return corners[i + corner].vPosition; };
-		CHECK(TVector3::DistanceSq(get(0), get(1)) == Approx(0.09f).epsilon(0.001));
-		CHECK(TVector3::DistanceSq(get(2), get(3)) == Approx(0.09f).epsilon(0.001));
-		CHECK(TVector3::DistanceSq(get(0), get(2)) == Approx(TVector3::DistanceSq(get(2), get(4))).epsilon(0.01));
-		CHECK(get(0).y == Approx(get(5).y));
-		CHECK(corners[i].uiColour == 0xFFFFFFFFu);
-	}
-	CHECK(corners[0].fU == 0.05f);
-	CHECK(corners[6].fV == 1.0f);
-}
-
-TEST_CASE("AFlyingModelParticles: birds fly away")
-{
-	AmbiencePark park;
-	AFlyingModelParticles* birds = park.system->CreateBirds(TVector3(50.0f, -10.0f, 60.0f), TVector3::VEC_POSX, 0.5f,
-	                                                        AParticleSystem::MESH_BIRD, true);
-	REQUIRE(birds != nullptr);
-	CHECK(birds->GetNumParticles() == 7);
-	CHECK(park.CountFreeModels(AParticleSystem::MESH_BIRD) == 8);
-	birds->SetNumVisibleParticles(5);
-	CHECK(birds->Update(0.1f));
-	CHECK(park.CountFreeModels(AParticleSystem::MESH_BIRD) == 3);
-	const TVector3 start = birds->GetPosition();
-	CHECK(birds->Update(1.0f));
-	CHECK(birds->GetPosition().x > start.x + 1.0f);
-	CHECK(birds->GetPosition().y == start.y);
-
-	birds->SetNumVisibleParticles(3); // a flock keeps its models
-	CHECK(park.CountFreeModels(AParticleSystem::MESH_BIRD) == 3);
-	park.planes[0].Set(-1.0f, 0.0f, 0.0f, 1000.0f); // nothing can be seen
-	park.system->Render(park.planes, 1);
-	CHECK_FALSE(birds->Update(5.0f));
-	CHECK(park.CountFreeModels(AParticleSystem::MESH_BIRD) == 8);
-}
-
-TEST_CASE("AFishParticles: fish stay in the water")
-{
-	AmbiencePark park;
-	park.terrain->SetCliff(0, -5.0f);
-	AFishParticles* fish = park.system->CreateFish(TVector3(64.0f, 5.0f, 64.0f), 1.0f, AParticleSystem::MESH_FISH);
-	REQUIRE(fish != nullptr);
-	CHECK(fish->GetNumParticles() == 10);
-	fish->SetNumVisibleParticles(10);
-	CHECK(fish->Update(0.0f));
-	CHECK(park.CountFreeModels(AParticleSystem::MESH_FISH) == 0); // there are 0 at this detail
-	CHECK(fish->GetNumVisibleParticles() == 0);
-}
-
-TEST_CASE("ALandModelParticles: rats cross a road")
-{
-	AmbiencePark park;
-	jpog::test::TestRoads roads(park.park, park.folder);
-	roads.Build(12.0f, 28.0f, 52.0f, 28.0f);
-	roads.terrain.SetCliff(0, 2.0f);
-	ARoadPoint* road = roads.At(28, 28);
-	REQUIRE(road != nullptr);
-	ALandModelParticles* rats = park.system->CreateRatParticles(road, 4);
-	REQUIRE(rats != nullptr);
-	CHECK(rats->GetPosition() == TVector3(28.0f, 0.0f, 28.0f));
-	CHECK(rats->IsVisible());
-	CHECK(rats->Update(0.5f));
-	bool isOnRoad = true;
-	for (int i = 0; i < 100 && isOnRoad; ++i)
-		isOnRoad = rats->Update(0.1f);
-	CHECK_FALSE(isOnRoad); // they have left it
-
-	park.system->StopParticles(rats);
-	CHECK(rats->GetNumParticles() == 0);
-	rats = park.system->CreateRatParticles(road, 4);
-	roads.terrain.Get().SetUIFlags(24, 24, 0);
-	CHECK_FALSE(rats->Update(0.1f)); // the road is gone
-	CHECK(rats->Update(0.1f));       // and they run on
 }
 
 TEST_CASE("AAmbientSoundManager: without its file")

@@ -4,6 +4,7 @@
 #include "toshi/kernel/math/TPlane.h"
 
 #include <algorithm>
+#include <utility>
 
 using Toshi::TMath;
 using Toshi::TVector3;
@@ -171,6 +172,12 @@ void AParticles::SetTexture(Vertex* corners, Frames frames, int frame)
 		corners[i].fU = i < 2 ? left : left + width;
 		corners[i].fV = i % 2 == 0 ? top : top + height;
 	}
+}
+
+void AParticles::TurnTextureOver(Vertex* corners)
+{
+	std::swap(corners[0].fV, corners[1].fV);
+	std::swap(corners[2].fV, corners[3].fV);
 }
 
 void AParticles::SetColour(Vertex* corners, unsigned int colour)

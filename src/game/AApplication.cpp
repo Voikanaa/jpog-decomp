@@ -3,6 +3,7 @@
 #include "game/AAnimParticleLibrary.h"
 #include "game/ADefaultState.h"
 #include "game/ADummyTask.h"
+#include "game/AElectricFenceParticles.h"
 #include "game/AFloatHudElement.h"
 #include "game/AGUICommands.h"
 #include "game/AGUISystem.h"
@@ -277,6 +278,17 @@ ASplashParticles* jpog::CreateSplash(const Toshi::TVector3& position, const Tosh
 	return GetParticleSystem()->CreateSplashParticles(position, direction, setting.m_fStartSize, setting.m_fEndSize,
 	                                                  setting.m_fEjectRadius, setting.m_fWeight, setting.m_fEjectForce,
 	                                                  amount);
+}
+
+AElectricFenceParticles* jpog::CreateElectricFence(const Toshi::TVector3& position, int size, bool isAlongZ)
+{
+	return GetParticleSystem()->CreateElectricFenceParticles(
+	    position, static_cast<AParticleSystem::ELECTRICFENCE>(size), isAlongZ);
+}
+
+void jpog::StopElectricFence(AElectricFenceParticles* particles)
+{
+	GetParticleSystem()->StopParticles(particles);
 }
 
 ALensFlareParticles* jpog::CreateLensFlares()
