@@ -1,5 +1,6 @@
 #include "game/TestUnit.h"
 
+#include "game/ACamera.h"
 #include "game/AStationarySteer.h"
 #include "game/TestParkState.h"
 #include "game/UnitLink.h"
@@ -7,6 +8,8 @@
 #include "toshi/gui/TGUIColour.h"
 #include "toshi/gui/TGUIInterface.h"
 #include "toshi/gui/TGUIStyle.h"
+#include "toshi/kernel/math/TQuaternion.h"
+#include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/render/DefineClass.h"
 
@@ -100,6 +103,29 @@ bool jpog::AreUnitIconsShown()
 void jpog::ConvertToScreenCoords(Toshi::TVector3& position)
 {
 	position = position * 10.0f;
+}
+
+// The screen shows 45 degrees to all sides.
+bool jpog::ConvertToScreenCoords(const ACamera& camera, const Toshi::TVector3& position, Toshi::TVector2& screen)
+{
+	Toshi::TQuaternion back = camera.GetOrientation();
+	back.SetConjugate();
+	Toshi::TVector3 place;
+	Toshi::TQuaternion::RotateVector(place, back, position - camera.GetPosition());
+	const Toshi::TVector2 half = GetRenderScreenSize() * 0.5f;
+	screen.Set(half.x + half.x * place.x / place.z, half.y + half.y * place.y / place.z);
+	return place.z > 0.0f;
+}
+
+void jpog::ConvertScreenCoordsToWorldCoords(const Toshi::TVector3& cameraPosition,
+                                            const Toshi::TQuaternion& orientation, const Toshi::TVector2& screen,
+                                            Toshi::TVector3& origin, Toshi::TVector3& direction)
+{
+	origin = cameraPosition;
+	const Toshi::TVector2 half = GetRenderScreenSize() * 0.5f;
+	const Toshi::TVector3 place((screen.x - half.x) / half.x, (screen.y - half.y) / half.y, 1.0f);
+	Toshi::TQuaternion::RotateVector(direction, orientation, place);
+	direction.Normalise();
 }
 
 float jpog::GetFarClip()

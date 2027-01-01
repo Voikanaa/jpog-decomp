@@ -88,6 +88,7 @@ add_executable(jpog_tests
   game/AGUIMenuTests.cpp
   game/AGUIRenderModelTests.cpp
   game/AGUISystemTests.cpp
+  game/AHatcheryComponentTests.cpp
   game/AHelicopterSteerTests.cpp
   game/AHelipadEntranceComponentTests.cpp
   game/AInputMapTests.cpp
@@ -121,8 +122,10 @@ add_executable(jpog_tests
   game/ARootStateTests.cpp
   game/ASafariSteerTests.cpp
   game/ASaveDataTests.cpp
+  game/AScopeCameraTests.cpp
   game/AScriptMoveStateTests.cpp
   game/AScrollingStateTests.cpp
+  game/ASecurityCameraComponentTests.cpp
   game/ASelectStateTests.cpp
   game/AServiceTargetTests.cpp
   game/AShootingUnitComponentTests.cpp
@@ -135,6 +138,7 @@ add_executable(jpog_tests
   game/AToshiAnimationSystemTests.cpp
   game/ATreeDistributionTests.cpp
   game/ATriggerTests.cpp
+  game/ATurretComponentTests.cpp
   game/AUnitArtifactTests.cpp
   game/AUnitBehaviourTests.cpp
   game/AUnitBuildingTests.cpp

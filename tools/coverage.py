@@ -174,6 +174,7 @@ NOT_EXPORTED_CLASSES = ("@AHudElement@@", "@AWidgetHudElement@@", "@AHelpMessage
                         "?ReturnModel@AParticleSystem@@", "?SetNumVisible@AParticleSystem@@",
                         "?TakeWaiting@AParticleSystem@@", "_helper@VTCString@Toshi@@", "_helper_eh@VTCString@Toshi@@",
                         "ConstVisitor@AGeom@@Q", "ConstVisitor@AGeom@@6", "DinoInfo@ADinoAnalyserComponent@@Q",
+                        "Population@AHatcheryComponent@@",
                         "APhoto@APhotoAlbum@@", "DinoSeen@APhotoAlbum@@", "DinoRequirementNode@APhotoAlbum@@",
                         "ParamData@AWindowsVideoOptionsDialog@@", "RowData@AWindowsControlsOptionsDialog@@",
                         "RowData@AStructureSummaryDialog@@",

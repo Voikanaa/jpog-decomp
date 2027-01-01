@@ -202,6 +202,7 @@ struct ParkManagerAccess
 	static void SetBuildingAnimSys(ABuildingAnimationSystem* system) { AParkManager::m_pBuildingAnimSys = system; }
 	static void SetWallManager(AWallManager* walls) { AParkManager::m_pWallManager = walls; }
 	static void SetTerrain(ASimJPTerrain* terrain) { AParkManager::m_pSimJPTerrain = terrain; }
+	static void SetSecurityManager(ASecurityManager* security) { AParkManager::m_pSecurityManager = security; }
 
 	void SetParkState(AParkManager::ParkState state) { manager.m_eParkState = state; }
 	void SetFlattenHeight(float height) { manager.m_fBuildingFlattenHeight = height; }

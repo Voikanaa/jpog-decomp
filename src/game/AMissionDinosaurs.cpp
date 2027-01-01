@@ -225,10 +225,10 @@ AParam AMission::CurrentHatching(const AParams& arguments, AParams&)
 			continue;
 		const auto* hatchery = static_cast<const AHatcheryComponent*>(
 		    static_cast<AUnitBuilding*>(unit)->GetComponent(AHatcheryComponent::m_sClass));
-		if (!hatchery || hatchery->GetSpeciesIndex() < 0 || hatchery->GetDinosaurCount() <= 0)
+		if (!hatchery || hatchery->GetCurrentDinoType() < 0 || hatchery->GetNumberDemanded() <= 0)
 			continue;
-		if (GetSpecies().GetDinoInfo(hatchery->GetSpeciesIndex())->GetTypeName() == type)
-			return hatchery->GetDinosaurCount();
+		if (GetSpecies().GetDinoInfo(hatchery->GetCurrentDinoType())->GetTypeName() == type)
+			return hatchery->GetNumberDemanded();
 	}
 	return 0;
 }

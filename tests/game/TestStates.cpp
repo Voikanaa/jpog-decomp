@@ -146,6 +146,16 @@ ARootState* jpog::CreateDefaultState()
 	return g_oStates.createDefault();
 }
 
+ARootState* jpog::CreateTurretControlState(AUnitBuilding& building)
+{
+	return g_oStates.createTurretControl(building);
+}
+
+ARootState* jpog::CreateSecurityCameraState(AUnitBuilding& building)
+{
+	return g_oStates.createSecurityCamera(building);
+}
+
 ARootState* jpog::CreateScenarioState(bool isMissionMode)
 {
 	return g_oStates.createScenario(isMissionMode);

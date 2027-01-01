@@ -26,15 +26,6 @@ class ARootState;
 class AUnit;
 class AUnitProxy;
 
-// Stands in for the camera, which isn't reimplemented yet.
-class ASecurityCameraComponent
-{
-public:
-	bool m_bSees = false;
-	int m_iAlerts = 0;
-	AUnitProxy* m_pUnit = nullptr;
-};
-
 namespace jpog::test
 {
 

@@ -1,7 +1,6 @@
 // Unfinished functions that SimJP.exe doesn't export, so Unfinished.cpp can't have them. Most effects
 // of the particle system (AParticleSystem) are not written yet. Compiled as Unfinished.cpp is.
 
-#include "game/AHatcheryComponent.h"
 #include "game/ALensFlareGroupParticles.h"
 #include "game/AMiniGameState.h"
 #include "game/APhotoAlbum.h"
@@ -26,16 +25,6 @@ namespace
 // Only for the looks.
 void jpog::ShowTerraformParticles(const Toshi::TVector3&, float, bool)
 {
-}
-
-int AHatcheryComponent::GetSpeciesIndex() const
-{
-	NotWritten("AHatcheryComponent::GetSpeciesIndex");
-}
-
-int AHatcheryComponent::GetDinosaurCount() const
-{
-	NotWritten("AHatcheryComponent::GetDinosaurCount");
 }
 
 Toshi::TEmitter<AMiniGameState, AMiniGameState::MiniGameEvent>& AMiniGameState::GetMiniGameEvent()

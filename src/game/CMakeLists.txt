@@ -328,6 +328,7 @@ set(game_sources
   AGUITempSoundFactory.h
   AGUITextureFactory.cpp
   AGUITextureFactory.h
+  AHatcheryComponent.cpp
   AHatcheryComponent.h
   AHeadOfficeDialogState.cpp
   AHeadOfficeDialogState.h
@@ -584,12 +585,16 @@ set(game_sources
   ASample.h
   ASaveData.cpp
   ASaveData.h
+  AScopeCamera.cpp
+  AScopeCamera.h
   AScriptMoveManager.cpp
   AScriptMoveManager.h
   AScriptMoveState.cpp
   AScriptMoveState.h
   AScrollingState.cpp
   AScrollingState.h
+  ASecurityCameraComponent.cpp
+  ASecurityCameraComponent.h
   ASecurityManager.cpp
   ASecurityManager.h
   ASelectState.cpp
@@ -673,6 +678,8 @@ set(game_sources
   ATrigger.h
   ATriggerManager.cpp
   ATriggerManager.h
+  ATurretComponent.cpp
+  ATurretComponent.h
   ATutorialPopup.cpp
   ATutorialPopup.h
   AUnit.cpp

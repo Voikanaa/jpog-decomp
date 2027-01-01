@@ -1,6 +1,6 @@
 #include "game/ASecurityManager.h"
 
-#include "game/UnitLink.h"
+#include "game/ASecurityCameraComponent.h"
 #include "toshi/render/DefineClass.h"
 
 using Toshi::TClass;
@@ -43,7 +43,7 @@ void ASecurityManager::AlertBreakout(const Toshi::TVector2& position, const Tosh
 {
 	for (auto* node = m_oCameras.Begin(); node != m_oCameras.End(); node = node->Next())
 	{
-		if (jpog::AlertCameraOfBreakout(*node->m_pObject, position, unit))
+		if (node->m_pObject->AlertBreakout(position, unit))
 			return;
 	}
 }

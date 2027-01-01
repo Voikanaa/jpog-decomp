@@ -244,6 +244,16 @@ void jpog::ConvertToScreenCoords(Toshi::TVector3&)
 {
 }
 
+bool jpog::ConvertToScreenCoords(const ACamera&, const Toshi::TVector3&, Toshi::TVector2&)
+{
+	return false;
+}
+
+void jpog::ConvertScreenCoordsToWorldCoords(const Toshi::TVector3&, const Toshi::TQuaternion&, const Toshi::TVector2&,
+                                            Toshi::TVector3&, Toshi::TVector3&)
+{
+}
+
 bool jpog::IsMissionAction(int mission)
 {
 	return AMissionController::GetInstance()->IsMissionAction(mission);
@@ -423,15 +433,19 @@ void jpog::CreateSparks(const Toshi::TVector3&)
 {
 }
 
-bool jpog::AlertCameraOfBreakout(ASecurityCameraComponent&, const Toshi::TVector2&,
-                                 const Toshi::TManagedPtr<AUnitProxy>&)
-{
-	return false;
-}
-
 // The states of the park and the mini games are not written yet (#116); nothing asks for them before there is a park.
 
 ARootState* jpog::CreateDefaultState()
+{
+	std::abort();
+}
+
+ARootState* jpog::CreateSecurityCameraState(AUnitBuilding&)
+{
+	std::abort();
+}
+
+ARootState* jpog::CreateTurretControlState(AUnitBuilding&)
 {
 	std::abort();
 }

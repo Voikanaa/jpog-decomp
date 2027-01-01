@@ -35,6 +35,7 @@ public:
 		FLAG_14 = 14,
 		FLAG_EULER_OUTDATED = 15,    // the angles, which follow from the orientation
 		FLAG_POSITION_OUTDATED = 16, // which follows from the focal point
+		FLAG_AIM_LOCKED = 17,        // of AScopeCamera
 		FLAG_18 = 18,
 		FLAG_WIDE_SCREEN = 19,
 		FLAG_SMOOTH_LOCK = 20, // of AFollowCamera

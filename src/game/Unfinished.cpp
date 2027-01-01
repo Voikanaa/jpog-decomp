@@ -7,7 +7,6 @@
 #include "game/ADissolveState.h"
 #include "game/AEnvironmentManager.h"
 #include "game/AGameState.h"
-#include "game/AHatcheryComponent.h"
 #include "game/ALoadSaveState.h"
 #include "game/AMiniGameState.h"
 #include "game/AParkManager.h"
@@ -57,9 +56,6 @@ Toshi::TClass ADefaultState::m_sClass("ADefaultState", &AGameState::m_sClass, nu
 // ?sm_bChangeCameraOnActivate@ADefaultState@@0_NA
 bool ADefaultState::sm_bChangeCameraOnActivate = true;
 
-// ?m_sClass@AHatcheryComponent@@2VTClass@Toshi@@A
-Toshi::TClass AHatcheryComponent::m_sClass("AHatcheryComponent", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
-
 // ?m_sClass@AMiniGameState@@2VTClass@Toshi@@A
 Toshi::TClass AMiniGameState::m_sClass("AMiniGameState", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
 
@@ -87,12 +83,6 @@ void AEnvironmentManager::AddToTerrainScore(unsigned int, unsigned int, unsigned
 void AEnvironmentManager::RecomputeTerrainScore(unsigned int, unsigned int)
 {
 	NotWritten("AEnvironmentManager::RecomputeTerrainScore");
-}
-
-// ?IsDinoProductionEnabled@AHatcheryComponent@@QBE_NXZ
-bool AHatcheryComponent::IsDinoProductionEnabled() const
-{
-	NotWritten("AHatcheryComponent::IsDinoProductionEnabled");
 }
 
 // ?CreateState@ALoadSaveState@@SGPAV1@I@Z
