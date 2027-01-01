@@ -34,6 +34,17 @@ std::string GetDialogs()
 	return text;
 }
 
+class TestDialog : public AUnitHatcheryDialog
+{
+public:
+	// They would outlive the locale, which the game never deletes.
+	static void ForgetTexts()
+	{
+		for (int i = 0; i <= MAX_NUMBER; ++i)
+			sm_aoNumberNames[i] = Toshi::TLString();
+	}
+};
+
 struct HatcheryPark : jpog::test::ParkGui<jpog::test::BuildingFixture>
 {
 	HatcheryPark() : ParkGui(GetDialogs(), {}, "jpog_hatchery_dialog")
@@ -42,6 +53,7 @@ struct HatcheryPark : jpog::test::ParkGui<jpog::test::BuildingFixture>
 		jpog::test::g_oStates.renderer = &renderer;
 		jpog::test::CreateSceneLights(renderer); // the dialog copies them
 	}
+	~HatcheryPark() { TestDialog::ForgetTexts(); }
 };
 
 } // namespace
