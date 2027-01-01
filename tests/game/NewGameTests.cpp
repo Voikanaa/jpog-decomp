@@ -221,8 +221,8 @@ TEST_SUITE("New game" * doctest::skip(JPOG_TEST_TERRAIN == 0)) // for the camera
 			for (int z = 0; z < 112; z += 4)
 				for (int x = 0; x < 112; x += 4)
 				{
-					// The bottom of the sea is different each time.
-					values.push_back(std::max(Access::GetHeights(preview).GetData(x, z), -4.0f));
+					// Below the sea level of a preview (-0.7) the ground is different each time.
+					values.push_back(std::max(Access::GetHeights(preview).GetData(x, z), -0.7f));
 					values.push_back(Access::GetRegions(preview).IsSet(x * 9, z * 9) ? 1.0f : 0.0f);
 				}
 			return values;
