@@ -52,6 +52,7 @@ struct UnitManagerAccess
 	{
 		return manager.CreateNonInitUnit(Pooled(type));
 	}
+	static void Update(AUnitManager& manager, float time) { manager.OnUpdate(time); }
 	// Needs the park's managers.
 	static void CreateDiseaseManager(AUnitManager& manager) { manager.m_pDiseaseManager = new ADiseaseManager; }
 };

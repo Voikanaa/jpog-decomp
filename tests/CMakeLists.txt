@@ -216,7 +216,9 @@ add_executable(jpog_tests
   game/TestTreeManager.cpp
   game/TestWeatherManager.cpp
   game/TriggerEditorTests.cpp
+  game/UnitClassesTests.cpp
   game/UnitFiles.h
+  game/UnitItemTests.cpp
   game/VisibleUnitEffectsTests.cpp
   game/WallPark.cpp
   gui/GuiStandIns.h

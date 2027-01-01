@@ -76,7 +76,7 @@ SUPERSEDED = {
         "?m_szValidMemoryBlockId@TMemory@",
     ),
     # Copies of inline functions of the game, which are counted for SimJP.
-    "Units": ("@AActionValues@@", "@AQualities@@"),
+    "Units": ("AActionValues@@", "AQualities@@"),
 }
 # Compiler-generated "default constructor closures" (emitted only where a class with default
 # arguments is default-constructed in an array); superseded in every module.

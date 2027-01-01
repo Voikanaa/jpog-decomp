@@ -85,7 +85,7 @@ void AUnitExcrement::Imp_UpdateControl(float time)
 	constexpr float MIN_SIZE = 1e-5f;
 	if (m_afVars[VAR_HEALTH] > 0.0f)
 	{
-		Toshi::TMath::DecrMinf(m_afVars[VAR_HEALTH], time, 0.0f);
+		m_afVars[VAR_HEALTH] = Toshi::TMath::DecrMinf(m_afVars[VAR_HEALTH], time, 0.0f);
 	}
 	else if (GetAnimatableObject()->GetModelSize() > MIN_SIZE)
 	{
@@ -270,6 +270,7 @@ void AUnitVisitorHelicopter::CmdIncomingVisitors()
 	FindMapArrivalPos(start, target, AConstants::GetFloatConstant(AConstantTypes::VisitorCopterStartPositionDist),
 	                  AConstants::GetFloatConstant(AConstantTypes::VisitorCopterStartRandMargin));
 	TVector3 facing = target - start;
+	facing.y = 0.0f;
 	facing.Normalise();
 	SetPosition(start);
 	SetFacing(facing);

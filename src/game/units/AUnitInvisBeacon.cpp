@@ -52,7 +52,7 @@ void AUnitInvisBeacon::OnDestroy()
 void AUnitInvisBeacon::Imp_UpdateControl(float time)
 {
 	if (m_fTimeLeft > 0.0f)
-		Toshi::TMath::DecrMinf(m_fTimeLeft, time, 0.0f);
+		m_fTimeLeft = Toshi::TMath::DecrMinf(m_fTimeLeft, time, 0.0f);
 	else
 		m_pUnitManager->DestroyUnit(this);
 }
