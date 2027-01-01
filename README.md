@@ -183,7 +183,7 @@ third_party/         pinned, vendored dependencies
 | `tools/x87_expr.py` | Recover the exact floating-point evaluation order of an original function |
 | `tools/dump_exports.py` | Regenerate `symbols/` from the original binaries |
 | `tools/dump_vtables.py` | Recover the virtual method order of every exported class |
-| `tools/fetch_ffmpeg.py` | Download the pinned FFmpeg 9.0 libraries for Bink videos and install them next to `jpog` (Windows x64, Linux) |
+| `tools/fetch_ffmpeg.py` | Download the pinned FFmpeg 9.1 libraries for Bink videos and install them next to `jpog` (Windows x64, Linux) |
 | `tools/coverage.py` | Measure coverage; regenerates [docs/progress.md](docs/progress.md), the badge and the progress card |
 | `tools/progress_card.py` | Draw the progress card (used by `coverage.py`) |
 | `tools/make_import_lib.py` | Import libraries for the original engine DLLs (used by CMake) |

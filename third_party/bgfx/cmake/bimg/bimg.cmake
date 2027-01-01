@@ -19,13 +19,16 @@ file(
 	BIMG_SOURCES
 	${BIMG_DIR}/include/* #
 	${BIMG_DIR}/src/image.* #
+	${BIMG_DIR}/src/image_encode_wic.cpp #
+	${BIMG_DIR}/src/image_wic.h #
 	${BIMG_DIR}/src/image_gnf.cpp #
 	#
 	${ASTC_ENCODER_SOURCES}
-	${MINIZ_SOURCES}
 )
 
 add_library(bimg STATIC ${BIMG_SOURCES})
+
+target_compile_definitions(bimg PRIVATE BIMG_CONFIG_DECODE_ENABLE=$<BOOL:${BIMG_CONFIG_DECODE_ENABLE}>)
 
 # Put in a "bgfx" folder in Visual Studio
 set_target_properties(bimg PROPERTIES FOLDER "bgfx")

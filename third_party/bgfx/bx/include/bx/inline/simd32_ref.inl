@@ -218,6 +218,27 @@ BX_PRAGMA_DIAGNOSTIC_POP();
 		     ;
 	}
 
+	inline BX_CONSTEXPR_FUNC bool simd32_x8_signbits_any(simd32_t _a)
+	{
+		return 0 != (_a.u32 & 0x80808080u);
+	}
+
+	inline BX_CONSTEXPR_FUNC int32_t simd32_x8_signbits_first(simd32_t _a)
+	{
+		const simd32_t mask  = simd32_splat(0x80808080u);
+		const simd32_t signs = simd32_and(_a, mask);
+		const simd32_t cnt   = simd32_x32_cnttz(signs);
+		return int32_t(cnt.u32 >> 3);
+	}
+
+	inline BX_CONSTEXPR_FUNC int32_t simd32_x8_signbits_last(simd32_t _a)
+	{
+		const simd32_t mask  = simd32_splat(0x80808080u);
+		const simd32_t signs = simd32_and(_a, mask);
+		const simd32_t cnt   = simd32_x32_cntlz(signs);
+		return (31 - int32_t(cnt.u32) ) >> 3;
+	}
+
 	inline BX_CONSTEXPR_FUNC simd32_t simd32_x8_shuffle(simd32_t _a, simd32_t _indices)
 	{
 		uint32_t out = 0;
@@ -571,6 +592,21 @@ BX_PRAGMA_DIAGNOSTIC_POP();
 		             | (uint32_t(uint8_t(int8_t(_a.u32 >> 24) - int8_t(_b.u32 >> 24) ) ) << 24) };
 	}
 
+	inline BX_CONSTEXPR_FUNC simd32_t simd32_i8_cmpeq(simd32_t _a, simd32_t _b)
+	{
+		const simd32_t mask7   = simd32_splat(uint8_t(0x7f) );
+		const simd32_t diff    = simd32_xor(_a, _b);
+		const simd32_t low7    = simd32_and(diff, mask7);
+		const simd32_t carry   = simd32_u32_add(low7, mask7);
+		const simd32_t tmp0    = simd32_or(carry, diff);
+		const simd32_t nonZero = simd32_or(tmp0, mask7);
+		const simd32_t msbs    = simd32_not(nonZero);
+		const simd32_t lsbs    = simd32_x32_srl(msbs, 7);
+		const simd32_t low7s   = simd32_u32_sub(msbs, lsbs);
+		const simd32_t result  = simd32_or(msbs, low7s);
+		return result;
+	}
+
 	inline BX_CONSTEXPR_FUNC simd32_t simd32_u8_satadd(simd32_t _a, simd32_t _b)
 	{
 		simd32_t result{ .u32 = 0 };
@@ -774,6 +810,15 @@ BX_PRAGMA_DIAGNOSTIC_POP();
 #if BX_COMPILER_GCC || BX_COMPILER_CLANG
 		result.u32 = 0 == _a.u32 ? 32 : __builtin_clz(_a.u32);
 #else
+#	if BX_COMPILER_MSVC
+		if (!isConstantEvaluated() )
+		{
+			unsigned long index = 0;
+			_BitScanReverse(&index, (unsigned long)_a.u32);
+			result.u32 = 0 != _a.u32 ? 31 - index : 32;
+			return result;
+		}
+#	endif // BX_COMPILER_MSVC
 		uint32_t val = _a.u32;
 		val |= val >> 1;
 		val |= val >> 2;
@@ -792,6 +837,15 @@ BX_PRAGMA_DIAGNOSTIC_POP();
 #if BX_COMPILER_GCC || BX_COMPILER_CLANG
 		result.u32 = 0 == _a.u32 ? 32 : __builtin_ctz(_a.u32);
 #else
+#	if BX_COMPILER_MSVC
+		if (!isConstantEvaluated() )
+		{
+			unsigned long index = 0;
+			_BitScanForward(&index, (unsigned long)_a.u32);
+			result.u32 = 0 != _a.u32 ? index : 32;
+			return result;
+		}
+#	endif // BX_COMPILER_MSVC
 		simd32_t tmp{ .u32 = ~_a.u32 & (_a.u32 - 1) };
 		result = simd32_x32_cntbits(tmp);
 #endif // BX_COMPILER_*

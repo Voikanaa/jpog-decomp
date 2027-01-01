@@ -15,7 +15,7 @@ namespace bx
 		static constexpr StringView kGlslInt[]   = { "u", "U", "lu", "LU" };
 		static constexpr StringView kGlslFloat[] = { "f", "F", "lf", "LF" };
 		static constexpr StringView kHlslInt[]   = { "u", "U", "l", "L", "ll", "LL", "ul", "lu", "uL", "Lu", "UL", "ull", "llu", "ULL", "LLU" };
-		static constexpr StringView kHlslFloat[] = { "f", "F", "h", "H" };
+		static constexpr StringView kHlslFloat[] = { "f", "F", "h", "H", "l", "L" };
 		static constexpr StringView kCInt[]      = { "u", "U", "l", "L", "ll", "LL", "ul", "lu", "uL", "Lu", "ull", "llu", "ULL", "LLU" };
 		static constexpr StringView kCFloat[]    = { "f", "F", "l", "L" };
 		static constexpr StringView kMslFloat[]  = { "f", "F", "h", "H" };
@@ -139,13 +139,16 @@ namespace bx
 				return parseDecimalFloat(_scanner, _profile);
 			}
 
+			if (acceptSuffix(_scanner, _profile.intSuffix) )
+			{
+				return LiteralType::Decimal;
+			}
+
 			if (0 != (_profile.flags & LiteralParser::PromoteFloatSuffix)
 			&&  acceptSuffix(_scanner, _profile.floatSuffix) )
 			{
 				return LiteralType::Float;
 			}
-
-			acceptSuffix(_scanner, _profile.intSuffix);
 
 			return LiteralType::Decimal;
 		}
@@ -154,8 +157,9 @@ namespace bx
 		{
 			const bool anyHex = acceptDigits(_scanner, isHexNum, _profile.separator);
 
-			bool isFloat    = false;
-			bool anyHexFrac = false;
+			bool isFloat     = false;
+			bool anyHexFrac  = false;
+			bool anyExponent = false;
 			if (0 != (_profile.flags & LiteralParser::HexFloat) )
 			{
 				if (!_scanner.accept('.').isEmpty() )
@@ -168,7 +172,8 @@ namespace bx
 				if ('p' == ch
 				||  'P' == ch)
 				{
-					isFloat = true;
+					isFloat     = true;
+					anyExponent = true;
 					_scanner.accept();
 					_scanner.accept('-', '+');
 
@@ -188,7 +193,10 @@ namespace bx
 					return LiteralType::Unknown;
 				}
 
-				acceptSuffix(_scanner, _profile.floatSuffix);
+				if (anyExponent)
+				{
+					acceptSuffix(_scanner, _profile.floatSuffix);
+				}
 
 				return LiteralType::Float;
 			}

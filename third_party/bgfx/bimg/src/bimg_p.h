@@ -53,6 +53,8 @@
 
 #define BIMG_CHUNK_MAGIC_TEX BX_MAKEFOURCC('T', 'E', 'X', 0x0)
 
+namespace ssvg { struct Image; }
+
 BX_ERROR_RESULT(BIMG_ERROR, BX_MAKEFOURCC('b', 'i', 'm', 'g') );
 
 #ifndef BIMG_CONFIG_ASTC_DECODE
@@ -61,10 +63,52 @@ BX_ERROR_RESULT(BIMG_ERROR, BX_MAKEFOURCC('b', 'i', 'm', 'g') );
 
 namespace bimg
 {
+	static constexpr uint8_t s_cicpColorPrimaries[] =
+	{
+		1,  // Bt709
+		5,  // Bt601Pal
+		6,  // Bt601Ntsc
+		9,  // Bt2020
+		11, // DciP3
+		12, // DisplayP3
+		0,  // AdobeRgb
+		0,  // ProPhoto
+		0,  // AcesAp0
+		0,  // AcesAp1
+	};
+	static_assert(BX_COUNTOF(s_cicpColorPrimaries) == ColorPrimaries::Count);
+
+	static constexpr uint8_t s_cicpColorTransfer[] =
+	{
+		1,  // Bt709
+		4,  // Gamma22
+		0,  // Gamma24
+		0,  // Gamma26
+		5,  // Gamma28
+		8,  // Linear
+		13, // Srgb
+		16, // Pq
+		18, // Hlg
+		0,  // AdobeRgb
+		0,  // ProPhoto
+	};
+	static_assert(BX_COUNTOF(s_cicpColorTransfer) == ColorTransfer::Count);
+
 	struct Memory
 	{
 		uint8_t* data;
 		uint32_t size;
+	};
+
+	struct WicContainer
+	{
+		enum Enum
+		{
+			Bmp,
+			Png,
+
+			Count
+		};
 	};
 
 	struct TextureCreate
@@ -128,6 +172,57 @@ namespace bimg
 		  bx::AllocatorI* _allocator
 		, const void* _data
 		, uint32_t _size
+		, bx::Error* _err
+		);
+
+	///
+	bool imageInfoFinalize(
+		  ImageContainer& _imageContainer
+		, ImageParser::Enum _parser
+		, TextureFormat::Enum _format
+		, uint32_t _width
+		, uint32_t _height
+		, bx::Error* _err
+		);
+
+	///
+	bool imageParseInfoWic(
+		  bx::AllocatorI* _allocator
+		, ImageContainer& _imageContainer
+		, const void* _data
+		, uint32_t _size
+		, bx::Error* _err
+		);
+
+	ssvg::Image* svgParse(
+		  bx::AllocatorI* _allocator
+		, const void* _data
+		, uint32_t _size
+		, float& _outWidth
+		, float& _outHeight
+		);
+
+	void svgRasterize(
+		  bx::AllocatorI* _allocator
+		, const ssvg::Image* _image
+		, float _scale
+		, uint8_t* _rgba
+		, uint32_t _width
+		, uint32_t _height
+		);
+
+	void svgFree(ssvg::Image* _image);
+
+	///
+	int32_t imageEncodeWic(
+		  bx::WriterI* _writer
+		, WicContainer::Enum _container
+		, uint32_t _width
+		, uint32_t _height
+		, uint32_t _srcPitch
+		, const void* _src
+		, TextureFormat::Enum _format
+		, bool _yflip
 		, bx::Error* _err
 		);
 

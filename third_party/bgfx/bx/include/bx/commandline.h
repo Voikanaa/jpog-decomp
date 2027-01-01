@@ -6,6 +6,7 @@
 #ifndef BX_COMMANDLINE_H_HEADER_GUARD
 #define BX_COMMANDLINE_H_HEADER_GUARD
 
+#include "blk.h"
 #include "string.h"
 
 namespace bx
@@ -135,6 +136,41 @@ namespace bx
 		char const* const*       m_argv;
 		const CommandLineOption* m_options;
 		int32_t                  m_numOptions;
+	};
+
+	/// Process arguments as UTF-8.
+	///
+	/// On Windows `main` receives arguments converted to the ANSI code page, which loses every
+	/// character the code page can't represent, so they are taken from the process command line
+	/// instead. On other platforms, or when that fails, `_argv` is used as is.
+	///
+	class CommandLineArgs
+	{
+	public:
+		/// Constructs process arguments.
+		///
+		/// @param[in] _allocator Allocator, must be CPU accessible.
+		/// @param[in] _argc Number of arguments `main` received.
+		/// @param[in] _argv Arguments `main` received.
+		///
+		CommandLineArgs(AllocatorHandle _allocator, int32_t _argc, const char* const* _argv);
+
+		///
+		CommandLineArgs(AllocatorI* _allocator, int32_t _argc, const char* const* _argv);
+
+		///
+		~CommandLineArgs();
+
+		///
+		int32_t getArgc() const;
+
+		///
+		const char** getArgv() const;
+
+	private:
+		Blk          m_blk;
+		int32_t      m_argc;
+		const char** m_argv;
 	};
 
 } // namespace bx

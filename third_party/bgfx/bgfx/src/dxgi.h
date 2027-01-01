@@ -46,12 +46,22 @@ namespace bgfx
 		void* nwh;
 		void* ndt;
 		bool windowed;
+		ColorSpace::Enum colorSpace;
 	};
 
 	struct DxgiSwapChain
 	{
 		///
 		DxgiSwapChain();
+	};
+
+	///
+	struct DxgiComposition
+	{
+		void*     nwh;
+		IUnknown* device;
+		IUnknown* target;
+		IUnknown* visual;
 	};
 
 	///
@@ -93,7 +103,7 @@ namespace bgfx
 		HRESULT removeSwapChain(const DxgiSwapChainDesc& _scd);
 
 		///
-		void updateHdr10(SwapChainI* _swapChain, const DxgiSwapChainDesc& _scd);
+		void updateColorSpace(SwapChainI* _swapChain, const DxgiSwapChainDesc& _scd);
 
 		///
 		HRESULT resizeBuffers(SwapChainI* _swapChain, const DxgiSwapChainDesc& _scd, const uint32_t* _nodeMask = NULL, IUnknown* const* _presentQueue = NULL);
@@ -105,6 +115,12 @@ namespace bgfx
 		bool tearingSupported() const;
 
 		///
+		HRESULT compositionSet(void* _nwh, SwapChainI* _swapChain);
+
+		///
+		void compositionRemove(void* _nwh);
+
+		///
 		void* m_dxgiDll;
 		void* m_dxgiDebugDll;
 
@@ -114,6 +130,9 @@ namespace bgfx
 		AdapterI* m_adapter;
 		OutputI*  m_output;
 		bool m_tearingSupported;
+
+		void* m_dcompDll;
+		DxgiComposition m_composition[BGFX_CONFIG_MAX_FRAME_BUFFERS+1];
 	};
 
 } // namespace bgfx

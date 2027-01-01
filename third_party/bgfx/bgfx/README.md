@@ -82,6 +82,7 @@ Languages:
  * [Go language API bindings](https://github.com/james4k/go-bgfx)
  * [Haskell language API bindings](https://github.com/haskell-game/bgfx)
  * [Lightweight Java Game Library 3 bindings](https://github.com/LWJGL/lwjgl3)
+ * [Java language API bindings](https://github.com/bkaradzic/bgfx/tree/master/bindings/java)
  * [Lua language API bindings](https://github.com/cloudwu/lua-bgfx)
  * [Nim language API bindings](https://github.com/puffball1567/bgfxim)
  * [Pascal language API bindings](https://github.com/Akira13641/PasBGFX)
@@ -373,13 +374,6 @@ inspection on any device, including smartphones and tablets.
 target="_blank"><img src="http://img.youtube.com/vi/U4lv_nQ4PUY/0.jpg"
 alt="Nira 2025"
 width="640" height="480" border="0" /></a>
-
-## openblack
-
-https://github.com/openblack/openblack#openblack - An open-source
-reimplementation of the game Black & White (2001).
-
-![openblack screenshot](https://user-images.githubusercontent.com/32263167/184559293-56cfc6a7-a7da-4876-8fce-434ba8827eae.png)
 
 ## Cluster
 
@@ -729,6 +723,37 @@ mobile platforms.
 https://store.steampowered.com/app/2492670/METAL_GEAR_SOLID_4_Guns_of_the_Patriots__Master_Collection_Version/ 2026 remaster of the 2008 action-adventure stealth video game.
 
 <img width="1800" height="1013" alt="mgs4_cover" src="https://github.com/user-attachments/assets/cea9ec8a-f71b-4bf9-b826-0be898ca8658" />
+
+## MyTin2
+
+https://www.mytin2.eu - MyTin2 is a cross-platform fantasy MMORPG for Windows,
+macOS, iOS and Android, where PC and mobile players share the same servers.
+Its client renders with bgfx: Direct3D 11 on Windows, OpenGL ES on Android
+and Metal on iOS and macOS.
+
+<img width="1920" height="960" alt="mytin2-cross-platform-" src="https://github.com/user-attachments/assets/56468125-f220-40a2-9655-357447b4b264" />
+
+## Projeca
+
+https://proje.ca - Projeca is a massively multiplayer anarchy blockgame.
+
+<img width="3024" height="1898" alt="Projeca" src="https://github.com/user-attachments/assets/9c775be6-e91d-4ca4-b066-3069adb9ca54" />
+
+## SilverNode
+
+https://silvernode.io/ - SilverNode is a handmade RAW photo developer where
+performance is central, written in C++.
+
+bgfx does the GPU rendering: the fragment-shader image pipeline (tone mapping,
+curves, HSL, color balance, lens correction, blur/denoise/sharpen, watermarks)
+and compute shaders for the histogram, the vectorscope, and a few more.
+The entire UI is custom-made and is rendered through [vg-renderer](https://github.com/bkaradzic/vg-renderer),
+which sits on top of the bgfx API. [Halide](https://github.com/halide/Halide) does the heavy image processing: decoding
+conversions, the deconvolution and denoising filters, mipmap/blur chains,
+highlight reconstruction, and many more.
+
+![SilverNode in the Develop module](https://silvernode.io/img/screenshots/develop-hero.webp)
+
 
 [License (BSD 2-clause)](https://bkaradzic.github.io/bgfx/license.html)
 -----------------------------------------------------------------------

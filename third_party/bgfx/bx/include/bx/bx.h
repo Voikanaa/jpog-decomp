@@ -54,6 +54,18 @@ namespace bx
 	/// Fields are initialized to identity value.
 	BX_DECLARE_TAG(InitIdentity);
 
+	/// Construct in place from arguments.
+	BX_DECLARE_TAG(Emplace);
+
+	/// Reinterpret data.
+	BX_DECLARE_TAG(Reinterpret);
+
+	/// Copy tag.
+	BX_DECLARE_TAG(Copy);
+
+	/// Unchecked tag, caller guarantees preconditions and treats failure as fatal.
+	BX_DECLARE_TAG(Unchecked);
+
 	/// Source location with file path, and file line.
 	///
 	struct Location
@@ -70,10 +82,13 @@ namespace bx
 
 		/// Current source location.
 		///
-		static Location current(
+		static constexpr Location current(
 			  const char* _filePath = __builtin_FILE()
 			, uint32_t _line = __builtin_LINE()
-			);
+			)
+		{
+			return Location(_filePath, _line);
+		}
 
 		const char* filePath; //!< File path.
 		uint32_t    line;     //!< File line.
@@ -98,11 +113,14 @@ namespace bx
 
 		/// Current source location.
 		///
-		static LocationFull current(
+		static constexpr LocationFull current(
 			  const char* _function = __builtin_FUNCTION()
 			, const char* _filePath = __builtin_FILE()
 			, uint32_t _line = __builtin_LINE()
-			);
+			)
+		{
+			return LocationFull(_function, _filePath, _line);
+		}
 
 		const char* function; //!< Function name.
 		const char* filePath; //!< File path.
@@ -208,6 +226,7 @@ namespace bx
 
 	/// Swap two values.
 	template<typename Ty>
+	requires (isMoveConstructible<Ty>() && isMoveAssignable<Ty>() )
 	void swap(Ty& _a, Ty& _b);
 
 	/// Swap memory.
@@ -245,6 +264,14 @@ namespace bx
 	template<typename Ty>
 	constexpr Ty clamp(const Ty& _a, const TypeIdentityType<Ty>& _min, const TypeIdentityType<Ty>& _max);
 
+	/// Returns `_a` if `_test` is true, otherwise `_b`. Both are evaluated.
+	template<typename Ty>
+	constexpr Ty select(bool _test, const Ty& _a, const TypeIdentityType<Ty>& _b);
+
+	/// Returns true if value `_a` is in inclusive range [`_min`, `_max`].
+	template<typename Ty>
+	constexpr bool isInRange(const Ty& _a, const TypeIdentityType<Ty>& _min, const TypeIdentityType<Ty>& _max);
+
 	/// Returns true if value `_a` is power of 2.
 	template<typename Ty>
 	constexpr bool isPowerOf2(Ty _a);
@@ -255,6 +282,17 @@ namespace bx
 	/// Returns a value of type `Ty` by reinterpreting the object representation of `FromT`.
 	template <typename Ty, typename FromT>
 	constexpr Ty bitCast(const FromT& _from);
+
+	/// Returns `_a` unchanged, hidden from the optimizer, so the operation producing it is not
+	/// combined with the one consuming it, e.g. a multiply and an add fused into a multiply-add.
+	/// No instruction for values in registers; classes and unions go through memory.
+	///
+	/// @param[in] _a Value.
+	///
+	/// @returns `_a`.
+	///
+	template<typename Ty>
+	Ty compilerHideValue(Ty _a);
 
 	/// Performs `static_cast` of value `_from`, and if value doesn't fit result type `Ty` it clamps
 	/// the value to `Ty` min/max.
@@ -357,6 +395,30 @@ namespace bx
 		, uint32_t _numStrides
 		);
 
+	/// Fill memory block to specified value `_ch`, the compiler can't remove it as a dead store.
+	///
+	/// @param _dst Destination pointer.
+	/// @param _ch Fill value.
+	/// @param _numBytes Number of bytes to fill.
+	///
+	void memSetSecure(void* _dst, uint8_t _ch, size_t _numBytes);
+
+	/// Fill strided memory block to specified value `_ch`, the compiler can't remove it as a dead store.
+	///
+	/// @param _dst Destination pointer.
+	/// @param _dstStride Destination stride.
+	/// @param _ch Fill value.
+	/// @param _stride Number of bytes per stride to fill.
+	/// @param _numStrides Number of strides.
+	///
+	void memSetSecure(
+		  void* _dst
+		, uint32_t _dstStride
+		, uint8_t _ch
+		, uint32_t _stride
+		, uint32_t _numStrides
+		);
+
 	/// Compare two memory blocks.
 	///
 	/// @param _lhs Pointer to memory block.
@@ -447,6 +509,30 @@ namespace bx
 	BX_CONSTEXPR_FUNC const Ty* alignUp(const Ty* _ptr, size_t _align);
 
 } // namespace bx
+
+/// Converts KiB to bytes.
+///
+/// @param[in] _size Size in KiB.
+///
+/// @returns Size in bytes. Compile error when it doesn't fit `size_t`.
+///
+consteval size_t operator""_KiB(unsigned long long _size);
+
+/// Converts MiB to bytes.
+///
+/// @param[in] _size Size in MiB.
+///
+/// @returns Size in bytes. Compile error when it doesn't fit `size_t`.
+///
+consteval size_t operator""_MiB(unsigned long long _size);
+
+/// Converts GiB to bytes.
+///
+/// @param[in] _size Size in GiB.
+///
+/// @returns Size in bytes. Compile error when it doesn't fit `size_t`.
+///
+consteval size_t operator""_GiB(unsigned long long _size);
 
 #include "inline/bx.inl"
 

@@ -55,8 +55,24 @@
 #  include <sys/stat.h>
 #endif
 
+#if defined __VXWORKS__ && defined __RTP__
+#  include <sys/utsname.h>
+#  include <rtpLib.h>
+#endif
+
 #include <algorithm>
 #include <atomic>
+#if defined __SANITIZE_ADDRESS__
+#  define TRACY_SANITIZE_ADDRESS
+#elif defined __has_feature
+#  if __has_feature( address_sanitizer )
+#    define TRACY_SANITIZE_ADDRESS
+#  endif
+#endif
+#if defined TRACY_SANITIZE_ADDRESS && ( defined __linux__ || defined __APPLE__ || defined __FreeBSD__ || defined __NetBSD__ || defined __OpenBSD__ || defined __DragonFly__ )
+#  define TRACY_SAFE_COPY_RAW_WRITE
+#  include <sys/syscall.h>
+#endif
 #include <chrono>
 #include <limits>
 #include <new>
@@ -227,7 +243,7 @@ static MappingInfo* LookUpMapping(uintptr_t address)
 {
     // Static state managed by this function. Not constant, we mutate that state as
     // we turn some mappings readable. Initially parsed once here, updated as needed below.
-    static std::vector<MappingInfo> s_mappings = ParseMappings();
+    static auto& s_mappings = *new std::vector<MappingInfo>( ParseMappings() );
     MappingInfo* mapping = LookUpMapping( s_mappings, address );
     if( mapping ) return mapping;
 
@@ -416,12 +432,11 @@ static int64_t SetupHwTimer()
 }
 #endif
 
-uint32_t ___tracy_magic_pid_override = 0;
-char ___tracy_magic_process_name[64] = {};
-
 static const char* GetProcessName()
 {
-    if( *___tracy_magic_process_name != 0 ) return ___tracy_magic_process_name;
+#ifdef TRACY_HAS_EXTERNAL_TARGET
+    if( GetExternalTargetPid() != 0 ) return GetExternalTargetName();
+#endif
 
     const char* processName = "unknown";
 #ifdef _WIN32
@@ -444,6 +459,13 @@ static const char* GetProcessName()
     if( buf ) processName = buf;
 #elif defined __QNX__
     processName = __progname;
+#elif defined __VXWORKS__ && defined __RTP__
+    static RTP_DESC desc;
+    if( rtpInfoGet( (RTP_ID)getpid(), &desc ) == OK && desc.pathName[0] )
+    {
+        processName = desc.pathName;
+        for( const char* p = desc.pathName; *p; p++ ) if( *p == '/' ) processName = p + 1;
+    }
 #endif
     return processName;
 }
@@ -485,6 +507,10 @@ static const char* GetProcessExecutablePath()
     static char buf[_PC_PATH_MAX + 1];
     _cmdname(buf);
     return buf;
+#elif defined __VXWORKS__ && defined __RTP__
+    static RTP_DESC desc;
+    if( rtpInfoGet( (RTP_ID)getpid(), &desc ) != OK ) return nullptr;
+    return desc.pathName;
 #else
     return nullptr;
 #endif
@@ -557,10 +583,15 @@ static const char* GetHostInfo()
     ptr += sprintf( ptr, "OS: Linux %s\n", utsName.release );
 #  endif
 #elif defined __APPLE__
+    char osVer[64] = {};
+    size_t osVerSz = sizeof( osVer ) - 1;
+    const bool haveVer = sysctlbyname( "kern.osproductversion", osVer, &osVerSz, nullptr, 0 ) == 0;
 #  if TARGET_OS_IPHONE == 1
-    ptr += sprintf( ptr, "OS: Darwin (iOS)\n" );
+    if( haveVer ) ptr += sprintf( ptr, "OS: iOS %s\n", osVer );
+    else ptr += sprintf( ptr, "OS: iOS\n" );
 #  elif TARGET_OS_MAC == 1
-    ptr += sprintf( ptr, "OS: Darwin (OSX)\n" );
+    if( haveVer ) ptr += sprintf( ptr, "OS: macOS %s\n", osVer );
+    else ptr += sprintf( ptr, "OS: macOS\n" );
 #  else
     ptr += sprintf( ptr, "OS: Darwin (unknown)\n" );
 #  endif
@@ -574,6 +605,10 @@ static const char* GetHostInfo()
     ptr += sprintf( ptr, "OS: BSD (OpenBSD)\n" );
 #elif defined __QNX__
     ptr += sprintf( ptr, "OS: QNX\n" );
+#elif defined __VXWORKS__ && defined __RTP__
+    struct utsname utsName;
+    if( uname( &utsName ) == 0 ) ptr += sprintf( ptr, "OS: %s (%s, %s)\n", utsName.sysname, utsName.release, utsName.kernelversion );
+    else ptr += sprintf( ptr, "OS: VxWorks\n" );
 #else
     ptr += sprintf( ptr, "OS: unknown\n" );
 #endif
@@ -690,6 +725,15 @@ static const char* GetHostInfo()
         ptr += sprintf( ptr, "Device: %s\n", DecodeIosDevice( str ) );
         tracy_free( str );
     }
+#elif defined __APPLE__
+    {
+        size_t sz;
+        sysctlbyname( "machdep.cpu.brand_string", nullptr, &sz, nullptr, 0 );
+        auto str = (char*)tracy_malloc( sz );
+        sysctlbyname( "machdep.cpu.brand_string", str, &sz, nullptr, 0 );
+        ptr += sprintf( ptr, "CPU: %s\n", str );
+        tracy_free( str );
+    }
 #else
     ptr += sprintf( ptr, "CPU: unknown\n" );
 #endif
@@ -750,7 +794,10 @@ static const char* GetHostInfo()
 
 static uint64_t GetPid()
 {
-    if( ___tracy_magic_pid_override != 0 ) return uint64_t( ___tracy_magic_pid_override );
+#ifdef TRACY_HAS_EXTERNAL_TARGET
+    const auto externalPid = GetExternalTargetPid();
+    if( externalPid != 0 ) return uint64_t( externalPid );
+#endif
 
 #if defined _WIN32
     return uint64_t( GetCurrentProcessId() );
@@ -784,6 +831,7 @@ static BroadcastMessage& GetBroadcastMessage( const char* procname, size_t pnsz,
     msg.listenPort = port;
     msg.pid = GetPid();
 
+    pnsz = std::min<size_t>( pnsz, WelcomeMessageProgramNameSize - 1 );
     memcpy( msg.programName, procname, pnsz );
     memset( msg.programName + pnsz, 0, WelcomeMessageProgramNameSize - pnsz );
 
@@ -918,6 +966,7 @@ std::atomic<bool> s_symbolThreadGone { false };
 #endif
 #ifdef TRACY_HAS_SYSTEM_TRACING
 static std::atomic<Thread*> s_sysTraceThread(nullptr);
+static std::atomic<bool> s_sysTraceStartFailed(false);
 #endif
 
 #if defined __linux__ && !defined TRACY_NO_CRASH_HANDLER
@@ -1173,11 +1222,16 @@ static void StartSystemTracing( int64_t& samplingPeriod )
     }
     else if( SysTraceStart( samplingPeriod ) )
     {
+        s_sysTraceStartFailed.store( false, std::memory_order_release );
         Thread* sysTraceThread = (Thread*)tracy_malloc( sizeof( Thread ) );
         new( sysTraceThread ) Thread( SysTraceWorker, nullptr );
         Thread* prev = s_sysTraceThread.exchange( sysTraceThread );
         TRACY_ASSERT( prev == nullptr );
         std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+    }
+    else
+    {
+        s_sysTraceStartFailed.store( true, std::memory_order_release );
     }
 }
 
@@ -1361,7 +1415,7 @@ private:
 
 static ProfilerThreadData& GetProfilerThreadData()
 {
-    static ProfilerThreadDataKey key;
+    static auto& key = *new ProfilerThreadDataKey;
     return key.get();
 }
 #else
@@ -1510,6 +1564,26 @@ TRACY_API bool ProfilerAllocatorAvailable() { return !RpThreadShutdown; }
 
 TRACY_API bool BeginSamplingProfiling() { return GetProfiler().BeginSamplingProfiling(); }
 TRACY_API void EndSamplingProfiling() { return GetProfiler().EndSamplingProfiling(); }
+TRACY_API bool IsSystemTracingFailed()
+{
+#if defined(TRACY_HAS_SYSTEM_TRACING)
+    return s_sysTraceStartFailed.load( std::memory_order_acquire );
+#else
+    return false;
+#endif
+}
+
+static std::atomic<int> s_reservedListenFd( -1 );
+
+TRACY_API void SetReservedListenSocket( int fd )
+{
+    TRACY_ASSERT( fd >= 0 );
+    s_reservedListenFd.store( fd, std::memory_order_release );
+}
+
+static std::atomic<bool> s_dataPortListening(false);
+
+TRACY_API bool IsDataPortListening() { return s_dataPortListening.load( std::memory_order_acquire ); }
 
 constexpr static size_t SafeSendBufferSize = 65536;
 
@@ -1524,6 +1598,7 @@ Profiler::Profiler()
     , m_broadcast( nullptr )
     , m_noExit( false )
     , m_userPort( 0 )
+    , m_dataPort( 0 )
     , m_zoneId( 1 )
     , m_sectionId( 1 )
     , m_samplingPeriod( 0 )
@@ -1591,16 +1666,23 @@ Profiler::Profiler()
     m_safeSendBuffer = (char*)tracy_malloc( SafeSendBufferSize );
 
 #if !defined _WIN32 && !defined TRACY_HAS_CUSTOM_SAFE_COPY
-    pipe(m_pipe);
-#  if defined __APPLE__ || defined __FreeBSD__ || defined __NetBSD__ || defined __OpenBSD__ || defined __DragonFly__
-    // FreeBSD/XNU don't have F_SETPIPE_SZ, so use the default
-    m_pipeBufSize = 16384;
+    if( pipe( m_pipe ) != 0 )
+    {
+        m_pipe[0] = m_pipe[1] = -1;
+        m_pipeBufSize = 0;
+    }
+    else
+    {
+#  if defined __APPLE__ || defined __FreeBSD__ || defined __NetBSD__ || defined __OpenBSD__ || defined __DragonFly__ || defined __VXWORKS__
+        // FreeBSD/XNU/VxWorks don't have F_SETPIPE_SZ, so use the default
+        m_pipeBufSize = 16384;
 #  else
-    m_pipeBufSize = (int)(ptrdiff_t)SafeSendBufferSize;
-    while( fcntl( m_pipe[0], F_SETPIPE_SZ, m_pipeBufSize ) < 0 && errno == EPERM ) m_pipeBufSize /= 2; // too big; reduce
-    m_pipeBufSize = fcntl( m_pipe[0], F_GETPIPE_SZ );
+        m_pipeBufSize = (int)(ptrdiff_t)SafeSendBufferSize;
+        while( fcntl( m_pipe[0], F_SETPIPE_SZ, m_pipeBufSize ) < 0 && errno == EPERM ) m_pipeBufSize /= 2; // too big; reduce
+        m_pipeBufSize = fcntl( m_pipe[0], F_GETPIPE_SZ );
 #  endif
-    fcntl( m_pipe[1], F_SETFL, O_NONBLOCK );
+        fcntl( m_pipe[1], F_SETFL, O_NONBLOCK );
+    }
 #endif
 
 #if !defined(TRACY_DELAYED_INIT) || !defined(TRACY_MANUAL_LIFETIME)
@@ -1795,13 +1877,22 @@ void Profiler::Worker()
 #endif
 
     m_exectime = 0;
-    const auto execname = GetProcessExecutablePath();
-    if( execname )
+#ifdef TRACY_HAS_EXTERNAL_TARGET
+    if( GetExternalTargetPid() != 0 )
     {
-        struct stat st;
-        if( stat( execname, &st ) == 0 )
+        m_exectime = GetExternalTargetExeTime();
+    }
+    else
+#endif
+    {
+        const auto execname = GetProcessExecutablePath();
+        if( execname )
         {
-            m_exectime = (uint64_t)st.st_mtime;
+            struct stat st;
+            if( stat( execname, &st ) == 0 )
+            {
+                m_exectime = (uint64_t)st.st_mtime;
+            }
         }
     }
 
@@ -1880,7 +1971,13 @@ void Profiler::Worker()
 
     ListenSocket listen;
     bool isListening = false;
-    if( !dataPortSearch )
+    const int reservedFd = s_reservedListenFd.exchange( -1, std::memory_order_acquire );
+    if( reservedFd != -1 )
+    {
+        listen.Adopt( reservedFd );
+        isListening = true;
+    }
+    else if( !dataPortSearch )
     {
         isListening = listen.Listen( dataPort, 4 );
     }
@@ -1896,6 +1993,9 @@ void Profiler::Worker()
             }
         }
     }
+    if( isListening ) dataPort = listen.LocalPort();
+
+    s_dataPortListening.store( isListening, std::memory_order_release );
     if( !isListening )
     {
         for(;;)
@@ -1910,6 +2010,7 @@ void Profiler::Worker()
             std::this_thread::sleep_for( std::chrono::milliseconds( 10 ) );
         }
     }
+    m_dataPort.store( dataPort, std::memory_order_release );
 
 #ifndef TRACY_NO_BROADCAST
     m_broadcast = (UdpBroadcast*)tracy_malloc( sizeof( UdpBroadcast ) );
@@ -1925,7 +2026,7 @@ void Profiler::Worker()
 #  else
     const char* addr = "255.255.255.255";
 #  endif
-    if( !m_broadcast->Open( addr, broadcastPort ) )
+    if( !m_broadcast->Open( addr ) )
     {
         m_broadcast->~UdpBroadcast();
         tracy_free( m_broadcast );
@@ -2045,7 +2146,7 @@ void Profiler::Worker()
         HandshakeStatus handshake = HandshakeWelcome;
         m_sock->Send( &handshake, sizeof( handshake ) );
 
-        LZ4_resetStream( (LZ4_stream_t*)m_stream );
+        LZ4_initStream( m_stream, sizeof( LZ4_stream_t ) );
         m_sock->Send( &welcome, sizeof( welcome ) );
 
         m_threadCtx = 0;
@@ -3441,7 +3542,11 @@ char* Profiler::SafeCopyProlog( const char* data, size_t size )
     {
         size_t sendsize = size - offset;
         ssize_t result1, result2;
+#ifdef TRACY_SAFE_COPY_RAW_WRITE
+        while( ( result1 = syscall( SYS_write, m_pipe[1], data + offset, sendsize ) ) < 0 && errno == EINTR ) { /* retry */ }
+#else
         while( ( result1 = write( m_pipe[1], data + offset, sendsize ) ) < 0 && errno == EINTR ) { /* retry */ }
+#endif
         if( result1 < 0 )
         {
             success = false;
@@ -3741,7 +3846,6 @@ void Profiler::QueueKernelCode( uint64_t symbol, uint32_t size )
 
 void Profiler::QueueSourceCodeQuery( uint32_t id )
 {
-    TRACY_ASSERT( m_exectime != 0 );
     TRACY_ASSERT( m_queryData );
     m_symbolQueue.emplace( SymbolQueueItem { SymbolQueueItemType::SourceCode, uint64_t( m_queryData ), uint64_t( m_queryImage ), id } );
     m_queryData = nullptr;
@@ -4405,11 +4509,11 @@ void Profiler::ProcessSysTime()
     auto t = std::chrono::high_resolution_clock::now().time_since_epoch().count();
     if( t - m_sysTimeLast > 100000000 )    // 100 ms
     {
+        m_sysTimeLast = t;
+
         auto sysTime = m_sysTime.Get();
         if( sysTime >= 0 )
         {
-            m_sysTimeLast = t;
-
             TracyLfqPrepare( QueueType::SysTimeReport );
             MemWrite( &item->sysTime.time, GetTime() );
             MemWrite( &item->sysTime.sysTime, sysTime );
@@ -4430,29 +4534,35 @@ void Profiler::HandleParameter( uint64_t payload )
 
 void Profiler::HandleSymbolCodeQuery( uint64_t symbol, uint32_t size )
 {
-#ifdef __linux__
-    // When profiling an external process, symbol addresses are ELF virtual
-    // addresses, not pointers in the monitor's address space.  We cannot
-    // read code bytes directly.
-    if( ___tracy_magic_pid_override != 0 )
-    {
-        AckSymbolCodeNotAvailable();
-        return;
-    }
-#endif
     if( symbol >> 63 != 0 )
     {
         QueueKernelCode( symbol, size );
+        return;
     }
-    else
-    {
-        auto&& lambda = [ this, symbol ]( const char* buf, size_t size ) {
-            SendLongString( symbol, buf, size, QueueType::SymbolCode );
-        };
 
-        // 'symbol' may have come from a module that has since unloaded, perform a safe copy before sending
-        if( !WithSafeCopy( (const char*)symbol, size, lambda ) ) AckSymbolCodeNotAvailable();
+    auto&& lambda = [ this, symbol ]( const char* buf, size_t size ) {
+        SendLongString( symbol, buf, size, QueueType::SymbolCode );
+    };
+
+#ifdef TRACY_HAS_EXTERNAL_TARGET
+    if( GetExternalTargetPid() != 0 )
+    {
+        auto buf = (char*)tracy_malloc_fast( size );
+        if( ReadExternalTargetMemory( symbol, size, buf ) == size )
+        {
+            lambda( buf, size );
+        }
+        else
+        {
+            AckSymbolCodeNotAvailable();
+        }
+        tracy_free_fast( buf );
+        return;
     }
+#endif
+
+    // 'symbol' may have come from a module that has since unloaded, perform a safe copy before sending
+    if( !WithSafeCopy( (const char*)symbol, size, lambda ) ) AckSymbolCodeNotAvailable();
 }
 
 void Profiler::HandleSourceCodeQuery( char* data, char* image, uint32_t id )
@@ -5371,7 +5481,7 @@ TRACY_API void ___tracy_after_lock_lockable_ctx( struct __tracy_lockable_context
     tracy::Profiler::QueueSerialFinish();
 }
 
-TRACY_API void ___tracy_after_unlock_lockable_ctx( struct __tracy_lockable_context_data* lockdata )
+TRACY_API void ___tracy_before_unlock_lockable_ctx( struct __tracy_lockable_context_data* lockdata )
 {
 #ifdef TRACY_ON_DEMAND
     lockdata->m_lockCount.fetch_sub( 1, std::memory_order_relaxed );
@@ -5511,9 +5621,9 @@ TRACY_API void ___tracy_after_lock_shared_lockable_ctx( struct __tracy_shared_lo
     ___tracy_after_lock_lockable_ctx( &lockdata->m_base );
 }
 
-TRACY_API void ___tracy_after_unlock_shared_lockable_ctx( struct __tracy_shared_lockable_context_data* lockdata )
+TRACY_API void ___tracy_before_unlock_shared_lockable_ctx( struct __tracy_shared_lockable_context_data* lockdata )
 {
-    ___tracy_after_unlock_lockable_ctx( &lockdata->m_base );
+    ___tracy_before_unlock_lockable_ctx( &lockdata->m_base );
 }
 
 TRACY_API void ___tracy_after_try_lock_shared_lockable_ctx( struct __tracy_shared_lockable_context_data* lockdata, int32_t acquired )
@@ -5555,7 +5665,7 @@ TRACY_API void ___tracy_after_lock_shared_shared_lockable_ctx( struct __tracy_sh
     tracy::Profiler::QueueSerialFinish();
 }
 
-TRACY_API void ___tracy_after_unlock_shared_shared_lockable_ctx( struct __tracy_shared_lockable_context_data* lockdata )
+TRACY_API void ___tracy_before_unlock_shared_shared_lockable_ctx( struct __tracy_shared_lockable_context_data* lockdata )
 {
 #ifdef TRACY_ON_DEMAND
     lockdata->m_base.m_lockCount.fetch_sub( 1, std::memory_order_relaxed );
@@ -5611,6 +5721,28 @@ TRACY_API void ___tracy_mark_shared_lockable_ctx( struct __tracy_shared_lockable
 TRACY_API void ___tracy_custom_name_shared_lockable_ctx( struct __tracy_shared_lockable_context_data* lockdata, const char* name, size_t nameSz )
 {
     ___tracy_custom_name_lockable_ctx( &lockdata->m_base, name, nameSz );
+}
+
+TRACY_API uint32_t ___tracy_section_enter( uint16_t category, const char* fmt, ... )
+{
+    va_list args;
+    va_start( args, fmt );
+    uint32_t id = tracy::Profiler::SectionEnterV( category, fmt, args );
+    va_end( args );
+    return id;
+}
+
+TRACY_API void ___tracy_section_leave( uint32_t id )
+{
+    tracy::Profiler::SectionLeave( id );
+}
+
+TRACY_API void ___tracy_section_setup( uint16_t category, const char* fmt, ... )
+{
+    va_list args;
+    va_start( args, fmt );
+    tracy::Profiler::SectionSetupV( category, fmt, args );
+    va_end( args );
 }
 
 TRACY_API int32_t ___tracy_connected( void )

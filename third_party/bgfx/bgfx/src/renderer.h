@@ -7,27 +7,76 @@
 #define BGFX_RENDERER_H_HEADER_GUARD
 
 #include "bgfx_p.h"
+#include <bx/pixelformat.h>
 
 namespace bgfx
 {
-	inline void setViewType(ViewId _view, const bx::StringView _str)
+	inline void setViewType(char* _viewName, const bx::StringView _str)
 	{
-		if (BX_ENABLED(BGFX_CONFIG_DEBUG_ANNOTATION || BGFX_CONFIG_PROFILER) )
+		bx::memCopy(&_viewName[4], _str.getPtr(), _str.getLength() );
+	}
+
+	inline bool isIntegerFormat(TextureFormat::Enum _format)
+	{
+		const bx::EncodingType::Enum encoding = bx::EncodingType::Enum(bimg::getBlockInfo(bimg::TextureFormat::Enum(_format) ).encoding);
+		return bx::EncodingType::Int  == encoding
+			|| bx::EncodingType::Uint == encoding
+			;
+	}
+
+	inline void getClearColor(float _rgba[4], const Clear& _clear, const float _palette[][4], uint32_t _attachment, bool _integer)
+	{
+		if (BGFX_CLEAR_COLOR_USE_PALETTE & _clear.m_flags)
 		{
-			bx::memCopy(&g_viewName[_view][3], _str.getPtr(), _str.getLength() );
+			const uint8_t index = bx::min<uint8_t>(BGFX_CONFIG_MAX_COLOR_PALETTE-1, _clear.m_index[_attachment]);
+			bx::memCopy(_rgba, _palette[index], sizeof(float)*4);
+		}
+		else
+		{
+			const float scale = _integer ? 1.0f : 1.0f/255.0f;
+			_rgba[0] = _clear.m_index[0]*scale;
+			_rgba[1] = _clear.m_index[1]*scale;
+			_rgba[2] = _clear.m_index[2]*scale;
+			_rgba[3] = _clear.m_index[3]*scale;
 		}
 	}
 
+	inline uint32_t packIntegerTexel(uint8_t* _out, TextureFormat::Enum _format, const float _rgba[4])
+	{
+		const bimg::ImageBlockInfo& info = bimg::getBlockInfo(bimg::TextureFormat::Enum(_format) );
+		const uint8_t bits[4] = { info.rBits, info.gBits, info.bBits, info.aBits };
+
+		uint32_t size = 0;
+
+		for (uint32_t ii = 0; ii < 4; ++ii)
+		{
+			const int64_t value = int64_t(_rgba[ii]);
+
+			for (uint32_t bb = 0, num = bits[ii]/8; bb < num; ++bb)
+			{
+				_out[size++] = uint8_t(value >> (bb*8) );
+			}
+		}
+
+		return size;
+	}
+
 	static constexpr uint32_t kTimerQueryBlock = 64;
-	static constexpr uint32_t kMaxTimerQueries = BGFX_CONFIG_MAX_VIEWS*4;
+	static constexpr uint32_t kMaxTimerQueries = BGFX_CONFIG_MAX_VIEWS*ViewStatsType::Count*4;
 	static constexpr uint32_t kMinTimerQueries = bx::min<uint32_t>(kTimerQueryBlock, kMaxTimerQueries);
+	static constexpr uint32_t kTimerResultFrame = BGFX_CONFIG_MAX_VIEWS*ViewStatsType::Count;
+
+	inline uint32_t getTimerResultIdx(ViewId _view, ViewStatsType::Enum _type)
+	{
+		return uint32_t(_view)*ViewStatsType::Count + _type;
+	}
 
 	inline uint32_t getNumTimerQueries(const Frame* _frame, uint32_t _num)
 	{
-		const bool profiler     = 0 != (_frame->m_debug & BGFX_DEBUG_PROFILER);
-		const uint32_t numViews = profiler ? _frame->m_numUsedViews : 0;
-		const uint32_t spare    = profiler ? kTimerQueryBlock : 0;
-		const uint32_t num      = bx::min<uint32_t>(bx::alignUp( (numViews+1)*4, kTimerQueryBlock) + spare, kMaxTimerQueries);
+		const bool profiler         = 0 != (_frame->m_debug & BGFX_DEBUG_PROFILER);
+		const uint32_t numViewStats = profiler ? _frame->m_numUsedViewStats : 0;
+		const uint32_t spare        = profiler ? kTimerQueryBlock : 0;
+		const uint32_t num          = bx::min<uint32_t>(bx::alignUp( (numViewStats+1)*4, kTimerQueryBlock) + spare, kMaxTimerQueries);
 
 		return profiler
 			? bx::max(num, _num)
@@ -40,6 +89,134 @@ namespace bgfx
 		_control.reset();
 		_control.resize(int32_t(_size) - int32_t(_control.getSize() ) );
 	}
+
+	template<typename QueryT>
+	class TimerQueryArrayT
+	{
+	public:
+		TimerQueryArrayT(uint32_t _num)
+			: m_query(NULL)
+			, m_num(0)
+		{
+			resize(_num);
+		}
+
+		~TimerQueryArrayT()
+		{
+			bx::freePtr(m_query);
+		}
+
+		void resize(uint32_t _num)
+		{
+			if (_num != m_num)
+			{
+				m_query = (QueryT*)bx::reallocPtr(g_allocatorBlk, m_query, sizeof(QueryT)*_num);
+				m_num   = _num;
+			}
+		}
+
+		QueryT& operator[](uint32_t _idx)
+		{
+			BX_ASSERT(_idx < m_num, "Timer query index %d out of range %d.", _idx, m_num);
+			return m_query[_idx];
+		}
+
+	private:
+		QueryT*  m_query;
+		uint32_t m_num;
+	};
+
+	inline int64_t getLatencyTime(uint64_t _beginUs, uint64_t _endUs)
+	{
+		return _endUs > _beginUs
+			? int64_t(_endUs - _beginUs) * bx::getHPFrequency() / 1000000
+			: 0
+			;
+	}
+
+	inline void setLatencyStats(Stats& _stats, const LatencyReport& _report)
+	{
+		_stats.latencyTotal        = getLatencyTime(_report.simulationStart,   _report.gpuRenderEnd);
+		_stats.latencySimulation   = getLatencyTime(_report.simulationStart,   _report.simulationEnd);
+		_stats.latencyRenderSubmit = getLatencyTime(_report.renderSubmitStart, _report.renderSubmitEnd);
+		_stats.latencyPresent      = getLatencyTime(_report.presentStart,      _report.presentEnd);
+		_stats.latencyQueue        = getLatencyTime(_report.presentEnd,        _report.gpuRenderStart);
+		_stats.latencyGpu          = getLatencyTime(_report.gpuRenderStart,    _report.gpuRenderEnd);
+	}
+
+	template<typename ResultT>
+	class TimerResultT
+	{
+	public:
+		TimerResultT()
+			: m_result(NULL)
+			, m_num(0)
+		{
+			m_frame.reset();
+		}
+
+		~TimerResultT()
+		{
+			bx::freePtr(m_result);
+		}
+
+		void reset()
+		{
+			for (uint32_t ii = 0; ii < m_num; ++ii)
+			{
+				m_result[ii].reset();
+			}
+
+			m_frame.reset();
+		}
+
+		void resetPending()
+		{
+			for (uint32_t ii = 0; ii < m_num; ++ii)
+			{
+				m_result[ii].m_pending = 0;
+			}
+
+			m_frame.m_pending = 0;
+		}
+
+		ResultT& operator[](uint32_t _idx)
+		{
+			if (kTimerResultFrame == _idx)
+			{
+				return m_frame;
+			}
+
+			if (_idx >= m_num)
+			{
+				grow(_idx + 1);
+			}
+
+			return m_result[_idx];
+		}
+
+	private:
+		BX_NO_INLINE void grow(uint32_t _num)
+		{
+			const uint32_t num = bx::alignUp(_num, kTimerQueryBlock);
+
+			ResultT* result = (ResultT*)bx::allocPtr(g_allocatorBlk, sizeof(ResultT)*num);
+			bx::memCopy(result, m_result, sizeof(ResultT)*m_num);
+
+			for (uint32_t ii = m_num; ii < num; ++ii)
+			{
+				result[ii].reset();
+			}
+
+			bx::freePtr(m_result);
+			m_result = result;
+			m_num    = num;
+		}
+
+		ResultT* m_result;
+		uint32_t m_num;
+		ResultT  m_frame;
+	};
 
 	struct BlitState
 	{
@@ -55,6 +232,11 @@ namespace bgfx
 			return m_item < m_frame->m_numBlitItems
 				&& m_key.m_view <= m_frame->m_viewOrder[_view]
 				;
+		}
+
+		ViewId getView() const
+		{
+			return m_frame->m_viewRemap[m_key.m_view];
 		}
 
 		const BlitItem& advance()
@@ -115,6 +297,84 @@ namespace bgfx
 		uint16_t        m_item;
 	};
 
+	struct RenderItemIterator
+	{
+		RenderItemIterator(const Frame* _frame)
+			: m_frame(_frame)
+			, m_renderItem(NULL)
+			, m_renderBind(NULL)
+			, m_bindIdx(0)
+			, m_item(0)
+			, m_next(0)
+			, m_typeBegin(0)
+			, m_numIndices(0)
+			, m_view(UINT16_MAX)
+			, m_isCompute(false)
+			, m_viewChanged(false)
+			, m_wasCompute(false)
+			, m_viewHasScissor(false)
+			, m_restoreScissor(false)
+		{
+			m_viewScissorRect.clear();
+			bx::memSet(m_numKeyType,        0, sizeof(m_numKeyType) );
+			bx::memSet(m_numPrimsSubmitted, 0, sizeof(m_numPrimsSubmitted) );
+			bx::memSet(m_numPrimsRendered,  0, sizeof(m_numPrimsRendered) );
+			bx::memSet(m_numInstances,      0, sizeof(m_numInstances) );
+			bx::memSet(m_numDrawIndirect,   0, sizeof(m_numDrawIndirect) );
+		}
+
+		bool next()
+		{
+			const bool prevIsCompute = m_isCompute;
+
+			if (m_next >= m_frame->m_numRenderItems)
+			{
+				m_numKeyType[prevIsCompute] += m_next - m_typeBegin;
+				m_typeBegin = m_next;
+				return false;
+			}
+
+			m_item        = m_next++;
+			m_isCompute   = m_key.decode(m_frame->m_sortKeys[m_item], m_frame->m_viewRemap);
+			m_viewChanged = m_key.m_view != m_view;
+			m_view        = m_key.m_view;
+
+			if (prevIsCompute != m_isCompute)
+			{
+				m_numKeyType[prevIsCompute] += m_item - m_typeBegin;
+				m_typeBegin = m_item;
+			}
+
+			m_renderItem = &m_frame->m_renderItem[m_frame->m_sortValues[m_item] ];
+			m_bindIdx    = m_isCompute ? m_renderItem->compute.m_bindIdx : m_renderItem->draw.m_bindIdx;
+			m_renderBind = &m_frame->m_renderBind[m_bindIdx];
+
+			return true;
+		}
+
+		const Frame*      m_frame;
+		const RenderItem* m_renderItem;
+		const RenderBind* m_renderBind;
+		SortKey  m_key;
+		Rect     m_viewScissorRect;
+		uint32_t m_bindIdx;
+		uint32_t m_item;
+		uint32_t m_next;
+		uint32_t m_typeBegin;
+		uint32_t m_numKeyType[2];
+		uint32_t m_numPrimsSubmitted[Topology::Count];
+		uint32_t m_numPrimsRendered[Topology::Count];
+		uint32_t m_numInstances[Topology::Count];
+		uint32_t m_numDrawIndirect[Topology::Count];
+		uint32_t m_numIndices;
+		ViewId   m_view;
+		bool     m_isCompute;
+		bool     m_viewChanged;
+		bool     m_wasCompute;
+		bool     m_viewHasScissor;
+		bool     m_restoreScissor;
+	};
+
 	struct ViewState
 	{
 		ViewState()
@@ -134,21 +394,19 @@ namespace bgfx
 			m_invProjCached = UINT16_MAX;
 			m_invViewProjCached = UINT16_MAX;
 
-			m_view = m_viewTmp;
+			BX_UNUSED(_frame);
+		}
 
-			for (uint32_t ii = 0, num = _frame->m_numUsedViews; ii < num; ++ii)
-			{
-				const uint16_t view = _frame->m_usedViews[ii];
-				bx::memCopy(&m_view[view].un.f4x4, &_frame->m_view[view].m_view.un.f4x4, sizeof(Matrix4) );
-				bx::float4x4_mul(&m_viewProj[view].un.f4x4
-					, &m_view[view].un.f4x4
-					, &_frame->m_view[view].m_proj.un.f4x4
-					);
-			}
+		BX_NO_INLINE void setView(const View& _renderView)
+		{
+			bx::float4x4_mul(&m_viewProj.un.f4x4
+				, &_renderView.m_view.un.f4x4
+				, &_renderView.m_proj.un.f4x4
+				);
 		}
 
 		template<uint16_t mtxRegs, typename RendererContext, typename Program, typename Draw>
-		void setPredefined(RendererContext* _renderer, uint16_t _view, const Program& _program, const Frame* _frame, const Draw& _draw)
+		void setPredefined(RendererContext* _renderer, uint16_t _view, const View& _renderView, const Program& _program, const Frame* _frame, const Draw& _draw)
 		{
 			const FrameCache& frameCache = _frame->m_frameCache;
 
@@ -181,8 +439,8 @@ namespace bgfx
 						frect[1] = 1.0f/float(m_rect.m_height);
 						// .zw = the view's viewport depth range [minDepth, maxDepth], for
 						// shaders that clamp a written depth (WebGPU @builtin(frag_depth)).
-						frect[2] = _frame->m_view[_view].m_minDepth;
-						frect[3] = _frame->m_view[_view].m_maxDepth;
+						frect[2] = _renderView.m_minDepth;
+						frect[3] = _renderView.m_maxDepth;
 
 						_renderer->setShaderUniform4f(flags
 							, predefined.m_loc
@@ -196,7 +454,7 @@ namespace bgfx
 					{
 						_renderer->setShaderUniform4x4f(flags
 							, predefined.m_loc
-							, m_view[_view].un.val
+							, _renderView.m_view.un.val
 							, bx::min(mtxRegs, predefined.m_count)
 							);
 					}
@@ -208,7 +466,7 @@ namespace bgfx
 						{
 							m_invViewCached = _view;
 							bx::float4x4_inverse(&m_invView.un.f4x4
-								, &m_view[_view].un.f4x4
+								, &_renderView.m_view.un.f4x4
 								);
 						}
 
@@ -224,7 +482,7 @@ namespace bgfx
 					{
 						_renderer->setShaderUniform4x4f(flags
 							, predefined.m_loc
-							, _frame->m_view[_view].m_proj.un.val
+							, _renderView.m_proj.un.val
 							, bx::min(mtxRegs, predefined.m_count)
 							);
 					}
@@ -236,7 +494,7 @@ namespace bgfx
 						{
 							m_invProjCached = _view;
 							bx::float4x4_inverse(&m_invProj.un.f4x4
-								, &_frame->m_view[_view].m_proj.un.f4x4
+								, &_renderView.m_proj.un.f4x4
 								);
 						}
 
@@ -252,7 +510,7 @@ namespace bgfx
 					{
 						_renderer->setShaderUniform4x4f(flags
 							, predefined.m_loc
-							, m_viewProj[_view].un.val
+							, m_viewProj.un.val
 							, bx::min(mtxRegs, predefined.m_count)
 							);
 					}
@@ -264,7 +522,7 @@ namespace bgfx
 						{
 							m_invViewProjCached = _view;
 							bx::float4x4_inverse(&m_invViewProj.un.f4x4
-								, &m_viewProj[_view].un.f4x4
+								, &m_viewProj.un.f4x4
 								);
 						}
 
@@ -293,7 +551,7 @@ namespace bgfx
 						const Matrix4& model = frameCache.m_matrixCache.at(_draw.m_startMatrix);
 						bx::model4x4_mul(&modelView.un.f4x4
 							, &model.un.f4x4
-							, &m_view[_view].un.f4x4
+							, &_renderView.m_view.un.f4x4
 							);
 						_renderer->setShaderUniform4x4f(flags
 							, predefined.m_loc
@@ -310,7 +568,7 @@ namespace bgfx
 						const Matrix4& model = frameCache.m_matrixCache.at(_draw.m_startMatrix);
 						bx::model4x4_mul(&modelView.un.f4x4
 							, &model.un.f4x4
-							, &m_view[_view].un.f4x4
+							, &_renderView.m_view.un.f4x4
 							);
 						bx::float4x4_inverse(&invModelView.un.f4x4
 							, &modelView.un.f4x4
@@ -329,7 +587,7 @@ namespace bgfx
 						const Matrix4& model = frameCache.m_matrixCache.at(_draw.m_startMatrix);
 						bx::model4x4_mul_viewproj4x4(&modelViewProj.un.f4x4
 							, &model.un.f4x4
-							, &m_viewProj[_view].un.f4x4
+							, &m_viewProj.un.f4x4
 							);
 						_renderer->setShaderUniform4x4f(flags
 							, predefined.m_loc
@@ -366,6 +624,25 @@ namespace bgfx
 					}
 					break;
 
+				case PredefinedUniform::NumWorkGroups:
+					if constexpr (bx::isSame<Draw, RenderCompute>() )
+					{
+						const bool direct = !isValid(_draw.m_indirectBuffer);
+						const float numWorkGroups[4] =
+						{
+							direct ? float(_draw.m_numX) : 0.0f,
+							direct ? float(_draw.m_numY) : 0.0f,
+							direct ? float(_draw.m_numZ) : 0.0f,
+							0.0f,
+						};
+						_renderer->setShaderUniform4f(flags
+							, predefined.m_loc
+							, numWorkGroups
+							, 1
+							);
+					}
+					break;
+
 				default:
 					BX_ASSERT(false, "predefined %d not handled", predefined.m_type);
 					break;
@@ -373,10 +650,8 @@ namespace bgfx
 			}
 		}
 
-		Matrix4  m_viewTmp[BGFX_CONFIG_MAX_VIEWS];
-		Matrix4  m_viewProj[BGFX_CONFIG_MAX_VIEWS];
-		Matrix4* m_view;
 		Rect     m_rect;
+		Matrix4  m_viewProj;
 		Matrix4  m_invView;
 		Matrix4  m_invProj;
 		Matrix4  m_invViewProj;
@@ -408,17 +683,17 @@ namespace bgfx
 			data.m_hash   = _key;
 			data.m_value  = _value;
 			data.m_parent = _parent;
-			m_hashMap.insert(stl::make_pair(_key, handle) );
+			m_hashMap.tryAdd(_key, handle);
 
 			return bx::addressOf(m_data[handle].m_value);
 		}
 
 		Ty* find(uint64_t _key)
 		{
-			HashMap::iterator it = m_hashMap.find(_key);
-			if (it != m_hashMap.end() )
+			const uint16_t* found = m_hashMap.find(_key);
+			if (NULL != found)
 			{
-				uint16_t handle = it->second;
+				uint16_t handle = *found;
 				m_alloc.touch(handle);
 				return bx::addressOf(m_data[handle].m_value);
 			}
@@ -428,12 +703,12 @@ namespace bgfx
 
 		void invalidate(uint64_t _key)
 		{
-			HashMap::iterator it = m_hashMap.find(_key);
-			if (it != m_hashMap.end() )
+			const uint16_t* found = m_hashMap.find(_key);
+			if (NULL != found)
 			{
-				uint16_t handle = it->second;
+				uint16_t handle = *found;
 				m_alloc.free(handle);
-				m_hashMap.erase(it);
+				m_hashMap.remove(_key);
 				release(m_data[handle].m_value);
 			}
 		}
@@ -444,36 +719,33 @@ namespace bgfx
 			{
 				m_alloc.free(_handle);
 				Data& data = m_data[_handle];
-				m_hashMap.erase(m_hashMap.find(data.m_hash) );
+				m_hashMap.tryRemove(data.m_hash);
 				release(data.m_value);
 			}
 		}
 
 		void invalidateWithParent(uint16_t _parent)
 		{
-			for (uint16_t ii = 0; ii < m_alloc.getNumHandles();)
+			for (uint16_t handle = m_alloc.getFront(); bx::kInvalidHandle != handle;)
 			{
-				uint16_t handle = m_alloc.getHandleAt(ii);
+				const uint16_t next = m_alloc.getNext(handle);
 				Data& data = m_data[handle];
 
 				if (data.m_parent == _parent)
 				{
 					m_alloc.free(handle);
-					m_hashMap.erase(m_hashMap.find(data.m_hash) );
+					m_hashMap.tryRemove(data.m_hash);
 					release(data.m_value);
 				}
-				else
-				{
-					++ii;
-				}
+
+				handle = next;
 			}
 		}
 
 		void invalidate()
 		{
-			for (uint16_t ii = 0, num = m_alloc.getNumHandles(); ii < num; ++ii)
+			for (uint16_t handle = m_alloc.getFront(); bx::kInvalidHandle != handle; handle = m_alloc.getNext(handle) )
 			{
-				uint16_t handle = m_alloc.getHandleAt(ii);
 				Data& data = m_data[handle];
 				release(data.m_value);
 			}
@@ -484,12 +756,12 @@ namespace bgfx
 
 		uint32_t getCount() const
 		{
-			return uint32_t(m_hashMap.size() );
+			return m_hashMap.getCount();
 		}
 
 	private:
-		typedef stl::unordered_map<uint64_t, uint16_t> HashMap;
-		HashMap m_hashMap;
+		using HashMap = bx::HashMapT<uint64_t, uint16_t>;
+		HashMap m_hashMap{g_allocatorHandle};
 		bx::HandleAllocLruT<MaxHandleT> m_alloc;
 		struct Data
 		{
@@ -522,15 +794,15 @@ namespace bgfx
 		{
 			invalidate(_key);
 			StateCacheFuncT<Ty>::validate(_value, _key);
-			m_hashMap.insert(stl::make_pair(_key, Data{_value, _parent}) );
+			m_hashMap.add(_key, Data{_value, _parent});
 		}
 
 		Ty find(uint64_t _key)
 		{
-			typename HashMap::iterator it = m_hashMap.find(_key);
-			if (it != m_hashMap.end() )
+			const Data* found = m_hashMap.find(_key);
+			if (NULL != found)
 			{
-				return it->second.m_value;
+				return found->m_value;
 			}
 
 			return Ty(0);
@@ -538,37 +810,31 @@ namespace bgfx
 
 		void invalidate(uint64_t _key)
 		{
-			typename HashMap::iterator it = m_hashMap.find(_key);
-			if (it != m_hashMap.end() )
+			const Data* found = m_hashMap.find(_key);
+			if (NULL != found)
 			{
-				StateCacheFuncT<Ty>::evict(it->second.m_value);
-				m_hashMap.erase(it);
+				StateCacheFuncT<Ty>::evict(found->m_value);
+				m_hashMap.remove(_key);
 			}
 		}
 
 		void invalidateWithParent(uint16_t _parent)
 		{
-			for (typename HashMap::iterator it = m_hashMap.begin(), itEnd = m_hashMap.end(); it != itEnd;)
+			for (typename HashMap::Iterator it = m_hashMap.begin(), itEnd = m_hashMap.end(); it != itEnd; ++it)
 			{
-				if (it->second.m_parent == _parent)
+				if (it.getValue().m_parent == _parent)
 				{
-					StateCacheFuncT<Ty>::evict(it->second.m_value);
-					typename HashMap::iterator itErase = it;
-					++it;
-					m_hashMap.erase(itErase);
-				}
-				else
-				{
-					++it;
+					StateCacheFuncT<Ty>::evict(it.getValue().m_value);
+					m_hashMap.remove(it);
 				}
 			}
 		}
 
 		void invalidate()
 		{
-			for (typename HashMap::iterator it = m_hashMap.begin(), itEnd = m_hashMap.end(); it != itEnd; ++it)
+			for (typename HashMap::Iterator it = m_hashMap.begin(), itEnd = m_hashMap.end(); it != itEnd; ++it)
 			{
-				StateCacheFuncT<Ty>::evict(it->second.m_value);
+				StateCacheFuncT<Ty>::evict(it.getValue().m_value);
 			}
 
 			m_hashMap.clear();
@@ -576,7 +842,7 @@ namespace bgfx
 
 		uint32_t getCount() const
 		{
-			return uint32_t(m_hashMap.size() );
+			return m_hashMap.getCount();
 		}
 
 	private:
@@ -586,8 +852,8 @@ namespace bgfx
 			uint16_t m_parent;
 		};
 
-		typedef stl::unordered_map<uint64_t, Data> HashMap;
-		HashMap m_hashMap;
+		using HashMap = bx::HashMapT<uint64_t, Data>;
+		HashMap m_hashMap{g_allocatorHandle};
 	};
 
 	class StateCache
@@ -595,16 +861,15 @@ namespace bgfx
 	public:
 		void add(uint64_t _key, uint16_t _value)
 		{
-			invalidate(_key);
-			m_hashMap.insert(stl::make_pair(_key, _value) );
+			m_hashMap.add(_key, _value, true);
 		}
 
 		uint16_t find(uint64_t _key)
 		{
-			HashMap::iterator it = m_hashMap.find(_key);
-			if (it != m_hashMap.end() )
+			const uint16_t* found = m_hashMap.find(_key);
+			if (NULL != found)
 			{
-				return it->second;
+				return *found;
 			}
 
 			return UINT16_MAX;
@@ -612,11 +877,7 @@ namespace bgfx
 
 		void invalidate(uint64_t _key)
 		{
-			HashMap::iterator it = m_hashMap.find(_key);
-			if (it != m_hashMap.end() )
-			{
-				m_hashMap.erase(it);
-			}
+			m_hashMap.tryRemove(_key);
 		}
 
 		void invalidate()
@@ -626,12 +887,12 @@ namespace bgfx
 
 		uint32_t getCount() const
 		{
-			return uint32_t(m_hashMap.size() );
+			return m_hashMap.getCount();
 		}
 
 	private:
-		typedef stl::unordered_map<uint64_t, uint16_t> HashMap;
-		HashMap m_hashMap;
+		using HashMap = bx::HashMapT<uint64_t, uint16_t>;
+		HashMap m_hashMap{g_allocatorHandle};
 	};
 
 	template<typename Derived, typename BufferTy, typename ChunkTy>
@@ -681,7 +942,7 @@ namespace bgfx
 			ChunkTy sbc;
 			static_cast<Derived*>(this)->createChunk(sbc);
 
-			const uint32_t numChunks  = uint32_t(m_chunks.size() );
+			const uint32_t numChunks  = m_chunks.getCount();
 			const uint32_t chunkIndex = UINT32_MAX == _at
 				? numChunks
 				: bx::min(_at, numChunks)
@@ -689,7 +950,7 @@ namespace bgfx
 
 			m_chunkControl.resize(m_chunkSize);
 
-			m_chunks.insert(m_chunks.begin() + chunkIndex, sbc);
+			m_chunks.add(chunkIndex, sbc);
 		}
 
 		Alloc alloc(uint32_t _size)
@@ -796,7 +1057,7 @@ namespace bgfx
 
 			for (uint32_t ii = first, num = numReserved / m_chunkSize + first; ii < num; ++ii)
 			{
-				ChunkTy& chunk = m_chunks[ii % m_chunks.size()];
+				ChunkTy& chunk = m_chunks[ii % m_chunks.getCount()];
 
 				static_cast<Derived*>(this)->flushChunk(chunk, bx::min(numFlush, m_chunkSize) );
 
@@ -815,7 +1076,7 @@ namespace bgfx
 			begin();
 		}
 
-		stl::vector<ChunkTy> m_chunks;
+		bx::ArrayT<ChunkTy> m_chunks{g_allocatorHandle};
 		bx::RingBufferControl m_chunkControl;
 
 		uint32_t m_chunkPos;
@@ -838,9 +1099,9 @@ namespace bgfx
 
 		if (UINT32_MAX != _new.m_streamMask)
 		{
-			for (BitMaskToIndexIteratorT it(_new.m_streamMask); !it.isDone(); it.next() )
+			for (bx::BitMaskToIndexIteratorT it(_new.m_streamMask); !it.isDone(); it.next() )
 			{
-				const uint8_t idx = it.idx;
+				const uint8_t idx = it.getIndex();
 
 				if (_current.m_stream[idx].m_handle.idx       != _new.m_stream[idx].m_handle.idx
 				||  _current.m_stream[idx].m_startVertex      != _new.m_stream[idx].m_startVertex
@@ -857,62 +1118,114 @@ namespace bgfx
 	template<typename Ty>
 	struct Profiler
 	{
-		Profiler(Frame* _frame, Ty& _gpuTimer, bool _enabled = true)
+		Profiler(Frame* _frame, Ty& _gpuTimer, bool _gpuTimerEnabled = true)
 			: m_frame(_frame)
 			, m_gpuTimer(_gpuTimer)
 			, m_queryIdx(UINT32_MAX)
-			, m_numViews(0)
-			, m_enabled(_enabled && 0 != (_frame->m_debug & BGFX_DEBUG_PROFILER) )
+			, m_itemBegin(0)
+			, m_numViewStats(0)
+			, m_enabled(0 != (_frame->m_debug & BGFX_DEBUG_PROFILER) )
+			, m_gpuTimerEnabled(_gpuTimerEnabled)
+			, m_inView(false)
 		{
 		}
 
 		~Profiler()
 		{
-			m_frame->m_perfStats.numViews = m_numViews;
+			m_frame->m_perfStats.numViewStats = m_numViewStats;
 		}
 
-		void begin(uint16_t _view)
+		void begin(uint16_t _view, ViewStatsType::Enum _type, uint32_t _item)
 		{
-			if (m_enabled)
+			if (m_enabled
+			&&  m_numViewStats < m_frame->m_numUsedViewStats)
 			{
-				ViewStats& viewStats   = m_frame->m_perfStats.viewStats[m_numViews];
+				ViewStats& viewStats   = m_frame->m_perfStats.viewStats[m_numViewStats];
 				viewStats.cpuTimeBegin = bx::getHPCounter();
 
-				m_queryIdx = m_gpuTimer.begin(_view, m_frame->m_frameNum);
+				m_queryIdx = m_gpuTimerEnabled
+					? m_gpuTimer.begin(getTimerResultIdx(ViewId(_view), _type), m_frame->m_frameNum)
+					: UINT32_MAX
+					;
+				m_inView    = true;
+				m_itemBegin = _item;
 
 				viewStats.view = ViewId(_view);
+				viewStats.type = _type;
 				bx::strCopy(viewStats.name
 					, BGFX_CONFIG_MAX_VIEW_NAME
-					, &g_viewName[_view][BGFX_CONFIG_MAX_VIEW_NAME_RESERVED]
+					, getViewName(m_frame, _view)
 					);
 			}
 		}
 
-		void end()
+		void end(uint32_t _item)
 		{
-			if (m_enabled
-			&&  UINT32_MAX != m_queryIdx)
+			if (m_inView)
 			{
-				m_gpuTimer.end(m_queryIdx);
-
-				ViewStats& viewStats = m_frame->m_perfStats.viewStats[m_numViews];
-				const typename Ty::Result& result = m_gpuTimer.m_result[viewStats.view];
-
+				ViewStats& viewStats = m_frame->m_perfStats.viewStats[m_numViewStats];
 				viewStats.cpuTimeEnd   = bx::getHPCounter();
-				viewStats.gpuTimeBegin = result.m_begin;
-				viewStats.gpuTimeEnd   = result.m_end;
-				viewStats.gpuFrameNum  = result.m_frameNum;
+				viewStats.numCalls     = _item - m_itemBegin;
+				viewStats.gpuTimeBegin = 0;
+				viewStats.gpuTimeEnd   = 0;
+				viewStats.gpuFrameNum  = 0;
 
-				++m_numViews;
+				if (UINT32_MAX != m_queryIdx)
+				{
+					m_gpuTimer.end(m_queryIdx);
+
+					const typename Ty::Result& result = m_gpuTimer.m_result[getTimerResultIdx(viewStats.view, viewStats.type)];
+					viewStats.gpuTimeBegin = result.m_begin;
+					viewStats.gpuTimeEnd   = result.m_end;
+					viewStats.gpuFrameNum  = result.m_frameNum;
+				}
+
+				++m_numViewStats;
 				m_queryIdx = UINT32_MAX;
+				m_inView   = false;
+			}
+		}
+
+		void setType(ViewStatsType::Enum _type, uint32_t _item)
+		{
+			if (m_inView)
+			{
+				const ViewStats& viewStats = m_frame->m_perfStats.viewStats[m_numViewStats];
+
+				if (_type != viewStats.type)
+				{
+					const ViewId view = viewStats.view;
+
+					end(_item);
+					begin(view, _type, _item);
+				}
+			}
+		}
+
+		template<typename RendererTy>
+		void blit(RendererTy* _renderer, BlitState& _bs, uint16_t _view, uint32_t _item)
+		{
+			while (m_enabled
+			&&     _bs.hasItem(_view) )
+			{
+				end(_item);
+
+				const ViewId view = _bs.getView();
+
+				begin(view, ViewStatsType::Blit, _bs.m_item);
+				_renderer->submitBlit(_bs, view);
+				end(_bs.m_item);
 			}
 		}
 
 		Frame*   m_frame;
 		Ty&      m_gpuTimer;
 		uint32_t m_queryIdx;
-		uint16_t m_numViews;
+		uint32_t m_itemBegin;
+		uint16_t m_numViewStats;
 		bool     m_enabled;
+		bool     m_gpuTimerEnabled;
+		bool     m_inView;
 	};
 
 } // namespace bgfx

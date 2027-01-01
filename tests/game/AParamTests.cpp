@@ -76,26 +76,27 @@ TEST_CASE("AParam: values and their types")
 
 TEST_CASE("AParam: comparisons")
 {
+	// In parentheses, as the original's operators aren't const and doctest would call them on const objects.
 	AParam one(1);
 	AParam two(2);
 	AParam real(1.0f);
-	CHECK(one == AParam(1));
-	CHECK(one != two);
-	CHECK(one < two);
-	CHECK(one <= two);
-	CHECK(two > one);
-	CHECK(two >= two);
+	CHECK((one == AParam(1)));
+	CHECK((one != two));
+	CHECK((one < two));
+	CHECK((one <= two));
+	CHECK((two > one));
+	CHECK((two >= two));
 	CHECK(!(one == real));
 	CHECK(!(one != real)); // a quirk of the original
 	AParam a(Name("a"));
 	AParam b(Name("b"));
-	CHECK(a < b);
+	CHECK((a < b));
 	CHECK(!(a >= b));
-	CHECK(b > a);
+	CHECK((b > a));
 	AParam text("a");
 	CHECK(!(text == AParam("a")));
 	AParam no(false);
-	CHECK(no < AParam(true));
+	CHECK((no < AParam(true)));
 }
 
 TEST_CASE("AParams: lists")

@@ -34,10 +34,10 @@
 // on the following platforms.
 #define BGFX_GL_CONFIG_UNIFORM_CACHE BX_PLATFORM_EMSCRIPTEN
 
-#define BGFX_GL_PROFILER_BEGIN(_view, _abgr)                                               \
-	BX_MACRO_BLOCK_BEGIN                                                                   \
-		GL_CHECK(glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 0, -1, g_viewName[view]) ); \
-		BGFX_PROFILER_BEGIN(g_viewName[view], _abgr);                                      \
+#define BGFX_GL_PROFILER_BEGIN(_view, _abgr)                                       \
+	BX_MACRO_BLOCK_BEGIN                                                           \
+		GL_CHECK(glPushDebugGroup(GL_DEBUG_SOURCE_APPLICATION, 0, -1, viewName) ); \
+		BGFX_PROFILER_BEGIN(viewName, _abgr);                                      \
 	BX_MACRO_BLOCK_END
 
 #define BGFX_GL_PROFILER_BEGIN_LITERAL(_name, _abgr)                                       \
@@ -84,6 +84,10 @@ typedef double GLdouble;
 #ifndef GL_BGRA
 #	define GL_BGRA 0x80E1
 #endif // GL_BGRA
+
+#ifndef GL_BGRA8_EXT
+#	define GL_BGRA8_EXT 0x93A1
+#endif // GL_BGRA8_EXT
 
 #ifndef GL_R8
 #	define GL_R8 0x8229
@@ -392,6 +396,14 @@ typedef double GLdouble;
 #ifndef GL_COMPRESSED_RG_RGTC2
 #	define GL_COMPRESSED_RG_RGTC2 0x8DBD
 #endif // GL_COMPRESSED_RG_RGTC2
+
+#ifndef GL_COMPRESSED_SIGNED_RED_RGTC1
+#	define GL_COMPRESSED_SIGNED_RED_RGTC1 0x8DBC
+#endif // GL_COMPRESSED_SIGNED_RED_RGTC1
+
+#ifndef GL_COMPRESSED_SIGNED_RG_RGTC2
+#	define GL_COMPRESSED_SIGNED_RG_RGTC2 0x8DBE
+#endif // GL_COMPRESSED_SIGNED_RG_RGTC2
 
 #ifndef GL_ETC1_RGB8_OES
 #	define GL_ETC1_RGB8_OES 0x8D64
@@ -930,9 +942,21 @@ typedef double GLdouble;
 #	define GL_SHADER_STORAGE_BUFFER 0x90D2
 #endif // GL_SHADER_STORAGE_BUFFER
 
+#ifndef GL_MAX_COMPUTE_SHADER_STORAGE_BLOCKS
+#	define GL_MAX_COMPUTE_SHADER_STORAGE_BLOCKS 0x90DB
+#endif // GL_MAX_COMPUTE_SHADER_STORAGE_BLOCKS
+
+#ifndef GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS
+#	define GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS 0x90DD
+#endif // GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS
+
 #ifndef GL_TEXTURE_SRGB_DECODE_EXT
 #	define GL_TEXTURE_SRGB_DECODE_EXT 0x8A48
 #endif // GL_TEXTURE_SRGB_DECODE_EXT
+
+#ifndef GL_TEXTURE_COMPRESSED
+#	define GL_TEXTURE_COMPRESSED 0x86A1
+#endif // GL_TEXTURE_COMPRESSED
 
 #ifndef GL_DECODE_EXT
 #	define GL_DECODE_EXT 0x8A49
@@ -1145,6 +1169,10 @@ typedef double GLdouble;
 #	define GL_DEPTH_CLAMP 0x864F
 #endif // GL_DEPTH_CLAMP
 
+#ifndef GL_PROGRAM_POINT_SIZE
+#	define GL_PROGRAM_POINT_SIZE 0x8642
+#endif // GL_PROGRAM_POINT_SIZE
+
 #ifndef GL_TEXTURE_BORDER_COLOR
 #	define GL_TEXTURE_BORDER_COLOR 0x1004
 #endif // GL_TEXTURE_BORDER_COLOR
@@ -1231,6 +1259,7 @@ typedef double GLdouble;
 
 #if !BGFX_CONFIG_RENDERER_OPENGL
 #	define glClearDepth glClearDepthf
+#	define glDepthRange glDepthRangef
 #endif // !BGFX_CONFIG_RENDERER_OPENGL
 
 namespace bgfx
@@ -1277,10 +1306,10 @@ namespace bgfx { namespace gl
 		struct f3x3 { float val[ 9]; bool operator ==(const f3x3 &rhs) { const uint64_t *a = (const uint64_t *)this; const uint64_t *b = (const uint64_t *)&rhs; return a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3] && ((const uint32_t*)a)[8] == ((const uint32_t*)b)[8]; }};
 		struct f4x4 { float val[16]; bool operator ==(const f4x4 &rhs) { const uint64_t *a = (const uint64_t *)this; const uint64_t *b = (const uint64_t *)&rhs; return a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3] && a[4] == b[4] && a[5] == b[5] && a[6] == b[6] && a[7] == b[7]; }};
 
-		typedef stl::unordered_map<uint64_t, int>  IMap;
-		typedef stl::unordered_map<uint64_t, f4>   F4Map;
-		typedef stl::unordered_map<uint64_t, f3x3> F3x3Map;
-		typedef stl::unordered_map<uint64_t, f4x4> F4x4Map;
+		using IMap    = bx::HashMapT<uint64_t, int>;
+		using F4Map   = bx::HashMapT<uint64_t, f4>;
+		using F3x3Map = bx::HashMapT<uint64_t, f3x3>;
+		using F4x4Map = bx::HashMapT<uint64_t, f4x4>;
 
 		UniformStateCache()
 			: m_currentProgram(0)
@@ -1292,29 +1321,29 @@ namespace bgfx { namespace gl
 		template<typename T>
 		bool updateUniformCache(uint32_t loc, const T &value)
 		{
-			if (BX_ENABLED(BGFX_GL_CONFIG_UNIFORM_CACHE) )
+			if constexpr (BX_ENABLED(BGFX_GL_CONFIG_UNIFORM_CACHE) )
 			{
 				// Uniform state cache for various types.
-				stl::unordered_map<uint64_t, T>& uniformCacheMap = getUniformCache<T>();
+				bx::HashMapT<uint64_t, T>& uniformCacheMap = getUniformCache<T>();
 
 				uint64_t key = (uint64_t(m_currentProgram) << 32) | loc;
 
-				auto iter = uniformCacheMap.find(key);
+				T* cached = uniformCacheMap.find(key);
 
 				// Not found in the cache? Add it.
-				if (iter == uniformCacheMap.end())
+				if (NULL == cached)
 				{
-					uniformCacheMap[key] = value;
+					uniformCacheMap.add(key, value);
 					return true;
 				}
 
 				// Value in the cache was the same as new state? Skip reuploading this state.
-				if (iter->second == value)
+				if (*cached == value)
 				{
 					return false;
 				}
 
-				iter->second = value;
+				*cached = value;
 			}
 
 			return true;
@@ -1322,7 +1351,7 @@ namespace bgfx { namespace gl
 
 		void saveCurrentProgram(GLuint program)
 		{
-			if (BX_ENABLED(BGFX_GL_CONFIG_UNIFORM_CACHE) )
+			if constexpr (BX_ENABLED(BGFX_GL_CONFIG_UNIFORM_CACHE) )
 			{
 				m_currentProgram = program;
 			}
@@ -1331,13 +1360,13 @@ namespace bgfx { namespace gl
 	private:
 		GLuint m_currentProgram;
 
-		IMap    m_uniformiCacheMap;
-		F4Map   m_uniformf4CacheMap;
-		F3x3Map m_uniformf3x3CacheMap;
-		F4x4Map m_uniformf4x4CacheMap;
+		IMap    m_uniformiCacheMap{g_allocatorHandle};
+		F4Map   m_uniformf4CacheMap{g_allocatorHandle};
+		F3x3Map m_uniformf3x3CacheMap{g_allocatorHandle};
+		F4x4Map m_uniformf4x4CacheMap{g_allocatorHandle};
 
 		template<typename T>
-		stl::unordered_map<uint64_t, T>& getUniformCache();
+		bx::HashMapT<uint64_t, T>& getUniformCache();
 	};
 
 	template<>
@@ -1384,6 +1413,13 @@ namespace bgfx { namespace gl
 
 	struct IndexBufferGL
 	{
+		IndexBufferGL()
+			: m_id(0)
+			, m_size(0)
+			, m_flags(0)
+		{
+		}
+
 		void create(uint32_t _size, void* _data, uint16_t _flags)
 		{
 			m_size  = _size;
@@ -1429,6 +1465,13 @@ namespace bgfx { namespace gl
 
 	struct VertexBufferGL
 	{
+		VertexBufferGL()
+			: m_id(0)
+			, m_target(GL_ARRAY_BUFFER)
+			, m_size(0)
+		{
+		}
+
 		void create(uint32_t _size, void* _data, VertexLayoutHandle _layoutHandle, uint16_t _flags)
 		{
 			m_size = _size;
@@ -1481,6 +1524,7 @@ namespace bgfx { namespace gl
 		TextureGL()
 			: m_id(0)
 			, m_rbo(0)
+			, m_idResolve(0)
 			, m_target(GL_TEXTURE_2D)
 			, m_fmt(GL_ZERO)
 			, m_type(GL_ZERO)
@@ -1499,9 +1543,9 @@ namespace bgfx { namespace gl
 		void clear(uint8_t _mip, uint8_t _numMips, uint16_t _layer, uint16_t _numLayers);
 		void clearAttached(uint8_t _mipBeg, uint8_t _mipEnd, uint16_t _layer, uint16_t _numLayers);
 		void setSamplerState(uint32_t _flags, const float _rgba[4], uint8_t _lodMin = 0, uint8_t _lodMax = UINT8_MAX);
-		void commit(uint32_t _stage, uint32_t _flags, const float _palette[][4], uint8_t _firstMip, uint8_t _numMips, uint16_t _firstLayer, uint16_t _numLayers, uint8_t _lodMin = 0, uint8_t _lodMax = UINT8_MAX);
-		GLenum getViewTarget(uint16_t _numLayers, bool _layered = false) const;
-		GLuint getViewId(uint8_t _firstMip, uint8_t _numMips, uint16_t _firstLayer, uint16_t _numLayers, GLenum* _target = NULL, bool _layered = false);
+		void commit(uint32_t _stage, uint32_t _flags, const float _palette[][4], uint8_t _firstMip, uint8_t _numMips, uint16_t _firstLayer, uint16_t _numLayers, uint8_t _lodMin = 0, uint8_t _lodMax = UINT8_MAX, GLenum _wantTarget = GL_ZERO);
+		GLenum getViewTarget(uint16_t _numLayers, bool _layered = false, GLenum _wantTarget = GL_ZERO) const;
+		GLuint getViewId(uint8_t _firstMip, uint8_t _numMips, uint16_t _firstLayer, uint16_t _numLayers, GLenum* _target = NULL, bool _layered = false, GLenum _wantTarget = GL_ZERO);
 		void resolve(uint8_t _resolve) const;
 
 		bool isCubeMap() const
@@ -1531,6 +1575,7 @@ namespace bgfx { namespace gl
 
 		GLuint m_id;
 		GLuint m_rbo;
+		GLuint m_idResolve;
 		GLenum m_target;
 		GLenum m_fmt;
 		GLenum m_type;
@@ -1556,6 +1601,8 @@ namespace bgfx { namespace gl
 			: m_id(0)
 			, m_type(0)
 			, m_hash(0)
+			, m_fragDataMask(UINT8_MAX)
+			, m_pointSize(false)
 		{
 		}
 
@@ -1565,6 +1612,8 @@ namespace bgfx { namespace gl
 		GLuint m_id;
 		GLenum m_type;
 		uint32_t m_hash;
+		uint8_t m_fragDataMask;
+		bool m_pointSize;
 	};
 
 	struct FrameBufferGL
@@ -1577,6 +1626,7 @@ namespace bgfx { namespace gl
 			, m_swapChainMsaa(1)
 			, m_denseIdx(UINT16_MAX)
 			, m_num(0)
+			, m_drawBufferMask(0)
 			, m_needPresent(false)
 		{
 			bx::memSet(m_fbo, 0, sizeof(m_fbo) );
@@ -1587,7 +1637,7 @@ namespace bgfx { namespace gl
 		void update(const SwapChain& _desc);
 		void postReset();
 		uint16_t destroy();
-		void resolve();
+		void resolve(const Rect& _rect);
 		void discard(uint16_t _flags);
 		bool isSrgbWrite() const;
 
@@ -1613,6 +1663,7 @@ namespace bgfx { namespace gl
 		uint16_t m_denseIdx;
 		uint8_t  m_num;
 		uint8_t  m_numTh;
+		uint8_t  m_drawBufferMask;
 		bool     m_needPresent;
 		Attachment m_attachment[BGFX_CONFIG_MAX_FRAME_BUFFER_ATTACHMENTS];
 	};
@@ -1621,8 +1672,13 @@ namespace bgfx { namespace gl
 	{
 		ProgramGL()
 			: m_id(0)
+			, m_numSamplerTargets(0)
 			, m_constantBuffer(NULL)
 			, m_numPredefined(0)
+			, m_fragDataMask(UINT8_MAX)
+			, m_pointSize(false)
+			, m_intAttribMask(0)
+			, m_uintAttribMask(0)
 		{
 			m_instanceData[0] = -1;
 		}
@@ -1651,15 +1707,29 @@ namespace bgfx { namespace gl
 		GLint m_sampler[BGFX_CONFIG_MAX_TEXTURE_SAMPLERS];
 		uint8_t m_numSamplers;
 
+		struct SamplerTarget
+		{
+			UniformHandle handle;
+			GLenum        target;
+		};
+
+		SamplerTarget m_samplerTarget[BGFX_CONFIG_MAX_TEXTURE_SAMPLERS];
+		uint8_t m_numSamplerTargets;
+
 		UniformBuffer* m_constantBuffer;
 		PredefinedUniform m_predefined[PredefinedUniform::Count];
 		uint8_t m_numPredefined;
+		uint8_t m_fragDataMask;
+		bool m_pointSize;
+		uint32_t m_intAttribMask;
+		uint32_t m_uintAttribMask;
 	};
 
 	struct TimerQueryGL
 	{
 		TimerQueryGL()
-			: m_control(kMinTimerQueries)
+			: m_query(kMinTimerQueries)
+			, m_control(kMinTimerQueries)
 		{
 		}
 
@@ -1667,11 +1737,7 @@ namespace bgfx { namespace gl
 		{
 			create(0, m_control.getSize() );
 
-			for (uint32_t ii = 0; ii < BX_COUNTOF(m_result); ++ii)
-			{
-				Result& result = m_result[ii];
-				result.reset();
-			}
+			m_result.reset();
 		}
 
 		void destroy()
@@ -1714,7 +1780,10 @@ namespace bgfx { namespace gl
 			{
 				const uint32_t num = newSize - size;
 
-				bx::memMove(&m_query[write+num], &m_query[write], (size-write)*sizeof(Query) );
+				m_query.resize(newSize);
+
+				Query* query = &m_query[0];
+				bx::memMove(&query[write+num], &query[write], (size-write)*sizeof(Query) );
 				create(write, write+num);
 			}
 			else if (newSize < size)
@@ -1726,8 +1795,11 @@ namespace bgfx { namespace gl
 				destroy(write, write+back);
 				destroy(0, front);
 
-				bx::memMove(&m_query[write], &m_query[write+back], (size-write-back)*sizeof(Query) );
-				bx::memMove(&m_query[0], &m_query[front], newSize*sizeof(Query) );
+				Query* query = &m_query[0];
+				bx::memMove(&query[write], &query[write+back], (size-write-back)*sizeof(Query) );
+				bx::memMove(&query[0], &query[front], newSize*sizeof(Query) );
+
+				m_query.resize(newSize);
 			}
 		}
 
@@ -1845,9 +1917,9 @@ namespace bgfx { namespace gl
 			bool     m_ready;
 		};
 
-		Result m_result[BGFX_CONFIG_MAX_VIEWS+1];
+		TimerResultT<Result> m_result;
 
-		Query m_query[kMaxTimerQueries];
+		TimerQueryArrayT<Query> m_query;
 		bx::RingBufferControl m_control;
 	};
 

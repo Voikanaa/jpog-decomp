@@ -19,20 +19,25 @@ if(BGFX_BUILD_TESTS)
 		GLOB
 		BX_TEST_SOURCES #
 		${BX_DIR}/3rdparty/catch/catch_amalgamated.cpp
-		${BX_DIR}/tests/*_test.cpp #
+		${BX_DIR}/tests/*-test.cpp #
 		${BX_DIR}/tests/*.h #
 		${BX_DIR}/tests/dbg.* #
 	)
 	add_executable(bx_test ${BX_TEST_SOURCES})
 	target_compile_definitions(bx_test PRIVATE CATCH_AMALGAMATED_CUSTOM_MAIN)
 	target_link_libraries(bx_test PRIVATE bx)
+	set_target_properties(bx_test PROPERTIES OUTPUT_NAME bx.test)
+	if(MSVC)
+		target_compile_options(bx_test PRIVATE /Z7)
+		target_link_options(bx_test PRIVATE /DEBUG)
+	endif()
 	add_test(NAME bx.test COMMAND bx_test)
 
 	file(
 		GLOB
 		BX_BENCH_SOURCES #
-		${BX_DIR}/tests/*_bench.cpp #
-		${BX_DIR}/tests/*_bench.h #
+		${BX_DIR}/tests/*-bench.cpp #
+		${BX_DIR}/tests/*-bench.h #
 		${BX_DIR}/tests/dbg.* #
 	)
 	add_executable(bx_bench ${BX_BENCH_SOURCES})

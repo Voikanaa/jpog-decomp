@@ -75,7 +75,13 @@ namespace bx
 		FixedString64 m_name;
 	};
 
-	///
+} // namespace bx
+
+#endif // BX_CONFIG_SUPPORTS_THREADING
+
+namespace bx
+{
+	/// Thread local pointer, a plain pointer without threading support.
 	class TlsData
 	{
 	public:
@@ -97,6 +103,6 @@ namespace bx
 
 } // namespace bx
 
-#endif
+#include "inline/thread.inl"
 
 #endif // BX_THREAD_H_HEADER_GUARD

@@ -7,6 +7,7 @@
 #define BX_READERWRITER_H_HEADER_GUARD
 
 #include "allocator.h"
+#include "blk.h"
 #include "endian.h"
 #include "error.h"
 #include "filepath.h"
@@ -49,7 +50,7 @@ namespace bx
 		///
 		virtual ~WriterI() = 0;
 
-		///
+		/// Write data. Writing 0 bytes flushes a writer that buffers.
 		virtual int32_t write(const void* _data, int32_t _size, Error* _err) = 0;
 	};
 
@@ -155,6 +156,12 @@ namespace bx
 	class MemoryBlock : public MemoryBlockI
 	{
 	public:
+		/// Constructs empty memory block.
+		///
+		/// @param[in] _allocator Allocator, must be CPU accessible.
+		///
+		MemoryBlock(AllocatorHandle _allocator);
+
 		///
 		MemoryBlock(AllocatorI* _allocator);
 
@@ -168,9 +175,8 @@ namespace bx
 		virtual uint32_t getSize() override;
 
 	private:
-		AllocatorI* m_allocator;
-		void*       m_data;
-		uint32_t    m_size;
+		Blk      m_blk;
+		uint32_t m_size;
 	};
 
 	/// Sizer writer. Dummy writer that only counts number of bytes written into it.
@@ -263,6 +269,40 @@ namespace bx
 		StaticMemoryBlock m_smb;
 	};
 
+	/// Error context: text and call stack attached to an error.
+	class ErrorContext : public WriterI
+	{
+		BX_CLASS(ErrorContext
+			, NO_DEFAULT_CTOR
+			, NO_COPY
+			);
+
+	public:
+		/// Sets the error, reserves `_size` bytes of text, and captures the call stack skipping
+		/// `_skip` frames. Does nothing when `_err` is NULL or already set.
+		ErrorContext(
+			  Error* _err
+			, ErrorResult _result
+			, const StringLiteral& _msg
+			, int32_t _size
+			, uint32_t _skip = 1
+			, const Location& _location = Location::current()
+			);
+
+		/// Attaches the context to the error.
+		virtual ~ErrorContext();
+
+		///
+		virtual int32_t write(const void* _data, int32_t _size, Error* _err) override;
+
+	private:
+		Error*   m_err;
+		char*    m_text;
+		int32_t  m_max;
+		int32_t  m_len;
+		uint32_t m_start;
+	};
+
 	/// Read data.
 	int32_t read(ReaderI* _reader, void* _data, int32_t _size, Error* _err);
 
@@ -275,8 +315,11 @@ namespace bx
 	template<typename Ty>
 	int32_t readHE(ReaderI* _reader, Ty& _value, bool _fromLittleEndian, Error* _err);
 
-	/// Write data.
+	/// Write data. Writing 0 bytes flushes a writer that buffers.
 	int32_t write(WriterI* _writer, const void* _data, int32_t _size, Error* _err);
+
+	/// Flush writer, same as writing 0 bytes.
+	void flush(WriterI* _writer, Error* _err);
 
 	/// Write C string.
 	int32_t write(WriterI* _writer, const char* _str, Error* _err);
@@ -312,6 +355,9 @@ namespace bx
 	/// Write value as big endian.
 	template<typename Ty>
 	int32_t writeBE(WriterI* _writer, const Ty& _value, Error* _err);
+
+	/// Write error context, and optionally its call stack.
+	int32_t write(WriterI* _writer, const Error& _error, bool _callstack, Error* _err);
 
 	/// Skip _offset bytes forward.
 	int64_t skip(SeekerI* _seeker, int64_t _offset);

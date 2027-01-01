@@ -91,14 +91,14 @@ else()
   set(JPOG_DXC OFF)
 endif()
 if(JPOG_DXC)
-  set(dxc_version 1.9.2609)
+  set(dxc_version 1.10.2611)
   set(dxc_dir "${PROJECT_SOURCE_DIR}/.cache/dxc/${dxc_version}")
   if(NOT EXISTS "${dxc_dir}/bin/x64/dxil.dll")
     message(STATUS "Downloading the DirectX Shader Compiler ${dxc_version}")
     file(DOWNLOAD
-      "https://github.com/microsoft/DirectXShaderCompiler/releases/download/v${dxc_version}/dxc_2026_09_29.zip"
+      "https://github.com/microsoft/DirectXShaderCompiler/releases/download/v${dxc_version}/dxc_2026_11_26.zip"
       "${dxc_dir}.zip"
-      EXPECTED_HASH SHA256=ad31b1fc8443175d204f77a611fdb3ef2ec42759bdc2f1167368de24a4a7e7f1
+      EXPECTED_HASH SHA256=c3a3a2ae487b80907671eb2b141749a875fe316f50de228d1bf20eb96374f113
       TLS_VERIFY ON
       STATUS status)
     list(GET status 0 code)
@@ -146,7 +146,7 @@ elseif(UNIX)
   target_link_libraries(miniaudio PUBLIC Threads::Threads ${CMAKE_DL_LIBS} m)
 endif()
 
-# --- FFmpeg 9.0 headers (LGPL-2.1): Bink video, loaded at run time ---------------------------
+# --- FFmpeg 9.1 headers (LGPL-2.1): Bink video, loaded at run time ---------------------------
 # Headers only: jpog loads the shared libraries itself (src/shell/FFmpeg.cpp), so nothing links.
 add_library(ffmpeg INTERFACE)
 target_include_directories(ffmpeg SYSTEM INTERFACE ffmpeg/include)

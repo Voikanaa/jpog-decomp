@@ -97,6 +97,8 @@ public:
     bool Listen( uint16_t port, int backlog );
     Socket* Accept();
     void Close();
+    void Adopt( int fd );
+    uint16_t LocalPort() const;
 
     ListenSocket( const ListenSocket& ) = delete;
     ListenSocket( ListenSocket&& ) = delete;
@@ -113,7 +115,7 @@ public:
     UdpBroadcast();
     ~UdpBroadcast();
 
-    bool Open( const char* addr, uint16_t port );
+    bool Open( const char* addr );
     void Close();
 
     int Send( uint16_t port, const void* data, int len );

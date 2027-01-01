@@ -203,9 +203,28 @@ namespace bx
 		'9', '0', '9', '1', '9', '2', '9', '3', '9', '4', '9', '5', '9', '6', '9', '7', '9', '8', '9', '9'
 	};
 
-	static const uint32_t s_kPow10[] =
+	static const uint64_t s_kPow10[] =
 	{
-		1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000
+		UINT64_C(1),
+		UINT64_C(10),
+		UINT64_C(100),
+		UINT64_C(1000),
+		UINT64_C(10000),
+		UINT64_C(100000),
+		UINT64_C(1000000),
+		UINT64_C(10000000),
+		UINT64_C(100000000),
+		UINT64_C(1000000000),
+		UINT64_C(10000000000),
+		UINT64_C(100000000000),
+		UINT64_C(1000000000000),
+		UINT64_C(10000000000000),
+		UINT64_C(100000000000000),
+		UINT64_C(1000000000000000),
+		UINT64_C(10000000000000000),
+		UINT64_C(100000000000000000),
+		UINT64_C(1000000000000000000),
+		UINT64_C(10000000000000000000),
 	};
 
 	DiyFp GetCachedPower(int32_t e, int32_t* K)
@@ -289,7 +308,7 @@ namespace bx
 			if (tmp <= delta)
 			{
 				*K += kappa;
-				GrisuRound(buffer, *len, delta, tmp, static_cast<uint64_t>(s_kPow10[kappa]) << -one.e, wp_w.f);
+				GrisuRound(buffer, *len, delta, tmp, s_kPow10[kappa] << -one.e, wp_w.f);
 				return;
 			}
 		}
@@ -311,7 +330,7 @@ namespace bx
 			{
 				*K += kappa;
 				const int index = -static_cast<int>(kappa);
-				GrisuRound(buffer, *len, delta, p2, one.f, wp_w.f * (index < 9 ? s_kPow10[-static_cast<int>(kappa)] : 0));
+				GrisuRound(buffer, *len, delta, p2, one.f, wp_w.f * (index < int32_t(BX_COUNTOF(s_kPow10) ) ? s_kPow10[index] : 0));
 				return;
 			}
 		}
@@ -478,7 +497,7 @@ namespace bx
 				return 0;
 			}
 
-			_max = toString(_dst + 1, _max - 1, asUnsigned(-_value), _base, _separator);
+			_max = toString(_dst + 1, _max - 1, 0 - asUnsigned(_value), _base, _separator);
 
 			if (_max == 0)
 			{
@@ -562,479 +581,635 @@ namespace bx
 		return toStringUnsigned(_dst, _max, _value, _base, _separator);
 	}
 
-	/*
-	 * https://github.com/grzegorz-kraszewski/stringtofloat/
-	 *
-	 * MIT License
-	 *
-	 * Copyright (c) 2016 Grzegorz Kraszewski
-	 *
-	 * Permission is hereby granted, free of charge, to any person obtaining a copy
-	 * of this software and associated documentation files (the "Software"), to deal
-	 * in the Software without restriction, including without limitation the rights
-	 * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-	 * copies of the Software, and to permit persons to whom the Software is
-	 * furnished to do so, subject to the following conditions:
-	 *
-	 * The above copyright notice and this permission notice shall be included in all
-	 * copies or substantial portions of the Software.
-	 *
-	 * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-	 * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-	 * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-	 * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-	 * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-	 * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-	 * SOFTWARE.
-	 */
+	constexpr uint32_t kFromStringMaxDigits = 768;
 
-	/*
-	 * IMPORTANT
-	 *
-	 * The code works in "round towards zero" mode. This is different from
-	 * GCC standard library strtod(), which uses "round half to even" rule.
-	 * Therefore it cannot be used as a direct drop-in replacement, as in
-	 * some cases results will be different on the least significant bit of
-	 * mantissa. Read more in the README.md file.
-	 */
+	constexpr uint32_t kFromStringNumLimbs = 96;
 
-#define DIGITS 18
-
-#define DOUBLE_PLUS_ZERO      UINT64_C(0x0000000000000000)
-#define DOUBLE_MINUS_ZERO     UINT64_C(0x8000000000000000)
-#define DOUBLE_PLUS_INFINITY  UINT64_C(0x7ff0000000000000)
-#define DOUBLE_MINUS_INFINITY UINT64_C(0xfff0000000000000)
-
-#define lsr96(s2, s1, s0, d2, d1, d0)      \
-	d0 = ( (s0) >> 1) | ( ( (s1) & 1) << 31); \
-	d1 = ( (s1) >> 1) | ( ( (s2) & 1) << 31); \
-	d2 = (s2) >> 1;
-
-#define lsl96(s2, s1, s0, d2, d1, d0)              \
-	d2 = ( (s2) << 1) | ( ( (s1) & (1 << 31) ) >> 31); \
-	d1 = ( (s1) << 1) | ( ( (s0) & (1 << 31) ) >> 31); \
-	d0 = (s0) << 1;
-
-	/*
-	 * Undefine the below constant if your processor or compiler is slow
-	 * at 64-bit arithmetic. This is a rare case however. 64-bit macros are
-	 * better for deeply pipelined CPUs (no conditional execution), are
-	 * very efficient for 64-bit processors and also fast on 32-bit processors
-	 * featuring extended precision arithmetic (x86, PowerPC_32, M68k and probably
-	 * more).
-	 */
-
-#define USE_64BIT_FOR_ADDSUB_MACROS 0
-
-#if USE_64BIT_FOR_ADDSUB_MACROS
-
-#define add96(s2, s1, s0, d2, d1, d0) {   \
-	uint64_t w;                           \
-	w = (uint64_t)(s0) + (uint64_t)(d0);  \
-	(s0) = w;                             \
-	w >>= 32;                             \
-	w += (uint64_t)(s1) + (uint64_t)(d1); \
-	(s1) = w;                             \
-	w >>= 32;                             \
-	w += (uint64_t)(s2) + (uint64_t)(d2); \
-	(s2) = w; }
-
-#define sub96(s2, s1, s0, d2, d1, d0) {   \
-	uint64_t w;                           \
-	w = (uint64_t)(s0) - (uint64_t)(d0);  \
-	(s0) = w;                             \
-	w >>= 32;                             \
-	w += (uint64_t)(s1) - (uint64_t)(d1); \
-	(s1) = w;                             \
-	w >>= 32;                             \
-	w += (uint64_t)(s2) - (uint64_t)(d2); \
-	(s2) = w; }
-
-#else
-
-#define add96(s2, s1, s0, d2, d1, d0) {                                \
-	uint32_t _x, _c;                                                   \
-	_x = (s0); (s0) += (d0);                                           \
-	if ( (s0) < _x) _c = 1; else _c = 0;                               \
-	_x = (s1); (s1) += (d1) + _c;                                      \
-	if ( ( (s1) < _x) || ( ( (s1) == _x) && _c) ) _c = 1; else _c = 0; \
-	(s2) += (d2) + _c; }
-
-#define sub96(s2, s1, s0, d2, d1, d0) {                                \
-	uint32_t _x, _c;                                                   \
-	_x = (s0); (s0) -= (d0);                                           \
-	if ( (s0) > _x) _c = 1; else _c = 0;                               \
-	_x = (s1); (s1) -= (d1) + _c;                                      \
-	if ( ( (s1) > _x) || ( ( (s1) == _x) && _c) ) _c = 1; else _c = 0; \
-	(s2) -= (d2) + _c; }
-
-#endif   /* USE_64BIT_FOR_ADDSUB_MACROS */
-
-	/* parser state machine states */
-
-#define FSM_A    0
-#define FSM_B    1
-#define FSM_C    2
-#define FSM_D    3
-#define FSM_E    4
-#define FSM_F    5
-#define FSM_G    6
-#define FSM_H    7
-#define FSM_I    8
-#define FSM_STOP 9
-
-	/* The structure is filled by parser, then given to converter. */
-	struct PrepNumber
+	constexpr uint32_t kFromStringPow5[] =
 	{
-		int negative;      /* 0 if positive number, 1 if negative */
-		int32_t exponent;  /* power of 10 exponent */
-		uint64_t mantissa; /* integer mantissa */
+		1,
+		5,
+		25,
+		125,
+		625,
+		3125,
+		15625,
+		78125,
+		390625,
+		1953125,
+		9765625,
+		48828125,
+		244140625,
+		1220703125,
 	};
 
-	/* Possible parser return values. */
+	constexpr int32_t kFromStringPow5Max = BX_COUNTOF(kFromStringPow5) - 1;
 
-#define PARSER_OK     0  // parser finished OK
-#define PARSER_PZERO  1  // no digits or number is smaller than +-2^-1022
-#define PARSER_MZERO  2  // number is negative, module smaller
-#define PARSER_PINF   3  // number is higher than +HUGE_VAL
-#define PARSER_MINF   4  // number is lower than -HUGE_VAL
-
-	inline char next(const char*& _s, const char* _term)
+	struct FloatBig
 	{
-		return _s != _term
-			? *_s++
-			: '\0'
-			;
+		uint32_t num;
+		uint64_t limb[kFromStringNumLimbs];
+	};
+
+	static bool floatBigMulAdd(FloatBig& _big, uint32_t _mul, uint32_t _add)
+	{
+		uint64_t carry = _add;
+
+		for (uint32_t ii = 0; ii < _big.num; ++ii)
+		{
+			const uint64_t lo = (_big.limb[ii] & UINT32_MAX) * _mul + (carry & UINT32_MAX);
+			const uint64_t hi = (_big.limb[ii] >> 32)        * _mul + (carry >> 32) + (lo >> 32);
+
+			_big.limb[ii] = (hi << 32) | (lo & UINT32_MAX);
+			carry = hi >> 32;
+		}
+
+		if (0 != carry)
+		{
+			if (kFromStringNumLimbs <= _big.num)
+			{
+				return false;
+			}
+
+			_big.limb[_big.num] = carry;
+			++_big.num;
+		}
+
+		return true;
 	}
 
-	static int parser(const char* _s, const char* _term, PrepNumber* _pn)
+	static bool floatBigShiftLeft(FloatBig& _big, uint32_t _bits)
 	{
-		int state = FSM_A;
-		int digx = 0;
-		char c = ' ';            /* initial value for kicking off the state machine */
-		int result = PARSER_OK;
-		int expneg = 0;
-		int32_t expexp = 0;
-
-		while (state != FSM_STOP) // && _s != _term)
+		if (0 == _big.num)
 		{
-			switch (state)
+			return true;
+		}
+
+		const uint32_t words = _bits / 64;
+		const uint32_t bits  = _bits % 64;
+		const uint32_t extra = 0 != bits ? 1 : 0;
+
+		if (kFromStringNumLimbs < _big.num + words + extra)
+		{
+			return false;
+		}
+
+		if (0 != bits)
+		{
+			uint64_t carry = 0;
+
+			for (uint32_t ii = 0; ii < _big.num; ++ii)
 			{
-			case FSM_A:
-				if (isSpace(c) )
-				{
-					c = next(_s, _term);
-				}
-				else
-				{
-					state = FSM_B;
-				}
-				break;
+				const uint64_t value = _big.limb[ii];
 
-			case FSM_B:
-				state = FSM_C;
+				_big.limb[ii] = (value << bits) | carry;
+				carry = value >> (64 - bits);
+			}
 
-				if (c == '+')
-				{
-					c = next(_s, _term);
-				}
-				else if (c == '-')
-				{
-					_pn->negative = 1;
-					c = next(_s, _term);
-				}
-				else if (isNumeric(c) )
-				{
-				}
-				else if (c == '.')
-				{
-				}
-				else
-				{
-					state = FSM_STOP;
-				}
-				break;
-
-			case FSM_C:
-				if (c == '0')
-				{
-					c = next(_s, _term);
-				}
-				else if (c == '.')
-				{
-					c = next(_s, _term);
-					state = FSM_D;
-				}
-				else
-				{
-					state = FSM_E;
-				}
-				break;
-
-			case FSM_D:
-				if (c == '0')
-				{
-					c = next(_s, _term);
-					if (_pn->exponent > -2147483647) _pn->exponent--;
-				}
-				else
-				{
-					state = FSM_F;
-				}
-				break;
-
-			case FSM_E:
-				if (isNumeric(c) )
-				{
-					if (digx < DIGITS)
-					{
-						_pn->mantissa *= 10;
-						_pn->mantissa += c - '0';
-						digx++;
-					}
-					else if (_pn->exponent < 2147483647)
-					{
-						_pn->exponent++;
-					}
-
-					c = next(_s, _term);
-				}
-				else if (c == '.')
-				{
-					c = next(_s, _term);
-					state = FSM_F;
-				}
-				else
-				{
-					state = FSM_F;
-				}
-				break;
-
-			case FSM_F:
-				if (isNumeric(c) )
-				{
-					if (digx < DIGITS)
-					{
-						_pn->mantissa *= 10;
-						_pn->mantissa += c - '0';
-						_pn->exponent--;
-						digx++;
-					}
-
-					c = next(_s, _term);
-				}
-				else if ('e' == toLower(c) )
-				{
-					c = next(_s, _term);
-					state = FSM_G;
-				}
-				else
-				{
-					state = FSM_G;
-				}
-				break;
-
-			case FSM_G:
-				if (c == '+')
-				{
-					c = next(_s, _term);
-				}
-				else if (c == '-')
-				{
-					expneg = 1;
-					c = next(_s, _term);
-				}
-
-				state = FSM_H;
-				break;
-
-			case FSM_H:
-				if (c == '0')
-				{
-					c = next(_s, _term);
-				}
-				else
-				{
-					state = FSM_I;
-				}
-				break;
-
-			case FSM_I:
-				if (isNumeric(c) )
-				{
-					if (expexp < 214748364)
-					{
-						expexp *= 10;
-						expexp += c - '0';
-					}
-
-					c = next(_s, _term);
-				}
-				else
-				{
-					state = FSM_STOP;
-				}
-				break;
+			if (0 != carry)
+			{
+				_big.limb[_big.num] = carry;
+				++_big.num;
 			}
 		}
 
-		if (expneg)
+		if (0 != words)
 		{
-			expexp = -expexp;
+			for (uint32_t ii = _big.num; ii > 0; --ii)
+			{
+				_big.limb[ii - 1 + words] = _big.limb[ii - 1];
+			}
+
+			for (uint32_t ii = 0; ii < words; ++ii)
+			{
+				_big.limb[ii] = 0;
+			}
+
+			_big.num += words;
 		}
 
-		_pn->exponent += expexp;
+		return true;
+	}
 
-		if (_pn->mantissa == 0)
+	static uint32_t floatBigDivSmall(FloatBig& _big, uint32_t _div)
+	{
+		uint64_t rem = 0;
+
+		for (uint32_t ii = _big.num; ii > 0; --ii)
 		{
-			if (_pn->negative)
+			const uint64_t value = _big.limb[ii - 1];
+
+			const uint64_t hiNum = (rem << 32) | (value >> 32);
+			const uint64_t hiQ   = hiNum / _div;
+			const uint64_t hiR   = hiNum % _div;
+
+			const uint64_t loNum = (hiR << 32) | (value & UINT32_MAX);
+			const uint64_t loQ   = loNum / _div;
+
+			rem = loNum % _div;
+
+			_big.limb[ii - 1] = (hiQ << 32) | loQ;
+		}
+
+		while (0 != _big.num
+		&&     0 == _big.limb[_big.num - 1])
+		{
+			--_big.num;
+		}
+
+		return uint32_t(rem);
+	}
+
+	static uint32_t floatBigBitLength(const FloatBig& _big)
+	{
+		if (0 == _big.num)
+		{
+			return 0;
+		}
+
+		return (_big.num - 1)*64 + 64 - countLeadingZeros(_big.limb[_big.num - 1]);
+	}
+
+	static bool floatBigBit(const FloatBig& _big, uint32_t _bit)
+	{
+		const uint32_t word = _bit / 64;
+
+		if (_big.num <= word)
+		{
+			return false;
+		}
+
+		return 0 != ( (_big.limb[word] >> (_bit % 64) ) & 1);
+	}
+
+	static bool floatBigAnyBitBelow(const FloatBig& _big, uint32_t _bit)
+	{
+		const uint32_t word = _bit / 64;
+		const uint32_t bits = _bit % 64;
+
+		for (uint32_t ii = 0; ii < word && ii < _big.num; ++ii)
+		{
+			if (0 != _big.limb[ii])
 			{
-				result = PARSER_MZERO;
-			}
-			else
-			{
-				result = PARSER_PZERO;
+				return true;
 			}
 		}
-		else if (_pn->exponent > 309)
+
+		if (word < _big.num
+		&&  0 != bits)
 		{
-			if (_pn->negative)
+			const uint64_t mask = (UINT64_C(1) << bits) - 1;
+
+			if (0 != (_big.limb[word] & mask) )
 			{
-				result = PARSER_MINF;
-			}
-			else
-			{
-				result = PARSER_PINF;
+				return true;
 			}
 		}
-		else if (_pn->exponent < -328)
+
+		return false;
+	}
+
+	static uint64_t floatBigBits(const FloatBig& _big, uint32_t _from, uint32_t _count)
+	{
+		uint64_t result = 0;
+
+		for (uint32_t ii = 0; ii < _count; ++ii)
 		{
-			if (_pn->negative)
+			if (floatBigBit(_big, _from + ii) )
 			{
-				result = PARSER_MZERO;
-			}
-			else
-			{
-				result = PARSER_PZERO;
+				result |= UINT64_C(1) << ii;
 			}
 		}
 
 		return result;
 	}
 
-	static double converter(PrepNumber* _pn)
+	static double floatBigRound(const FloatBig& _big, int32_t _binExp, bool _sticky, bool _negative, int32_t _mantBits, int32_t _minExp)
 	{
-		int binexp = 92;
-		uint32_t s2, s1, s0; /* 96-bit precision integer */
-		uint32_t q2, q1, q0; /* 96-bit precision integer */
-		uint32_t r2, r1, r0; /* 96-bit precision integer */
-		uint32_t mask28 = UINT32_C(0xf) << 28;
+		const uint32_t length = floatBigBitLength(_big);
 
-		uint64_t hdu = 0;
-
-		s0 = (uint32_t)(_pn->mantissa & UINT32_MAX);
-		s1 = (uint32_t)(_pn->mantissa >> 32);
-		s2 = 0;
-
-		while (_pn->exponent > 0)
+		if (0 == length)
 		{
-			lsl96(s2, s1, s0, q2, q1, q0); // q = p << 1
-			lsl96(q2, q1, q0, r2, r1, r0); // r = p << 2
-			lsl96(r2, r1, r0, s2, s1, s0); // p = p << 3
-			add96(s2, s1, s0, q2, q1, q0); // p = (p << 3) + (p << 1)
+			return _negative ? -0.0 : 0.0;
+		}
 
-			_pn->exponent--;
+		const int32_t unbiased = int32_t(length) - 1 + _binExp;
+		const int32_t smallest = _minExp - _mantBits + 1;
 
-			while (s2 & mask28)
+		int32_t keep = _mantBits;
+
+		if (_minExp > unbiased)
+		{
+			keep = _mantBits + (unbiased - _minExp);
+		}
+
+		if (0 >= keep)
+		{
+			const bool half = 0 == keep && floatBigBit(_big, length - 1);
+			const bool more = _sticky || floatBigAnyBitBelow(_big, length - 1);
+			const double tiny = (half && more) ? ldexp(1.0, smallest) : 0.0;
+
+			return _negative ? -tiny : tiny;
+		}
+
+		const int32_t shift = int32_t(length) - keep;
+
+		uint64_t mantissa = 0;
+		bool     roundBit = false;
+		bool     tail     = _sticky;
+
+		if (0 < shift)
+		{
+			mantissa = floatBigBits(_big, uint32_t(shift), uint32_t(keep) );
+			roundBit = floatBigBit(_big, uint32_t(shift) - 1);
+			tail     = tail || (1 < shift && floatBigAnyBitBelow(_big, uint32_t(shift) - 1) );
+		}
+		else
+		{
+			mantissa  = floatBigBits(_big, 0, length);
+			mantissa <<= uint32_t(-shift);
+		}
+
+		if (roundBit
+		&& (tail || 0 != (mantissa & 1) ) )
+		{
+			++mantissa;
+		}
+
+		const double scaled = ldexp(double(mantissa), _binExp + shift);
+
+		return _negative ? -scaled : scaled;
+	}
+
+	static void floatBigShiftRight(FloatBig& _big, uint32_t _bits, bool& _sticky)
+	{
+		const uint32_t words = _bits / 64;
+		const uint32_t bits  = _bits % 64;
+
+		for (uint32_t ii = 0; ii < words && ii < _big.num; ++ii)
+		{
+			_sticky = _sticky || 0 != _big.limb[ii];
+		}
+
+		if (_big.num <= words)
+		{
+			_big.num = 0;
+			return;
+		}
+
+		const uint32_t num = _big.num - words;
+
+		for (uint32_t ii = 0; ii < num; ++ii)
+		{
+			_big.limb[ii] = _big.limb[ii + words];
+		}
+
+		if (0 != bits)
+		{
+			_sticky = _sticky || 0 != (_big.limb[0] & ( (UINT64_C(1) << bits) - 1) );
+
+			for (uint32_t ii = 0; ii < num; ++ii)
 			{
-				lsr96(s2, s1, s0, q2, q1, q0);
-				binexp++;
-				s2 = q2;
-				s1 = q1;
-				s0 = q0;
+				const uint64_t next = ii + 1 < num ? _big.limb[ii + 1] : 0;
+				_big.limb[ii] = (_big.limb[ii] >> bits) | (next << (64 - bits) );
 			}
 		}
 
-		while (_pn->exponent < 0)
+		_big.num = num;
+
+		while (0 != _big.num
+		&&     0 == _big.limb[_big.num - 1])
 		{
-			while (!(s2 & (1 << 31) ) )
-			{
-				lsl96(s2, s1, s0, q2, q1, q0);
-				binexp--;
-				s2 = q2;
-				s1 = q1;
-				s0 = q0;
-			}
+			--_big.num;
+		}
+	}
 
-			q2 = s2 / 10;
-			r1 = s2 % 10;
-			r2 = (s1 >> 8) | (r1 << 24);
-			q1 = r2 / 10;
-			r1 = r2 % 10;
-			r2 = ( (s1 & 0xFF) << 16) | (s0 >> 16) | (r1 << 24);
-			r0 = r2 / 10;
-			r1 = r2 % 10;
-			q1 = (q1 << 8) | ( (r0 & 0x00FF0000) >> 16);
-			q0 = r0 << 16;
-			r2 = (s0 & UINT16_MAX) | (r1 << 16);
-			q0 |= r2 / 10;
-			s2 = q2;
-			s1 = q1;
-			s0 = q0;
+	static bool floatBigIsOdd(const FloatBig& _big)
+	{
+		return 0 != _big.num
+			&& 0 != (_big.limb[0] & 1)
+			;
+	}
 
-			_pn->exponent++;
+	static int32_t floatBigScaledDigits(char* _out, int32_t _max, double _value, int32_t _scale)
+	{
+		const uint64_t bits   = doubleToBits(_value);
+		const uint64_t frac   = bits & kDoubleMantissaMask;
+		const int32_t  biased = int32_t( (bits & kDoubleExponentMask) >> kDoubleExponentShift);
+
+		const uint64_t mantissa = 0 == biased ? frac : frac | (UINT64_C(1) << kDoubleMantissaNumBits);
+		const int32_t  binExp   = (0 == biased ? 1 : biased) - int32_t(kDoubleExponentBias) - kDoubleMantissaNumBits;
+
+		FloatBig big;
+		big.num     = 1;
+		big.limb[0] = mantissa;
+
+		if (0 == mantissa)
+		{
+			big.num = 0;
 		}
 
-		if (s2 || s1 || s0)
+		bool sticky = false;
+
+		for (int32_t left = _scale; 0 < left; left -= kFromStringPow5Max)
 		{
-			while (!(s2 & mask28) )
+			if (!floatBigMulAdd(big, kFromStringPow5[min(left, kFromStringPow5Max)], 0) )
 			{
-				lsl96(s2, s1, s0, q2, q1, q0);
-				binexp--;
-				s2 = q2;
-				s1 = q1;
-				s0 = q0;
+				return -1;
 			}
 		}
 
-		binexp += 1023;
+		const int32_t shift = binExp + _scale + 1;
 
-		if (binexp > 2046)
+		if (0 < shift
+		&&  !floatBigShiftLeft(big, uint32_t(shift) ) )
 		{
-			if (_pn->negative)
+			return -1;
+		}
+
+		for (int32_t left = -_scale; 0 < left; left -= kFromStringPow5Max)
+		{
+			const uint32_t rem = floatBigDivSmall(big, kFromStringPow5[min(left, kFromStringPow5Max)]);
+
+			sticky = sticky || 0 != rem;
+		}
+
+		if (0 > shift)
+		{
+			floatBigShiftRight(big, uint32_t(-shift), sticky);
+		}
+
+		const bool half = floatBigIsOdd(big);
+
+		bool halfOut = false;
+		floatBigShiftRight(big, 1, halfOut);
+
+		if (half
+		&& (sticky || floatBigIsOdd(big) ) )
+		{
+			if (0 == big.num)
 			{
-				hdu = DOUBLE_MINUS_INFINITY;
+				big.num     = 1;
+				big.limb[0] = 0;
+			}
+
+			floatBigMulAdd(big, 1, 1);
+		}
+
+		constexpr uint32_t kChunk       = 1000000000;
+		constexpr int32_t  kChunkDigits = 9;
+
+		uint32_t chunks[kFromStringNumLimbs*64/29 + 1];
+		int32_t  numChunks = 0;
+
+		while (0 != big.num)
+		{
+			chunks[numChunks++] = floatBigDivSmall(big, kChunk);
+		}
+
+		if (0 == numChunks)
+		{
+			chunks[numChunks++] = 0;
+		}
+
+		char top[kChunkDigits];
+		int32_t topLen = 0;
+
+		for (uint32_t value = chunks[numChunks - 1]; 0 == topLen || 0 != value; value /= 10)
+		{
+			top[topLen++] = char('0' + value % 10);
+		}
+
+		const int32_t len = topLen + (numChunks - 1)*kChunkDigits;
+
+		if (len > _max)
+		{
+			return -1;
+		}
+
+		int32_t pos = 0;
+
+		for (int32_t ii = topLen; ii > 0; --ii)
+		{
+			_out[pos++] = top[ii - 1];
+		}
+
+		for (int32_t ii = numChunks - 1; ii > 0; --ii)
+		{
+			uint32_t value = chunks[ii - 1];
+
+			for (int32_t jj = kChunkDigits; jj > 0; --jj)
+			{
+				_out[pos + jj - 1] = char('0' + value % 10);
+				value /= 10;
+			}
+
+			pos += kChunkDigits;
+		}
+
+		return len;
+	}
+
+	static int32_t decimalExponentEstimate(double _value)
+	{
+		const uint64_t bits   = doubleToBits(_value);
+		const uint64_t frac   = bits & kDoubleMantissaMask;
+		const int32_t  biased = int32_t( (bits & kDoubleExponentMask) >> kDoubleExponentShift);
+
+		const int32_t topBit = 0 == biased
+			? 63 - int32_t(countLeadingZeros(frac) ) + 1 - int32_t(kDoubleExponentBias) - kDoubleMantissaNumBits
+			: biased - int32_t(kDoubleExponentBias)
+			;
+
+		return int32_t(floor(double(topBit) * 0.30102999566398119521) );
+	}
+
+	static int32_t floatSignificantDigits(char* _out, int32_t _max, double _value, int32_t _count, int32_t& _exp)
+	{
+		int32_t exp = decimalExponentEstimate(_value);
+
+		int32_t len = floatBigScaledDigits(_out, _max, _value, _count - 1 - exp);
+
+		if (len > _count)
+		{
+			++exp;
+			len = floatBigScaledDigits(_out, _max, _value, _count - 1 - exp);
+		}
+
+		if (len > _count)
+		{
+			++exp;
+			len = _count;
+		}
+
+		_exp = exp;
+
+		return len;
+	}
+
+	static int32_t writeExponent(char* _out, int32_t _exp)
+	{
+		int32_t pos = 0;
+		_out[pos++] = 'e';
+		_out[pos++] = 0 > _exp ? '-' : '+';
+
+		const int32_t value = 0 > _exp ? -_exp : _exp;
+
+		if (100 <= value)
+		{
+			_out[pos++] = char('0' + value / 100);
+		}
+
+		_out[pos++] = char('0' + value / 10 % 10);
+		_out[pos++] = char('0' + value % 10);
+
+		return pos;
+	}
+
+	int32_t toStringFormatted(char* _out, int32_t _max, double _value, char _fmt, int32_t _prec, bool _alt)
+	{
+		constexpr int32_t kMaxDigits = 1100;
+
+		if (!isFinite(_value) )
+		{
+			return toString(_out, _max, _value);
+		}
+
+		char digits[kMaxDigits];
+		char tmp[kMaxDigits + 32];
+		int32_t pos = 0;
+
+		if (0 != (doubleToBits(_value) & kDoubleSignMask) )
+		{
+			tmp[pos++] = '-';
+		}
+
+		const bool zero  = 0.0 == _value;
+		int32_t    prec  = min(_prec, kMaxDigits - 2);
+		char       fmt   = _fmt;
+		bool       strip = false;
+
+		if ('g' == fmt)
+		{
+			const int32_t count = max(prec, 1);
+
+			int32_t exp = 0;
+
+			if (!zero
+			&&  0 > floatSignificantDigits(digits, kMaxDigits, _value, count, exp) )
+			{
+				return toString(_out, _max, _value);
+			}
+
+			if (count > exp
+			&&  -4 <= exp)
+			{
+				fmt  = 'f';
+				prec = count - 1 - exp;
 			}
 			else
 			{
-				hdu = DOUBLE_PLUS_INFINITY;
+				fmt  = 'e';
+				prec = count - 1;
 			}
+
+			strip = !_alt;
 		}
-		else if (binexp < 1)
+
+		if ('e' == fmt)
 		{
-			if (_pn->negative)
+			int32_t exp = 0;
+			int32_t len = 1;
+			digits[0] = '0';
+
+			if (!zero)
 			{
-				hdu = DOUBLE_MINUS_ZERO;
+				len = floatSignificantDigits(digits, kMaxDigits, _value, prec + 1, exp);
+
+				if (0 > len)
+				{
+					return toString(_out, _max, _value);
+				}
 			}
+
+			tmp[pos++] = digits[0];
+
+			if (0 < prec
+			||  _alt)
+			{
+				tmp[pos++] = '.';
+			}
+
+			for (int32_t ii = 1; ii <= prec; ++ii)
+			{
+				tmp[pos++] = ii < len ? digits[ii] : '0';
+			}
+
+			if (strip
+			&&  0 < prec)
+			{
+				while ('0' == tmp[pos - 1])
+				{
+					--pos;
+				}
+
+				if ('.' == tmp[pos - 1])
+				{
+					--pos;
+				}
+			}
+
+			pos += writeExponent(&tmp[pos], exp);
 		}
-		else if (s2)
+		else
 		{
-			uint64_t q;
-			uint64_t binexs2 = (uint64_t)binexp;
+			const int32_t len = floatBigScaledDigits(digits, kMaxDigits, _value, prec);
 
-			binexs2 <<= 52;
-			q =   ( (uint64_t)(s2 & ~mask28) << 24)
-			  | ( ( (uint64_t)s1 + 128) >> 8) | binexs2;
-
-			if (_pn->negative)
+			if (0 > len)
 			{
-				q |= (1ULL << 63);
+				return toString(_out, _max, _value);
 			}
 
-			hdu = q;
+			const int32_t intLen = len - prec;
+
+			if (0 >= intLen)
+			{
+				tmp[pos++] = '0';
+			}
+
+			for (int32_t ii = 0; ii < intLen; ++ii)
+			{
+				tmp[pos++] = digits[ii];
+			}
+
+			if (0 < prec
+			||  _alt)
+			{
+				tmp[pos++] = '.';
+			}
+
+			for (int32_t ii = 0; ii < prec; ++ii)
+			{
+				const int32_t at = intLen + ii;
+				tmp[pos++] = 0 > at ? '0' : digits[at];
+			}
+
+			if (strip
+			&&  0 < prec)
+			{
+				while ('0' == tmp[pos - 1])
+				{
+					--pos;
+				}
+
+				if ('.' == tmp[pos - 1])
+				{
+					--pos;
+				}
+			}
 		}
 
-		return bitCast<double>(hdu);
+		return int32_t(strCopy(_out, _max, StringView(tmp, pos) ) );
 	}
 
 	int32_t toString(char* _out, int32_t _max, bool _value)
@@ -1049,14 +1224,6 @@ namespace bx
 		char ch = toLower(_str.getPtr()[0]);
 		*_out = ch == 't' ||  ch == '1';
 		return 0 != _str.getLength();
-	}
-
-	bool fromString(float* _out, const StringView& _str)
-	{
-		double dbl;
-		bool result = fromString(&dbl, _str);
-		*_out = float(dbl);
-		return result;
 	}
 
 	static bool toHexDigit(uint32_t* _out, char _ch)
@@ -1082,162 +1249,368 @@ namespace bx
 		return false;
 	}
 
-	static bool fromStringHex(double* _out, const StringView& _str)
+	static const char* numberSkipPrefix(bool* _outNegative, const char* _ptr, const char* _term)
 	{
-		const char* ptr = _str.getPtr();
-		const char* end = _str.getTerm();
-
-		bool negative = false;
-
-		if (ptr < end
-		&& ('-' == *ptr || '+' == *ptr) )
+		while (_ptr != _term
+		&&     isSpace(*_ptr) )
 		{
-			negative = ('-' == *ptr);
-			++ptr;
+			++_ptr;
 		}
 
-		if ( (end - ptr) < 2
-		||  '0' != ptr[0]
-		|| ('x' != ptr[1] && 'X' != ptr[1]) )
+		*_outNegative = false;
+
+		if (_ptr != _term
+		&& ('+' == *_ptr || '-' == *_ptr) )
 		{
-			return false;
+			*_outNegative = '-' == *_ptr;
+			++_ptr;
 		}
 
-		ptr += 2;
+		return _ptr;
+	}
 
-		double   mantissa = 0.0;
-		bool     anyDigit = false;
-		uint32_t digit;
+	static bool fromStringFloating(double* _out, const StringView& _str, StringView* _outRest, int32_t _mantBits, int32_t _minExp)
+	{
+		const char* term = _str.getTerm();
 
-		for (; ptr < end && toHexDigit(&digit, *ptr); ++ptr)
+		*_outRest = _str;
+
+		bool negative;
+		const char* ptr = numberSkipPrefix(&negative, _str.getPtr(), term);
+
+		const bool hex = (term - ptr) >= 2
+			&& '0' == ptr[0]
+			&& ('x' == ptr[1] || 'X' == ptr[1])
+			;
+
+		if (hex)
 		{
-			mantissa  = mantissa * 16.0 + double(digit);
-			anyDigit  = true;
+			ptr += 2;
 		}
 
-		if (ptr < end && '.' == *ptr)
+		const uint32_t radix    = hex ? 16 : 10;
+		const int32_t  bitsEach = hex ?  4 :  1;
+
+		FloatBig big;
+		big.num     = 0;
+		big.limb[0] = 0;
+
+		uint32_t numDigits = 0;
+		int32_t  pointExp  = 0;
+		int32_t  dropped   = 0;
+		bool     sticky    = false;
+		bool     anyDigit  = false;
+		bool     fraction  = false;
+
+		for (; ptr != term; ++ptr)
 		{
-			++ptr;
-			double scale = 1.0 / 16.0;
-			for (; ptr < end && toHexDigit(&digit, *ptr); ++ptr)
+			const char ch = *ptr;
+
+			if ('.' == ch)
 			{
-				mantissa += double(digit) * scale;
-				scale    *= 1.0 / 16.0;
-				anyDigit  = true;
+				if (fraction)
+				{
+					break;
+				}
+
+				fraction = true;
+				continue;
+			}
+
+			uint32_t digit = 0;
+
+			if (hex)
+			{
+				if (!toHexDigit(&digit, ch) )
+				{
+					break;
+				}
+			}
+			else
+			{
+				if (!isNumeric(ch) )
+				{
+					break;
+				}
+
+				digit = uint32_t(ch - '0');
+			}
+
+			anyDigit = true;
+
+			if (0 == numDigits
+			&&  0 == digit)
+			{
+				if (fraction)
+				{
+					pointExp -= bitsEach;
+				}
+
+				continue;
+			}
+
+			if (kFromStringMaxDigits > numDigits)
+			{
+				if (!floatBigMulAdd(big, radix, digit) )
+				{
+					return false;
+				}
+
+				++numDigits;
+
+				if (fraction)
+				{
+					pointExp -= bitsEach;
+				}
+			}
+			else
+			{
+				sticky = sticky || (0 != digit);
+
+				if (!fraction)
+				{
+					dropped += bitsEach;
+				}
 			}
 		}
 
 		if (!anyDigit)
 		{
-			return false; // "0x" with no hex digits
+			return false;
 		}
 
-		int32_t exponent = 0;
-		if (ptr < end
-		&& ('p' == *ptr || 'P' == *ptr) )
+		int32_t expPart = 0;
+
+		const bool expMark = ptr != term
+			&& ( hex
+				? ('p' == *ptr || 'P' == *ptr)
+				: ('e' == *ptr || 'E' == *ptr)
+				)
+			;
+
+		if (expMark)
 		{
+			const char* save = ptr;
+
 			++ptr;
 
-			int32_t expSign = 1;
-			if (ptr < end && ('+' == *ptr || '-' == *ptr) )
+			bool expNeg = false;
+
+			if (ptr != term
+			&& ('+' == *ptr || '-' == *ptr) )
 			{
-				expSign = ('-' == *ptr) ? -1 : 1; ++ptr;
+				expNeg = '-' == *ptr;
+				++ptr;
 			}
 
-			int32_t magnitude = 0;
-			for (; ptr < end && *ptr >= '0' && *ptr <= '9'; ++ptr)
+			if (ptr == term
+			|| !isNumeric(*ptr) )
 			{
-				magnitude = magnitude * 10 + int32_t(*ptr - '0');
+				ptr = save;
+			}
+			else
+			{
+				for (; ptr != term && isNumeric(*ptr); ++ptr)
+				{
+					if (100000 > expPart)
+					{
+						expPart = expPart*10 + (*ptr - '0');
+					}
+				}
+
+				if (expNeg)
+				{
+					expPart = -expPart;
+				}
+			}
+		}
+
+		*_outRest = StringView(ptr, term);
+
+		if (0 == big.num)
+		{
+			*_out = negative ? -0.0 : 0.0;
+			return true;
+		}
+
+		if (hex)
+		{
+			*_out = floatBigRound(big, expPart + pointExp + dropped, sticky, negative, _mantBits, _minExp);
+			return true;
+		}
+
+		const int32_t decExp = expPart + pointExp + dropped;
+
+		const int32_t magnitude = decExp + int32_t(numDigits);
+		const int32_t maxBinExp = 1 - _minExp;
+		const int32_t minBinExp = _minExp - _mantBits + 1;
+
+		if (magnitude > (maxBinExp + 1)*10/33 + 2)
+		{
+			*_out = negative ? -kDoubleInfinity : kDoubleInfinity;
+			return true;
+		}
+
+		if (magnitude < minBinExp*10/33 - 2)
+		{
+			*_out = negative ? -0.0 : 0.0;
+			return true;
+		}
+
+		int32_t binExp = decExp;
+
+		if (0 <= decExp)
+		{
+			for (int32_t left = decExp; 0 < left; left -= kFromStringPow5Max)
+			{
+				const int32_t step = min(left, kFromStringPow5Max);
+
+				if (!floatBigMulAdd(big, kFromStringPow5[step], 0) )
+				{
+					*_out = negative ? -kDoubleInfinity : kDoubleInfinity;
+					return true;
+				}
+			}
+		}
+		else
+		{
+			const int32_t count = -decExp;
+
+			const uint32_t prescale = uint32_t(count)*7/3 + 70;
+
+			if (!floatBigShiftLeft(big, prescale) )
+			{
+				return false;
 			}
 
-			exponent = expSign * magnitude;
+			binExp -= int32_t(prescale);
+
+			for (int32_t left = count; 0 < left; left -= kFromStringPow5Max)
+			{
+				const int32_t  step = min(left, kFromStringPow5Max);
+				const uint32_t rem  = floatBigDivSmall(big, kFromStringPow5[step]);
+
+				sticky = sticky || (0 != rem);
+			}
 		}
 
-		double value = mantissa;
-
-		for (int32_t ii = 0; ii < exponent; ++ii)
-		{
-			value *= 2.0;
-		}
-
-		for (int32_t ii = 0; ii > exponent; --ii)
-		{
-			value *= 0.5;
-		}
-
-		*_out = negative ? -value : value;
+		*_out = floatBigRound(big, binExp, sticky, negative, _mantBits, _minExp);
 
 		return true;
+	}
+
+	static bool isNumberEnd(const StringView& _rest)
+	{
+		return _rest.isEmpty()
+			|| strLTrimSpace(_rest).isEmpty()
+			;
+	}
+
+	bool fromString(float* _out, const StringView& _str)
+	{
+		double value;
+		StringView rest;
+
+		const bool result = fromStringFloating(&value, _str, &rest, 24, -126);
+
+		*_out = float(value);
+
+		return result
+			&& isNumberEnd(rest)
+			;
 	}
 
 	bool fromString(double* _out, const StringView& _str)
 	{
-		if (fromStringHex(_out, _str) )
+		StringView rest;
+
+		return fromStringFloating(_out, _str, &rest, 53, -1022)
+			&& isNumberEnd(rest)
+			;
+	}
+
+	static bool fromStringInteger(uint64_t* _outMagnitude, bool* _outNegative, bool* _outOverflow, const StringView& _str, StringView* _outRest)
+	{
+		const char* term = _str.getTerm();
+
+		bool negative;
+		const char* ptr = numberSkipPrefix(&negative, _str.getPtr(), term);
+
+		const char* digits = ptr;
+		uint64_t magnitude = 0;
+		bool overflow = false;
+
+		for (; ptr != term && isNumeric(*ptr); ++ptr)
 		{
-			return true;
+			const uint64_t digit = uint64_t(*ptr - '0');
+
+			overflow  = overflow || magnitude > (UINT64_MAX - digit) / 10;
+			magnitude = magnitude*10 + digit;
 		}
 
-		PrepNumber pn;
-		pn.mantissa = 0;
-		pn.negative = 0;
-		pn.exponent = 0;
+		*_outMagnitude = magnitude;
+		*_outNegative  = negative;
+		*_outOverflow  = overflow;
 
-		switch (parser(_str.getPtr(), _str.getTerm(), &pn) )
-		{
-		case PARSER_OK:
-			*_out = converter(&pn);
-			break;
+		const bool any = digits != ptr;
 
-		case PARSER_PZERO:
-			*_out = bitCast<double>(DOUBLE_PLUS_ZERO);
-			break;
+		*_outRest = any ? StringView(ptr, term) : _str;
 
-		case PARSER_MZERO:
-			*_out = bitCast<double>(DOUBLE_MINUS_ZERO);
-			break;
-
-		case PARSER_PINF:
-			*_out = bitCast<double>(DOUBLE_PLUS_INFINITY);
-			break;
-
-		case PARSER_MINF:
-			*_out = bitCast<double>(DOUBLE_MINUS_INFINITY);
-			break;
-		}
-
-		return true;
+		return any;
 	}
 
 	bool fromString(long long* _out, const StringView& _str)
 	{
-		StringView str = strLTrimSpace(_str);
+		uint64_t magnitude;
+		bool negative;
+		bool overflow;
+		StringView rest;
 
-		const char* ptr  = str.getPtr();
-		const char* term = str.getTerm();
-
-		char ch = *ptr++;
-		bool neg = false;
-		switch (ch)
+		if (!fromStringInteger(&magnitude, &negative, &overflow, _str, &rest) )
 		{
-		case '-':
-		case '+': neg = '-' == ch;
-			break;
-
-		default:
-			--ptr;
-			break;
+			*_out = 0;
+			return false;
 		}
 
-		long long result = 0;
+		const uint64_t max = uint64_t(INT64_MAX) + (negative ? 1 : 0);
 
-		for (ch = *ptr++; isNumeric(ch) && ptr <= term; ch = *ptr++)
+		if (overflow
+		||  magnitude > max)
 		{
-			result = 10*result - (ch - '0');
+			*_out = negative ? INT64_MIN : INT64_MAX;
+			return false;
 		}
 
-		*_out = neg ? result : -result;
+		*_out = negative ? int64_t(0 - magnitude) : int64_t(magnitude);
+		return isNumberEnd(rest);
+	}
 
-		return true;
+	bool fromString(unsigned long long* _out, const StringView& _str)
+	{
+		uint64_t magnitude;
+		bool negative;
+		bool overflow;
+		StringView rest;
+
+		if (!fromStringInteger(&magnitude, &negative, &overflow, _str, &rest) )
+		{
+			*_out = 0;
+			return false;
+		}
+
+		if (negative)
+		{
+			*_out = 0;
+			return 0 == magnitude
+				&& !overflow
+				&& isNumberEnd(rest)
+				;
+		}
+
+		*_out = overflow ? UINT64_MAX : magnitude;
+		return !overflow
+			&& isNumberEnd(rest)
+			;
 	}
 
 } // namespace bx

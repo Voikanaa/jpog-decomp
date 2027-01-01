@@ -55,14 +55,14 @@ BX_PRAGMA_DIAGNOSTIC_POP()
 	| BGFX_STATE_DEPTH_TEST_MASK         \
 	)
 
-#define BGFX_D3D11_PROFILER_BEGIN(_view, _abgr)                          \
-	BX_MACRO_BLOCK_BEGIN                                                 \
-		if (BX_ENABLED(BGFX_CONFIG_DEBUG_ANNOTATION) )                   \
-		{                                                                \
-			wchar_t viewNameW[BGFX_CONFIG_MAX_VIEW_NAME];                \
-			PIX_BEGINEVENT(_abgr, toViewNameW(viewNameW, _view) );       \
-		}                                                                \
-		BGFX_PROFILER_BEGIN(g_viewName[_view], _abgr);                   \
+#define BGFX_D3D11_PROFILER_BEGIN(_view, _abgr)                       \
+	BX_MACRO_BLOCK_BEGIN                                              \
+		if constexpr (BX_ENABLED(BGFX_CONFIG_DEBUG_ANNOTATION) )                \
+		{                                                             \
+			wchar_t viewNameW[BGFX_CONFIG_MAX_VIEW_NAME];             \
+			PIX_BEGINEVENT(_abgr, toViewNameW(viewNameW, viewName) ); \
+		}                                                             \
+		BGFX_PROFILER_BEGIN(viewName, _abgr);                         \
 	BX_MACRO_BLOCK_END
 
 #define BGFX_D3D11_PROFILER_BEGIN_LITERAL(_name, _abgr) \
@@ -415,6 +415,7 @@ namespace bgfx { namespace d3d11
 			, m_swapChain(NULL)
 			, m_msaaRt(NULL)
 			, m_nwh(NULL)
+			, m_frameLatencyWaitableObject(NULL)
 			, m_width(0)
 			, m_height(0)
 			, m_denseIdx(UINT16_MAX)
@@ -425,7 +426,7 @@ namespace bgfx { namespace d3d11
 			, m_needToRecreateSwapChain(false)
 			, m_needsQuadClear(false)
 			, m_needsQuadClearZero(false)
-			, m_intColor(false)
+			, m_intColorMask(0)
 		{
 			bx::memSet(&m_desc, 0, sizeof(m_desc) );
 			bx::memSet(&m_descPending, 0, sizeof(m_descPending) );
@@ -462,6 +463,7 @@ namespace bgfx { namespace d3d11
 		SwapChain m_desc;
 		SwapChain m_descPending;
 		void* m_nwh;
+		void* m_frameLatencyWaitableObject;
 		uint32_t m_width;
 		uint32_t m_height;
 
@@ -474,13 +476,14 @@ namespace bgfx { namespace d3d11
 		bool m_needToRecreateSwapChain;
 		bool m_needsQuadClear;
 		bool m_needsQuadClearZero;
-		bool m_intColor;
+		uint8_t m_intColorMask;
 	};
 
 	struct TimerQueryD3D11
 	{
 		TimerQueryD3D11()
-			: m_control(kMinTimerQueries)
+			: m_query(kMinTimerQueries)
+			, m_control(kMinTimerQueries)
 		{
 		}
 
@@ -521,9 +524,9 @@ namespace bgfx { namespace d3d11
 			uint32_t m_frameNum;
 		};
 
-		Result m_result[BGFX_CONFIG_MAX_VIEWS+1];
+		TimerResultT<Result> m_result;
 
-		Query m_query[kMaxTimerQueries];
+		TimerQueryArrayT<Query> m_query;
 		bx::RingBufferControl m_control;
 	};
 
