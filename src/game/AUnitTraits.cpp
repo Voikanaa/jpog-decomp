@@ -30,7 +30,8 @@ const char* AUnitTraits::GetTraitString(unsigned int trait)
 
 const char* AUnitTraits::GetTraitStringDirect(ETRAIT_TYPES type, unsigned int index)
 {
-	// An index past the end goes on in the next group, as in the original, where the first three are one array.
+	// Quirk `traits-index`: an index past the end goes on in the next group, as in the original, where the first three
+	// are one array.
 	switch (type)
 	{
 	case ETRAIT_UNIT:

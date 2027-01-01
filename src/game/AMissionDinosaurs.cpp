@@ -118,7 +118,7 @@ bool AMission::IsSpeciesInSet(int set, const ADinoInfo* species) const
 		}
 		return false;
 	case SPECIES_TREX:
-		// Quirk: the species has a small name.
+		// Quirk `mission-trex`: the species has a small name.
 		return species->GetTypeName() == GetPooled("TRex");
 	case SPECIES_CARNIVORES:
 		return IsCarnivore(*species);
@@ -183,7 +183,7 @@ AParam AMission::GetDinoCount(const AParams&, AParams&)
 	return GetSpecies().GetDinoPop();
 }
 
-// Quirk: of all species in the game.
+// Quirk `mission-carnivore-types`: of all species in the game.
 AParam AMission::GetCarnivoreTypeCount(const AParams&, AParams&)
 {
 	return CountSpecies(true);
@@ -201,7 +201,7 @@ AParam AMission::GetSpeciesCount(const AParams& arguments, AParams&)
 	return index != -1 ? static_cast<int>(species.GetDinoInfo(index)->GetPopulation()) : 0;
 }
 
-// Quirk: also if it is dying.
+// Quirk `mission-unit-dying`: also if it is dying.
 AParam AMission::UnitExists(const AParams& arguments, AParams&)
 {
 	const TPCString type = GetPooled(arguments.GetParam(0));

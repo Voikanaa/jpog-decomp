@@ -328,7 +328,8 @@ bool TTextureResourceHAL::CreateFromMemory5551(unsigned int width, unsigned int 
 	if (levels == 0)
 		jpog::AddMipmaps(image);
 	m_pTexture = CreateTexture(GetRenderer()->GetD3DDevice(), image, levels);
-	m_oImageInfo = {width, height, 0, 0, 0}; // the original forgets the size if `levels` isn't 0
+	if (levels == 0) // quirk `texture-size`: the size stays unknown otherwise
+		m_oImageInfo = {width, height, 0, 0, 0};
 	return true;
 }
 
@@ -339,7 +340,8 @@ bool TTextureResourceHAL::CreateFromMemory4444(unsigned int width, unsigned int 
 	if (levels == 0)
 		jpog::AddMipmaps(image);
 	m_pTexture = CreateTexture(GetRenderer()->GetD3DDevice(), image, levels);
-	m_oImageInfo = {width, height, 0, 0, 0}; // the original forgets the size if `levels` isn't 0
+	if (levels == 0) // quirk `texture-size`: the size stays unknown otherwise
+		m_oImageInfo = {width, height, 0, 0, 0};
 	return true;
 }
 
@@ -356,7 +358,8 @@ bool TTextureResourceHAL::CreateFromMemory8888(unsigned int width, unsigned int 
 	if (levels == 0)
 		jpog::AddMipmaps(image);
 	m_pTexture = CreateTexture(GetRenderer()->GetD3DDevice(), image, levels);
-	m_oImageInfo = {width, height, 0, 0, 0}; // the original forgets the size if `levels` isn't 0
+	if (levels == 0) // quirk `texture-size`: the size stays unknown otherwise
+		m_oImageInfo = {width, height, 0, 0, 0};
 	return true;
 }
 
@@ -373,7 +376,8 @@ bool TTextureResourceHAL::CreateFromMemory888(unsigned int width, unsigned int h
 	if (levels == 0)
 		jpog::AddMipmaps(image);
 	m_pTexture = CreateTexture(GetRenderer()->GetD3DDevice(), image, levels);
-	m_oImageInfo = {width, height, 0, 0, 0}; // the original forgets the size if `levels` isn't 0
+	if (levels == 0) // quirk `texture-size`: the size stays unknown otherwise
+		m_oImageInfo = {width, height, 0, 0, 0};
 	return true;
 }
 bool TTextureResourceHAL::CreateFromMemoryDDS(unsigned int, unsigned int, unsigned int levels, void* data)

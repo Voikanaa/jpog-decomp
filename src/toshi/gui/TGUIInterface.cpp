@@ -514,12 +514,12 @@ void TGUIInterface::AddSku(const TPCString& name)
 		m_oSkus.Push(name);
 }
 
-// The original does nothing if there is such a SKU, and removes the first one if there isn't.
+// Quirk `gui-delete-sku`: does nothing if there is such a SKU, and removes the first one if there isn't. The original
+// also writes before the array then.
 void TGUIInterface::DeleteSku(const TPCString& name)
 {
-	const int index = m_oSkus.Find(name);
-	if (index != -1)
-		m_oSkus.RemoveAt(index);
+	if (m_oSkus.Find(name) == -1 && m_oSkus.GetNumElements() > 0)
+		m_oSkus.RemoveAt(0);
 }
 
 void TGUIInterface::DeleteAllSkus()

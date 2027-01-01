@@ -78,11 +78,11 @@ public:
 	AParam& operator=(const AParams& value);
 	AParam& operator=(const PPropertyValue& value); // PARAM_NONE if it is neither a number, a bool nor a string
 
-	// Quirk: a value of 0, false or null keeps its type.
+	// Quirk `param-clear`: a value of 0, false or null keeps its type.
 	void Clear();
 
-	// Quirk: all of them, operator!= too, are false for different types and for vectors, unpooled strings and lists;
-	// pointers can only be equal or not.
+	// Quirk `param-compare`: all of them, operator!= too, are false for different types and for vectors, unpooled
+	// strings and lists; pointers can only be equal or not.
 	bool operator==(const AParam& other);
 	bool operator!=(const AParam& other);
 	bool operator<(const AParam& other);

@@ -65,7 +65,8 @@ void ADebugCamera::InputPushLeft(float amount)
 
 void ADebugCamera::InputPushUp(float amount)
 {
-	MoveUp((-GetFocalPoint().y + PUSH_SPEED) * amount); // without the lowest speed, as in the original
+	MoveUp((-GetFocalPoint().y + PUSH_SPEED) *
+	       amount); // Quirk `debug-camera-speed`: without the lowest speed, as in the original
 }
 
 void ADebugCamera::InputPushDown(float amount)

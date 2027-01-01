@@ -853,8 +853,8 @@ bool TGUIStyle::DeserialiseWidgetProps(const PProperties* properties)
 		{
 			const PPropertyValue* name =
 			    GetOptionalProperty(widgetProperties, spec->GetName(), PPropertyValue::TYPE_TPCSTRING);
-			// The original gives its widgets -1 for an unknown name.
-			if (name != nullptr && spec->GetEnumValue(name->GetTPCString()) >= 0)
+			// Quirk `gui-unknown-name`: -1 for an unknown name.
+			if (name != nullptr)
 				SetFixedWidgetProperty(spec->GetName(), PPropertyValue(spec->GetEnumValue(name->GetTPCString())));
 		}
 		else if (const PPropertyValue* property =

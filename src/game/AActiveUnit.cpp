@@ -427,7 +427,7 @@ int AActiveUnit::GetTraitIndex(const TCString& name)
 	for (int i = 0; i < 14; ++i)
 	{
 		if (name.CompareNoCase(AUnitTraits::GetTraitStringDirect(ETRAIT_ACTIVE, i), -1) == 0)
-			return i; // quirk: without the traits of the base classes
+			return i; // quirk `unit-traits-base`: without the traits of the base classes
 	}
 	return AVisibleUnit::GetTraitIndex(name);
 }
@@ -563,7 +563,7 @@ void AActiveUnit::DrivesSwitched()
 
 void AActiveUnit::Imp_UpdateControl(float time)
 {
-	AVisibleUnit::Imp_UpdateControl(m_fDeltaTime); // quirk: the time of the last update
+	AVisibleUnit::Imp_UpdateControl(m_fDeltaTime); // quirk `unit-update-time`: the time of the last update
 	if (IsDying())
 		return;
 	m_fDeltaTime = time;
@@ -826,7 +826,7 @@ bool AActiveUnit::AcquireTarget(const TCString& name, UnitCompare compare, TMana
 	{
 		const APerception::AvailabilityType type = APerception::GetAvailabilityTypeFromName(name);
 		if (type == APerception::AVAILABILITY_COUNT)
-			return false; // quirk: keeps the target
+			return false; // quirk `unit-keeps-target`: keeps the target
 		const unsigned int id = compare ? m_pActivePerception->GetHighestUnitUID(type, *this, compare)
 		                                : m_pActivePerception->GetHighestUnitUID(type, *this);
 		if (id != 0)

@@ -163,7 +163,7 @@ void AAvoidBeaconComponent::SetInstantRecharge(bool isInstant)
 	m_bInstRecharge = isInstant;
 }
 
-// Quirk: a repaired beacon is off.
+// Quirk `beacon-repaired`: a repaired beacon is off.
 void AAvoidBeaconComponent::SetDamageLevel(float health)
 {
 	if (health < DAMAGED_HEALTH)

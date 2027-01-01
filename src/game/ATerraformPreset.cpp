@@ -635,7 +635,8 @@ void ATerraformPreset::TerraformSelection()
 
 	const auto create = [&](float height, float slope)
 	{ GetHeightField().CreateTerrain(SHAPES[m_eType].m_eTerrain, left, top, right, bottom, height, slope); };
-	// The original gives hills the slope of mountains, while the preview and the cost have that of hills.
+	// Quirk `terraform-hill-slope`: the original gives hills the slope of mountains, while the preview and the cost
+	// have that of hills.
 	const float mountainSlope = AConstants::GetFloatConstant(AConstantTypes::TerraFormMountainDeformRatio);
 	switch (m_eType)
 	{

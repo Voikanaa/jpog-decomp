@@ -69,7 +69,8 @@ void DrawBubble(TGUIDisplayContext& context, const TGUITextureSection& bubble, c
 		                           Toshi::ALIGN_STRETCH, Toshi::ALIGN_STRETCH);
 		return;
 	}
-	// The original takes both as unsigned, which leaves the bubble out when they are off the screen on these sides.
+	// Quirk `icon-screen-edge`: the original takes both as unsigned, which leaves the bubble out when they are off the
+	// screen on these sides.
 	const int bottom = icon.m_iY + height / 2;
 	if (icon.m_iX < 0 || bottom < 0)
 		return;

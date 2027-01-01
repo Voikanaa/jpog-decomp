@@ -164,7 +164,7 @@ AParam AMiniSafariState::SetMiniGameParam(const TCString& name, const AParams& a
 	{
 		AMiniGameState::SetMiniGameParam(name, arguments, variables);
 	}
-	return {}; // quirk: also for what the base class knows
+	return {}; // quirk `safari-base-answer`: also for what the base class knows
 }
 
 // The state
@@ -453,7 +453,8 @@ bool AMiniSafariState::OnUpdate(float deltaTime)
 
 	// The camera looks down when there is a building between it and the car.
 	AMiniGameFollowCamera& camera = *GetFollowCamera();
-	static const float s_fDistance = camera.GetDistance(); // quirk: only that of the first time
+	static const float s_fDistance =
+	    camera.GetDistance(); // quirk `safari-camera-distance`: only that of the first time
 	const TVector3 behind = steer.GetPosition() - steer.GetFacingDir() * s_fDistance;
 	const TVector3& place = camera.GetPosition();
 	const auto isBuilding = [](const TVector3& position)
@@ -513,7 +514,7 @@ void AMiniSafariState::SetState_Shoot()
 
 void AMiniSafariState::ClearState_Shoot()
 {
-	AMiniGameState::SetState_Shoot(); // quirk: rather than ClearState_Shoot
+	AMiniGameState::SetState_Shoot(); // quirk `safari-clear-shoot`: rather than ClearState_Shoot
 	HideAllHUDElements();
 }
 
@@ -568,7 +569,8 @@ void AMiniSafariState::SetState_UserDriveVehicle()
 	stats.SetHealth(1.0f);
 	stats.GetWidget()->Pack();
 	stats.GetWidget()->Layout(-1, -1);
-	// Quirk: meant to be at the right, next to the cars that are left, but the original's code takes their width as x.
+	// Quirk `safari-cars-place`: meant to be at the right, next to the cars that are left, but the original's code
+	// takes their width as x.
 	const int right = AGUISystem::GetGUISystem()->GetScreen()->GetWidth() - AGUISystem::SCREEN_MARGIN_RIGHT -
 	                  stats.GetWidth() - (IsFlagged(FLAG_JEEPS_LEFT) ? 1 : 0);
 	stats.SetPosition(right != 0 ? m_oJeepsLeftHud.GetWidth() : 0, AGUISystem::SCREEN_MARGIN_TOP);
@@ -632,7 +634,7 @@ void AMiniSafariState::ResetScenarioScoreHUD()
 	m_iPhotoScore = album.GetAccumulatedPhotoScores();
 	m_iPenalty = static_cast<int>(album.GetPenalty());
 	m_iScoreNeeded = 0;
-	m_iPhotosLeft = album.PhotoCount(); // quirk: the photos that there are, until the first update
+	m_iPhotosLeft = album.PhotoCount(); // quirk `safari-photos-left`: the photos that there are, until the first update
 	hud.SetLocalisedMessage(GetNumberText(TEXT_PHOTO_SCORE, m_iPhotoScore), LINE_PHOTO_SCORE);
 	hud.SetLocalisedMessage(GetNumberText(TEXT_PENALTY, m_iPenalty), LINE_PENALTY);
 	hud.SetLocalisedMessage(GetNumberText(TEXT_SCORE_NEEDED, m_iScoreNeeded), LINE_SCORE_NEEDED);
@@ -709,8 +711,9 @@ bool AMiniSafariState::PushOutOfGeometry()
 	return true;
 }
 
-// The nearest one that is more than 12 away. Quirks: it finds nothing within 80 of the map's first edges, where the
-// unsigned start is a huge number, and a place without any other than nearer ones gives the far corner of the map.
+// The nearest one that is more than 12 away. Quirk `safari-empty-square`: it finds nothing within 80 of the map's first
+// edges, where the unsigned start is a huge number, and a place without any other than nearer ones gives the far corner
+// of the map.
 bool AMiniSafariState::FindEmptyUISquare(const TVector3& position, unsigned int& x, unsigned int& z)
 {
 	constexpr unsigned int FAR_AWAY = 1000;

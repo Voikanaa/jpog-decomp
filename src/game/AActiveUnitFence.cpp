@@ -127,7 +127,7 @@ AParam AActiveUnit::DetermineFenceSide(const AParams& params)
 	TVector3 side = GetFenceSide(fenceSteer);
 	if (TVector3::DotProduct(side, direction) > 0.0f)
 	{
-		side.Multiply(distance); // quirk: the other side is then only 1 away
+		side.Multiply(distance); // quirk `unit-fence-side`: the other side is then only 1 away
 		m_vTargetPosition = fenceSteer.GetPosition();
 		m_vTargetPosition.Add(side);
 		AParkManager::GetTerrain()->SafeGetHeight(m_vTargetPosition);

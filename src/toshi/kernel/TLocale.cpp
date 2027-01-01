@@ -264,7 +264,7 @@ TLocale::TLocale(const TLocale& other)
 {
 }
 
-// Quirk kept from the original: deleting a string removes it from the map being walked, so
+// Quirk `kernel-locale-strings`: deleting a string removes it from the map being walked, so
 // every other string is skipped (and stays allocated). The locale infos are not deleted.
 TLocale::~TLocale()
 {

@@ -78,7 +78,7 @@ ATrigger* ATriggerManager::GetTriggerFromIndex(const int& index)
 	return GetTriggerNodeFromIndex(index);
 }
 
-// Quirk of the original: finds the first trigger with any other name, as it takes "not equal" for "equal". Nothing in
+// Quirk `trigger-name`: finds the first trigger with any other name, as it takes "not equal" for "equal". Nothing in
 // the game uses names.
 ATrigger* ATriggerManager::GetTriggerFromName(const TCString& name)
 {

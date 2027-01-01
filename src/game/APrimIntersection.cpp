@@ -224,7 +224,7 @@ bool APrim::TestPrimIntersect_Sphere_Capsule(const APrim* a, const ATransform* t
 	                           capsule->GetRadius(), result);
 }
 
-// Quirk: `result` gets no contacts; it only makes the test go on after the first hit.
+// Quirk `geometry-composite`: `result` gets no contacts; it only makes the test go on after the first hit.
 bool APrim::TestPrimIntersect_Composite_Prim(const APrim* a, const ATransform* transformA, const APrim* b,
                                              const ATransform* transformB, APrimIntersectResult* result)
 {
@@ -357,9 +357,9 @@ float APrim::FindPrimRayIntersect_Plugin(const APrim* prim, const ATransform* tr
 // The line's points are start + t * extent. Solves for the cylinder's side first, then for the round ends at
 // z = 0 and z = length, until there are two hits.
 //
-// Kept from the original, which so gives wrong answers for most lines: it takes the line's own length for the
-// capsule's, puts the capsule's lower end at the origin, not its middle, and expects a direction of length 1 but
-// doesn't shorten it, so that long lines count as parallel to the axis.
+// Quirk `geometry-line`: kept from the original, which so gives wrong answers for most lines: it takes the line's own
+// length for the capsule's, puts the capsule's lower end at the origin, not its middle, and expects a direction of
+// length 1 but doesn't shorten it, so that long lines count as parallel to the axis.
 int APrim::FindPrimLineIntersect_Capsule(const APrimCapsule* capsule, const ATransform* transform,
                                          const TVector3& start, const TVector3& extent, float* const results)
 {

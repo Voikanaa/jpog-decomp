@@ -446,7 +446,7 @@ void ATreeManager::ResetCacheRegion(unsigned int left, unsigned int top, unsigne
 
 TQList<ATreeManager::ATreeNode>& ATreeManager::GetType1InUISquare(int x, int z)
 {
-	// Uses cells of 8 metres where the cache has sections of 16, as in the original.
+	// Quirk `tree-cells`: uses cells of 8 metres where the cache has sections of 16, as in the original.
 	return m_pTrees[jpog::GetTreeCellIndex(x >> 3, z >> 3)];
 }
 

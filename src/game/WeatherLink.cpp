@@ -78,7 +78,7 @@ void jpog::SetWaterRoughness(float roughness)
 	GetTerrainShader().SetWaterRoughness(roughness);
 }
 
-// Quirk: the height is ignored, so a drought doesn't lower the water.
+// Quirk `water-height`: the height is ignored, so a drought doesn't lower the water.
 void jpog::SetTerrainWaterHeight(float)
 {
 	AParkManager::GetTerrain()->SetWaterHeight(0.0f);

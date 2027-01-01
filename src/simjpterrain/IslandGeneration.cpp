@@ -616,7 +616,7 @@ void ASimJPHeightFieldGeneration::AddDeepOcean(unsigned int worldWidth, unsigned
 	{
 		const auto isLand = [&](int landX, int landY)
 		{
-			// The original never takes land in the first row into account here.
+			// Quirk `island-first-row`: the original never takes land in the first row into account here.
 			return landY > 0 && landY < m_sHeight && m_ppfHeights[landX][landY] > seaLevel;
 		};
 		// The depth from the distance to the nearest land, only every other distance and direction.

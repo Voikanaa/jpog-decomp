@@ -27,7 +27,7 @@ public:
 	public:
 		PProperty(const PPropertyName& name, const PPropertyValue& value);
 		PProperty(const PPropertyName& name, const PPropertyValue& value, const Toshi::TPCString& comment);
-		// Quirk: copies the list links too, as in the original.
+		// Quirk `properties-copy`: copies the list links too, as in the original.
 		PProperty(const PProperty& other);
 		~PProperty();
 		PProperty& operator=(const PProperty& other);
@@ -76,7 +76,7 @@ public:
 	void PutProperty(const Toshi::TPCString& name, const Toshi::TPCString& subName, const PPropertyValue& value);
 	void PutProperty(const Toshi::TPCString& name, const Toshi::TPCString& subName, const PPropertyValue& value,
 	                 const Toshi::TPCString& comment);
-	// Replaces the value of the first property with the name, or appends one. Quirk: the
+	// Replaces the value of the first property with the name, or appends one. Quirk `properties-comment`: the
 	// variants with a comment always append, as in the original.
 	void PutPropertyUnique(const PPropertyName& name, const PPropertyValue& value);
 	void PutPropertyUnique(const PPropertyName& name, const PPropertyValue& value, const Toshi::TPCString& comment);

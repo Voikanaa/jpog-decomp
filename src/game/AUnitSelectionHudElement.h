@@ -54,7 +54,7 @@ public:
 	    Toshi::TListener<AUnitSelectionHudElement, AUnitSelection, AUnitSelection::UnitSelectionEvent>;
 
 	AUnitSelectionHudElement();
-	// Unused. Quirk: the copy has the links of the other one in the lists.
+	// Unused. Quirk `selection-copy`: the copy has the links of the other one in the lists.
 	AUnitSelectionHudElement(const AUnitSelectionHudElement& other);
 	~AUnitSelectionHudElement() override;
 

@@ -117,7 +117,7 @@ ADialogField* AUnitVisitorDialog::FindField(const char* name)
 	return nullptr;
 }
 
-// Quirk: it makes the whole list again each time, as nothing sets m_uiShownMask to what it shows.
+// Quirk `visitor-dialog-list`: it makes the whole list again each time, as nothing sets m_uiShownMask to what it shows.
 void AUnitVisitorDialog::RefreshDinoList()
 {
 	m_fRefreshTime = 0.0f;

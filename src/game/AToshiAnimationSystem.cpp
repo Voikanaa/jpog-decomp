@@ -115,8 +115,11 @@ void MoveToObject(AModelInstanceData& model)
 {
 	TMatrix44 matrix;
 	model.GetAsMatrix(matrix);
-	// The original keeps the transform's old translation, which counts again once the model gets a rotation.
-	GetTransform(model).SetMatrix(matrix);
+	// Quirk `animation-translation`: not SetMatrix, so the transform keeps its old translation, which counts again once
+	// the model gets a rotation.
+	Toshi::TTransformObject& transform = GetTransform(model);
+	transform.SetMode(Toshi::TTransformData::MODE_MATRIX);
+	const_cast<TMatrix44&>(transform.GetMatrix()) = matrix;
 }
 
 } // namespace
@@ -175,8 +178,9 @@ void AToshiAnimationSystem::OnDestroy()
 		DestroyAllModels();
 	delete m_pModelRepos;
 	m_pModelRepos = nullptr;
-	// The original only does this for the first 13, which leaves the vehicles and dinosaurs loaded.
-	for (int i = 0; i < AMaterialLibraryFiles::COUNT; ++i)
+	// Quirk `animation-libraries`: leaves the vehicles and dinosaurs loaded.
+	constexpr int UNLOADED_LIBRARIES = 13;
+	for (int i = 0; i < UNLOADED_LIBRARIES; ++i)
 		UnLoadKeyFrameLibrary(i);
 }
 

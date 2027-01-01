@@ -375,7 +375,7 @@ float LaterHit(float t0, float t1)
 
 // The ray's zones (see GetCapsuleZone) select the parts to test: the sides when either end of the
 // ray lies between the caps or the ray crosses from cap to cap, and each cap whose zone it
-// touches. Quirks kept: side hits are accepted up to twice the ray length, and a side hit's `t`
+// touches. Quirk `kernel-capsule`: side hits are accepted up to twice the ray length, and a side hit's `t`
 // is the ray's length times the parameter (only right for a unit direction).
 bool TSTDCALL TMath::RayVsCapsule2D(const TVector2& origin, const TVector2& direction, float& t, const TVector2& start,
                                     const TVector2& end, float radius)

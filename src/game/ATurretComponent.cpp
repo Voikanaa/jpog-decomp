@@ -475,7 +475,7 @@ void ATurretComponent::Update_UserControlled(float time)
 		m_fReloadTime += time;
 		if (m_fReloadTime > AConstants::GetFloatConstant(Types::TurretMagazineRefilTime))
 		{
-			// Quirk: the magazine then fills within four seconds.
+			// Quirk `turret-reload`: the magazine then fills within four seconds.
 			const float maxBullets = AConstants::GetFloatConstant(Types::TurretMaxBullets);
 			m_fBulletsLeft = maxBullets / 4.0f * time + m_fBulletsLeft;
 			if (m_fBulletsLeft >= maxBullets)

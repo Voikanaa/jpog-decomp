@@ -76,6 +76,7 @@ JPOG_ASSERT_SIZE(TTask, 0x24);
 class TScheduler : public TObject, public TRefCounted
 {
 	friend class TTask;
+	friend struct TestSchedulerTime; // the tests set the time of a frame
 
 public:
 	explicit TScheduler(TKernelInterface* kernel);

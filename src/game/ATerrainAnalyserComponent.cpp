@@ -42,7 +42,8 @@ float ATerrainAnalyserComponent::DetermineScore(const TVector2& position, const 
 		largest = TVector2(std::max(largest.x, corner.x), std::max(largest.y, corner.y));
 	}
 
-	// Where nothing of it is on the island, the original compares a negative end as a very large number.
+	// Quirk `analyser-off-island`: where nothing of it is on the island, the original compares a negative end as a very
+	// large number.
 	const ASimJPTerrain& terrain = *AParkManager::GetTerrain();
 	const auto clampEnd = [](float value, unsigned int size)
 	{ return std::min(static_cast<unsigned int>(TMath::RoundToInt(value)), size); };

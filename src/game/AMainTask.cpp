@@ -12,7 +12,7 @@ AMainTask::AMainTask() = default;
 
 AMainTask::~AMainTask() = default;
 
-// Quirk: creates itself again.
+// Quirk `main-task-again`: creates itself again.
 bool AMainTask::OnCreate()
 {
 	return Create();

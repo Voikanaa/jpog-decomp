@@ -143,7 +143,7 @@ void ASimJPHeightFieldGeneration::SaveAsErrorPPM(const TCString& path, unsigned 
 			            return Color{gray, gray, gray};
 		            if (x % 16 == cellX && y % 16 == cellY)
 			            return Color{0xff, 0xff, 0xff};
-		            // Red. The original takes the gray for a signed number here.
+		            // Red. Quirk `island-picture-red`: the original takes the gray for a signed number here.
 		            const auto dark =
 		                static_cast<unsigned char>(Truncate(static_cast<float>(static_cast<signed char>(gray)) * 0.2f));
 		            return Color{gray, dark, dark};

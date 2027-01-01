@@ -328,7 +328,7 @@ AParam AActiveUnit::FleeMusterTarget(const AParams& params)
 		return false;
 	if (!params.GetParam(0).GetBool())
 	{
-		AUnit& target = *GetUnitFromProxy(m_pTarget); // quirk: the range is the other unit's
+		AUnit& target = *GetUnitFromProxy(m_pTarget); // quirk `unit-attack-range`: the range is the other unit's
 		return m_pSteer->Command_SetAvoidUnit(target, GetUnitFromProxy(m_pMusterTarget)->GetMusterRange(), true);
 	}
 	TVector3 position = m_vMusterDirection;

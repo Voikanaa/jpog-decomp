@@ -336,7 +336,8 @@ void AEnvironmentManager::RecomputeTerrainScore(unsigned int left, unsigned int 
 			RecomputeTerrainScore(x, z);
 }
 
-// Not in the units of the other scores: the original adds only 1/16384 of the best one for every 0.01.
+// Quirk `environment-score`: not in the units of the other scores: the original adds only 1/16384 of the best one for
+// every 0.01.
 void AEnvironmentManager::AddToTerrainScore(unsigned int x, unsigned int z, float score)
 {
 	jpog::TerrainBlock& block =

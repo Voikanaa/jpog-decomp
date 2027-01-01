@@ -517,7 +517,7 @@ namespace
 
 constexpr int GUI_LIBRARY_COUNT = 7;
 
-// Quirk kept from the original: a path is probed by opening it.
+// Quirk `root-path-probe`: a path is probed by opening it.
 bool MaterialLibraryExists(const char* path)
 {
 	TFile* file = TFile::Create(TCString(path), 1);
@@ -532,7 +532,7 @@ bool MaterialLibraryExists(const char* path)
 void ARootTask::LoadMaterialLibrary(int library)
 {
 	AOptionLogic logic;
-	int screenDepth = 0; // unset in the original if the option is missing
+	int screenDepth = 0; // Quirk `options-unset`: undefined in the original if the option is missing
 	GetOptions()->GetOption("ScreenDepth", screenDepth);
 	AOptionLogic::LMH textureQuality;
 	logic.GetOption(AOptionLogic::OPTION_TEXTUREQUALITY, textureQuality);

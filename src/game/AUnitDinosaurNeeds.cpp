@@ -560,7 +560,8 @@ bool AUnitDinosaur::AddKillExpScore(int kills, float score, bool isShown)
 		if (!unit || !unit->IsDinosaur() || unit->GetUID() == GetUID())
 			continue;
 		float& hunt = static_cast<AUnitDinosaur*>(unit)->m_afVars[VAR_HUNT];
-		hunt = hunt + prey; // the original limits this dinosaur's own value again instead of the other one's
+		hunt = hunt + prey; // Quirk `dinosaur-hunt-limit`: the original limits this dinosaur's own value again instead
+		                    // of the other one's
 	}
 	return true;
 }

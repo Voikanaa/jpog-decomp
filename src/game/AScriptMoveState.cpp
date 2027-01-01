@@ -133,9 +133,7 @@ bool AScriptMoveState::OnUpdate(float deltaTime)
 	default:
 		break;
 	}
-	const bool result = AScrollingState::OnUpdate(deltaTime);
-	m_pPlayer->Update(deltaTime); // see CameraMovePlayer
-	return result;
+	return AScrollingState::OnUpdate(deltaTime);
 }
 
 void AScriptMoveState::OnInsertion()

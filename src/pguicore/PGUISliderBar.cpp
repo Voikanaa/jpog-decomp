@@ -198,7 +198,7 @@ bool PGUISliderBar::OnButtonRepeat(TInputInterface::InputEvent* event, int actio
 		if (!Contains(m_aComponentCaches[isIncrementing ? PART_ICON_AFTER : PART_ICON_BEFORE].GetBBox(), x, y))
 			return true;
 	}
-	// The original has the sounds the wrong way round here.
+	// Quirk `slider-sounds`: the original has the sounds the wrong way round here.
 	if (isIncrementing ? m_fMaximum <= m_fValue : m_fValue <= m_fMinimum)
 	{
 		PlayWidgetSound(*this, CLASS_NAME, isIncrementing ? "decrement_fail" : "increment_fail");
@@ -378,7 +378,7 @@ void PGUISliderBar::UpdateKnob()
 	{
 		int start = 0;
 		int end = m_iHeight;
-		// The original takes the icons the other way round than in PackComponents.
+		// Quirk `slider-icons`: the original takes the icons the other way round than in PackComponents.
 		if (m_pStyle->GetComponentPreferredSize(PART_ICON_BEFORE, m_aParameters.get(), iconWidth, iconHeight))
 			start = iconHeight;
 		if (m_pStyle->GetComponentPreferredSize(PART_ICON_AFTER, m_aParameters.get(), iconWidth, iconHeight))

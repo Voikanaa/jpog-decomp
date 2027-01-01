@@ -10,10 +10,8 @@
 class AUnit;
 class AUnitStaff;
 
-// The player places the waypoints of a balloon ride (SimJP.exe). One more follows the mouse.
-//
-// The original moves that one before each picture (ARenderer's PreRenderEvent). Here OnUpdate does it, which comes to
-// the same.
+// The player places the waypoints of a balloon ride (SimJP.exe). One more follows the mouse, before each picture
+// (ARenderer's PreRenderEvent).
 class ABalloonWaypointState : public AScrollingState
 {
 	JPOG_DECLARE_GAME_CLASS()
@@ -57,6 +55,7 @@ private:
 	static const float m_scfSeaHeight;
 	static const float m_scfMaxSpeed;
 
+	Toshi::TListener<ABalloonWaypointState, ARenderer, ARenderer::PreRenderEvent> m_oPreRenderListener;
 	AUnit& m_rBuilding;
 	Toshi::TNodeList<Toshi::TNodeWrapper<AUnit>>& m_rWaypoints; // the component's
 	AUnit* m_pCurrent = nullptr;                                // null while the state isn't on the stack

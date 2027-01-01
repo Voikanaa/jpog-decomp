@@ -533,7 +533,7 @@ void AMissionController::SetMissionComplete(int mission, bool isComplete)
 		m_puiFlags[mission] |= MISSION_COMPLETE;
 	else
 		m_puiFlags[mission] &= ~static_cast<unsigned int>(MISSION_COMPLETE);
-	// Quirk: also if it isn't complete.
+	// Quirk `mission-safari-open`: also if it isn't complete.
 	if (GetCurMissionName() == TSystem::GetLocale()->Get("Mission_Safari4"))
 		SetMissionOpen(m_iNumMissions - 1);
 }
@@ -622,7 +622,7 @@ bool AMissionController::AddSubMission(const char* file)
 	const TCString path = TCString(MISSION_DIRECTORY) + file;
 	if (!LoadMission(path))
 		return false;
-	// Quirk: the script is found if its name is the same as its path.
+	// Quirk `mission-sub-path`: the script is found if its name is the same as its path.
 	AMissionFSM* machine = GetFSM(path.GetString(0));
 	if (!machine)
 		return false;

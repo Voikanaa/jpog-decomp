@@ -114,7 +114,8 @@ void AWallAddonPlacementState::CalculateBlockFlags()
 			row = m_aiWallPointX[i];
 			break;
 		case 2:
-			row = m_pInfo->m_iDepth - m_aiWallPointY[i] - 1; // the original doesn't mirror the column
+			row = m_pInfo->m_iDepth - m_aiWallPointY[i] -
+			      1; // Quirk `wall-addon-mirror`: the original doesn't mirror the column
 			break;
 		default:
 			column = m_aiWallPointY[i];

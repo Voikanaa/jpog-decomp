@@ -186,7 +186,7 @@ bool PPropertyReader::LoadBlockHeader(TPCString& name)
 bool PPropertyReader::LoadProperty(PProperties* properties)
 {
 	Token semicolon;
-	// Quirk: only an assignment returns to `properties`; after "a.b" or "a;" or a nested set
+	// Quirk `properties-nested`: only an assignment returns to `properties`; after "a.b" or "a;" or a nested set
 	// the next property goes into the set last selected, as in the original.
 	PProperties* current = properties;
 	for (;;)
@@ -484,7 +484,7 @@ bool PPropertyReader::SkipBlock()
 	Token token = m_pLexer->PeekNextToken(0);
 	if (token.GetType() == TFileLexer::TOKEN_OPENSQR)
 		return true;
-	// Quirk: the brace depth carries over between statements, as in the original.
+	// Quirk `properties-braces`: the brace depth carries over between statements, as in the original.
 	int depth = 0;
 	do
 	{

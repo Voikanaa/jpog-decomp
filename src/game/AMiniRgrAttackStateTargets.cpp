@@ -431,8 +431,8 @@ void AMiniRgrAttackState::DoAvoidancePulse(float angle, float range)
 	const float edge = static_cast<float>(std::cos(static_cast<double>(angle / 2.0f)));
 	const float rangeSquared = range * range;
 	const TVector2 ahead(forward.x, forward.z);
-	// Quirk: the two sides were to be 10 degrees to the left and to the right, but the original turns the first of them
-	// twice. So both are ahead.
+	// Quirk `rangers-avoid-sides`: the two sides were to be 10 degrees to the left and to the right, but the original
+	// turns the first of them twice. So both are ahead.
 	const float spread = static_cast<float>(static_cast<double>(SPREAD) * TMath::PI / 180.0);
 	TVector3 side = forward;
 	side.RotateY(-spread);
@@ -450,7 +450,7 @@ void AMiniRgrAttackState::DoAvoidancePulse(float angle, float range)
 		const float distanceSquared = planar.MagnitudeSq();
 		if (rangeSquared < distanceSquared)
 			continue;
-		// Quirk: `along` is a length, not the cosine that `edge` is.
+		// Quirk `rangers-avoid-angle`: `along` is a length, not the cosine that `edge` is.
 		float along = TVector2::DotProduct(ahead, planar);
 		float turn = static_cast<float>(
 		    std::atan2(static_cast<double>(TVector2::CrossProduct(planar, ahead)), static_cast<double>(along)));

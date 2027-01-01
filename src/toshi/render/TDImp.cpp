@@ -947,15 +947,8 @@ bool TDImp::ComputeBoneBox(TDImp*, TBone*, bool boneNumbers)
 						const unsigned int bone = subMesh->m_puiBones[vertex.auiBones[j]];
 						if (bone >= boxes.size())
 							continue;
-						// The original only keeps the last vertex.
-						bool started = false;
-						TAABox parts[2] = {boxes[bone].oBox, boxes[bone].oBox};
-						BoneSpaceTransform(boxes[bone].pBone, position, parts[1], started);
-						if (boxes[bone].bStarted)
-							boxes[bone].oBox.BoxUnion(parts, 2);
-						else
-							boxes[bone].oBox = parts[1];
-						boxes[bone].bStarted = true;
+						// Quirk `bone-box`: nothing sets bStarted, so only the last vertex counts.
+						BoneSpaceTransform(boxes[bone].pBone, position, boxes[bone].oBox, boxes[bone].bStarted);
 					}
 				}
 			}
@@ -1333,8 +1326,8 @@ void TDImp::CollapseSequences(TBone* bone, TVector4& translation, TQuaternion& r
 		TKeySequence* keySequence = FindKeySequence(*sequence, bone->GetName());
 		if (keySequence == nullptr)
 			continue;
-		// The original skips every other key, and goes on from the start after deleting the last one. A few can be
-		// left.
+		// Quirk `keys-skipped`: the original skips every other key, and goes on from the start after deleting the last
+		// one. A few can be left.
 		TNodeList<TKeyFrame>& keys = keySequence->GetKeys();
 		for (TKeyFrame* key = keys.Begin(); key != keys.End();)
 		{

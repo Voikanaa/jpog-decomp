@@ -154,7 +154,8 @@ public:
 	bool IsGroupHunt() const;
 
 	bool SeekRandomPointInsideTerritory(float radiusFactor);
-	bool IsUnitInsideTerritory(float radiusFactor); // quirk: a factor of the square of the radius
+	bool IsUnitInsideTerritory(
+	    float radiusFactor); // quirk `unit-territory-factor`: a factor of the square of the radius
 	bool IsTerritoryAllowed() const;
 	bool IsTerritoryScriptRunning() const;
 	bool IsTerritorialLocked() const;

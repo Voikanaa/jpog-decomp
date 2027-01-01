@@ -282,7 +282,7 @@ int AMiniGameState::GetBulletsPerMag(Weapon weapon) const
 	return m_aiBulletsPerMag[weapon];
 }
 
-// Quirk: one too few if the extra ones have no end.
+// Quirk `game-bullets-left`: one too few if the extra ones have no end.
 int AMiniGameState::GetTotalBulletsLeft() const
 {
 	return GetTotalBulletsLeft(m_eWeapon);
@@ -371,7 +371,7 @@ bool AMiniGameState::ProcessInput_TakePhoto(const TInputInterface::InputEvent* e
 	switch (event->GetEventType())
 	{
 	case TInputInterface::EVENT_BUTTON_DOWN:
-	case TInputInterface::EVENT_BUTTON_UP: // quirk: instead of a repeated one, so a key zooms twice
+	case TInputInterface::EVENT_BUTTON_UP: // quirk `game-zoom-twice`: instead of a repeated one, so a key zooms twice
 		if (m_eState != STATE_TAKE_PHOTO)
 			return false;
 		if (doodad == BUTTON_Y)
@@ -455,7 +455,7 @@ void AMiniGameState::TakePhoto()
 void AMiniGameState::ShowPhotoScores()
 {
 	const auto& scores = AParkManager::GetPhotoAlbum()->GetPhotoAnalyser()->GetDinoAnalyser().GetDinoScoreArray();
-	// Quirk: the original writes behind the elements if there are more than 16 kinds.
+	// Quirk `game-photo-kinds`: the original writes behind the elements if there are more than 16 kinds.
 	const int count = std::min(scores.GetNumElements(), NUM_MONEY_HUDS * LINES_PER_HUD);
 	for (int i = 0; i < count; ++i)
 	{
@@ -472,7 +472,7 @@ void AMiniGameState::ShowPhotoScores()
 	int y = screen.GetHeight() - AGUISystem::SCREEN_MARGIN_TOP - m_aMoneyHuds[0].GetHeight() - HUD_GAP_Y;
 	for (int i = 0; i < NUM_USED_MONEY_HUDS; ++i)
 	{
-		// Quirk: with a number that can be divided by four none is shown.
+		// Quirk `game-photo-four`: with a number that can be divided by four none is shown.
 		const bool isShown = isLastPartial && i <= numFull;
 		AMiniGameMsgHudElement& hud = m_aMoneyHuds[i];
 		if (isShown)

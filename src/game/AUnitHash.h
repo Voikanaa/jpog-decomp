@@ -29,7 +29,7 @@ class AProxUnit
 {
 public:
 	AUnit* m_pUnit;
-	float m_fReach; // from both radii only: the original forgets the distance
+	float m_fReach; // Quirk `hash-distance`: from both radii only: the original forgets the distance
 };
 
 // Finds the units near a place (SimJP.exe). The park is a grid of squares that repeats every 64.

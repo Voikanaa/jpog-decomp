@@ -54,7 +54,8 @@ void ASeparateAnimation::Create(AUnitBuilding& building, int index, const PPrope
 		AttachObject(rotation, !isInWind);
 	}
 
-	// Quirk: "Animation" sets both animations; "Animation1" has no effect if there is an "Animation".
+	// Quirk `animation-separate`: "Animation" sets both animations; "Animation1" has no effect if there is an
+	// "Animation".
 	name = TPCString();
 	for (int i = 0; i < NUM_ANIMATIONS; ++i)
 	{

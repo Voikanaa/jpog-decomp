@@ -627,7 +627,8 @@ void AParkInfo::UpdateAverageVisitorDrives()
 	float security = 0.0f;
 	float dinoExperience = 0.0f;
 	int visitorCount = 0;
-	float health = 0.0f; // the original only keeps the last building's instead of adding them
+	float health =
+	    0.0f; // Quirk `park-building-health`: the original only keeps the last building's instead of adding them
 	int buildingCount = 0;
 	Toshi::TNodeList<AUnit>& units = AUnitManager::GetUnitManager()->GetUnitList();
 	for (AUnit* unit = units.Begin(); unit != units.End(); unit = unit->Next())

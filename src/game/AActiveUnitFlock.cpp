@@ -181,7 +181,7 @@ AParam AActiveUnit::Print(const AParams& params)
 	{
 		if (params.GetParam(i).GetType() != PARAM_CSTRING)
 			continue;
-		// Quirk: replaces the escapes in the argument itself.
+		// Quirk `unit-print`: replaces the escapes in the argument itself.
 		TCString& text = const_cast<TCString&>(params.GetParam(i).GetString());
 		int j = 0;
 		while (j < text.Length() - 1)

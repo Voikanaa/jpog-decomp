@@ -489,7 +489,7 @@ void AMiniGameState::OnActivate()
 		place(m_oRadarHud);
 	if (m_bScoreShown)
 		place(m_oScoreHud);
-	// Quirk: from the middle to the right, as the width is added.
+	// Quirk `game-time-place`: from the middle to the right, as the width is added.
 	if (m_bTimeShown)
 		m_oTimeLeftHud.SetPosition((AGUISystem::GetGUISystem()->GetScreen()->GetWidth() + m_oTimeLeftHud.GetWidth()) /
 		                               2,
@@ -526,7 +526,7 @@ void AMiniGameState::SetState(State state)
 		m_eState = STATE_NONE;
 }
 
-// Quirk: neither knows STATE_VIEW.
+// Quirk `game-view-state`: neither knows STATE_VIEW.
 bool AMiniGameState::Imp_SetState(State state)
 {
 	switch (state)
@@ -847,7 +847,8 @@ void AMiniGameState::UpdateScopeZoom(float deltaTime)
 	if (AScopeCamera* camera = GetScopeCamera())
 	{
 		camera->LockAimCursor(m_fZoomLevel != 0.0f);
-		camera->SetFieldOfView(ACamera::DEFAULT_FIELDOFVIEW / (m_fZoomLevel + 1.0f)); // quirk: without the scale
+		camera->SetFieldOfView(ACamera::DEFAULT_FIELDOFVIEW /
+		                       (m_fZoomLevel + 1.0f)); // quirk `game-zoom-scale`: without the scale
 	}
 }
 

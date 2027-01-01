@@ -139,7 +139,7 @@ void AToolbarHudElement::DoMenuCommand(AGUIMenuItem* item)
 	ARootState& state = GetStateController().GetCurrentGameState();
 	const TPCString command = item->GetCommand();
 	AUnit* unit = m_pUnitMenu != nullptr ? m_pUnit->GetUnit() : nullptr;
-	// Quirk: the original asks the unit for the flag of drinkable water.
+	// Quirk `toolbar-drinkable`: the original asks the unit for the flag of drinkable water.
 	if (unit != nullptr && !unit->IsDrinkableWater())
 	{
 		// The original doesn't expect that there is no such order.

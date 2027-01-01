@@ -76,8 +76,8 @@ void WallNodes::SortWalls()
 
 AWallUnitNode* WallNodes::FindWall(int x, int z, eWallDirEnum direction, bool isAny)
 {
-	// Finds nothing if the column of 32 has no walls, even if there is one next to it, as in the original. This also
-	// happens for the first post of some fences.
+	// Quirk `wall-column`: finds nothing if the column of 32 has no walls, even if there is one next to it, as in the
+	// original. This also happens for the first post of some fences.
 	const int column = x >> COLUMN_SHIFT;
 	const auto first = FindColumn(column);
 	if (first == m_aWalls.end() || GetX(**first) >> COLUMN_SHIFT != column)

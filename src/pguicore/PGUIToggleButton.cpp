@@ -71,7 +71,7 @@ void PGUIToggleButton::Layout(short, short)
 	if (m_pStyle != nullptr)
 	{
 		m_pStyle->GetComponentPreferredSize(PART_BACKGROUND, m_aParameters.get(), size.m_iWidth, size.m_iHeight);
-		// The original takes the left icon's size for the right one too.
+		// Quirk `toggle-icon`: the original takes the left icon's size for the right one too.
 		int total = 0;
 		for (const Part part : {PART_FOREGROUND, PART_ICON_LEFT, PART_ICON_LEFT})
 		{

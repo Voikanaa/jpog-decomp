@@ -117,7 +117,7 @@ bool ADinoLureComponent::Deserialise(ASaveData& data)
 	return true;
 }
 
-// Quirk: gas that was on when the game was saved can't be seen.
+// Quirk `lure-gas-saved`: gas that was on when the game was saved can't be seen.
 void ADinoLureComponent::PostDeserialiseLink()
 {
 }
@@ -261,7 +261,7 @@ void ADinoLureComponent::EmitGas()
 	m_bLureIsOn = true;
 }
 
-// Quirks, all in the original: in the same year any later month is enough, as the difference is the wrong way round and
+// Quirk `lure-month`: in the same year any later month is enough, as the difference is the wrong way round and
 // becomes a huge number. In the next year there is one month too few, so January doesn't count after December.
 bool ADinoLureComponent::CheckMonth(const unsigned int& lastMonth, const unsigned int& month,
                                     const unsigned int& minMonths, unsigned int& months)

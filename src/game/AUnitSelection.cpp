@@ -302,7 +302,8 @@ AUnit* AUnitSelection::GetPrevNearestUnit(AUnit* unit)
 	return GetUnitNearest(unit, -1);
 }
 
-// The original wants to go through all units until it is back, but it looks at the first one before it starts.
+// Quirk `selection-global`: the original wants to go through all units until it is back, but it looks at the first one
+// before it starts.
 AUnit* AUnitSelection::GetUnitGlobal(AUnit* unit, int)
 {
 	return unit;

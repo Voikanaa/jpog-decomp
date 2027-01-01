@@ -118,8 +118,8 @@ float Abs(float value)
 	return static_cast<float>(std::fabs(static_cast<double>(value)));
 }
 
-// Updates in steps of up to 0.02 seconds, and gives the time that is too short for a step. The last step can be too
-// long: the original compares the whole time with the longest step, not what is left of it.
+// Updates in steps of up to 0.02 seconds, and gives the time that is too short for a step. Quirk `safari-last-step`:
+// the last step can be too long: the original compares the whole time with the longest step, not what is left of it.
 template <class Step> float UpdateInSteps(float time, Step step)
 {
 	const float length = time < MAX_STEP ? time : MAX_STEP;

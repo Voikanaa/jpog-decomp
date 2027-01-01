@@ -597,7 +597,7 @@ float AGameController::GetWaterHeight()
 	return m_fWaterHeight;
 }
 
-// Quirk: the height is ignored, so a drought doesn't lower the water.
+// Quirk `water-height`: the height is ignored, so a drought doesn't lower the water.
 void AGameController::SetWaterHeight(float)
 {
 	m_fWaterHeight = 0.0f;

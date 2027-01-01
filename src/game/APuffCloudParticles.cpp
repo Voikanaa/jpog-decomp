@@ -18,7 +18,8 @@ namespace
 
 constexpr float MIN_CAMERA_HEIGHT = -40.0f; // they are only there when it is higher
 
-// Clouds don't all move at the same speed. The original adds this for each update, however long it is.
+// Clouds don't all move at the same speed. Quirk `cloud-speed`: the original adds this for each update, however long it
+// is.
 float GetExtraStep(unsigned int cloud)
 {
 	return static_cast<float>(cloud % 8) * 0.2f / 8.0f;

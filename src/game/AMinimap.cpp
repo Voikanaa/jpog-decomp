@@ -33,7 +33,7 @@ constexpr auto TEXTURE_FACTORY = static_cast<TRenderInterface::SYSRESOURCES>(0x1
 constexpr unsigned int MEMORY_FLAGS = 8;
 constexpr float MAP_OPACITY = 0.3f;
 
-// Quirk: the first number of the constant is the blue part.
+// Quirk `minimap-blue`: the first number of the constant is the blue part.
 unsigned short GetColour(AConstantTypes::eVector3Constants name)
 {
 	TVector3 colour = AConstants::GetVector3Constant(name);
@@ -54,7 +54,7 @@ AMinimap::AMinimap()
 {
 }
 
-// Quirk: the first texture of the GUI, 0, isn't destroyed.
+// Quirk `minimap-texture`: the first texture of the GUI, 0, isn't destroyed.
 AMinimap::~AMinimap()
 {
 	AMinimap::OnChangeVisibility(false);
@@ -136,7 +136,7 @@ void AMinimap::Refresh(unsigned int left, unsigned int top, unsigned int right, 
 			pixel(x, height - 1 - z) = isWater ? m_uiWater : m_uiLand;
 		}
 	}
-	// Quirk: these rows aren't turned around, so that the coast is only right if the whole map is drawn.
+	// Quirk `minimap-rows`: these rows aren't turned around, so that the coast is only right if the whole map is drawn.
 	for (int y = firstZ; y <= lastZ; ++y)
 	{
 		for (int x = firstX; x <= lastX; ++x)

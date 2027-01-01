@@ -120,8 +120,8 @@ std::uint32_t MixBase(const std::vector<std::uint32_t>& ground0, const std::vect
 	return result;
 }
 
-// The same with alpha, which `strength` scales. The weights of x and y are swapped: a mistake of the original, but it
-// decides how the terrain looks.
+// The same with alpha, which `strength` scales. Quirk `detail-weights`: the weights of x and y are swapped: a mistake
+// of the original, but it decides how the terrain looks.
 std::uint32_t MixDetail(const std::vector<std::uint32_t>& ground0, const std::vector<std::uint32_t>& ground1,
                         const Texels& texels, unsigned int weight, float strength, float& alpha)
 {

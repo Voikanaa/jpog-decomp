@@ -130,7 +130,8 @@ void AParkTime::IncrementTime(float time, bool isOpen)
 		m_fSecondTime -= 1.0f;
 	m_fSecondTime += time;
 
-	// The original adds a quarter of a second, not the time: IsNewQuarterSecond is true after every update.
+	// Quirk `time-quarter-second`: the original adds a quarter of a second, not the time: IsNewQuarterSecond is true
+	// after every update.
 	if (m_fQuarterSecondTime >= 0.25f)
 		m_fQuarterSecondTime -= 0.25f;
 	m_fQuarterSecondTime += 0.25f;

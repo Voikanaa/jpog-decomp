@@ -37,12 +37,12 @@ int FindSlot(const PGUIDiscLayout& layout, int childCount, float x, float y)
 		angle = static_cast<float>(angle + static_cast<double>(TMath::TWO_PI));
 	const float offset = NormaliseToTurn(layout.GetOffsetAngle());
 	const int slotCount = layout.GetSlotCount() > 0 ? layout.GetSlotCount() : childCount;
-	const float slotAngle = TMath::TWO_PI / static_cast<float>(slotCount);
-	// The original takes the middle of the slots, and then their numbers, the wrong way around for anticlockwise, and
-	// finds only the first.
-	const bool isAnticlockwise = layout.GetFlowDirection() == PGUIDiscLayout::FLOW_ANTICLOCKWISE;
+	float slotAngle = TMath::TWO_PI / static_cast<float>(slotCount);
+	// Quirk `disc-anticlockwise`: the numbers of the slots are negative then, so only the first is found.
+	if (layout.GetFlowDirection() == PGUIDiscLayout::FLOW_ANTICLOCKWISE)
+		slotAngle = -slotAngle;
 	const float difference = static_cast<float>(angle - static_cast<double>(offset));
-	const float turned = NormaliseToTurn((isAnticlockwise ? -difference : difference) + slotAngle * 0.5f);
+	const float turned = NormaliseToTurn(difference + slotAngle * 0.5f);
 	return static_cast<int>(turned / slotAngle);
 }
 

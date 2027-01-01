@@ -235,13 +235,11 @@ PGUIMenuTreeItem* PGUIMenuTree::GetSelectedItem() const
 
 void PGUIMenuTree::SetSelectedItem(PGUIMenuTreeItem* item)
 {
-	if (s_iSelectionDepth >= MAX_SELECTION_DEPTH)
+	if (++s_iSelectionDepth > MAX_SELECTION_DEPTH)
 	{
-		// The original also counts this one, for good: each time allows one less.
-		m_bSelecting = false;
+		m_bSelecting = false; // quirk `menu-depth`: counted for good, so each time allows one less
 		return;
 	}
-	++s_iSelectionDepth;
 	m_bSelecting = true;
 	PGUIMenuTreeItem* previous = m_pSelectedItem;
 	m_pSelectedItem = item;

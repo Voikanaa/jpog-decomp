@@ -322,7 +322,7 @@ AParam AActiveUnit::SeekPosOffset(const AParams& params)
 	m_pSteer->ClearTarget();
 	m_vTargetPosition = m_pSteer->GetPosition();
 	TVector3 offset = GetOffsetDirection(params, angle, *m_pSteer);
-	const TVector3 facing = m_pSteer->GetFacingDir() - offset; // quirk: not normalised
+	const TVector3 facing = m_pSteer->GetFacingDir() - offset; // quirk `unit-facing-length`: not normalised
 	offset.Multiply(params.GetParam(0).GetFloat());
 	m_vTargetPosition.Add(offset);
 	AParkManager::GetTerrain()->SafeGetHeightPositionSet(m_vTargetPosition);
@@ -508,7 +508,7 @@ AParam AActiveUnit::FaceLand(const AParams&)
 	{
 		for (int cellZ = std::clamp(z - RANGE, 0, sizeZ); cellZ <= endZ; cellZ += STEP)
 		{
-			// Quirk: measures from the best land so far instead of this cell.
+			// Quirk `unit-face-land`: measures from the best land so far instead of this cell.
 			const int distance = std::abs(landX - x) + std::abs(landZ - z);
 			if (!terrain.IsWater(cellX, cellZ) && distance < closest)
 			{

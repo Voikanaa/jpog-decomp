@@ -55,7 +55,7 @@ AFrontEndScenarioState::AFrontEndScenarioState() : AFrontEndDialogState("FrontEn
 {
 }
 
-// The original crashes here if the state never was in the stack.
+// Quirk `scenario-destructor`: the original crashes here if the state never was in the stack.
 AFrontEndScenarioState::~AFrontEndScenarioState()
 {
 	if (m_pList == nullptr)
@@ -69,8 +69,8 @@ void AFrontEndScenarioState::SetMissionMode(bool isMissionMode)
 	s_bMissionMode = isMissionMode;
 }
 
-// -1 if there is none. The original crashes if the list has no selection, which is only possible when it is empty: it
-// selects its first item when it gets the focus.
+// -1 if there is none. Quirk `scenario-empty-list`: the original crashes if the list has no selection, which is only
+// possible when it is empty: it selects its first item when it gets the focus.
 int AFrontEndScenarioState::GetSelectedMission() const
 {
 	PGUIItemData* item = m_pList->GetSelectedItem();
@@ -126,8 +126,8 @@ int AFrontEndScenarioState::FillList()
 		auto* item = new PGUIItemData(1, TGUIWidget::STATE_VISIBLE | enabled);
 		item->GetParameterValues()[0] = PPropertyValue(GetMissions().GetMissionName(i));
 		m_pList->AddItem(item);
-		// Quirk: only the list of the missions has a first item. When all exercises are complete, the list box itself
-		// selects one later, with the focus.
+		// Quirk `scenario-no-first`: only the list of the missions has a first item. When all exercises are complete,
+		// the list box itself selects one later, with the focus.
 		if (firstItem == nullptr && shown == m_iFirstMission)
 		{
 			firstItem = item;
@@ -196,8 +196,8 @@ void AFrontEndScenarioState::OnInsertion()
 	m_pKind = m_pDialog->FindNamedChild("Tutorial");
 	if (m_pInfo != nullptr)
 	{
-		// Quirk: where it means the rescue missions, the original asks for safaris again, so the label of a rescue
-		// mission that is selected at first stays as it was.
+		// Quirk `scenario-rescue-label`: where it means the rescue missions, the original asks for safaris again, so
+		// the label of a rescue mission that is selected at first stays as it was.
 		ShowKind(mission);
 		ShowInfo(mission);
 	}

@@ -182,7 +182,7 @@ void StrikeSomething(AWeatherManager& weather)
 	const float chance = random.GetFloat();
 	const float fenceChance = GetConstant(AConstantTypes::WeatherChanceOfLightningHittingFence) *
 	                          GetConstant(AConstantTypes::WeatherLightningElecFenceMultiplier);
-	// The original only uses the chance to hit a fence to choose which.
+	// Quirk `lightning-fence`: the original only uses the chance to hit a fence to choose which.
 	if (StrikeWall(weather, chance))
 		return;
 	if (chance - fenceChance < GetConstant(AConstantTypes::WeatherChanceOfLightningHittingStructure) &&
@@ -296,7 +296,7 @@ void AWeatherManager::InitTornado()
 		TVector3 facing(static_cast<float>(sizeX / 2), 0.0f, static_cast<float>(sizeZ / 2));
 		facing.Subtract(position);
 		facing.Normalise();
-		// After a tornado that has gone, the original doesn't create another one.
+		// Quirk `tornado-once`: after a tornado that has gone, the original doesn't create another one.
 		if (!m_pTornado)
 			if (AUnit* tornado = AUnitManager::GetUnitManager()->CreateUnit("Tornado", position, facing))
 				m_pTornado = jpog::GetUnitProxy(*tornado);

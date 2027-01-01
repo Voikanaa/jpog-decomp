@@ -174,7 +174,7 @@ bool APhotoAlbum::APhoto::HasDinosaur(const TCString& species, int& count)
 	{
 		if (IsSame(seen->m_sDinoName, species))
 		{
-			count = seen->m_iCount; // quirk: only of the first state
+			count = seen->m_iCount; // quirk `album-first-state`: only of the first state
 			return true;
 		}
 	}
@@ -271,7 +271,7 @@ bool APhotoAlbum::Deserialise(ASaveData& data)
 		data.GetValue("m_iPhotosStored", stored);
 		if (minor < 1)
 		{
-			// Quirk: as many as this album has, not as many as the saved one.
+			// Quirk `album-count`: as many as this album has, not as many as the saved one.
 			APhoto photo;
 			for (int i = 0; i < m_iPhotosStored; ++i)
 			{
@@ -343,7 +343,7 @@ void APhotoAlbum::SetMaxPhotoCount(const int& count)
 	m_iMaxPhotos = count;
 }
 
-// Quirk: the score isn't added up again.
+// Quirk `album-score`: the score isn't added up again.
 void APhotoAlbum::ResetAlbum(bool isDeletedNow)
 {
 	if (isDeletedNow)

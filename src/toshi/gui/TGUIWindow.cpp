@@ -470,12 +470,11 @@ void TGUIWindow::Set_default_focus_property(const PPropertyValue& value)
 	m_pDefaultFocus = FindNamedChild(value.GetTPCString());
 }
 
-// The original wants a number, so that no name is valid.
+// Quirk `gui-default-focus`: wants a number, so no name is valid. The original then takes the number for the address of
+// a name, which only works for 0, no name.
 bool TGUIWindow::Val_default_focus_property(const PPropertyValue& value)
 {
-	if (!value.CanBeType(PPropertyValue::TYPE_TPCSTRING))
-		return false;
-	return value.GetTPCString().IsEmpty() || FindNamedChild(value.GetTPCString()) != nullptr;
+	return value.CanBeType(PPropertyValue::TYPE_INT) && value.GetInteger() == 0;
 }
 
 } // namespace Toshi

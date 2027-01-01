@@ -45,7 +45,7 @@ TListener<AGraphHudElement, TGUIScreen, TGUIScreenPaintEvent> AGraphHudElement::
 
 AGraphHudElement::AGraphHudElement() = default;
 
-// Quirk: the first texture of the GUI, 0, isn't destroyed.
+// Quirk `graph-texture`: the first texture of the GUI, 0, isn't destroyed.
 AGraphHudElement::~AGraphHudElement()
 {
 	AGraphHudElement::OnChangeVisibility(false);
@@ -162,7 +162,7 @@ void AGraphHudElement::Refresh()
 	m_pTexture->Unlock();
 }
 
-// Quirk: all graphs share the listener, so only the last one that was shown is painted.
+// Quirk `graph-listener`: all graphs share the listener, so only the last one that was shown is painted.
 void AGraphHudElement::OnChangeVisibility(bool isShown)
 {
 	if (isShown == m_bPaints)

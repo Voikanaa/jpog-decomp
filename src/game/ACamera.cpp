@@ -563,7 +563,7 @@ float ACamera::GetRotation()
 	return m_afEuler[1];
 }
 
-// As in the original, a pitch that comes from the orientation has the wrong sign.
+// Quirk `camera-pitch-sign`: as in the original, a pitch that comes from the orientation has the wrong sign.
 float ACamera::GetPitch()
 {
 	if (GetFlag(FLAG_EULER_OUTDATED))

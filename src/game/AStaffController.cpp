@@ -116,7 +116,8 @@ void AStaffController::Imp_UpdateControl(float)
 {
 	if (m_bFireStaffOnDamage && GetBuilding(*this).IsDamagedStopWorking())
 	{
-		// The limit falls with each one, so as in the original only half of them go in one update.
+		// Quirk `staff-fire-half`: the limit falls with each one, so as in the original only half of them go in one
+		// update.
 		for (int i = 0; i < m_iNumStaff - m_iMinStaff; ++i)
 			StaffFire();
 	}

@@ -292,7 +292,7 @@ const PProperties::PProperty* PProperties::FindProperty(const TPCString& name,
 namespace
 {
 
-// The original's sort order: by name, then sub-name. Quirk: a key without a sub-name sorts before
+// The original's sort order: by name, then sub-name. Quirk `properties-order`: a key without a sub-name sorts before
 // every entry with the same name (even one without a sub-name), so such duplicates end up in
 // reverse order.
 int CompareForSort(const PPropertyName& key, const PPropertyName& entry)

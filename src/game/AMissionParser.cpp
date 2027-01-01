@@ -640,7 +640,7 @@ bool AMissionParser::ParseObjParam()
 		if (!jpog::MissionScript::ParseTexts(*this, action->m_oArguments, 1, read))
 		{
 			const AParam empty(TSystem::GetLocale()->GetTemporary(Toshi::TWString()));
-			// Quirk: sets only the first missing one, as often as there are missing ones.
+			// Quirk `mission-texts`: sets only the first missing one, as often as there are missing ones.
 			for (int i = read; i < MAX_TEXTS; ++i)
 				action->m_oArguments.SetParam(1 + read, empty);
 		}
@@ -659,7 +659,7 @@ bool AMissionParser::ParseMisParam()
 		if (!jpog::MissionScript::ParseTexts(*this, action->m_oArguments, 0, read))
 		{
 			const AParam empty(TSystem::GetLocale()->GetTemporary(Toshi::TWString()));
-			for (int i = read; i < MAX_TEXTS; ++i) // the same quirk
+			for (int i = read; i < MAX_TEXTS; ++i) // quirk `mission-texts`
 				action->m_oArguments.SetParam(read, empty);
 		}
 	}
@@ -814,7 +814,7 @@ const TCString& AMissionParser::MissionInfoToString(AMission::eMissionInfo info)
 
 AGameController::GAMESYSTEMS AMissionParser::StringToGameSystem(const char* name) const
 {
-	// Quirk: two systems have the same name, so 0x40 is never found.
+	// Quirk `mission-systems`: two systems have the same name, so 0x40 is never found.
 	for (const auto system : {AGameController::GAMESYSTEM_DNA, AGameController::GAMESYSTEM_VISITORS,
 	                          AGameController::GAMESYSTEM_ECONOMY, AGameController::GAMESYSTEM_CORPORATE,
 	                          AGameController::GAMESYSTEM_BUILD_MENU, AGameController::GAMESYSTEM_ENCLOSURE_ANALYSER,

@@ -602,7 +602,8 @@ void PGUITRDisplayContext::RenderComplex(const TGUITextureSection* section, cons
 		}
 	}
 
-	// The edges. The one on the right has the wrong height of the picture if it is stretched, as the original.
+	// The edges. Quirk `gui-edge-height`: the one on the right has the wrong height of the picture if it is stretched,
+	// as the original.
 	if (across.iOffset > 0)
 		drawColumn(x, across.iOffset, {textureRight - across.iOffset, textureY, textureRight, textureBottom});
 	if (across.iRest > 0)

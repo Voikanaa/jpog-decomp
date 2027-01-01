@@ -161,7 +161,7 @@ bool AUnitFoodCow::OnCreate()
 	return isCreated;
 }
 
-// Quirk: it dies if the damage is less than 0.
+// Quirk `food-cow-damage`: it dies if the damage is less than 0.
 void AUnitFoodCow::HurtUnit(float amount, UnitHurtType, AUnit*)
 {
 	float& health = m_afVars[VAR_HEALTH];

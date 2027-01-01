@@ -97,7 +97,8 @@ void ALoadTimeProfiler::SetLogFile(const TCString& file)
 	}
 }
 
-// Quirk: the numbers have no leading zeros and January is 0, so different times can give the same name.
+// Quirk `profiler-file-name`: the numbers have no leading zeros and January is 0, so different times can give the same
+// name.
 void ALoadTimeProfiler::FormatFileName(const Toshi::TDateTime& time, const TCString& name, TCString& result)
 {
 	result.Format("%d%d%d_%d%d_%s", time.m_ucDay, time.m_ucMonth, time.m_usYear, time.m_ucHour, time.m_ucMinute,

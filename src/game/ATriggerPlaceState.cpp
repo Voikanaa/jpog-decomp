@@ -36,7 +36,7 @@ AAreaTrigger* GetTrigger(ATriggerManager& triggers, int index)
 
 float SnapToGrid(float value)
 {
-	// As the original does, which puts negative places far away at the other side.
+	// Quirk `trigger-negative`: as the original does, which puts negative places far away at the other side.
 	const auto whole = static_cast<unsigned int>(static_cast<int>(value));
 	return static_cast<float>(whole - whole % ASimJPTerrain::s_uiTerrainUIBlockSize);
 }
@@ -176,7 +176,7 @@ AAreaTrigger* ATriggerPlaceState::GetPrevTrigger()
 	return trigger;
 }
 
-// Quirk: a new trigger that already has three corners is kept, although it has no area then.
+// Quirk `trigger-corners`: a new trigger that already has three corners is kept, although it has no area then.
 void ATriggerPlaceState::SetState_View()
 {
 	m_ePlaceState = STATE_VIEW;

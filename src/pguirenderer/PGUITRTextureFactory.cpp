@@ -162,13 +162,13 @@ bool PGUITRTextureFactory::Texture::GetFlag(TextureFlag flag) const
 	return (m_iFlags & flag) != 0;
 }
 
-// The original clears all the other flags instead of the given one. Nothing in the game uses them.
+// Quirk `gui-texture-flag`: false clears all the other flags instead of the given one. Nothing in the game uses them.
 void PGUITRTextureFactory::Texture::SetFlag(TextureFlag flag, bool value)
 {
 	if (value)
 		m_iFlags |= flag;
 	else
-		m_iFlags &= ~flag;
+		m_iFlags &= flag;
 }
 
 void PGUITRTextureFactory::Texture::SetMaterial(TSpriteMaterial* material, int width, int height)

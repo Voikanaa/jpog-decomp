@@ -32,7 +32,7 @@ Library& GetLibrary()
 	return *jpog::g_pCriLibrary;
 }
 
-// The original doesn't look at the length.
+// Quirk `cri-path-length`: the original doesn't look at the length.
 void CopyName(char* target, const char* name, int size)
 {
 	if (name == nullptr)
@@ -260,7 +260,7 @@ bool ACRIMoviePlayer::Render()
 	return true;
 }
 
-// Quirk: it isn't another path for any language.
+// Quirk `cri-locale`: it isn't another path for any language.
 void ACRIMoviePlayer::SetLocaleInfoA(char* path)
 {
 	FormatPath(path, "Data\\Movies\\%s.sfd", m_szMovie);
@@ -286,7 +286,7 @@ bool ACRIMoviePlayer::RenderToTexture(TTextureResource* texture)
 	m_iMovieWidth = m_oFrame.iWidth;
 	m_iMovieHeight = m_oFrame.iHeight;
 	TTextureResource::LOCKSTATE lock;
-	if (texture->Lock(lock)) // the original expects that it works
+	if (texture->Lock(lock)) // Quirk `cri-lock`: the original expects that it works
 	{
 		library.SetOutput(m_pMovie, lock.iPitch, m_oFrame.iHeight);
 		library.ConvertFrame(m_pMovie, m_oFrame, lock.pBits);

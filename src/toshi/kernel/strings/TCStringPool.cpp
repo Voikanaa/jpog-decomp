@@ -199,7 +199,7 @@ TCStringPool::TCStringPool(const TCStringPool& other) : m_pEntries(nullptr)
 	*this = other;
 }
 
-// Quirk kept from the original: removing an entry shifts the array while the loop moves on, so
+// Quirk `kernel-string-pools`: removing an entry shifts the array while the loop moves on, so
 // every other pooled string is skipped (and stays allocated).
 TCStringPool::~TCStringPool()
 {

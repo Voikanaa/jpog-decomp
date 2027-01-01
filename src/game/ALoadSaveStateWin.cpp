@@ -97,7 +97,7 @@ ALoadSaveStateWin::ALoadSaveStateWin(unsigned int mode) : ALoadSaveState(mode)
 	m_pFileSystem = Toshi::TFileManager::GetFileManager()->FindFileSystem("local");
 }
 
-// Quirk: the original asks for the label of the money before it clears that of the year.
+// Quirk `load-label-order`: the original asks for the label of the money before it clears that of the year.
 ALoadSaveStateWin::~ALoadSaveStateWin()
 {
 	if (m_pMoney == nullptr)
@@ -120,7 +120,8 @@ bool ALoadSaveStateWin::ProcessCommand(AGUICommands::eSimJPCommandEnum command, 
 	}
 	if (command != AGUICommands::COMMAND_CANCEL)
 		return ARootState::ProcessCommand(command, widget);
-	// Quirk: it only cancels the question whether to overwrite a game, not the one whether to delete it.
+	// Quirk `load-cancel-delete`: it only cancels the question whether to overwrite a game, not the one whether to
+	// delete it.
 	if ((m_uiMode & MODE_QUESTION) != 0 && (m_uiMode & MODE_OVERWRITE) != 0)
 	{
 		ClearMode(MODE_QUESTION | MODE_OVERWRITE);
@@ -146,7 +147,8 @@ bool ALoadSaveStateWin::OnUpdate(float deltaTime)
 		ClearMode(MODE_OVERWRITE);
 		if (m_eAnswer == AGUICommands::COMMAND_YES)
 		{
-			// Quirk: the old file goes before the new one is there, so a game that can't be saved is lost.
+			// Quirk `save-overwrite-first`: the old file goes before the new one is there, so a game that can't be
+			// saved is lost.
 			DeleteGame();
 			SaveGame(); // can delete this state
 			return true;
@@ -160,7 +162,8 @@ bool ALoadSaveStateWin::OnUpdate(float deltaTime)
 	}
 	else if ((m_uiMode & MODE_LOADED) != 0)
 	{
-		// Quirk: in the main menu nothing removes the message when a game can't be loaded, so the player is stuck.
+		// Quirk `load-stuck`: in the main menu nothing removes the message when a game can't be loaded, so the player
+		// is stuck.
 		if ((m_uiMode & MODE_IN_PARK) != 0)
 		{
 			RemovePopup(false);
@@ -259,8 +262,8 @@ bool TSTDCALL ALoadSaveStateWin::OnSelectButton(ALoadSaveStateWin* state, PGUIPu
 	return true;
 }
 
-// Quirk: the original never sets the count to zero, so it isn't 0 without any files either. That only matters for
-// hiding the panel, which UpdateInfoPanel does too.
+// Quirk `load-count`: the original never sets the count to zero, so it isn't 0 without any files either. That only
+// matters for hiding the panel, which UpdateInfoPanel does too.
 int ALoadSaveStateWin::RefreshGameList()
 {
 	TCString file;
@@ -290,7 +293,7 @@ void ALoadSaveStateWin::UpdateHeaderInfo(const TLString& name, ASaveHeader& head
 {
 	ASaveData save;
 	if (!save.Open(DIRECTORY, GetFileName(name), TWString("")))
-		return; // quirk: the game is in the list without a name
+		return; // Quirk `load-nameless`: the game is in the list without a name
 	header.m_oName = name;
 	header.m_iYear = save.GetHeaderGameYear();
 	header.m_iMonth = save.GetHeaderGameMonth();
@@ -300,7 +303,7 @@ void ALoadSaveStateWin::UpdateHeaderInfo(const TLString& name, ASaveHeader& head
 	if (header.m_oType == locale->Get("Mission_ParkName"))
 		header.m_oType = locale->Get("FrontEndMainMenu_New_Island");
 	else if (header.m_oType == locale->Get("Mission_SiteBName"))
-		header.m_iMoney = 0;
+		header.m_iMoney = 0; // Quirk `load-site-b-money`
 	// Half stars.
 	header.m_fRating = static_cast<float>(static_cast<int>(save.GetHeaderParkRating() * 10.0f + 0.5f)) / 2.0f;
 }
@@ -350,7 +353,7 @@ void ALoadSaveStateWin::SaveGame()
 {
 	const TWString name = CreateSaveName();
 	ASaveData save;
-	// Quirk: the player isn't told if that fails.
+	// Quirk `save-silent-failure`: the player isn't told if that fails.
 	if (!save.CreateNew(DIRECTORY, TCString(name), TWString(""),
 	                    m_bSaveAsText ? ASaveData::SAVEFILE_TEXT : ASaveData::SAVEFILE_BINARY))
 		return;

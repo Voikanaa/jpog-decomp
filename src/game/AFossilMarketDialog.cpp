@@ -166,7 +166,8 @@ void AFossilMarketDialog::RegenerateInventory()
 	for (ADNAItem* item = items.Begin(); item != items.End(); item = item->Next())
 	{
 		ItemListData* data = MakeListItem(item);
-		// The list selects the first item here, so that one stays selected (an original bug).
+		// Quirk `list-first-selected`: the list selects the first item here, so that one stays selected (an original
+		// bug).
 		m_pItemList->AddItem(data);
 		if (item->GetUID() == m_iSelectedUID)
 			selected = data;

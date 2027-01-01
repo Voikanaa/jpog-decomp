@@ -145,7 +145,7 @@ TEST_SUITE("TGUIPropertySpec")
 		const TGUIPropertySpecSimple style(Name("style"), nullptr, nullptr, PPropertyValue::TYPE_TPCSTRING, false,
 		                                   nullptr, 1, &TGUIFunction::m_sClass);
 		*clone = style;
-		CHECK_FALSE(clone->IsEnumerated()); // the original keeps the kind
+		CHECK_FALSE(clone->IsEnumerated()); // the original keeps the kind, and would take the class for names
 		CHECK(clone->IsClassName());
 		CHECK(clone->GetBaseClass() == &TGUIFunction::m_sClass);
 		CHECK_FALSE(clone->operator==(colour));

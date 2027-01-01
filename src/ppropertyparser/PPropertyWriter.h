@@ -62,7 +62,7 @@ public:
 	// `count` copies of the character.
 	bool Put(char character, int count);
 	bool Put(int value);
-	// Quirk: decimal values are printed with %d, so values from 2^31 come out negative.
+	// Quirk `properties-unsigned`: decimal values are printed with %d, so values from 2^31 come out negative.
 	bool Put(unsigned int value);
 	bool Put(float value);
 	bool Put(const char* string);
@@ -76,8 +76,8 @@ public:
 	static Toshi::TClass m_sClass;
 
 protected:
-	// The character's value, or the flush result when the buffer was full. Quirk: characters
-	// from 0x80 are negative, which the callers take for a failure.
+	// The character's value, or the flush result when the buffer was full. Quirk `properties-high-characters`:
+	// characters from 0x80 are negative, which the callers take for a failure.
 	int BufferCChar(const char& character);
 	int BufferCPrintf(const char* format, ...);
 	// The file's Write result, or -1 when the buffer is empty.

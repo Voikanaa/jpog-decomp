@@ -453,7 +453,8 @@ bool BlendInOutTransition::Deserialise(ASaveData& data)
 	m_pIn = jpog::LoadObject<Transition>(data);
 	m_pMiddle = jpog::LoadObject<Transition>(data);
 	m_pOut = jpog::LoadObject<Transition>(data);
-	data.PutValue("Length", m_fBlendLength); // a mistake of the original: the length isn't loaded
+	data.PutValue("Length",
+	              m_fBlendLength); // Quirk `camera-move-length`: a mistake of the original: the length isn't loaded
 	return true;
 }
 

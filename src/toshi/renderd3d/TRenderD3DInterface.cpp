@@ -414,10 +414,8 @@ bool TRenderD3DInterface::EndScene()
 				LostDevice();
 			else if (state == DEVICE_NOT_RESET)
 			{
-				// Windows may skip "lost". The original then never resets the device and stays black.
-				if (!m_bDeviceLost)
-					LostDevice();
-				ResetDevice();
+				ResetDevice(); // quirk `device-black`: if Windows skips "lost", this does nothing and the window stays
+				               // black
 			}
 		}
 		m_bInScene = false;

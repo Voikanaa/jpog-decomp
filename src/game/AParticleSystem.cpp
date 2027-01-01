@@ -515,7 +515,7 @@ bool AParticleSystem::OnUpdate(float deltaTime)
 	for (AParticlesNode* node = m_oBeforeScene.Begin(); node != m_oBeforeScene.End();)
 	{
 		AParticlesNode* next = node->Next();
-		// The original counts it as one of the other list, a mistake that we keep.
+		// Quirk `particle-count`: the original counts it as one of the other list, a mistake that we keep.
 		if (!node->m_pParticles->Update(deltaTime))
 			Finish(m_oActive, node);
 		node = next;
@@ -1038,7 +1038,8 @@ AParticleSystem::ALockedMesh* AParticleSystem::GetMesh(unsigned int vertices, un
 	ALockedMesh& mesh = m_aLockedMeshes[material];
 	if (mesh.IsLocked())
 	{
-		// The original compares with the number of indices; callers give the number of vertices for both.
+		// Quirk `particle-mesh-room`: the original compares with the number of indices; callers give the number of
+		// vertices for both.
 		if (mesh.GetNumFreeVertices() >= static_cast<int>(indices))
 			return &mesh;
 		mesh.Flush();
@@ -1309,7 +1310,7 @@ void AParticleSystem::GetParticleOffsets()
 	m_vTopRight = TVector3(sum(product(depth, sine), sideX), -height, sum(product(depth, cosine), -sideZ));
 	m_vBottomRight = TVector3(sum(product(-depth, sine), sideX), height, sum(product(-depth, cosine), -sideZ));
 	m_vRight = TVector3(sideX, 0.0f, -sideZ);
-	// The original also adds the offset to the right here, as if by mistake.
+	// Quirk `particle-up`: the original also adds the offset to the right here, as if by mistake.
 	m_vUp = TVector3(sum(product(depth, sine), sideX), -height, sum(product(depth, cosine), -sideZ));
 }
 

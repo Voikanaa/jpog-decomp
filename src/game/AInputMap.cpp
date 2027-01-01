@@ -366,9 +366,9 @@ bool AInputMap::DeserialiseOptions(AOptions& options)
 		const auto& keys = it->GetValue()->GetArray()->GetValues();
 		for (int i = 0; i < keys.GetNumElements(); ++i)
 		{
-			// The original compares with 0 here, so an unknown name gives the command the doodad -1.
+			// Quirk `input-unknown-key`: compares with 0, so an unknown name gives the command the doodad -1.
 			const int doodad = FindDoodad(keys[i].GetTPCString());
-			if (doodad == NO_DOODAD)
+			if (doodad == 0)
 				continue;
 			AddInputMapping(command, doodad, Toshi::TInputInterface::EVENT_BUTTON_DOWN);
 			cursorKeys.Add(command, doodad);

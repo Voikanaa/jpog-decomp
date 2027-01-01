@@ -82,7 +82,7 @@ void DumpAdapter(TFile* file, TRenderAdapter* adapter)
 	file->CPrintf("  Supports %d modes:\r\n", modes->Count());
 	for (TRenderAdapter::Mode* mode = modes->Begin(); mode != modes->End(); mode = mode->Next())
 	{
-		// The original forgets the last two values.
+		// Quirk `dump-modes`: the original forgets the last two values.
 		file->CPrintf("    Mode %d: %ux%u , %uhz: 16/32 bit Frame Buffer [%s/%s]\r\n", mode->GetIndex(),
 		              mode->GetWidth(), mode->GetHeight(), mode->GetRefreshRate(), YesNo(mode->Is16Bit()),
 		              YesNo(mode->Is32Bit()));

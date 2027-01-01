@@ -40,7 +40,7 @@ protected:
 private:
 	void AutomaticCameraControl(float deltaTime);
 	void LoadOverlayTextures();
-	void ToggleRecordIcon(); // quirk: only hides it, and nothing draws it
+	void ToggleRecordIcon(); // quirk `camera-icon-hidden`: only hides it, and nothing draws it
 
 	static const char* sm_caOverlayTextureNames[];
 	static const Toshi::TCString sm_sCameraLocatorName;

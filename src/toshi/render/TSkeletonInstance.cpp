@@ -444,7 +444,7 @@ void TSkeletonInstance::UpdateState()
 	static TMatrix44 s_aTransforms[TSkeleton::MAX_BONES]; // in model space
 	TKeyframeLibraryInstance& library = m_pSkeleton->GetKeyLibraryInstance();
 	const float scale = m_fTotalWeight > 1.0f ? 1.0f / m_fTotalWeight : 1.0f;
-	float blendedWeight = 0.0f; // not reset for each bone in the original either
+	float blendedWeight = 0.0f; // Quirk `skeleton-weight`: not reset for each bone in the original either
 	for (int i = 0; i < m_pSkeleton->GetAutoBoneCount(); ++i)
 	{
 		const TSkeletonBone& basePose = *m_pSkeleton->GetBone(i);

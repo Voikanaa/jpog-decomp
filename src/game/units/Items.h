@@ -73,7 +73,7 @@ protected:
 	void GetSceneGraphType(bool& hasShadow, int& kind) override;
 };
 
-// Quirk: an active unit, but its TClass says that it is only a visible one.
+// Quirk `excrement-class`: an active unit, but its TClass says that it is only a visible one.
 class AUnitExcrement : public AActiveUnit
 {
 	JPOG_DECLARE_GAME_CLASS()

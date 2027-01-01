@@ -129,7 +129,7 @@ bool ReadLocator(const PProperties& properties, ALocatorSet& locators, TPCString
 	       locators.GetLocator(name.GetCString()) != nullptr;
 }
 
-// Only the first of the three that is there counts, and the others are 0, as in the original.
+// Quirk `effect-direction`: only the first of the three that is there counts, and the others are 0, as in the original.
 TVector3 ReadDirection(const PProperties& properties)
 {
 	TVector3 direction = TVector3::VEC_ZERO;

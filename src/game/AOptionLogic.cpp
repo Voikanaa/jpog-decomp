@@ -269,7 +269,8 @@ void AOptionLogic::OptionGet(AOptionSetting& setting)
 	case OPTION_WINDOWED:
 		setting.bValue = m_bWindowed;
 		setting.bValid = false;
-		// Quirk: falls through, as in the original, so the brightness overwrites the value.
+		// Quirk `options-brightness-overwrites`: falls through, as in the original, so the brightness overwrites the
+		// value.
 		[[fallthrough]];
 	case OPTION_BRIGHTNESS:
 		setting.bValid = colours.IsEnabled();

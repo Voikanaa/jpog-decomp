@@ -240,7 +240,7 @@ private:
 			const float edgeZ = GetHeightAt(x, oBlendZ.bIsAtStart ? fTop : fBottom);
 			if (oBlendX.bIsOnSlope)
 				fEdgeX = GetHeightAt(oBlendX.bIsAtStart ? fLeft : fRight, z);
-			// The original forgets the other edge if only that has a slope here.
+			// Quirk `terrain-selection-edge`: the original forgets the other edge if only that has a slope here.
 			const float edge = oBlendX.bIsOnSlope ? std::min(edgeZ, fEdgeX) : fEdgeX;
 			gain = TMath::Gain075(share);
 			if (edge <= 0.0f)

@@ -428,7 +428,7 @@ void TGUIFont::BreakStringEuropean(const TWString& string, TGUIFormattedText* te
 		if (position < length && string[position] == '\n')
 		{
 			lines.AddLine(lineStart, position, lineWidth);
-			lineStart = position; // quirk: the next line starts with the line break
+			lineStart = position; // quirk `gui-line-break`: the next line starts with the line break
 			lineWidth = 0;
 			++position;
 		}

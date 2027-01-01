@@ -85,8 +85,8 @@ void AAvoidanceBeconParticles::StopNow()
 
 float AAvoidanceBeconParticles::GetRingAlpha(float life) const
 {
-	// Appears in 0.1 s, and gets weaker in the first seconds. After that it depends on the life; as in the original it
-	// jumps back at 0.7.
+	// Quirk `beacon-fade`: appears in 0.1 s, and gets weaker in the first seconds. After that it depends on the life;
+	// as in the original it jumps back at 0.7.
 	if (m_fTime < 0.1f)
 		return m_fTime / 0.1f;
 	if (m_fTime < 0.333333343f)

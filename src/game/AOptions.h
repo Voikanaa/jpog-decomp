@@ -44,7 +44,7 @@ public:
 	};
 
 	AOptions();
-	// Quirk: copies the emitters' listener links and the tree pointers (the copy shares the
+	// Quirk `options-copy`: copies the emitters' listener links and the tree pointers (the copy shares the
 	// tree), as the original.
 	AOptions(const AOptions& other);
 	virtual ~AOptions();
@@ -59,7 +59,7 @@ public:
 	// creates it when it is missing.
 	bool GetGroup(const char* name);
 	bool PutGroup(const char* name);
-	// Back to the parent set. Quirk: no check for the top level, as the original.
+	// Back to the parent set. Quirk `options-close-group`: no check for the top level, as the original.
 	void CloseGroup();
 
 	// False when the option is missing or has another type.

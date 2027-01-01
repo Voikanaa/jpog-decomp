@@ -226,8 +226,8 @@ AParam AMission::IsMiniGameUnitDestroyed(const AParams&, AParams&)
 	return isDestroyed;
 }
 
-// The unit that the radar of the next mini game shows. The original also wants to tell a running game, but it looks
-// for that in the wrong object.
+// The unit that the radar of the next mini game shows. Quirk `mission-radar`: the original also wants to tell a running
+// game, but it looks for that in the wrong object.
 AParam AMission::SetGenericDestRadarTarget(const AParams& arguments, AParams& variables)
 {
 	m_bHasRadarTarget = true;
@@ -355,7 +355,8 @@ AParam AMission::NumBeaconsOperating(const AParams&, AParams&)
 	                      });
 }
 
-// Whether the park has each of the buildings that this mission needs. Quirk: also those that are dying.
+// Whether the park has each of the buildings that this mission needs. Quirk `mission-focus-dying`: also those that are
+// dying.
 AParam AMission::FocusRequirementsMet(const AParams&, AParams&)
 {
 	static constexpr const char* TYPES[] = {"carnfdsp", "herbfdsp", "viewplat", "vent", "kiosk", "toilet"};
@@ -438,7 +439,8 @@ AParam AMission::SetUnitUserControlEnable(const AParams& arguments, AParams& var
 	return 0;
 }
 
-// Whether a ranger helicopter is close to a dinosaur of the species. Quirk: the distance is a square.
+// Whether a ranger helicopter is close to a dinosaur of the species. Quirk `mission-target-distance`: the distance is a
+// square.
 AParam AMission::IsCurrentTarget(const AParams& arguments, AParams&)
 {
 	AUnit* helicopter = FindUnit(GetPooled("rgrcopt"));

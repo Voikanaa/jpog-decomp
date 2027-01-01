@@ -334,10 +334,7 @@ void TTerrainShaderHAL::Invalidate()
 	SafeRelease(m_pLowEndTerrainTexture);
 	SafeRelease(m_pDetailTexture);
 	SafeRelease(m_pSkyColoursTexture);
-	// The original forgets these.
-	ReleaseMasks();
-	SafeRelease(m_pSkyVertexBuffer);
-	SafeRelease(m_pSkyIndexBuffer);
+	// Quirk `terrain-invalidate`: not the masks and the buffers of the sky.
 	TResource::Invalidate();
 }
 
@@ -768,7 +765,8 @@ bool TTerrainShaderHAL::GetTexAddrCaps()
 		return false;
 	D3DCAPS8 caps;
 	device->GetDeviceCaps(&caps);
-	// The original takes the bits of the abilities for modes. So this is a border, not a clamp.
+	// Quirk `terrain-address-mode`: the original takes the bits of the abilities for modes. So this is a border, not a
+	// clamp.
 	m_uiClampAddressMode =
 	    (caps.TextureAddressCaps & D3D8PTADDRESSCAPS_CLAMP) != 0 ? D3DTADDRESS_BORDER : D3DTADDRESS_WRAP;
 	m_uiEnvMapAddressMode =

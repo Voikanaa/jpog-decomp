@@ -40,7 +40,7 @@ bool AHelpMessageHudElement::Init()
 	return true;
 }
 
-// Quirk: the neighbour that the original looks for is this element itself, so the width becomes 0 then.
+// Quirk `help-width`: the neighbour that the original looks for is this element itself, so the width becomes 0 then.
 void AHelpMessageHudElement::SetHudVisibility(AGUIGameHUD::HUDComponents components)
 {
 	SetEnabled((components & COMPONENT_MESSAGE) != 0);

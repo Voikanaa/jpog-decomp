@@ -83,8 +83,8 @@ AFrontEndMainMenuState::AFrontEndMainMenuState()
 
 AFrontEndMainMenuState::~AFrontEndMainMenuState() = default;
 
-// Quirk: a stick only counts when it is pushed to the right or down. The keyboard has a virtual stick that isn't one of
-// these, so its events always count, and the time never runs out while the game has the keyboard.
+// Quirk `menu-idle-stick`: a stick only counts when it is pushed to the right or down. The keyboard has a virtual stick
+// that isn't one of these, so its events always count, and the time never runs out while the game has the keyboard.
 bool AFrontEndMainMenuState::ProcessInput(const TInputInterface::InputEvent* event, AInputMap* map)
 {
 	bool isUsed = !IsStick(event->GetDoodad());
@@ -129,7 +129,7 @@ bool AFrontEndMainMenuState::OnUpdate(float deltaTime)
 	if (player != nullptr)
 		player->StopMovie();
 	AMusicManager::GetInstance()->StopAllMusic(MUSIC_FADE);
-	// Deletes this state; the original still calls its OnUpdate, which does nothing.
+	// Quirk `menu-idle-deleted`: deletes this state; the original still calls its OnUpdate, which does nothing.
 	GetParent()->TransferControl(new AFrontEndSplashState(false, 120.0f));
 	return true;
 }
@@ -194,7 +194,7 @@ void AFrontEndMainMenuState::OnActivate()
 	m_fIdleTime = 0.0f;
 }
 
-// In the bottom right corner. Quirk: it is hidden, so nobody sees the version.
+// In the bottom right corner. Quirk `menu-version-hidden`: it is hidden, so nobody sees the version.
 void AFrontEndMainMenuState::ShowVersion()
 {
 	AGUISystem* system = AGUISystem::GetGUISystem();
@@ -265,7 +265,7 @@ bool TSTDCALL AFrontEndMainMenuState::OnOptionsAction(AFrontEndMainMenuState* st
 	return true;
 }
 
-// Quirk: without the models of the particles, which a new game without Site B creates here.
+// Quirk `menu-site-b-particles`: without the models of the particles, which a new game without Site B creates here.
 bool TSTDCALL AFrontEndMainMenuState::OnSiteBAction(AFrontEndMainMenuState*, PGUIPushButton*, Toshi::TGUIActionEvent*)
 {
 	AMusicManager::GetInstance()->StopAllMusic(MUSIC_FADE);
@@ -317,7 +317,8 @@ bool TSTDCALL AFrontEndMainMenuState::OnQuitResponse(AFrontEndMainMenuState* sta
 	return false;
 }
 
-// The original doesn't expect null, which is what the event has when the pointer or the focus leaves all widgets.
+// Quirk `menu-null-widget`: the original doesn't expect null, which is what the event has when the pointer or the focus
+// leaves all widgets.
 bool AFrontEndMainMenuState::IsMenuButton(const TGUIWidget* widget) const
 {
 	if (widget == nullptr || !widget->IsA(PGUIPushButton::m_sClass))

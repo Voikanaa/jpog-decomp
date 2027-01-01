@@ -238,7 +238,7 @@ void ASecurityCameraComponent::Imp_UpdateControl(float time)
 	m_fDLastVisitorSecurity += time;
 }
 
-// Quirk: the height of the camera counts, but not that of the place.
+// Quirk `camera-height`: the height of the camera counts, but not that of the place.
 bool ASecurityCameraComponent::AlertBreakout(const TVector2& position, const Toshi::TManagedPtr<AUnitProxy>& unit)
 {
 	if (!HasMinMailTimeElapsed_Breakout())
@@ -484,7 +484,8 @@ void ASecurityCameraComponent::CreateCameraObject()
 	    "camera", GetOwner()->GetSteer().GetPosition(), TVector3::VEC_POSY));
 }
 
-// Quirk: the angle between the building and its camera is only worked out once, for the first camera that asks.
+// Quirk `camera-facing`: the angle between the building and its camera is only worked out once, for the first camera
+// that asks.
 TVector2 ASecurityCameraComponent::CameraFacingRelativeToLocatorFacing()
 {
 	TVector3 direction;

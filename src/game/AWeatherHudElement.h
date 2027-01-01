@@ -9,7 +9,8 @@ namespace Toshi
 class TGUIWidgetPaintEvent;
 } // namespace Toshi
 
-// The weather forecast (SimJP.exe). Unfinished in the original: it hides the forecast and never shows it.
+// The weather forecast (SimJP.exe). Quirk `forecast-hidden`: unfinished in the original: it hides the forecast and
+// never shows it.
 class AWeatherHudElement : public AWidgetHudElement
 {
 public:

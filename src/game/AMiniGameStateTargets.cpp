@@ -148,7 +148,7 @@ void AMiniGameState::UpdateTarget(Target* target)
 	target->m_iFrame = m_iFrame;
 }
 
-// Quirk: this distance is a square (without the unit's radius), but that of a ProxUnit isn't.
+// Quirk `game-target-distance`: this distance is a square (without the unit's radius), but that of a ProxUnit isn't.
 void AMiniGameState::InitTargetFromUnitProxy(Target& target, const TManagedPtr<AUnitProxy>& proxy)
 {
 	target.m_pUnit = proxy;
@@ -269,7 +269,7 @@ AMiniGameState::Target* AMiniGameState::NextVisibleTarget(Target* target) const
 	return target;
 }
 
-// Quirk: also those that fade out.
+// Quirk `game-target-fading`: also those that fade out.
 AMiniGameState::Target* AMiniGameState::PrevVisibleTarget(Target* target) const
 {
 	if (m_oTargets.IsEmpty())
@@ -374,7 +374,7 @@ void AMiniGameState::SelectNearestUnitAsTarget()
 AMiniGameState::Target* AMiniGameState::GetCurrentTarget()
 {
 	AUnit* unit = m_pCurrentTarget ? GetUnit(m_pCurrentTarget->m_pUnit) : nullptr;
-	// Quirk: still one if its unit is gone.
+	// Quirk `game-target-gone`: still one if its unit is gone.
 	return m_pCurrentTarget && (!unit || IsValidTarget(unit)) ? m_pCurrentTarget : nullptr;
 }
 

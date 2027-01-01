@@ -257,7 +257,7 @@ int AEnclosureAnalyser::GetTotalNumDinosaursDetected()
 
 int AEnclosureAnalyser::GetTotalWorthDinosaursDetected()
 {
-	// The original takes the stars of the first four species for those of the four classes.
+	// Quirk `enclosure-stars`: the original takes the stars of the first four species for those of the four classes.
 	int total = 0;
 	for (int i = 0; i < ADinoConstants::DINO_CLASS_COUNT; ++i)
 		total += m_aucClassIndividualCount[i] * GetDinoList().GetDinoInfo(i)->GetWorth();
@@ -484,7 +484,7 @@ void AEnclosureAnalyser::UpdateHabitatFinalLevels()
 		nonViolent =
 		    GetClassEffect(counts[LARGE_HERBIVORES], Types::EANonViolentFinalLHMax, Types::EANonViolentFinalLHPop) +
 		    nonViolent;
-	// The original also has small herbivores improve this one, and then forgets it.
+	// Quirk `enclosure-herbivores`: the original also has small herbivores improve this one, and then forgets it.
 	float environmental = GetAreaAuthenticity();
 	ScaleAuthenticityForSurroundings(environmental);
 	environmental = GetConstant(Types::EAEnvironmentalFinalRandom) * jpog::GetGameRandom().GetFloat() + environmental;

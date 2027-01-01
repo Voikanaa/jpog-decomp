@@ -361,7 +361,7 @@ bool AFlock::CalcLocalParams(AUnit& unit, TVector3& direction)
 
 void AFlock::SetFlockNeed(unsigned char need, bool isSet)
 {
-	// Quirk: counts a need that is set twice twice.
+	// Quirk `flock-need`: counts a need that is set twice twice.
 	if (isSet)
 	{
 		m_uiNeeds = static_cast<unsigned char>(m_uiNeeds | need);

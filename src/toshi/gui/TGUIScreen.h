@@ -157,7 +157,7 @@ public:
 	bool UpdatePointerPosition(TInputInterface::InputEvent* event, int action);
 	bool RefreshPointerPosition(TGUIWidget* widget, int x, int y); // it is now at a point in the widget
 	void SetPointerSpeed(float speed);
-	// The original uses only the first threshold.
+	// Quirk `pointer-threshold`: the original uses only the first threshold.
 	void SetPointerAccel(int threshold, int threshold2, int accel);
 	bool IsPointerVisible() const;
 	void SetPointerVisible(bool visible);
