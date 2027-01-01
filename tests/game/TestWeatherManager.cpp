@@ -153,3 +153,8 @@ float AWeatherManager::GetWindStrengthAsMag()
 {
 	return jpog::test::g_fWind;
 }
+
+Toshi::TVector3 AWeatherManager::GetTornadoPos()
+{
+	return jpog::test::g_vTornado;
+}

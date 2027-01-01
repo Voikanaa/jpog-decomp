@@ -713,6 +713,13 @@ set(game_sources
   ATreeAnalyserComponent.h
   ATreeDistribution.cpp
   ATreeDistribution.h
+  ATreeManager.cpp
+  ATreeManager.h
+  ATreeManagerAnimation.cpp
+  ATreeManagerRegions.cpp
+  ATreeManagerRender.cpp
+  ATreeSceneNode.cpp
+  ATreeSceneNode.h
   ATrigger.cpp
   ATrigger.h
   ATriggerManager.cpp
@@ -936,6 +943,7 @@ set(game_sources
   StateLink.h
   TreeBones.cpp
   TreeBones.h
+  TreeHelpers.h
   UnitLink.h
   WallNodes.cpp
   WallNodes.h
