@@ -17,8 +17,12 @@ struct Options
 	std::string renderer;
 	// PNG file for a screenshot of the last frames (with `frames`).
 	std::string screenshot;
-	// The installed game. Empty: the folder chosen earlier, or else ask (not with `smoke` or `frames`).
+	// The folder of the installed game, or the game disc (an ISO file or its folder), which is unpacked to
+	// the user folder first (not with `smoke`). Empty: the folder chosen earlier, or else ask (not with
+	// `smoke`).
 	std::string data;
+	// An existing folder for what jpog remembers and the unpacked game disc, instead of the usual user folder.
+	std::string user;
 };
 
 // Runs the portable shell: an SDL3 window rendered with bgfx, the Dear ImGui developer menu (F1),

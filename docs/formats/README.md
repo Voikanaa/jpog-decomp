@@ -55,6 +55,24 @@ A pattern documents the layout; the C++ parser stays the reference and reads fie
 | `.wav`, `.ogg` | 898 / 30 | Sound effects, music | RIFF WAVE, Ogg Vorbis (FMOD 3) | SimJP | standard | — | — |
 | `.bik` | 3 | Videos | Bink 1 (RAD) | SimJP | standard | — | — |
 
+## The game disc
+
+Checked with one PC disc: unpacking it this way gives the same `Data/` as the installer on
+Windows, byte for byte (`src/shell/GameImport.cpp`).
+
+- **Disc:** ISO 9660 with Joliet names. The root has the installer, `Jurassic Park Operation Genesis.msi`,
+  and `Data1.cab`.
+- **Cabinet:** 2,414 files in 169 blocks, LZX with a window of 2 MB, 493 MB unpacked. Each file's name in
+  it is its key in the installer's table `File`.
+- **Installer:** an MSI database in a compound file. Each table is a stream, stored column by column.
+  Stream names hold two characters in one (from 0x3800), with 0x4840 before the name of a table.
+  - `_StringPool` and `_StringData`: all text. An entry of the pool is the u16 length and u16 number of
+    uses of one string; the first entry is the code page, and its highest bit says that references to
+    strings have 3 bytes instead of 2.
+  - `_Columns`: table, number, name and type of every column. Numbers have their highest bit flipped.
+  - `File.FileName` ("short|long") is the name; `File.Component_` → `Component.Directory_` →
+    `Directory.DefaultDir` and its parents are the folder.
+
 ## Verified formats
 
 Read with the original's loading code and checked on every file of the game. Little-endian.

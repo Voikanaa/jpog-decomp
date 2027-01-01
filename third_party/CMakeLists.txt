@@ -169,3 +169,23 @@ target_include_directories(tracy SYSTEM INTERFACE tracy/public)
 # --- stb_image_write (public domain / MIT): screenshots and texture dumps ----------------------
 add_library(stb INTERFACE)
 target_include_directories(stb SYSTEM INTERFACE stb)
+
+# --- libmspack (LGPL-2.1) and compoundfilereader (MIT): the installer on the game disc ----------
+# Only the cabinet reader (Data1.cab, LZX). Its configure script would find these values.
+add_library(mspack STATIC EXCLUDE_FROM_ALL
+  libmspack/mspack/cabd.c
+  libmspack/mspack/lzxd.c
+  libmspack/mspack/mszipd.c
+  libmspack/mspack/qtmd.c
+  libmspack/mspack/system.c
+)
+target_compile_definitions(mspack PRIVATE HAVE_INTTYPES_H=1 HAVE_LIMITS_H=1)
+if(WIN32)
+  target_compile_definitions(mspack PRIVATE SIZEOF_OFF_T=4)
+else()
+  target_compile_definitions(mspack PRIVATE SIZEOF_OFF_T=8 HAVE_FSEEKO=1)
+endif()
+target_include_directories(mspack PRIVATE libmspack/mspack)
+target_include_directories(mspack SYSTEM INTERFACE libmspack)
+add_library(compoundfilereader INTERFACE)
+target_include_directories(compoundfilereader SYSTEM INTERFACE compoundfilereader)

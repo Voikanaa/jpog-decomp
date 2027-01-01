@@ -12,8 +12,10 @@ void PrintUsage()
 {
 	std::printf(
 	    "Usage: jpog [--renderer d3d11|d3d12|vulkan|opengl|metal|noop] [--frames N] [--screenshot FILE] [--smoke [N]]\n"
-	    "            [--data FOLDER]\n"
+	    "            [--data FOLDER|ISO] [--user FOLDER]\n"
 	    "  --data FOLDER the installed game, instead of the folder chosen earlier\n"
+	    "  --data ISO    your game disc: unpacks the game's data to the user folder and remembers it\n"
+	    "  --user FOLDER keep that data and the choice in this folder instead\n"
 	    "  --smoke [N]   headless check: dummy video, Noop renderer, null audio, N frames (60)\n");
 }
 
@@ -37,6 +39,8 @@ int main(int argc, char* argv[])
 			options.renderer = argv[++i];
 		else if (std::strcmp(argument, "--data") == 0 && hasValue)
 			options.data = argv[++i];
+		else if (std::strcmp(argument, "--user") == 0 && hasValue)
+			options.user = argv[++i];
 		else if (std::strcmp(argument, "--screenshot") == 0 && hasValue)
 			options.screenshot = argv[++i];
 		else

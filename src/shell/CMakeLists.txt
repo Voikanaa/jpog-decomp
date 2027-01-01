@@ -36,12 +36,18 @@ add_executable(jpog
   Audio.h
   BgfxCallback.cpp
   BgfxCallback.h
+  DiscFiles.cpp
+  DiscFiles.h
   FFmpeg.cpp
   FFmpeg.h
   GameData.cpp
   GameData.h
+  GameImport.cpp
+  GameImport.h
   ImGuiRenderer.cpp
   ImGuiRenderer.h
+  InstallerPaths.cpp
+  InstallerPaths.h
   Shaders.cpp
   Shaders.h
   Shell.cpp
@@ -56,7 +62,7 @@ endif()
 if(WIN32)
   target_sources(jpog PRIVATE jpog.manifest)
 endif()
-target_link_libraries(jpog PRIVATE toshi_kernel ppropertyparser jpog_platform SDL3::SDL3-static bgfx bx imgui miniaudio ffmpeg stb tracy)
+target_link_libraries(jpog PRIVATE toshi_kernel ppropertyparser jpog_platform SDL3::SDL3-static bgfx bx imgui miniaudio ffmpeg stb tracy mspack compoundfilereader)
 
 if(JPOG_BUILD_TESTS)
   # Headless start-up and 60 frames on every OS (CI has no display or audio device).

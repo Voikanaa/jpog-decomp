@@ -17,7 +17,7 @@ and load when a matching file is read or edited.
   `jpog.exe` boots to the main menu with video, audio, mouse and keyboard on our kernel (L2, #21). Phase P done: kernel, tests and the portable shell
   `jpog` pass on Windows, Linux (GCC, Clang, ASan/UBSan) and macOS in CI.
 - Portable stack: SDL3, bgfx, miniaudio, FFmpeg (loaded at run time), Dear ImGui, Tracy,
-  stb_image_write, doctest. Vendored in `third_party/` (pinned, unmodified).
+  stb_image_write, libmspack and compoundfilereader (game disc), doctest. Vendored in `third_party/` (pinned, unmodified).
 - Names come from the exported mangled symbols (`symbols/`). Findings go in `docs/`.
 - Other JPOG/Toshi projects (OpenJPOG etc.): **facts only, never copy/port code** (licenses are
   non-commercial or absent). Credit every source in `CREDITS.md`.
@@ -46,7 +46,7 @@ and load when a matching file is read or edited.
 ## License
 GPL-3.0-or-later (`LICENSE`), covering our code/tools/docs only: not the game, its assets or
 trademarks, or vendored third-party code. New deps must be GPLv3-compatible (MIT, BSD, zlib,
-Apache-2.0, LGPL linked dynamically).
+Apache-2.0, LGPL: 2.1 allows use under the GPL, so libmspack is linked statically).
 
 ## Version control and issues
 - Remote `git@github.com:Voikanaa/jpog-decomp.git` (public), branch `main`.
