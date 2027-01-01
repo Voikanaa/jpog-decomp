@@ -47,7 +47,7 @@ MODULES = [
     ("PGUICore", "src/pguicore/pguicore.lib"),
     ("PGUIRenderer", "src/pguirenderer/pguirenderer.lib"),
     ("SimJPTerrain", "src/simjpterrain/simjpterrain.lib"),
-    ("Units", None),
+    ("Units", "src/game/jpog_units.lib"),
     ("TLineShaderD3D", "src/toshi/lineshader/toshi_lineshader.lib"),
     ("TSkinShaderD3D", "src/toshi/skinshader/toshi_skinshader.lib"),
     ("TSpriteShaderD3D", "src/toshi/spriteshader/toshi_spriteshader.lib"),
