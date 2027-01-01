@@ -600,6 +600,9 @@ set(game_sources
   ARandomAnimations.h
   ARangerControllerList.cpp
   ARangerControllerList.h
+  ARenderer.cpp
+  ARenderer.h
+  ARendererPark.cpp
   AResearchDialog.cpp
   AResearchDialog.h
   AResearchEffect.cpp
@@ -1066,8 +1069,6 @@ add_executable(jpog WIN32
   AInputHandler.h
   AMaterialLibraryFiles.cpp
   AMaterialLibraryFiles.h
-  ARenderer.cpp
-  ARenderer.h
   ARootTask.cpp
   ARootTask.h
   ARootTaskLoading.cpp

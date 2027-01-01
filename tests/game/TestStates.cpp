@@ -3,6 +3,7 @@
 #include "game/AGUISystem.h"
 #include "game/AGameDialog.h"
 #include "game/AMiniGameState.h"
+#include "game/RenderLink.h"
 #include "game/StateLink.h"
 #include "game/TestParkState.h"
 #include "toshi/gui/TGUIWidget.h"
@@ -251,4 +252,14 @@ void jpog::SerialiseGraphicsOptions()
 void jpog::ResetGraphicsOptions()
 {
 	test::g_oStates.graphicsOptions += "reset ";
+}
+
+bool jpog::IsParkDrawn()
+{
+	return g_oStates.isParkDrawn;
+}
+
+void jpog::QuitGame()
+{
+	g_oStates.hasQuit = true;
 }

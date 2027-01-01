@@ -22,6 +22,7 @@
 #include "game/AParkTime.h"
 #include "game/AParticleSystem.h"
 #include "game/APlayerInfo.h"
+#include "game/ARenderer.h"
 #include "game/ARootTask.h"
 #include "game/ASecurityCameraState.h"
 #include "game/ASteerTraits.h"
@@ -59,6 +60,16 @@ TKernelInterface* jpog::GetGameKernel()
 {
 	return g_oTheApp.GetKernel();
 }
+
+namespace
+{
+
+ARenderer& GetRenderer()
+{
+	return *g_oTheApp.GetRootTask()->GetARenderer();
+}
+
+} // namespace
 
 void* jpog::GetGameWindow()
 {
@@ -136,18 +147,21 @@ PGUIMenuTreeItemStyle* jpog::GetOrderMenuStyle()
 	return AGUISystem::GetGUISystem()->GetDiscMenuStyle();
 }
 
-void jpog::ConvertToScreenCoords(Toshi::TVector3&)
+void jpog::ConvertToScreenCoords(Toshi::TVector3& position)
 {
+	GetRenderer().ConvertToScreenCoords(position);
 }
 
-bool jpog::ConvertToScreenCoords(const ACamera&, const Toshi::TVector3&, Toshi::TVector2&)
+bool jpog::ConvertToScreenCoords(const ACamera& camera, const Toshi::TVector3& position, Toshi::TVector2& screen)
 {
-	return false;
+	return GetRenderer().ConvertToScreenCoords(&camera, position, screen);
 }
 
-void jpog::ConvertScreenCoordsToWorldCoords(const Toshi::TVector3&, const Toshi::TQuaternion&, const Toshi::TVector2&,
-                                            Toshi::TVector3&, Toshi::TVector3&)
+void jpog::ConvertScreenCoordsToWorldCoords(const Toshi::TVector3& cameraPosition,
+                                            const Toshi::TQuaternion& orientation, const Toshi::TVector2& screen,
+                                            Toshi::TVector3& origin, Toshi::TVector3& direction)
 {
+	GetRenderer().ConvertScreenCoordsToWorldCoords(cameraPosition, orientation, screen, origin, direction);
 }
 
 bool jpog::IsMissionAction(int mission)
@@ -315,24 +329,26 @@ AMiniGameState* jpog::CreateMiniGameState(AUnit* unit, int type, bool canShoot)
 	}
 }
 
-void jpog::RequestScreenCapture(int, int)
+void jpog::RequestScreenCapture(int width, int height)
 {
-	std::abort();
+	GetRenderer().RequestScreenCapture(static_cast<unsigned int>(width), static_cast<unsigned int>(height));
 }
 
 jpog::ScreenCapture jpog::GetScreenCaptureState()
 {
-	std::abort();
+	if (GetRenderer().DidScreenCaptureFail())
+		return ScreenCapture::Failed;
+	return GetRenderer().IsScreenCaptureReady() ? ScreenCapture::Ready : ScreenCapture::Waiting;
 }
 
 void* jpog::GetScreenCaptureBuffer()
 {
-	std::abort();
+	return GetRenderer().GetScreenCaptureBuffer();
 }
 
 void jpog::FreeScreenCaptureBuffer()
 {
-	std::abort();
+	GetRenderer().FreeScreenCaptureBuffer();
 }
 
 AFeatureInfo& jpog::GetFeatureInfo()

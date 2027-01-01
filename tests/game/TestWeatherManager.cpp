@@ -168,3 +168,11 @@ float AWeatherManager::GetCleanerSpeedModifier()
 {
 	return 1.0f;
 }
+
+void AWeatherManager::Render(Toshi::TPlane&, Toshi::TTerrainSection*)
+{
+}
+
+void AWeatherManager::RenderSky()
+{
+}

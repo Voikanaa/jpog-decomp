@@ -617,7 +617,7 @@ bool AMiniRgrAttackState::OnUpdate(float deltaTime)
 	if (m_eMode == MODE_FLY && CanLand())
 		ShowHintMessage(ALocale::FormatTags(TEXT_CAN_LAND), USUAL_TIME);
 
-	// Deviation: the original does these two before each picture, which nothing tells us yet (ARenderer).
+	// Deviation: the original does these two before each picture, at ARenderer's PreRenderEvent.
 	m_oCameraPlayer.Update(deltaTime);
 	if (m_bRingShown)
 		OnPreRenderEventHandler(this, nullptr, nullptr);

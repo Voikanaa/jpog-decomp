@@ -131,7 +131,7 @@ void ARootTask::LoadGameController()
 	StartLoadingProgress();
 
 	TScheduler* scheduler = GetKernel()->GetScheduler();
-	m_pARenderer->m_fFarClip = sm_fFarClip;
+	m_pARenderer->SetFarClip(sm_fFarClip);
 	for (const GameLibrary& library : GAME_LIBRARIES)
 	{
 		LoadMaterialLibrary(library.library);

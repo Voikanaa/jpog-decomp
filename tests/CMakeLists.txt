@@ -122,6 +122,7 @@ add_executable(jpog_tests
   game/APlayerInfoTests.cpp
   game/APositionArrowTests.cpp
   game/APrimTests.cpp
+  game/ARendererTests.cpp
   game/AResearchTests.cpp
   game/ARoadAddonInteractionTests.cpp
   game/ARoadNetworkTests.cpp

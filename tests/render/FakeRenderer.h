@@ -374,9 +374,9 @@ public:
 	bool BeginScene() override { return TRenderInterface::BeginScene(); }
 	bool EndScene() override { return TRenderInterface::EndScene(); }
 	Toshi::TRenderAdapter::Mode::Device* GetCurrentDevice() const override { return nullptr; }
-	const DisplayParams* GetCurrentDisplayParams() const override { return nullptr; }
+	const DisplayParams* GetCurrentDisplayParams() const override { return s_pDisplay; }
 	Toshi::TRenderContext* CreateRenderContext() override { return new FakeRenderContext(*this); }
-	Toshi::TRenderCapture* CreateCapture() override { return nullptr; }
+	Toshi::TRenderCapture* CreateCapture() override { return s_pCapture; }
 	void DestroyCapture(Toshi::TRenderCapture*) override {}
 	Toshi::TModel* CreateModel(const char*, bool) override { return nullptr; }
 
@@ -389,6 +389,9 @@ public:
 		static FakeClass<FakeSysShader> s_oSysShader("TSysShaderHAL", Toshi::TShader::m_sClass);
 		return TRenderInterface::CreateSystemResources();
 	}
+	static inline const DisplayParams* s_pDisplay = nullptr;
+	static inline Toshi::TRenderCapture* s_pCapture = nullptr;
+
 	using TRenderInterface::DestroyShaders;
 	using TRenderInterface::DestroySystemResources;
 };

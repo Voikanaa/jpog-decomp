@@ -150,3 +150,7 @@ void ATreeManager::IncreaseEntireDensity(unsigned int amount, bool isShown)
 void ATreeManager::BurnTrees(unsigned int, unsigned int)
 {
 }
+
+void ATreeManager::Render(Toshi::TPlane*, unsigned int)
+{
+}

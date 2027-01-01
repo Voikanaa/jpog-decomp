@@ -4,6 +4,11 @@
 
 // Models in the scene graph (TRenderInterface.dll): a TGFXFileObject holds the model, and its instances
 // draw it.
+namespace jpog
+{
+struct RendererPasses;
+}
+
 namespace Toshi
 {
 
@@ -37,6 +42,7 @@ JPOG_ASSERT_SIZE(TGFXFileObject, 0x38);
 // Its position is that of its TTransformObject, which it makes itself and becomes a child of.
 class TGFXFileInstanceObject : public TSceneObject
 {
+	friend struct jpog::RendererPasses; // in the original a part of the game's ARenderer
 	JPOG_DECLARE_SCENE_CLASS()
 
 	TGFXFileInstanceObject();

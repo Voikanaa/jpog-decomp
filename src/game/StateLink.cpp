@@ -8,6 +8,7 @@
 #include "game/AGUISystem.h"
 #include "game/AGameDialog.h"
 #include "game/AMoviePlayer.h"
+#include "game/ARenderer.h"
 #include "game/ARootTask.h"
 #include "game/AToolbarHudElement.h"
 
@@ -85,13 +86,14 @@ void jpog::RemoveDialog(Toshi::TGUIWidget* dialog)
 	AGUISystem::GetGUISystem()->RemoveDialog(dialog);
 }
 
-// ARenderer doesn't draw them yet.
-void jpog::AddRenderObject(AGUIRenderObject*, int)
+void jpog::AddRenderObject(AGUIRenderObject* object, int order)
 {
+	g_oTheApp.GetRootTask()->GetARenderer()->AddRenderObject(object, order);
 }
 
-void jpog::RemoveRenderObject(AGUIRenderObject*)
+void jpog::RemoveRenderObject(AGUIRenderObject* object)
 {
+	g_oTheApp.GetRootTask()->GetARenderer()->RemoveRenderObject(object);
 }
 
 AGUISystem* jpog::GetGameGUISystem()
