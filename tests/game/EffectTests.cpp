@@ -1,6 +1,7 @@
 // Effects that need the terrain, the weather or roads. Part of ambience_tests, as jpog_tests has doubles of some.
 #include "game/AButterflyParticles.h"
 #include "game/ACloudParticles.h"
+#include "game/ADebrisParticles.h"
 #include "game/AElectricFenceParticles.h"
 #include "game/AFireDisasterParticles.h"
 #include "game/AFishParticles.h"
@@ -10,6 +11,7 @@
 #include "game/APuffCloudParticles.h"
 #include "game/ARoadPoint.h"
 #include "game/ASwarmParticles.h"
+#include "game/ATornadoParticles.h"
 #include "game/AmbiencePark.h"
 #include "game/TestRoads.h"
 
@@ -309,6 +311,116 @@ TEST_CASE("AFireDisasterParticles: a ring that spreads")
 		CHECK(x * x + z * z < 20.0 * 20.0);
 	}
 	CHECK_FALSE(fire->Update(60.0f));
+}
+
+TEST_CASE("ADebrisParticles: the pieces of a wall fall and fade")
+{
+	AmbiencePark park;
+	const auto mesh04 = static_cast<AParticleSystem::MESH>(5);
+	const auto mesh05 = static_cast<AParticleSystem::MESH>(6);
+	REQUIRE(park.system->GetMeshName(mesh04) == "object04");
+	const int free04 = park.CountFreeModels(mesh04);
+	const int free05 = park.CountFreeModels(mesh05);
+	const TVector3 position(60.0f, -5.0f, 60.0f);
+	ADebrisParticles* debris = park.system->CreateDebris(position, TVector3(0.5f, 0.0f, 0.5f), TVector3::VEC_POSZ,
+	                                                     static_cast<AParticleSystem::DEBRIS>(1), position, 20.0f);
+	REQUIRE(debris != nullptr);
+	CHECK(debris->GetNumParticles() == 2); // the bones with the names of pieces
+	park.Render();
+	CHECK(park.CountFreeModels(mesh04) == free04 - 1);
+	CHECK(park.CountFreeModels(mesh05) == free05 - 1);
+	int seconds = 0;
+	while (debris->Update(0.05f) && seconds < 1000)
+		++seconds;
+	CHECK(seconds >= 199); // ten seconds
+	CHECK(seconds <= 201);
+	CHECK(debris->GetPosition() == position);
+}
+
+TEST_CASE("ADebrisParticles: a blast that doesn't reach the wall")
+{
+	AmbiencePark park;
+	// Without a speed the pieces hang in the air, and make no dust.
+	ADebrisParticles* debris =
+	    park.system->CreateDebris(TVector3(60.0f, -5.0f, 60.0f), TVector3::VEC_POSX, TVector3::VEC_POSZ,
+	                              static_cast<AParticleSystem::DEBRIS>(0), TVector3(0.0f, 0.0f, 0.0f), 2.0f);
+	REQUIRE(debris != nullptr);
+	for (int i = 0; i < 90; ++i)
+		CHECK(debris->Update(0.1f));
+	CHECK_FALSE(debris->Update(1.5f));
+}
+
+namespace
+{
+
+class FarRenderContext : public jpog::test::FakeRenderContext
+{
+public:
+	explicit FarRenderContext(Toshi::TRenderInterface& renderer, float distance) : FakeRenderContext(renderer)
+	{
+		m_aViewPlanes[5].Set(0.0f, 0.0f, 1.0f, distance);
+	}
+};
+
+} // namespace
+
+TEST_CASE("ATornadoParticles: follows its unit, turns and fades")
+{
+	AmbiencePark park;
+	AnimatedBuilding& unit =
+	    park.CreateBuilding("Flags { UnitFlags = 8232; }\n", TVector3(0.0f, 0.0f, 1.0f), TVector3(64.0f, 0.0f, 32.0f));
+	ATornadoParticles* tornado = park.system->CreateTornadoParticles(&unit);
+	REQUIRE(tornado != nullptr);
+	CHECK(tornado->GetOwner() == &unit);
+	CHECK(tornado->GetNumParticles() == 50);
+	CHECK(tornado->GetMinNumParticles() == 50);
+	CHECK(tornado->GetPosition() == unit.GetSteer().GetPosition());
+	REQUIRE(jpog::test::g_aChannels.size() == 1);
+	const auto getVolume = [] { return jpog::test::g_aChannels.begin()->second.volume; };
+	CHECK(getVolume() == 0.0f);
+
+	tornado->FadeIn(2.0f);
+	CHECK(tornado->Update(1.0f));
+	CHECK(getVolume() == 0.5f);
+	CHECK(tornado->Update(1.5f));
+	CHECK(getVolume() == 1.0f);
+
+	FarRenderContext context(park.renderer, 200.0f);
+	park.renderer.SetCurrentRenderContext(&context);
+	park.Render();
+	const auto corners = park.GetCorners();
+	REQUIRE(corners.size() == 50 * 4 + 18 * 8);
+	const auto getSide = [&](int slice)
+	{ return TVector3::DistanceSq(corners[slice * 4].vPosition, corners[slice * 4 + 1].vPosition); };
+	CHECK(getSide(0) == Approx(6.0 * 6.0)); // twice the radius, which is 1 to 10, and wider at the ground
+	CHECK(getSide(25) == Approx(11.0 * 11.0));
+	for (int slice = 0; slice < 50; ++slice)
+		CHECK(corners[slice * 4].vPosition.y == Approx(tornado->GetPosition().y - static_cast<float>(slice)));
+	for (int wall = 0; wall < 18; ++wall)
+	{
+		const auto* corner = &corners[200 + wall * 8];
+		CHECK(corner[1].vPosition.y == Approx(wall * -30.0 / 18.0));
+		CHECK(corner[0].vPosition.y == Approx(wall * -30.0 / 18.0 - 5.0));
+		CHECK(corner[7].fU == 1.0f);
+		CHECK(corner[7].fV == 1.0f);
+		const int slice = wall * 5 / 3;
+		CHECK((corner[0].uiColour & 0xFFFFFF) == (corners[slice * 4].uiColour & 0xFFFFFF));
+	}
+
+	// Too far away to be seen.
+	FarRenderContext nearContext(park.renderer, 10.0f);
+	park.renderer.SetCurrentRenderContext(&nearContext);
+	park.Render();
+	CHECK(park.GetCorners().empty());
+	park.renderer.SetCurrentRenderContext(&park.context);
+
+	tornado->FadeOut(1.0f);
+	CHECK(tornado->Update(0.5f));
+	CHECK(getVolume() == 0.5f);
+	CHECK_FALSE(tornado->HasFadedOut());
+	CHECK_FALSE(tornado->Update(1.0f));
+	CHECK(tornado->HasFadedOut());
+	CHECK(jpog::test::g_aChannels.empty());
 }
 
 #endif

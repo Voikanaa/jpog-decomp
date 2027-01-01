@@ -129,6 +129,8 @@ set(game_sources
   ACreatureSteerAvoidance.cpp
   ACreditsState.cpp
   ACreditsState.h
+  ADebrisParticles.cpp
+  ADebrisParticles.h
   ADebugCamera.cpp
   ADebugCamera.h
   ADebugMemUsage.cpp
@@ -729,6 +731,8 @@ set(game_sources
   AToolbarHudElement.h
   ATornadoHudElement.cpp
   ATornadoHudElement.h
+  ATornadoParticles.cpp
+  ATornadoParticles.h
   AToshiAnimationSystem.cpp
   AToshiAnimationSystem.h
   ATransform.h

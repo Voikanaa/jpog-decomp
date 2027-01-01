@@ -236,6 +236,8 @@ NOT_EXPORTED_CLASSES = ("SelectedItem@AUnitSelectionHudElement@@", "?GetCar@AMin
     "??_7AAvoidanceBeconParticles@@",
     "@ABuildingParticles@@", "??0ABuildingParticles@@", "??1ABuildingParticles@@",
     "?StopEmitting@AAvoidBeaconComponent@", "?SetParticlesActive@ADinoLureComponent@",
+    "@ADebrisParticles@@", "??0ADebrisParticles@@", "??1ADebrisParticles@@", "??_7ADebrisParticles@@",
+    "@ATornadoParticles@@", "??0ATornadoParticles@@", "??1ATornadoParticles@@", "??_7ATornadoParticles@@",
     "@AMusterPulseParticles@@", "??0AMusterPulseParticles@@", "??1AMusterPulseParticles@@",
     "??_7AMusterPulseParticles@@",
     "?FillParams@AAnimParticleSetting@",
