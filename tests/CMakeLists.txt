@@ -170,6 +170,7 @@ add_executable(jpog_tests
   game/BuildingViewTests.cpp
   game/CameraFixture.h
   game/CameraTests.cpp
+  game/CheatTests.cpp
   game/DinopediaTests.cpp
   game/FossilDialogTests.cpp
   game/FossilHuntDialogTests.cpp
@@ -183,6 +184,7 @@ add_executable(jpog_tests
   game/MiniGamePark.cpp
   game/MiniGamesTests.cpp
   game/MiniRangerTests.cpp
+  game/MovieStateTests.cpp
   game/OptionsDialogs.h
   game/OptionsDialogTests.cpp
   game/ParkDialogTests.cpp
@@ -199,6 +201,7 @@ add_executable(jpog_tests
   game/TerraformPresetTests.cpp
   game/TestMissionController.cpp
   game/TestParkEventSystem.cpp
+  game/TriggerEditorTests.cpp
   game/UnitFiles.h
   game/VisibleUnitEffectsTests.cpp
   gui/GuiStandIns.h

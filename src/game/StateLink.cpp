@@ -103,6 +103,11 @@ Toshi::TRenderInterface* jpog::GetRenderInterface()
 	return g_oTheApp.GetRootTask()->GetRenderInterface().Get();
 }
 
+Toshi::AMoviePlayer* jpog::GetMoviePlayer()
+{
+	return g_oTheApp.GetRootTask()->GetMoviePlayer();
+}
+
 void jpog::RenderMovie()
 {
 	if (Toshi::AMoviePlayer* player = g_oTheApp.GetRootTask()->GetMoviePlayer())

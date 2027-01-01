@@ -468,6 +468,8 @@ set(game_sources
   AMoveAnimationSet.h
   AMoviePlayer.cpp
   AMoviePlayer.h
+  AMoviePlayingState.cpp
+  AMoviePlayingState.h
   AMusicManager.cpp
   AMusicManager.h
   AMusterPulseParticles.cpp

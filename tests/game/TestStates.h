@@ -16,6 +16,7 @@ class PGUIDialog;
 
 namespace Toshi
 {
+class AMoviePlayer;
 class TClass;
 class TGUIWidget;
 class TInputDevice;
@@ -34,6 +35,7 @@ struct TestStates
 	bool isPointerVisible = false;
 	AGUISystem* guiSystem = nullptr;
 	Toshi::TRenderInterface* renderer = nullptr;
+	Toshi::AMoviePlayer* moviePlayer = nullptr;
 	int movieRenders = 0;
 	bool isMovieVisible = false;
 	std::string graphicsOptions; // what happened to them
