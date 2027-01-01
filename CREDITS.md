@@ -59,4 +59,5 @@ combined with our GPL-3.0-or-later. Third-party libraries that we vendor are cre
 - [Wikipedia: *Jurassic Park: Operation Genesis*](https://en.wikipedia.org/wiki/Jurassic_Park:_Operation_Genesis),
   [Blue Tongue Entertainment](https://en.wikipedia.org/wiki/Blue_Tongue_Entertainment).
 - [MobyGames: Game Engine: TOSHI](https://www.mobygames.com/group/20230/game-engine-toshi/),
-  [PCGamingWiki: Engine:TOSHI](https://www.pcgamingwiki.com/wiki/Engine:TOSHI).
+  [PCGamingWiki: Engine:TOSHI](https://www.pcgamingwiki.com/wiki/Engine:TOSHI) and
+  [the game's page](https://www.pcgamingwiki.com/wiki/Jurassic_Park:_Operation_Genesis): files, display, input, known fixes.
