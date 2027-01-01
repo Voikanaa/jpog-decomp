@@ -2,7 +2,9 @@
 
 #include "game/AAccessor.h"
 #include "game/AActualStaffControllerList.h"
+#include "game/AAmbientSoundManager.h"
 #include "game/ACleanerControllerList.h"
+#include "game/AEnvironmentManager.h"
 #include "game/AGeom.h"
 #include "game/AParkManager.h"
 #include "game/APhotoAlbum.h"
@@ -13,7 +15,6 @@
 #include "game/AVisRideComponent.h"
 #include "game/AVisSafariComponent.h"
 #include "game/AVisibleUnit.h"
-#include "game/AWeatherManager.h"
 #include "game/UnitLink.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/kernel/TEvent.h"
@@ -159,102 +160,6 @@ void ATreeManager::SetInvalidColour(unsigned int, unsigned int)
 	NotWritten("ATreeManager::SetInvalidColour");
 }
 
-// ?GetCurrentWeather@AWeatherManager@@QAE?AW4WEATHERTYPE@1@XZ
-AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
-{
-	NotWritten("AWeatherManager::GetCurrentWeather");
-}
-
-// ?GetWeatherChangeEmitter@AWeatherManager@@QAEAAV?$TEmitter@VAWeatherManager@@VAWeatherChangedEvent@1@@Toshi@@XZ
-Toshi::TEmitter<AWeatherManager, AWeatherManager::AWeatherChangedEvent>& AWeatherManager::GetWeatherChangeEmitter()
-{
-	NotWritten("AWeatherManager::GetWeatherChangeEmitter");
-}
-
-// ?GetWindObjectFacing@AWeatherManager@@QAEABVTQuaternion@Toshi@@XZ
-const Toshi::TQuaternion& AWeatherManager::GetWindObjectFacing()
-{
-	NotWritten("AWeatherManager::GetWindObjectFacing");
-}
-
-// ?GetCurrentTemperature@AWeatherManager@@QAEMXZ
-float AWeatherManager::GetCurrentTemperature()
-{
-	NotWritten("AWeatherManager::GetCurrentTemperature");
-}
-
-// ?GetCurWeatherMonth@AWeatherManager@@QAEHXZ
-int AWeatherManager::GetCurWeatherMonth()
-{
-	NotWritten("AWeatherManager::GetCurWeatherMonth");
-}
-
-// ?GetNextWeather@AWeatherManager@@QAE?AW4WEATHERTYPE@1@XZ
-AWeatherManager::WEATHERTYPE AWeatherManager::GetNextWeather()
-{
-	NotWritten("AWeatherManager::GetNextWeather");
-}
-
-// ?GetNextTemperature@AWeatherManager@@QAEMXZ
-float AWeatherManager::GetNextTemperature()
-{
-	NotWritten("AWeatherManager::GetNextTemperature");
-}
-
-// ?GetNextWeatherMonth@AWeatherManager@@QAEHXZ
-int AWeatherManager::GetNextWeatherMonth()
-{
-	NotWritten("AWeatherManager::GetNextWeatherMonth");
-}
-
-// ?GetNextNextWeather@AWeatherManager@@QAE?AW4WEATHERTYPE@1@XZ
-AWeatherManager::WEATHERTYPE AWeatherManager::GetNextNextWeather()
-{
-	NotWritten("AWeatherManager::GetNextNextWeather");
-}
-
-// ?GetNextNextTemperature@AWeatherManager@@QAEMXZ
-float AWeatherManager::GetNextNextTemperature()
-{
-	NotWritten("AWeatherManager::GetNextNextTemperature");
-}
-
-// ?GetNextNextWeatherMonth@AWeatherManager@@QAEHXZ
-int AWeatherManager::GetNextNextWeatherMonth()
-{
-	NotWritten("AWeatherManager::GetNextNextWeatherMonth");
-}
-
-// ?GetWindMagAtPos@AWeatherManager@@QAEMMM@Z
-float AWeatherManager::GetWindMagAtPos(float, float)
-{
-	NotWritten("AWeatherManager::GetWindMagAtPos");
-}
-
-// ?GetLightAmbientStructures@AWeatherManager@@QAEXW4WEATHERTYPE@1@AAVTVector3@Toshi@@@Z
-void AWeatherManager::GetLightAmbientStructures(AWeatherManager::WEATHERTYPE, Toshi::TVector3&)
-{
-	NotWritten("AWeatherManager::GetLightAmbientStructures");
-}
-
-// ?CreateLightningAtPos@AWeatherManager@@QAEXMM@Z
-void AWeatherManager::CreateLightningAtPos(float, float)
-{
-	NotWritten("AWeatherManager::CreateLightningAtPos");
-}
-
-// ?CreateThunderFlash@AWeatherManager@@QAEXXZ
-void AWeatherManager::CreateThunderFlash()
-{
-	NotWritten("AWeatherManager::CreateThunderFlash");
-}
-
-// ?SetAestheticsPaused@AWeatherManager@@QAEX_N@Z
-void AWeatherManager::SetAestheticsPaused(bool)
-{
-	NotWritten("AWeatherManager::SetAestheticsPaused");
-}
-
 AElectricFenceParticles* jpog::CreateElectricFence(const Toshi::TVector3&, int, bool)
 {
 	return nullptr;
@@ -269,4 +174,34 @@ void jpog::StopElectricFence(AElectricFenceParticles*)
 int ATreeManager::GetVisibleTreeCount()
 {
 	NotWritten("ATreeManager::GetVisibleTreeCount");
+}
+
+// ?IncreaseEntireDensity@ATreeManager@@QAEXI_N@Z
+void ATreeManager::IncreaseEntireDensity(unsigned int, bool)
+{
+	NotWritten("ATreeManager::IncreaseEntireDensity");
+}
+
+// ?ReduceEntireDensity@ATreeManager@@QAEXI_N@Z
+void ATreeManager::ReduceEntireDensity(unsigned int, bool)
+{
+	NotWritten("ATreeManager::ReduceEntireDensity");
+}
+
+// ?SetGlobalButterflyMag@AEnvironmentManager@@QAEXMM@Z
+void AEnvironmentManager::SetGlobalButterflyMag(float, float)
+{
+	NotWritten("AEnvironmentManager::SetGlobalButterflyMag");
+}
+
+// ?SetNewWeather@AAmbientSoundManager@@QAEXW4ESOUNDWEATHER@1@M@Z
+void AAmbientSoundManager::SetNewWeather(ESOUNDWEATHER, float)
+{
+	NotWritten("AAmbientSoundManager::SetNewWeather");
+}
+
+// ?TriggerTornadoPopup@AParkManager@@QAEXXZ
+void AParkManager::TriggerTornadoPopup()
+{
+	NotWritten("AParkManager::TriggerTornadoPopup");
 }

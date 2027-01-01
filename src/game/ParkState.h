@@ -84,10 +84,11 @@ enum GameEvent
 };
 enum GameMovie
 {
-	GAME_MOVIE_BIRTHDAY = 2 // of the park
+	GAME_MOVIE_BIRTHDAY = 2, // of the park
+	GAME_MOVIE_STORM = 9     // a tornado comes
 };
 void QueueGameEvent(GameEvent event);
-void QueueMovie(GameMovie movie, float delay);
+void QueueMovie(GameMovie movie, float delay, float maxDelay = 0.0f); // 0: no matter how late it starts
 void ShowHintMessage(const Toshi::TLString& text); // AGUIGameHUD::SetHintMessage of the ADefaultState
 
 // The sizes of the GUI's screen (AGUISystem) and of the picture in pixels (ARenderer).

@@ -276,7 +276,12 @@ inline FakeClass<FakeTexture> s_oTextureClass("TFakeTexture", Toshi::TTextureRes
 class FakeTextureFactory : public Toshi::TTextureFactory
 {
 public:
-	Toshi::TTextureResource* CreateTextureFromFile(const char*, unsigned int) override { return nullptr; }
+	Toshi::TTextureResource* CreateTextureFromFile(const char* name, unsigned int) override
+	{
+		return s_bHasFiles
+		           ? Create("CreateTextureFromFile", name, static_cast<unsigned int>(std::strlen(name)), 0, 0, {})
+		           : nullptr;
+	}
 	Toshi::TTextureResource* CreateTextureFromMemory(void* data, unsigned int size, unsigned int flags,
 	                                                 unsigned int width, unsigned int height) override
 	{
@@ -296,6 +301,8 @@ public:
 		}
 		return texture;
 	}
+
+	static inline bool s_bHasFiles = false; // with their names as what they were made from
 
 private:
 	using TResource::Create;

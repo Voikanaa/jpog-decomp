@@ -384,7 +384,7 @@ void jpog::QueueGameEvent(GameEvent)
 {
 }
 
-void jpog::QueueMovie(GameMovie, float)
+void jpog::QueueMovie(GameMovie, float, float)
 {
 }
 

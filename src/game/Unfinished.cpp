@@ -20,7 +20,6 @@
 #include "game/AVisRideComponent.h"
 #include "game/AVisSafariComponent.h"
 #include "game/AVisibleUnit.h"
-#include "game/AWeatherManager.h"
 #include "toshi/kernel/TObject.h"
 #include "toshi/kernel/containers/TManagedPtr.h"
 #include "toshi/kernel/math/TVector2.h"
@@ -123,30 +122,6 @@ void AParkManager::TriggerFenceBreakPopup()
 void ATreeManager::ReduceDensity(unsigned int, unsigned int, unsigned int)
 {
 	NotWritten("ATreeManager::ReduceDensity");
-}
-
-// ?LockCurrentWeatherType@AWeatherManager@@QAEX_N@Z
-void AWeatherManager::LockCurrentWeatherType(bool)
-{
-	NotWritten("AWeatherManager::LockCurrentWeatherType");
-}
-
-// ?SetCheat@AWeatherManager@@QAEXW4WEATHERCHEAT@1@@Z
-void AWeatherManager::SetCheat(AWeatherManager::WEATHERCHEAT)
-{
-	NotWritten("AWeatherManager::SetCheat");
-}
-
-// ?SetWeather@AWeatherManager@@QAEXW4WEATHERTYPE@1@@Z
-void AWeatherManager::SetWeather(AWeatherManager::WEATHERTYPE)
-{
-	NotWritten("AWeatherManager::SetWeather");
-}
-
-// ?SetWeatherProbability@AWeatherManager@@QAEXW4WEATHERTYPE@1@W4WEATHERSEASON@1@C@Z
-void AWeatherManager::SetWeatherProbability(AWeatherManager::WEATHERTYPE, AWeatherManager::WEATHERSEASON, signed char)
-{
-	NotWritten("AWeatherManager::SetWeatherProbability");
 }
 
 // ?CreateFireDisaster@AParticleSystem@@QAEPAVAFireDisasterParticles@@ABVTVector3@Toshi@@@Z
