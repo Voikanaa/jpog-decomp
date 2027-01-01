@@ -10,6 +10,7 @@
 #include "game/GuiSystem.h"
 #include "game/PopupGui.h"
 #include "game/SwitchShaders.h"
+#include "game/TestSoundManager.h"
 #include "game/TestUnit.h"
 #include "game/UnitFiles.h"
 #include "render/FakeRenderer.h"
@@ -107,6 +108,7 @@ TEST_SUITE("AGameController")
 		TestGameKernel kernel;
 		const jpog::test::TemporaryFolder folder("jpog_game_controller");
 		jpog::test::SetGameFolder(folder.Get());
+		ASoundManager sounds;
 		ParkManagerAccess park;
 		jpog::test::StateStack states;
 		jpog::test::PopupGui gui(folder);
