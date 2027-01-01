@@ -34,6 +34,7 @@
 #include "toshi/terrain/TTerrainSection.h"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <limits>
 #include <vector>
@@ -231,10 +232,7 @@ bool ARoadPoint::DoesConnectionExist(CONNECTION_FLAGS connection)
 
 int ARoadPoint::GetNumRoadNeighbours()
 {
-	int count = 0;
-	for (unsigned int connections = m_uiConnections; connections != 0; connections >>= 1)
-		count += connections & 1;
-	return count;
+	return std::popcount(m_uiConnections);
 }
 
 int ARoadPoint::GetNumSegments() const
@@ -1007,7 +1005,7 @@ void ARoadPoint::GetSegmentDirection(signed char index, TVector2& direction)
 
 void ARoadPoint::GetSegmentNormal(signed char index, TVector2& normal)
 {
-	GetSegmentDirection((index + 2) & 7, normal);
+	GetSegmentDirection(static_cast<signed char>((index + 2) & 7), normal);
 }
 
 void ARoadPoint::CreateBisectingPlane(signed char first, signed char second, TVector3& plane)

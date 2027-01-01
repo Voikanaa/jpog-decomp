@@ -343,7 +343,10 @@ void AUnitBuilding::CreateParticleInfo(const PProperties*)
 			ABuildingParticles& particles = node->m_oParticles;
 			const PProperties* effect = AUnitFactoryUnitType::GetSubSection("Effect", j, section);
 			const auto getHealth = [&component](int percent)
-			{ return TMath::CeilToInt(static_cast<float>(component.GetMaxHealth()) * (percent * 0.01f)); };
+			{
+				return TMath::CeilToInt(static_cast<float>(component.GetMaxHealth()) *
+				                        (static_cast<float>(percent) * 0.01f));
+			};
 			int value = 0;
 			if (AUnitFactoryUnitType::GetUnitAttribute(value, "DamageStart", effect))
 				particles.SetStartHealth(getHealth(value));

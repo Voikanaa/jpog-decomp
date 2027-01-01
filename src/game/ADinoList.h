@@ -16,7 +16,7 @@ class AUnit;
 class ADinoList : public Toshi::TObject
 {
 public:
-	typedef int(TSTDCALL* CompareFunction)(const ADinoInfo* a, const ADinoInfo* b);
+	using CompareFunction = int(TSTDCALL*)(const ADinoInfo* a, const ADinoInfo* b);
 
 	ADinoList();
 	ADinoList(const ADinoList&) = delete;

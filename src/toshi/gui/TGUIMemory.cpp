@@ -18,7 +18,7 @@ void* TSTDCALL TGUINew(unsigned int size)
 		if (void* memory = TGUIMemory::ms_oMemoryPile.RawAlloc(static_cast<int>(size), alignof(void*)))
 			return memory;
 	}
-	return tmalloc(size, nullptr, -1);
+	return tmalloc(static_cast<int>(size), nullptr, -1);
 }
 
 void TSTDCALL TGUIDelete(void* memory)

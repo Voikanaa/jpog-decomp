@@ -107,6 +107,7 @@ Without a preset it builds `x86-debug` or your system's debug build.
     must stay, even where a guideline says otherwise. Keep such code at the boundary, and write what is inside our
     functions, and all new code, in the modern way.
   - Improve old code when you change it anyway; no rewrites only for style.
+  - CI checks a part of it with clang-tidy (`.clang-tidy`).
 - Formatted by `.clang-format` (tabs, Allman braces, 120 columns). Run
   `python tools/format.py` before committing; it uses the pinned clang-format 20.1.8, and CI and
   the pre-commit hook reject unformatted code. Code must build warning-free (`JPOG_WERROR=ON`).

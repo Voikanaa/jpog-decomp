@@ -1,5 +1,7 @@
 # Static checks for our code (src/), run in CI on Linux. Portability first, plus a few bug
-# patterns that matter for a reimplementation; style is left to clang-format.
+# patterns that matter for a reimplementation; style is left to clang-format. Then the C++ Core Guidelines
+# ("Code style" in CONTRIBUTING.md), as far as they fit code that keeps the original's layouts, macros
+# and manual memory: the checks left out would mostly complain about those.
 Checks: >
   -*,
   portability-*,
@@ -8,7 +10,20 @@ Checks: >
   bugprone-undefined-memory-manipulation,
   bugprone-use-after-move,
   bugprone-unused-return-value,
+  cppcoreguidelines-avoid-goto,
+  cppcoreguidelines-missing-std-forward,
+  cppcoreguidelines-narrowing-conversions,
+  cppcoreguidelines-pro-type-cstyle-cast,
+  cppcoreguidelines-rvalue-reference-param-not-moved,
+  cppcoreguidelines-slicing,
+  modernize-deprecated-headers,
+  modernize-loop-convert,
+  modernize-make-unique,
+  modernize-redundant-void-arg,
+  modernize-use-nullptr,
+  modernize-use-override,
+  modernize-use-using,
   -portability-template-virtual-member-function,
   -portability-avoid-pragma-once
 WarningsAsErrors: '*'
-HeaderFilterRegex: '.*/src/.*'
+HeaderFilterRegex: '.*[/\\]src[/\\].*'

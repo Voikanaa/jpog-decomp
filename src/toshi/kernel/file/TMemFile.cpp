@@ -50,7 +50,7 @@ bool TMemFile::Open(TFile* file)
 	m_iSize = file->GetSize();
 	if (m_iSize <= 0)
 		return true;
-	m_pData = static_cast<unsigned char*>(tmalloc(static_cast<unsigned int>(m_iSize), nullptr, -1));
+	m_pData = static_cast<unsigned char*>(tmalloc(m_iSize, nullptr, -1));
 	m_pCursor = m_pData;
 	file->Seek(0, TSEEK_SET);
 	return file->Read(m_pData, m_iSize) == m_iSize;

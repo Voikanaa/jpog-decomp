@@ -148,8 +148,8 @@ AParam AActiveUnit::HerbEatTarget(const AParams& params)
 		const TVector3 position = m_pSteer->GetPosition();
 		int x = static_cast<int>(position.x);
 		int z = static_cast<int>(position.z);
-		TMath::Clip(x, 0, terrain.GetHeightField()->GetFieldSizeX());
-		TMath::Clip(z, 0, terrain.GetHeightField()->GetFieldSizeZ());
+		TMath::Clip(x, 0, static_cast<int>(terrain.GetHeightField()->GetFieldSizeX()));
+		TMath::Clip(z, 0, static_cast<int>(terrain.GetHeightField()->GetFieldSizeZ()));
 		foodValue = AConstants::GetFloatConstant(terrain.GetUIFlags(x, z) == ASimJPTerrain::s_uiPaleoTree
 		                                             ? AConstantTypes::DinoPaleoFloraVal
 		                                             : AConstantTypes::DinoModernFloraVal);

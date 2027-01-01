@@ -414,7 +414,8 @@ void TGUIStyle::Create(TGUIInterface* interface_, const TGUIWidgetInfo* widgetCl
 	m_pInterface = interface_;
 	m_pWidgetInfo = widgetClass;
 	m_oName = name;
-	m_aRootComponents.reset(new TGUIStyleRootComponent[static_cast<std::size_t>(widgetClass->GetComponentCount())]);
+	m_aRootComponents =
+	    std::make_unique<TGUIStyleRootComponent[]>(static_cast<std::size_t>(widgetClass->GetComponentCount()));
 }
 
 const TPCString& TGUIStyle::GetName() const
@@ -599,7 +600,7 @@ bool TGUIStyle::SetParameterCount(int count)
 		return false;
 	std::unique_ptr<TGUIStyleParameterInfo[]> parameters;
 	if (count > 0)
-		parameters.reset(new TGUIStyleParameterInfo[static_cast<std::size_t>(count)]);
+		parameters = std::make_unique<TGUIStyleParameterInfo[]>(static_cast<std::size_t>(count));
 	for (int i = 0; i < count; ++i)
 	{
 		const auto index = static_cast<std::size_t>(i);
