@@ -416,6 +416,7 @@ set(game_sources
   AMiniGameMsgHudElement.h
   AMiniGameState.cpp
   AMiniGameState.h
+  AMinimap.cpp
   AMinimap.h
   AMission.cpp
   AMission.h

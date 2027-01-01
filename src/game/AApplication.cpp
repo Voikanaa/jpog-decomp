@@ -9,6 +9,7 @@
 #include "game/AInputMap.h"
 #include "game/ALocale.h"
 #include "game/AMiniGameState.h"
+#include "game/AMinimap.h"
 #include "game/AMissionController.h"
 #include "game/AMusicManager.h"
 #include "game/AParkInfo.h"
@@ -192,6 +193,11 @@ void jpog::ShowFloatingName(const Toshi::TLString& text, const Toshi::TGUIColour
 {
 	if (AFloatHudElement* element = AParkManager::GetParkManager()->GetFloatHudElement())
 		element->AddFloat(text, colour, position);
+}
+
+void jpog::RefreshMinimap(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom)
+{
+	AParkManager::GetMiniMap()->Refresh(left, top, right, bottom);
 }
 
 float jpog::GetFarClip()

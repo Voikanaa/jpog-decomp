@@ -268,6 +268,7 @@ public:
 	int m_iPitch = 0;
 	int m_iLocks = 0;
 	std::vector<unsigned char> m_aPixels;
+	std::vector<unsigned char> m_aData; // what it was made from
 };
 
 inline FakeClass<FakeTexture> s_oTextureClass("TFakeTexture", Toshi::TTextureResource::m_sClass);
@@ -309,6 +310,8 @@ private:
 		auto* texture = static_cast<FakeTexture*>(GetRenderer()->CreateResource(&s_oTextureClass, nullptr, this));
 		texture->m_iWidth = static_cast<int>(width);
 		texture->m_iHeight = static_cast<int>(height);
+		texture->m_aData.assign(static_cast<const unsigned char*>(data),
+		                        static_cast<const unsigned char*>(data) + size);
 		return texture;
 	}
 };

@@ -2,7 +2,6 @@
 
 #include "game/AActiveUnit.h"
 #include "game/ACameraManager.h"
-#include "game/AMinimap.h"
 #include "game/AParkManager.h"
 #include "game/ASoundManager.h"
 #include "game/ASteerManager.h"
@@ -15,6 +14,7 @@
 #include "game/AWallManager.h"
 #include "game/Ground.h"
 #include "game/ParkState.h"
+#include "game/UnitLink.h"
 #include "simjpterrain/ASimJPTerrain.h"
 #include "toshi/kernel/math/TMath.h"
 #include "toshi/render/DefineClass.h"
@@ -686,7 +686,7 @@ void ATerrainSelection::RefreshTerrainObjects()
 	refresh([&](auto... sides) { RefreshTrees(sides...); });
 	refresh([&](auto... sides) { AParkManager::GetWallManager()->RefreshWallHeights(sides...); });
 	refresh([&](auto... sides) { ASteerManager::GetSteerManager()->UpdatePathfinding(sides..., false); });
-	refresh([&](auto... sides) { AParkManager::GetMiniMap()->Refresh(sides...); });
+	refresh([&](auto... sides) { jpog::RefreshMinimap(sides...); });
 
 	Toshi::TNodeList<AUnit>& units = AUnitManager::GetUnitManager()->GetUnitList();
 	for (AUnit* unit = units.Begin(); unit != units.End(); unit = unit->Next())

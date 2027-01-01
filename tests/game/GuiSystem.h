@@ -71,6 +71,12 @@ struct GuiSystemAccess
 		m_oSystem.m_pDisplayContext->Create(Toshi::TManagedPtr<Toshi::TRenderInterface>(&renderer),
 		                                    m_oSystem.m_pTextureFactory, new PGUITRFontFactory());
 	}
+	// Before CreateTextures.
+	void SetDisplayContext(PGUITRDisplayContext* display)
+	{
+		delete m_oSystem.m_pDisplayContext;
+		m_oSystem.m_pDisplayContext = display;
+	}
 	Toshi::TGUIWidget& GetStatusDialog() { return *m_oSystem.m_pStatusDialog; }
 	int CountDialogs() { return m_oSystem.m_oDialogs.Count(); }
 

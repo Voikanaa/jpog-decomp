@@ -4,7 +4,6 @@
 #include "game/AActualStaffControllerList.h"
 #include "game/ACleanerControllerList.h"
 #include "game/AGeom.h"
-#include "game/AMinimap.h"
 #include "game/AParkManager.h"
 #include "game/APhotoAlbum.h"
 #include "game/ARangerControllerList.h"
@@ -43,12 +42,6 @@ namespace
 }
 
 } // namespace
-
-// ?Refresh@AMinimap@@QAEXIIII@Z
-void AMinimap::Refresh(unsigned int, unsigned int, unsigned int, unsigned int)
-{
-	NotWritten("AMinimap::Refresh");
-}
 
 // ?GetStaffControllerList@AParkManager@@QAEPAVAActualStaffControllerList@@H@Z
 AActualStaffControllerList* AParkManager::GetStaffControllerList(int)
