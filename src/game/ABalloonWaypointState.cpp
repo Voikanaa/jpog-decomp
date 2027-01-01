@@ -133,7 +133,7 @@ bool ABalloonWaypointState::ProcessCommand(AGUICommands::eSimJPCommandEnum comma
 
 bool ABalloonWaypointState::OnUpdate(float deltaTime)
 {
-	UpdateCurrentWaypoint();
+	OnPreRenderEventHandler(this, nullptr, nullptr);
 	AScrollingState::OnUpdate(deltaTime);
 	UpdateContextButtons();
 	const auto showProblem = [this](int text)
@@ -178,7 +178,7 @@ void ABalloonWaypointState::OnInsertion()
 	ACamera* camera = ACameraManager::GetCameraManager()->GetActiveCamera();
 	camera->SetDistance(camera->ConstMaxDistance(), true);
 	camera->SetPitch(camera->ConstMaxPitch(), true);
-	UpdateCurrentWaypoint();
+	OnPreRenderEventHandler(this, nullptr, nullptr);
 }
 
 void ABalloonWaypointState::OnRemoval()
@@ -232,12 +232,20 @@ void ABalloonWaypointState::SetCurrWaypointPos(const TVector3& position)
 		m_pCurrent->GetSteer().SetPosition(m_vPosition);
 }
 
-void ABalloonWaypointState::UpdateCurrentWaypoint()
+bool ABalloonWaypointState::OnPreRenderEvent(ARenderer*, ARenderer::PreRenderEvent*)
 {
-	if (!m_pCurrent)
-		return;
-	SetCurrWaypointPos(jpog::GetTarget()->GetTargettedTerrain());
-	m_pCurrent->UpdateAesthetics(0.0f);
+	if (m_pCurrent)
+	{
+		SetCurrWaypointPos(jpog::GetTarget()->GetTargettedTerrain());
+		m_pCurrent->UpdateAesthetics(0.0f);
+	}
+	return true;
+}
+
+bool ABalloonWaypointState::OnPreRenderEventHandler(ABalloonWaypointState* state, ARenderer* renderer,
+                                                    ARenderer::PreRenderEvent* event)
+{
+	return state->OnPreRenderEvent(renderer, event);
 }
 
 float ABalloonWaypointState::CalcWaypointListDist()

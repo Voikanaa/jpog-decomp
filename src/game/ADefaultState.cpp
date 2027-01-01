@@ -267,3 +267,8 @@ bool ADefaultState::OnParkEvent(ADefaultState* state, AParkEventSystem*, AParkEv
 	state->UpdateSelectedUnit();
 	return true;
 }
+
+bool ADefaultState::GetChangeCameraOnActivate()
+{
+	return sm_bChangeCameraOnActivate;
+}

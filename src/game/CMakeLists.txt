@@ -968,6 +968,8 @@ set(game_sources
   SaveSection.h
   ScreenShade.h
   StateLink.h
+  StringParsing.cpp
+  StringParsing.h
   TreeBones.cpp
   TreeBones.h
   TreeHelpers.h

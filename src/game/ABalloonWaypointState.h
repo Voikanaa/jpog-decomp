@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/ARenderer.h"
 #include "game/AScrollingState.h"
 #include "game/DeclareClass.h"
 #include "toshi/kernel/containers/TNodeList.h"
@@ -32,7 +33,9 @@ public:
 private:
 	void MoveWaypointInput(float right, float forward); // -1 to 1; the original doesn't use it
 	void SetCurrWaypointPos(const Toshi::TVector3& position);
-	void UpdateCurrentWaypoint(); // our name
+	bool OnPreRenderEvent(ARenderer* renderer, ARenderer::PreRenderEvent* event);
+	static bool TSTDCALL OnPreRenderEventHandler(ABalloonWaypointState* state, ARenderer* renderer,
+	                                             ARenderer::PreRenderEvent* event);
 	float CalcWaypointListDist(); // from the building to the last one
 	float CalcTotalDist();        // over the current one and back to the building
 	bool TooCloseToExistingWaypoint();
