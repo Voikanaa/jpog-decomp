@@ -139,6 +139,7 @@ ATreeManager::ATreeManager()
 ATreeManager::~ATreeManager()
 {
 	Destroy();
+	// Quirk `tree-models`: not with DeInstantiateModel, so the models keep these users.
 	for (const AInstanceNode* model : m_apModels)
 		delete model;
 }

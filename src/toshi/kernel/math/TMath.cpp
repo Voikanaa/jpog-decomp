@@ -348,7 +348,7 @@ std::uint32_t TruncateLikeOriginal(double value)
 
 // Fast pow approximation that interpolates the float bit pattern linearly in log2 space:
 // bits(result) = bits(base) * exponent + bits(1.0f) * (1 - exponent).
-// The result is useless if it is out of range: for 0 and an exponent above 3 it is not a number.
+// Quirk `approx-pow`: the result is useless if it is out of range: for 0 and an exponent above 3 it is not a number.
 float TSTDCALL TMath::ApproxPow(float base, float exponent)
 {
 	constexpr float ONE_BITS = 1065353216.0f; // std::bit_cast<int32_t>(1.0f)

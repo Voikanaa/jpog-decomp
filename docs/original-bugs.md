@@ -100,6 +100,7 @@ The one for CRI movies (`cri-`) is unused.
 | `terraform-hill-slope` | `ATerraformPreset` | Hills get the slope of mountains, but the preview and the cost have that of hills |
 | `terrain-selection-edge` | `ATerrainSelection` | Forgets the other edge if only that has a slope |
 | `tree-cells` | `ATreeManager` | Uses cells of 8 metres where the cache has sections of 16 |
+| `tree-models` | `ATreeManager` | Its models still count as used after it has gone |
 
 ## Units and animations
 
@@ -312,6 +313,7 @@ The one for CRI movies (`cri-`) is unused.
 | `kernel-string-pools` | `TCStringPool`, `TWStringPool` destructors | Removing a string shifts the array it walks through, so every other string stays allocated |
 | `kernel-capsule` | `TMath::RayVsCapsule2D` | Hits at the side are accepted up to twice the length of the ray, and their `t` is only right for a unit direction |
 | `kernel-pile-inside` | `TPile::RawIsInside` | The block is taken as four times as large as it is |
+| `approx-pow` | `TMath::ApproxPow` | A result out of range is useless: for 0 and an exponent above 3 it is not a number, as in the middle of a new island |
 
 ## GUI library
 
