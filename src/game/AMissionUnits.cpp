@@ -53,7 +53,7 @@ AUnit* jpog::MissionHelpers::GetVarUnit(const AParams& arguments, int index, con
 	    static_cast<unsigned int>(GetVarInt(arguments, index, variables)));
 }
 
-// Quirk: also those that are dying.
+// Quirk `mission-building-dying`: also those that are dying.
 AParam AMission::GetBuildingCount(const AParams& arguments, AParams&)
 {
 	const TPCString type = GetPooled(arguments.GetParam(0));

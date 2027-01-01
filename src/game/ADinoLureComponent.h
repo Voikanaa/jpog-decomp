@@ -43,7 +43,7 @@ protected:
 
 	virtual void EmitGas(); // if there is enough money
 
-	// Whether enough months have passed. See the definition for its quirks.
+	// Whether enough months have passed. See quirk `lure-month`.
 	bool CheckMonth(const unsigned int& lastMonth, const unsigned int& month, const unsigned int& minMonths,
 	                unsigned int& months);
 

@@ -352,7 +352,7 @@ TResource* jpog::GetAttachmentSceneNode()
 
 void jpog::CreateFootstepSplash(const TVector3& position, const TVector3& direction)
 {
-	// Quirk: an amount of 0, so there is no splash.
+	// Quirk `footstep-splash`: an amount of 0, so there is no splash.
 	if (const AAnimParticleLibrary::AAnimParticleSetting* setting = FindParticleSetting("Large_footstep"))
 		CreateSplash(position, direction, *setting, 0.0f);
 }

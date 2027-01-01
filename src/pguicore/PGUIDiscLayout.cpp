@@ -137,8 +137,8 @@ void PGUIDiscLayout::DoPack(TGUIWidget* widget) const
 	int maxHeight = 0;
 	int count = 0;
 	CalculateLayoutSizes(widget, box, maxWidth, maxHeight, count);
-	// The original counts the widgets again without starting at 0. So without a number of slots, widgets are only on
-	// one half of the ellipse.
+	// Quirk `disc-half`: the original counts the widgets again without starting at 0. So without a number of slots,
+	// widgets are only on one half of the ellipse.
 	const int slots = m_iSlotCount > 0 ? m_iSlotCount : 2 * count;
 	const float step = (m_eFlow == FLOW_ANTICLOCKWISE ? -TMath::TWO_PI : TMath::TWO_PI) / static_cast<float>(slots);
 	int slot = 0;

@@ -491,8 +491,10 @@ void TGUIComponent::CopyElements(TGUIElement* to, const TGUIElement* from, int c
 
 int TGUIComponent::ComputeAlphaFunction(float time) const
 {
-	// The original keeps only the lowest byte, so values outside 0 to 1 give other alphas.
-	int alpha = static_cast<int>(m_apFunctions[FUNCTION_ALPHA]->Compute(time) * 255.0f);
+	// Quirk `gui-alpha-byte`: only the lowest byte is kept before the limits, so values outside 0 to 1 give other
+	// alphas.
+	const auto whole = static_cast<std::int64_t>(m_apFunctions[FUNCTION_ALPHA]->Compute(time) * 255.0f);
+	int alpha = static_cast<unsigned char>(whole);
 	TMath::Clip(alpha, 0, 255);
 	return alpha;
 }

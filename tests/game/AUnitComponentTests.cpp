@@ -209,20 +209,14 @@ TEST_CASE("AVisitorTypeInfo: reads a type")
 	CHECK(info.IsSpecial());
 }
 
-TEST_CASE("AUnitTypeList: has each class once")
+TEST_CASE("AUnitTypeList: stays empty")
 {
+	// Quirk `unit-type-list`.
 	const TestGameKernel kernel;
 	AUnitTypeList list;
-	list.AddUnitType(ACommonBuildingData::m_sClass);
 	TestUnit unit;
 	list.AddUnitType(unit);
-	const auto found = list.Find(TestUnit::m_sClass);
-	CHECK(found->m_pObject == &TestUnit::m_sClass);
-	CHECK(found->Prev() == list.Find(ACommonBuildingData::m_sClass));
-	list.AddUnitType(unit);
-	CHECK(found->Next() == found->List()->End());
-	CHECK(found->List()->Count() == 2);
-	CHECK(list.Find(AVisData::m_sClass) == found->List()->End());
+	CHECK(list.Find(TestUnit::m_sClass) == nullptr);
 
 	AVisitorMemory memory;
 	memory.SeenDinosaur(unit);

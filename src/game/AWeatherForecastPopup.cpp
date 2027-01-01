@@ -71,7 +71,7 @@ bool AWeatherForecastPopup::OnActivate()
 	return AGameDialog::OnActivate();
 }
 
-// Quirk: only clears the texts of the first one.
+// Quirk `forecast-texts`: only clears the texts of the first one.
 bool AWeatherForecastPopup::OnDeactivate()
 {
 	for (const char* name : {"ForecastText1", "ForecastHeading1"})

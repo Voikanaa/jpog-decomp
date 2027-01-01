@@ -56,7 +56,8 @@ ASafariNetwork* ASafariNetworkManager::CreateNetwork()
 	return network;
 }
 
-// The original doesn't refresh the terrain after it has found the network, so cells that others share become free.
+// Quirk `safari-network-cells`: the original doesn't refresh the terrain after it has found the network, so cells that
+// others share become free.
 void ASafariNetworkManager::RemoveNetwork(ASafariNetwork* network)
 {
 	const auto found = std::find(m_apNetworks.begin(), m_apNetworks.end(), network);

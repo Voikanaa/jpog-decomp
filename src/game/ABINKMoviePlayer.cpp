@@ -263,7 +263,7 @@ bool ABINKMoviePlayer::RenderToFrameBuffer(unsigned char* buffer, int width, int
 	                     static_cast<unsigned int>(y), static_cast<unsigned int>(sourceX),
 	                     static_cast<unsigned int>(sourceY), m_pMovie->uiWidth, m_pMovie->uiHeight,
 	                     BINKCOPYALL | BINKCOPYNOSCALING | BINKSURFACE32A);
-	// Quirk: the first row is counted with the width, but the others with the pitch.
+	// Quirk `bink-pitch`: the first row is counted with the width, but the others with the pitch.
 	unsigned char* row = buffer + 4 * static_cast<std::ptrdiff_t>(x + y * width);
 	for (int i = 0; i < width; ++i)
 	{
@@ -307,7 +307,7 @@ bool ABINKMoviePlayer::RenderToTexture(TTextureResource* texture)
 	return false;
 }
 
-// Quirk: the last frame of a movie that doesn't loop isn't shown.
+// Quirk `bink-last-frame`: the last frame of a movie that doesn't loop isn't shown.
 bool ABINKMoviePlayer::RenderToTiles()
 {
 	if (m_pMovie == nullptr || m_bIsStopped || !m_bIsFrameDue)
@@ -381,7 +381,7 @@ void ABINKMoviePlayer::BinkSleep(int microseconds)
 	s_iPending %= 1000;
 }
 
-// Quirk: it isn't another path for any language.
+// Quirk `bink-locale`: it isn't another path for any language.
 void ABINKMoviePlayer::SetLocaleInfoA(char* path)
 {
 	CopyText(path, GetPath(m_szMovie), PATH_SIZE);

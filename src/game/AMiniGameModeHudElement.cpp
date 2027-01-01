@@ -155,7 +155,7 @@ void AMiniGameModeHudElement::ShowMode(TGUIWidget& icon, TGUIWidget& key, int in
 	SetHidden(key, !isShown);
 }
 
-// Quirk: what this hides and shows counts as a change, so it is done in each frame.
+// Quirk `mode-changed`: what this hides and shows counts as a change, so it is done in each frame.
 void AMiniGameModeHudElement::Refresh()
 {
 	m_bChanged = false;

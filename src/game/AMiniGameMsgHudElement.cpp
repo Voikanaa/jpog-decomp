@@ -77,7 +77,7 @@ void AMiniGameMsgHudElement::SetHideDelay(float seconds)
 	m_fHideDelay = seconds;
 }
 
-// Quirk: nothing resets m_bChanged, so the lines are arranged on every update.
+// Quirk `message-changed`: nothing resets m_bChanged, so the lines are arranged on every update.
 void AMiniGameMsgHudElement::Imp_UpdateAesthetics(float deltaTime)
 {
 	if (m_fHideDelay > 0.0f)

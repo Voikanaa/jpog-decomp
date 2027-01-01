@@ -93,7 +93,7 @@ AUnitRangerHelicopter::AUnitRangerHelicopter()
 {
 }
 
-// Quirk: the population grows once more.
+// Quirk `ranger-population`: the population grows once more.
 AUnitRangerHelicopter::~AUnitRangerHelicopter()
 {
 	AParkManager::GetParkStats()->AccumulateStatistic(AParkStatistics::STATISTIC_RANGER_HELICOPTER_POPULATION, 1.0f);

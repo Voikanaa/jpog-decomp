@@ -27,7 +27,7 @@ TMatrix44& TRenderContextD3D::GetViewProjectionMatrix()
 
 void TRenderContextD3D::Update()
 {
-	// The original never clears the dirty flag here, so it computes everything each time.
+	// Quirk `context-dirty`: the original never clears the dirty flag here, so it computes everything each time.
 	if (IsDirty())
 	{
 		if (GetProjType() == 0)

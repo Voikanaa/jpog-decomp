@@ -13,7 +13,7 @@ public:
 	~ADeployArtifactServiceTarget() override;
 
 	Toshi::TClass& GetClass() const override;
-	bool Serialise(ASaveData& data) override; // Quirk: without the artifact's type
+	bool Serialise(ASaveData& data) override; // Quirk `save-artifact-type`: without the artifact's type
 	bool Deserialise(ASaveData& data) override;
 	bool IsMatch(AUnit* unit) const override;
 	bool IsMatch(AServiceTarget& other) const override;

@@ -127,7 +127,7 @@ const TVector3& ATarget::GetTargettedTerrain()
 		m_vTerrain = m_vDirection;
 		m_vTerrain.Multiply(distance);
 		m_vTerrain.Add(m_vOrigin);
-		// The original asks for the size only once, so that of the first park counts.
+		// Quirk `target-park-size`: the original asks for the size only once, so that of the first park counts.
 		const ASimJPTerrain& terrain = *AParkManager::GetTerrain();
 		static const auto s_fSizeX = static_cast<float>(terrain.GetSizeX());
 		static const auto s_fSizeZ = static_cast<float>(terrain.GetSizeZ());

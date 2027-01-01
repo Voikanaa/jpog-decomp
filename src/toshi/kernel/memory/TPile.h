@@ -16,7 +16,7 @@ public:
 	~TPile();
 
 	void* RawAlloc(int size, int alignment);
-	// Whether `memory` lies in a block. Quirk kept: the block range is taken as four times the
+	// Whether `memory` lies in a block. Quirk `kernel-pile-inside`: the block range is taken as four times the
 	// block size.
 	bool RawIsInside(void* memory);
 	void Reset();

@@ -23,12 +23,9 @@ void AUnitTypeList::AddUnitType(const AUnit& unit)
 	AddUnitType(unit.GetClass());
 }
 
-AUnitTypeList::List::Iterator AUnitTypeList::Find(const TClass& unitClass)
+AUnitTypeList::List::Iterator AUnitTypeList::Find(const TClass&)
 {
-	auto* node = m_oClasses.Begin();
-	while (node != m_oClasses.End() && node->m_pObject != &unitClass)
-		node = node->Next();
-	return node;
+	return nullptr;
 }
 
 AVisitorMemory::AVisitorMemory() = default;

@@ -271,7 +271,7 @@ void AShootingUnitComponent::SetWeapon(Weapon weapon)
 	AttachWeaponToUnit();
 }
 
-// Quirk: it reloads the last weapon and not the new one.
+// Quirk `shoot-reload`: it reloads the last weapon and not the new one.
 void AShootingUnitComponent::CmdShootUnit(AUnit* target, Weapon weapon, ShootType type)
 {
 	m_pTarget = jpog::GetUnitProxy(*target);
@@ -437,7 +437,7 @@ void AShootingUnitComponent::ShooterAim(bool isAiming, float angle)
 	PlayLoop(*model, OBJECT_ANIM_SHOOT, isRight ? m_oRightAnim : m_oLeftAnim, weight, 1.0f);
 }
 
-// Quirk: an ordinary shot fills the magazine again, so that it is only ever empty without a weapon.
+// Quirk `shoot-magazine`: an ordinary shot fills the magazine again, so that it is only ever empty without a weapon.
 void AShootingUnitComponent::ReloadWeapon()
 {
 	ASound::SFXID sound;

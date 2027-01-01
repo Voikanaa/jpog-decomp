@@ -971,8 +971,8 @@ TEST_SUITE("PGUITRTextureFactory")
 		textures.SetTextureFlag(0, flag, true);
 		textures.SetTextureFlag(0, other, true);
 		textures.SetTextureFlag(0, flag, false);
-		CHECK_FALSE(textures.GetTextureFlag(0, flag));
-		CHECK(textures.GetTextureFlag(0, other));
+		CHECK(textures.GetTextureFlag(0, flag)); // quirk `gui-texture-flag`
+		CHECK_FALSE(textures.GetTextureFlag(0, other));
 	}
 }
 

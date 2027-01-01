@@ -40,7 +40,8 @@ constexpr float UPDATE_STEP = 15.0f; // the progress between two frames
 } // namespace
 
 const char* const ALoadSaveState::s_csSaveName = "JPSave";
-// Quirk: of the popup of the first state. It stays valid, as the GUI interface keeps the dialog for the next one.
+// Quirk `save-progress-shared`: of the popup of the first state. It stays valid, as the GUI interface keeps the dialog
+// for the next one.
 PGUISliderBar* ALoadSaveState::s_pProgress = nullptr;
 float ALoadSaveState::s_fLastUpdate = 0.0f;
 float ALoadSaveState::s_fProgress = 0.0f;
@@ -73,7 +74,7 @@ ALoadSaveState::~ALoadSaveState()
 		m_pList->RemoveAllItems();
 	}
 	m_pPopup.reset();
-	// The original crashes here without a dialog, which is how CreateObject makes the state.
+	// Quirk `save-destructor`: the original crashes here without a dialog, which is how CreateObject makes the state.
 	if (m_pDialog != nullptr)
 		m_pDialog->InvalidateComponentCache(true);
 }
@@ -228,6 +229,7 @@ void ALoadSaveState::StartProgress(float maximum)
 	jpog::DrawFrame();
 }
 
+// Quirk `save-progress-dead`: nothing sets the size, so the bar never moves.
 void ALoadSaveState::UpdateProgress(float amount)
 {
 	if (s_pProgress == nullptr || s_iSaveSize <= 0)
@@ -274,7 +276,7 @@ bool ALoadSaveState::DeleteSaveHeader(const TLString& name)
 	return false;
 }
 
-// Quirk: twelve o'clock at night is "0:00" with the text for the morning.
+// Quirk `save-midnight`: twelve o'clock at night is "0:00" with the text for the morning.
 TWString ALoadSaveState::CreateSaveName()
 {
 	Toshi::TLocale* locale = TSystem::GetLocale();

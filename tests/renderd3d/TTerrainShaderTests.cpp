@@ -257,17 +257,7 @@ std::vector<std::string> UseShader(bool original, unsigned int seed)
 
 	shader->DestroyResource();
 	renderer.FlushDyingResources();
-	std::vector<std::string> log = LeaveOutSlices(s_aLog);
-	if (!original)
-	{
-		// The original forgets to release the two buffers of the sky.
-		for (int i = 0; i < 2; ++i)
-		{
-			REQUIRE(log.back().starts_with("Release "));
-			log.pop_back();
-		}
-	}
-	return log;
+	return LeaveOutSlices(s_aLog);
 }
 
 std::string ReadFile(const std::filesystem::path& path)

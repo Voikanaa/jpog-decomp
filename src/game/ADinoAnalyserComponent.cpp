@@ -74,7 +74,8 @@ public:
 			return;
 		Toshi::TSphere sphere;
 		geom->GetPrim()->GetBoundingSphere(sphere);
-		const TVector3 position = transform.AsBasisVector3(3); // the original ignores the sphere's own place
+		const TVector3 position =
+		    transform.AsBasisVector3(3); // Quirk `analyser-sphere`: the original ignores the sphere's own place
 		const float furthest = -sphere.AsVector4().w;
 		m_bIsVisible = std::none_of(m_pPlanes, m_pPlanes + m_iCount,
 		                            [&](const TPlane& plane)

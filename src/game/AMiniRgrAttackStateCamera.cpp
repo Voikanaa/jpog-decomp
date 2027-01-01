@@ -247,7 +247,9 @@ void AMiniRgrAttackState::SetUtilModeTargetEnable(bool isEnabled)
 {
 	m_pRing->SetVisible(isEnabled);
 	m_pRing->SetRender(isEnabled, true);
-	m_bRingShown = isEnabled;
+	m_oPreRenderListener.Disconnect();
+	if (isEnabled)
+		m_oPreRenderListener.Connect(&jpog::GetPreRenderEmitter(), this, OnPreRenderEventHandler, 0);
 }
 
 float AMiniRgrAttackState::CalcTerrainIntersectDist(const TVector3& from, const TVector3& direction, float maxDistance,

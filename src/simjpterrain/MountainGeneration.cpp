@@ -102,8 +102,8 @@ void ASimJPHeightFieldGeneration::CalcMountainInfo(unsigned int worldWidth, unsi
 		for (int i = 0; i < count; ++i)
 		{
 			float& size = sizes[i];
-			// A little to the side there may be room for a larger one. The original looks to the right
-			// twice and never to the left.
+			// Quirk `mountain-right`: a little to the side there may be room for a larger one. The original looks to
+			// the right twice and never to the left.
 			for (float move = 10.0f; move >= 0.0f && size < largest; move -= 1.0f)
 			{
 				if (fits(i, move, 0.0f))
@@ -402,7 +402,7 @@ bool ASimJPHeightFieldGeneration::FastDiamondSquare(unsigned short bottom, unsig
 		const bool bottomRight = FastDiamondSquare(bottom, centerY, centerX, right, nextDepth);
 		const bool topLeft = FastDiamondSquare(centerY, top, left, centerX, nextDepth);
 		const bool topRight = FastDiamondSquare(centerY, top, centerX, right, nextDepth);
-		// The original only looks at the lower quarters of the whole square.
+		// Quirk `mountain-quarters`: the original only looks at the lower quarters of the whole square.
 		return bottomLeft || bottomRight || (depth > 0 && (topLeft || topRight));
 	};
 

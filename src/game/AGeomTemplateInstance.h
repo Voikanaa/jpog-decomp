@@ -30,7 +30,7 @@ public:
 		bool Imp_FindRayIntersect(const ATransform& transform, const Toshi::TVector3& origin,
 		                          const Toshi::TVector3& direction, float maxDistance,
 		                          AGeomRayIntersectResult& result) const override;
-		// Quirk: leaves out the place of the shape itself, as in the original.
+		// Quirk `geometry-place`: leaves out the place of the shape itself, as in the original.
 		bool Imp_FindIntersect(const ATransform& transform, const AGeom* other, const ATransform& otherTransform,
 		                       AGeomIntersectResult& result) const override;
 
@@ -64,7 +64,8 @@ public:
 	bool Imp_FindRayIntersect(const ATransform& transform, const Toshi::TVector3& origin,
 	                          const Toshi::TVector3& direction, float maxDistance,
 	                          AGeomRayIntersectResult& result) const override;
-	// Quirk: shapes with a bone are tested where they are in the template, not at their bone, as in the original.
+	// Quirk `geometry-bone`: shapes with a bone are tested where they are in the template, not at their bone, as in the
+	// original.
 	bool Imp_FindIntersect(const ATransform& transform, const AGeom* other, const ATransform& otherTransform,
 	                       AGeomIntersectResult& result) const override;
 

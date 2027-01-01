@@ -231,7 +231,7 @@ void TSTDCALL FormatDistanceLong(float metres, TWString& text)
 {
 	const Distance distance = ConvertDistance(metres);
 	const int value = static_cast<int>(std::lrint(static_cast<double>(distance.value)));
-	if (value == 0 || value == 1) // quirk: 0 becomes 1
+	if (value == 0 || value == 1) // quirk `locale-zero`: 0 becomes 1
 		Format(text, "1 %s", GetCharacters(distance.one));
 	else
 		Format(text, "%d %s", value, GetCharacters(distance.several));

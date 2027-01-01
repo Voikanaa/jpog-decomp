@@ -13,8 +13,9 @@ class TSpriteMaterial;
 class TTextureResource;
 
 // The movie player on the Bink library (SimJP.exe). A frame of 640x448 is copied into six 256x256 textures.
-// Quirks: it has its own copies of most flags of the base class, so that IsInitialized, for example, is always false.
-// Shutting it down or deleting it doesn't stop a movie, and a movie only has sound if the player is initialised first.
+// Quirk `bink-flags`: it has its own copies of most flags of the base class, so that IsInitialized, for example, is
+// always false. Shutting it down or deleting it doesn't stop a movie, and a movie only has sound if the player is
+// initialised first.
 class ABINKMoviePlayer : public AMoviePlayer
 {
 public:

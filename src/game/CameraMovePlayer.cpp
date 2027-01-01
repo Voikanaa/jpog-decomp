@@ -2,10 +2,14 @@
 
 #include "game/ACameraManager.h"
 #include "game/AFreeCamera.h"
+#include "game/GameKernel.h"
+#include "toshi/kernel/TKernelInterface.h"
+#include "toshi/kernel/TScheduler.h"
 
 void jpog::CameraMovePlayer::TakeCamera()
 {
-	m_bHasCamera = true;
+	m_oPreRenderListener.Disconnect();
+	m_oPreRenderListener.Connect(&GetPreRenderEmitter(), this, OnPreRenderEventHandler, 0);
 	ACameraManager& cameras = *ACameraManager::GetCameraManager();
 	cameras.GetActiveCamera()->StopAllInterpolations();
 	if (!cameras.GetActiveCamera()->IsExactly(AFreeCamera::m_sClass))
@@ -23,7 +27,7 @@ void jpog::CameraMovePlayer::Start(ACameraMove::Transition* transition, float ti
 
 void jpog::CameraMovePlayer::Update(float deltaTime)
 {
-	if (!m_bHasCamera || !m_bPlaying)
+	if (!m_bPlaying)
 		return;
 	const float length = m_pTransition->GetLength();
 	m_fTime += deltaTime;
@@ -42,4 +46,10 @@ void jpog::CameraMovePlayer::Update(float deltaTime)
 	m_oCamera.GetFacing(orientation);
 	camera.SetFacing(orientation);
 	camera.SetFieldOfView(m_oCamera.GetFieldOfView());
+}
+
+bool jpog::CameraMovePlayer::OnPreRenderEventHandler(CameraMovePlayer* player, ARenderer*, ARenderer::PreRenderEvent*)
+{
+	player->Update(GetGameKernel()->GetScheduler()->GetCurrentTimeDelta());
+	return true;
 }

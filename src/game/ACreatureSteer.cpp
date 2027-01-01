@@ -554,7 +554,8 @@ bool ACreatureSteer::Imp_Command_WanderPathfindingSpecific()
 	return true;
 }
 
-// Chooses a place, but ProcessTick doesn't go there: this command isn't finished in the original.
+// Quirk `steer-wander-lines`: chooses a place, but ProcessTick doesn't go there: this command isn't finished in the
+// original.
 bool ACreatureSteer::Imp_Command_WanderLines()
 {
 	constexpr float MIN_DISTANCE = 12.0f;

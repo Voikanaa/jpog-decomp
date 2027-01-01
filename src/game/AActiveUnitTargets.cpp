@@ -210,7 +210,7 @@ AParam AActiveUnit::AcquireTree(const AParams& params)
 		int bottom = top + range * 2;
 		moveInside(left, right, maxX);
 		moveInside(top, bottom, maxZ);
-		// Quirk: finds nothing unless the second parameter is set.
+		// Quirk `unit-acquire-tree`: finds nothing unless the second parameter is set.
 		if (AParkManager::GetTreeManager()->GetType1PointInRegion(left, top, right, bottom, tree) &&
 		    params.GetParam(1).GetBool())
 		{
@@ -623,7 +623,7 @@ AParam AActiveUnit::SetNuzzleTargetPos(const AParams& params)
 		if (!ASteerManager::GetSteerManager()->IsPassable(point, level))
 			continue;
 		AParkManager::GetTerrain()->SafeGetHeight(m_vTargetPosition);
-		target.m_vTargetPosition = direction; // quirk: not a position
+		target.m_vTargetPosition = direction; // quirk `unit-target-position`: not a position
 		m_pBehaviour->GetPassedParams().SetParam(1, isOtherSide ? -distance : distance);
 		return true;
 	}

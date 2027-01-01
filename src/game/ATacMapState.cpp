@@ -455,11 +455,11 @@ void ATacMapState::RefreshCamera()
 
 void ATacMapState::AddTerrain()
 {
-	// Quirk: water keeps the colour of the last land, but it is transparent.
+	// Quirk `map-water`: water keeps the colour of the last land, but it is transparent.
 	int parts[3] = {}; // red, green and blue
 	for (int z = 0; z < m_iHeight; ++z)
 	{
-		const int row = m_iWidth - 1 - z; // quirk: not the height
+		const int row = m_iWidth - 1 - z; // quirk `map-height`: not the height
 		for (int x = 0; x < m_iWidth; ++x)
 		{
 			const float height = GetField().GetHeight(static_cast<unsigned int>(x) << m_iShift,
@@ -534,12 +534,12 @@ void ATacMapState::AddStructures()
 				if (cellZ >= NEIGHBOUR_CELLS && isFree(0, -NEIGHBOUR_CELLS))
 				{
 					lighten(m_iWidth);
-					lighten(2 * m_iWidth); // quirk: not the pixel to the right
+					lighten(2 * m_iWidth); // quirk `map-light-right`: not the pixel to the right
 				}
 				if (cellX < lastX && isFree(NEIGHBOUR_CELLS, 0))
 				{
 					lighten(2);
-					lighten(-m_iWidth + 1); // quirk: one too far to the left
+					lighten(-m_iWidth + 1); // quirk `map-light-left`: one too far to the left
 				}
 				if (cellZ < lastZ && isFree(0, NEIGHBOUR_CELLS))
 				{
@@ -583,7 +583,7 @@ void ATacMapState::AddStructures()
 	}
 }
 
-// Quirk: one row too low.
+// Quirk `map-muster-row`: one row too low.
 void ATacMapState::AddMusterTriggers()
 {
 	ATriggerManager& triggers = *AParkManager::GetTriggerManager();
@@ -626,7 +626,7 @@ unsigned int ATacMapState::Get32BitColour(const TVector3& colour, float alpha)
 	return convert(colour.x) | convert(colour.y) << 8 | convert(colour.z) << 16 | convert(alpha) << 24;
 }
 
-// Quirk: red and blue are the wrong way around in all of these.
+// Quirk `map-red-blue`: red and blue are the wrong way around in all of these.
 void ATacMapState::AddRed(unsigned int pixel)
 {
 	if (pixel >= m_aPixels.size())
@@ -643,7 +643,7 @@ void ATacMapState::AddGreen(unsigned int pixel)
 	colour = static_cast<Pixel>((colour & 0xFC1F) | (GetPart(colour, 1) / 2 + 13) << 5);
 }
 
-// Quirk: writes the wrong part.
+// Quirk `map-blue`: writes the wrong part.
 void ATacMapState::AddBlue(unsigned int pixel)
 {
 	if (pixel >= m_aPixels.size())
@@ -746,7 +746,7 @@ void ATacMapState::AddDynamicUnits(Pixel* pixels)
 			pixel[-m_iWidth - 1] = colour;
 		if (place.y != 0)
 			pixel[-m_iWidth] = colour;
-		*pixel = m_uiVisitorColour; // quirk: the one in the corner looks like a visitor
+		*pixel = m_uiVisitorColour; // quirk `map-corner`: the one in the corner looks like a visitor
 		if (IsClosestToCam(place.x, place.y))
 			setLabel(unit, false);
 	};
@@ -813,7 +813,7 @@ void ATacMapState::AddDamageFlash(Pixel* pixels)
 	}
 }
 
-// Quirk: what is repaired flashes until the map closes.
+// Quirk `map-repaired`: what is repaired flashes until the map closes.
 void ATacMapState::FindDamagedStructures()
 {
 	auto& units = AUnitManager::GetUnitManager()->GetUnitList();
@@ -955,7 +955,7 @@ bool TSTDCALL ATacMapState::OnWeatherAction(ATacMapState* state, PGUIButton*, To
 	return true;
 }
 
-// Quirk: both texts are moved by the place of the map in its dialog, or that of the label, twice.
+// Quirk `map-label-place`: both texts are moved by the place of the map in its dialog, or that of the label, twice.
 void ATacMapState::RenderLabels(TGUIScreen* screen)
 {
 	Toshi::TGUIDisplayContext& display = *screen->GetDisplayContext();
@@ -984,7 +984,7 @@ void ATacMapState::RenderLabels(TGUIScreen* screen)
 		place.iWidth = 0;
 		place.iHeight = 0;
 		TGUIColour colour;
-		// Quirk: only the last eight bits, so that it fades out more than once.
+		// Quirk `map-here-fade`: only the last eight bits, so that it fades out more than once.
 		const float opacity = m_fYouAreHereTime < 0.0f ? 1.0f : m_fYouAreHereTime;
 		colour.m_uiAlpha = static_cast<unsigned char>(static_cast<int>(opacity * 255.0f) & 0xFF);
 		display.DrawLabel(&place, m_pFont, colour,
@@ -1016,7 +1016,8 @@ bool ATacMapState::IsClosestToCam(int x, int y)
 {
 	const int chosenX = static_cast<int>(m_vPosition.x) >> m_iShift;
 	const int chosenY = m_iWidth - 1 - (static_cast<int>(m_vPosition.z) >> m_iShift);
-	// Quirk: this overflows for the first one, as NO_LABEL stands for no label. In a corner there is none then.
+	// Quirk `map-label-corner`: this overflows for the first one, as NO_LABEL stands for no label. In a corner there is
+	// none then.
 	const auto getDistanceSquared = [&](int toX, int toY)
 	{
 		const unsigned int distanceX = static_cast<unsigned int>(chosenX) - static_cast<unsigned int>(toX);

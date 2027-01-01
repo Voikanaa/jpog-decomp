@@ -122,14 +122,15 @@ bool AUnitSelectionHudElement::OnUnitSelection(AUnitSelectionHudElement* element
 	return true;
 }
 
-// Painting. Quirk: the screen throws its event before and after its widgets, so everything is drawn twice.
+// Painting. Quirk `selection-twice`: the screen throws its event before and after its widgets, so everything is drawn
+// twice.
 
 void AUnitSelectionHudElement::DrawSelectionBoxItem(const SelectedItem& item, TGUIDisplayContext& context)
 {
 	AUnit* unit = item.m_pUnit ? item.m_pUnit->GetUnit() : nullptr;
 	if (unit == nullptr)
 		return;
-	TGUIRectangle box; // quirk: in the corner of the screen if the unit can't be seen
+	TGUIRectangle box; // quirk `selection-corner`: in the corner of the screen if the unit can't be seen
 	AMiniGameState::GetScreenBBox(unit, box);
 	const auto drawCorner = [&](const TGUITextureSection* section, bool isRight, bool isBottom)
 	{

@@ -464,23 +464,23 @@ bool TSkinShaderHAL::Validate()
 	return TSkinShader::Validate();
 }
 
-// The original forgets the vertex shader for light scattering. It also looks at whether the graphics card moves the
-// vertices now, not whether it did, and then a lost device doesn't come back.
+// Quirk `skin-invalidate`: forgets the vertex shader for light scattering. It also looks at whether the graphics card
+// moves the vertices now, not whether it did, and then a lost device doesn't come back.
 void TSkinShaderHAL::Invalidate()
 {
 	if (!IsValid())
 		return;
-	IDirect3DDevice8* device = GetRenderer()->GetD3DDevice();
-	m_oSkinnedVertices.DeleteAll();
-	for (unsigned long* shader : {&m_uiVertexShader, &m_uiScatteringVertexShader})
+	if (IsHighEndSkinning())
 	{
-		if (*shader != NO_SHADER)
-			device->DeleteVertexShader(*shader);
-		*shader = NO_SHADER;
+		IDirect3DDevice8* device = GetRenderer()->GetD3DDevice();
+		device->DeleteVertexShader(m_uiVertexShader);
+		m_uiVertexShader = NO_SHADER;
+		DeletePixelShader(device, m_uiEnvMapPixelShader);
+		DeletePixelShader(device, m_uiScatteringPixelShader);
+		DeletePixelShader(device, m_uiScatteringEnvMapPixelShader);
 	}
-	DeletePixelShader(device, m_uiEnvMapPixelShader);
-	DeletePixelShader(device, m_uiScatteringPixelShader);
-	DeletePixelShader(device, m_uiScatteringEnvMapPixelShader);
+	else
+		m_oSkinnedVertices.DeleteAll();
 	TSkinShader::Invalidate();
 }
 

@@ -160,7 +160,7 @@ void ASimJPHeightFieldGeneration::Thicken(float threshold, int radius, ASimJPHei
 	{
 		for (int y = 0; y < m_sHeight; ++y)
 		{
-			// Rows and columns are swapped here, as in the original: the slopes appear mirrored.
+			// Quirk `island-slopes`: rows and columns are swapped here, as in the original: the slopes appear mirrored.
 			if (!isThick[static_cast<std::size_t>(m_sWidth * y + x)])
 				continue;
 			int cellRadius = radius;
@@ -354,7 +354,7 @@ void ASimJPHeightFieldGeneration::AverageSubPixel(float size)
 			rowSums.Set(y, sumRow(y, y == radius) / static_cast<float>(columns.end - columns.first));
 		for (int y = 0; y < m_sHeight; ++y)
 		{
-			// The original doesn't divide these sums by the number of columns.
+			// Quirk `island-smooth`: the original doesn't divide these sums by the number of columns.
 			const int next = y + radius + 1;
 			const bool exists = next < m_sHeight;
 			rowSums.Set(next, exists ? sumRow(next, false) : 0.0f);
@@ -517,7 +517,7 @@ void ASimJPHeightFieldGeneration::ChopAboveOne()
 	ChangeAll(m_ppfHeights, m_sWidth, m_sHeight, [](float height) { return height > 1.0f ? 1.0f : height; });
 }
 
-// The original doesn't round either, so this changes next to nothing.
+// Quirk `island-depth`: the original doesn't round either, so this changes next to nothing.
 void ASimJPHeightFieldGeneration::LowerDepthResolution(int levels)
 {
 	const float scale = static_cast<float>(levels);

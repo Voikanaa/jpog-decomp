@@ -242,7 +242,7 @@ protected:
 	TransitionPointer m_apTransitions[NUM_CAMERA_POSITIONS][NUM_CAMERA_POSITIONS]; // from, to; they use the two above
 
 	bool m_bRingWanted = false;
-	bool m_bRingShown = false;
+	Toshi::TListener<AMiniRgrAttackState, ARenderer, ARenderer::PreRenderEvent> m_oPreRenderListener; // for the ring
 	std::unique_ptr<AAnimatableObject> m_pRing;
 	Toshi::TVector3 m_oRingPosition = Toshi::TVector3::VEC_ZERO;
 	Toshi::TVector3 m_oTargetPosition = Toshi::TVector3::VEC_ZERO;

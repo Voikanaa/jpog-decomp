@@ -283,7 +283,7 @@ AParam AMission::PlayTransition(const AParams& arguments, AParams&)
 	AScriptMoveManager& moves = *AParkManager::GetScriptMoveManager();
 	const int index = arguments.GetParam(0).GetInt32();
 	if (index >= moves.GetNumTransitions())
-		return true; // quirk: saving stays off
+		return true; // quirk `mission-saving-off`: saving stays off
 	ACameraMove::Transition* transition = moves.GetTransition(index);
 	const bool isFromHere = arguments.NumParams() < 2 || arguments.GetParam(1).GetBool();
 	AMusicManager::GetInstance()->PlayTrack(AMissionController::GetInstance()->GetFlybyMusic(),

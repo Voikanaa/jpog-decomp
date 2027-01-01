@@ -72,6 +72,11 @@ ARenderer& GetRenderer()
 
 } // namespace
 
+Toshi::TEmitter<ARenderer, ARenderer::PreRenderEvent>& jpog::GetPreRenderEmitter()
+{
+	return GetRenderer().GetPreRenderEmitter();
+}
+
 void* jpog::GetGameWindow()
 {
 	return static_cast<TRenderD3DInterface*>(TRenderInterface::GetInterface())->GetMSWindow()->GetHWND();

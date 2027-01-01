@@ -86,7 +86,7 @@ void ALandModelParticles::PlaceRats()
 	{
 		along = TVector3(diagonal, 0.0f, diagonal);
 		velocity = TVector3(side * diagonal, 0.0f, -side * diagonal);
-		// The original starts at the same side for both directions.
+		// Quirk `land-model-side`: the original starts at the same side for both directions.
 		start.x -= DISTANCE;
 		start.z += DISTANCE;
 	}

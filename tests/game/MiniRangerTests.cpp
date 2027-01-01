@@ -11,6 +11,7 @@
 #include "game/AStartMenuState.h"
 #include "game/Airfield.h"
 #include "game/MiniGamePark.h"
+#include "game/TestGameKernel.h"
 #include "toshi/kernel/math/TMath.h"
 
 #include <doctest/doctest.h>
@@ -117,13 +118,18 @@ struct RangerGame : GamePark
 		GetState().TransferControl(game);
 		Settle();
 	}
+	void Update(float time)
+	{
+		game->OnUpdate(time);
+		jpog::test::DrawPicture(time);
+	}
 	// Until the camera is where the mode wants it.
 	void Settle()
 	{
 		for (int i = 0; i < 100 && game->IsCameraMoving(); ++i)
-			game->OnUpdate(0.1f);
+			Update(0.1f);
 		REQUIRE_FALSE(game->IsCameraMoving());
-		game->OnUpdate(0.01f);
+		Update(0.01f);
 	}
 	void Set(const char* name, const AParam& value, const AParam& second = AParam(0))
 	{
@@ -209,7 +215,7 @@ TEST_SUITE("AMiniRgrAttackState")
 
 		CHECK(Do(Commands::COMMAND_RGR_MODE_NEXT));
 		CHECK(game->m_eMode == TestRanger::MODE_MUSTER);
-		game->OnUpdate(0.01f);
+		Update(0.01f);
 		CHECK(GetCommand(2) == Commands::COMMAND_USE_MUSTER_AVOID_BEACON);
 		CHECK(Do(Commands::COMMAND_RGR_MODE_PREV));
 		CHECK(Send(*game, BUTTON_Y, TInputInterface::EVENT_BUTTON_DOWN));
@@ -251,7 +257,7 @@ TEST_SUITE("AMiniRgrAttackState")
 		CHECK_FALSE(game->IsValidTarget(copter));
 		CHECK_FALSE(game->IsValidTarget(nullptr));
 		CHECK(game->IsPossibleTarget(&steg, TestRanger::MODE_COUNT)); // for another mode
-		game->OnUpdate(0.01f);
+		Update(0.01f);
 		auto* target = game->GetRadarHud()->FindTarget(static_cast<int>(raptor.GetUID()));
 		REQUIRE(target);
 		CHECK(target->m_iOrder == 99);
@@ -355,7 +361,7 @@ TEST_SUITE("AMiniRgrAttackState")
 		TestDinosaur& ahead = Create("raptor", TVector3(place.x - 20.0f, 0.0f, place.z));
 		TestDinosaur& behind = Create("steg", TVector3(place.x + 20.0f, 0.0f, place.z));
 		copter->UpdateAesthetics(0.1f); // also puts the model there
-		game->OnUpdate(0.5f);
+		Update(0.5f);
 		CHECK(Send(*game, BUTTON_X, TInputInterface::EVENT_BUTTON_DOWN));
 		CHECK(ahead.HasMusterTarget());
 		CHECK_FALSE(behind.HasMusterTarget());

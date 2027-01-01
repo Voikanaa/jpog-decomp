@@ -73,7 +73,8 @@ void AAnimationState::AddAnimation(const TCString& name, unsigned int id)
 {
 	const int separator = name.Find('_', 0);
 	const char* kind = name.GetString(0) + (separator + 1);
-	// Quirk: animations are kept with their real names, so those that begin with "_" are never found here.
+	// Quirk `animation-names`: animations are kept with their real names, so those that begin with "_" are never found
+	// here.
 	TCString uniqueName(name.GetString(0));
 	if (separator == 0)
 	{

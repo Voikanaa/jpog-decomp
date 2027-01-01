@@ -12,9 +12,9 @@ class TCString;
 // menu. A button, a click, Space or Enter skips the movie and the title. The main menu comes back to it, without the
 // pictures, when nobody plays.
 //
-// Quirk: the times and whether the movie is still to come are shared by all states of this kind. So the first time that
-// the menu comes back it gets a new menu at once, the next time the movie plays again, and so on by turns. Each time
-// leaves another splash state in the stack of states.
+// Quirk `splash-shared-times`: the times and whether the movie is still to come are shared by all states of this kind.
+// So the first time that the menu comes back it gets a new menu at once, the next time the movie plays again, and so on
+// by turns. Each time leaves another splash state in the stack of states.
 class AFrontEndSplashState : public AFrontEndState
 {
 public:

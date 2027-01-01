@@ -205,8 +205,8 @@ void AUnitStaff::FindMapArrivalPos(TVector3& result, const TVector3& position, f
 	};
 	const TVector2 size = GetMapSize();
 	const float radius = jpog::GetGameRandom().GetFloat2() * spread + distance;
-	// As in the original, the last two edges start at (1, 1) instead of the far corner, so nobody comes from there, and
-	// the lengths are those of the first map.
+	// Quirk `staff-edges`: as in the original, the last two edges start at (1, 1) instead of the far corner, so nobody
+	// comes from there, and the lengths are those of the first map.
 	static const Edge s_aEdges[] = {{TVector2::VEC_ZERO, TVector2::VEC_POSY, size.y},
 	                                {TVector2::VEC_ZERO, TVector2::VEC_POSX, size.x},
 	                                {TVector2(1.0f, 1.0f), TVector2::VEC_NEGX, size.x},

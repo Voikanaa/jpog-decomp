@@ -629,7 +629,7 @@ void AVisitorInterface::MakePanic(AUnit* cause)
 			                AVisitorData::VTHOUGHTS_NONE);
 		}
 	}
-	AParkManager::GetParkInfo()->ChangeSecurity(-0.02f); // quirk: which makes it 0
+	AParkManager::GetParkInfo()->ChangeSecurity(-0.02f); // quirk `visitor-security`: which makes it 0
 }
 
 void AVisitorInterface::StopPanic()

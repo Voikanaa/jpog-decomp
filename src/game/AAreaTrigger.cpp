@@ -80,7 +80,8 @@ ACollider2D& AAreaTrigger::GetAreaTrigger()
 	return m_oArea;
 }
 
-// The original wants to show the new edges if the old ones were visible, but asks for that after it removed them.
+// Quirk `trigger-edges`: the original wants to show the new edges if the old ones were visible, but asks for that after
+// it removed them.
 void AAreaTrigger::SetTriggerArea(TVector2* corners, int)
 {
 	m_oArea.CreateBoundingBox(corners);

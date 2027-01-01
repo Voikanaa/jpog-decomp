@@ -212,7 +212,8 @@ Settings ReadEffect(const PProperties& effect)
 	Settings settings;
 	if (const PPropertyValue* name = Find(effect, "Name"))
 		settings.name = name->GetTPCString().GetCString().GetString(0);
-	// Quirk: the type's defaults are only used if the start has a type too. The original needs both sections.
+	// Quirk `building-particle-defaults`: the type's defaults are only used if the start has a type too. The original
+	// needs both sections.
 	ABuildingParticles::Type type;
 	if (const PProperties* start = FindSection(effect, "Start"))
 	{
@@ -305,7 +306,7 @@ void ABuildingParticles::Create(int health)
 		m_uiFlags |= FLAG_STOPS_BELOW_END;
 	else
 		m_uiFlags &= ~static_cast<unsigned int>(FLAG_STOPS_BELOW_END);
-	// Quirk: at full strength, until the health changes.
+	// Quirk `building-particle-start`: at full strength, until the health changes.
 	if ((m_uiFlags & FLAG_LINKED_TO_AESTHETIC_EFFECT) == 0 && health <= m_iStartHealth && Start())
 		Apply(1.0f);
 }
@@ -397,7 +398,7 @@ void ABuildingParticles::SetRender(bool isRendered)
 	}
 	if (m_pParticles != nullptr || IsWaitingForAestheticEffect() || m_iShownHealth > m_iStartHealth)
 		return;
-	// Quirk: below the end it gets even stronger than there.
+	// Quirk `building-particle-end`: below the end it gets even stronger than there.
 	if (Start())
 		Apply(GetStrength(m_iShownHealth));
 }

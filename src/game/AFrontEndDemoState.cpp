@@ -69,7 +69,7 @@ bool AFrontEndDemoState::OnUpdate(float deltaTime)
 	return ARootState::OnUpdate(deltaTime);
 }
 
-// Quirk: the shorter time stays, also for the first two pictures of the next state of this kind.
+// Quirk `demo-short-time`: the shorter time stays, also for the first two pictures of the next state of this kind.
 bool AFrontEndDemoState::ShowNextImage()
 {
 	++m_iImage;

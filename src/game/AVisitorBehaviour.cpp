@@ -130,7 +130,7 @@ void AVisitorBehaviour::CalculateBuildingTemptations(AVisitorInterface& visitor,
 	component = nullptr;
 	network = static_cast<NetworkTypes>(0);
 	float best = 0.0f;
-	bool isScared = false; // quirk: stays true if a later building is better
+	bool isScared = false; // quirk `visitor-scared`: stays true if a later building is better
 	Toshi::TRandom& random = jpog::GetGameRandom();
 
 	for (int i = 0; i < count; ++i)

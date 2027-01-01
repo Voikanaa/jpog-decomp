@@ -91,7 +91,7 @@ AOptions::Result AOptions::LoadOptions(int, int, const TCString& dir, const TCSt
 	path.Format("%s/%s.ini", dir.GetString(0), name.GetString(0));
 	if (!reader.Open(path))
 		return RESULT_LOAD_FAILED;
-	// Quirk: the set leaks when it cannot be read, as in the original.
+	// Quirk `options-leak`: the set leaks when it cannot be read, as in the original.
 	PProperties* properties = new PProperties();
 	if (!reader.LoadPropertyBlock(*properties))
 		return RESULT_LOAD_FAILED;

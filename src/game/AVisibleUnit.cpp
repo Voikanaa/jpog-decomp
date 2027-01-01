@@ -891,8 +891,8 @@ void AVisibleUnit::LoadSoundBreakPointsFromINX()
 		}
 	}
 
-	// Quirk: adds the last group's again as sounds, but still with the callback for footsteps, which takes the sound,
-	// the volume and the pitch for the shake.
+	// Quirk `sound-breakpoints`: adds the last group's again as sounds, but still with the callback for footsteps,
+	// which takes the sound, the volume and the pitch for the shake.
 	if (!last) // not checked in the original
 		return;
 	for (auto it = last->Begin(); it != last->End(); ++it)
@@ -984,7 +984,7 @@ void AVisibleUnit::AddAnimBreakPoint(int sound, float, char* name)
 	AAnimFnPtrWrapper callback;
 	callback.m_pMethod = &AVisibleUnit::GenSoundCallback;
 	AAnimBreakpoint breakpoint;
-	// Quirk: ignores the time.
+	// Quirk `sound-breakpoint-time`: ignores the time.
 	breakpoint.SetBPData(BREAKPOINT_SOUND, 1.0f / FRAME_RATE, data, callback);
 	m_pAnimatableObject->AddAnimBreakpoint(animation.m_eState, animation.m_sName, &breakpoint);
 }

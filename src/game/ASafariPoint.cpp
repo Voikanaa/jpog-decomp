@@ -50,7 +50,7 @@ struct Cell
 	unsigned int uiZ;
 };
 
-// The cells that a point takes. The original forgets the one at the corner.
+// The cells that a point takes. Quirk `safari-point-corner`: the original forgets the one at the corner.
 std::array<Cell, 3> GetCells(const TVector2& position)
 {
 	const auto x = static_cast<unsigned int>(TMath::RoundToInt(position.x));

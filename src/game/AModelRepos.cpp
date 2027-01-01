@@ -402,7 +402,7 @@ bool AModelRepos::GetBaseName(const TCString& path, TCString& name)
 	}
 	if (separator >= path.Length() - 1)
 		separator = 0;
-	// Quirk: without a folder this leaves out the first character.
+	// Quirk `model-base-name`: without a folder this leaves out the first character.
 	int start = separator + 1;
 	int end = path.Find('_', start);
 	if (end < 0)

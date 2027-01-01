@@ -263,7 +263,7 @@ void AUnitDinosaur::GetHealth(PPropertyValue& value)
 		if (IsComatose())
 			text = text == TEXT_DEAD ? TEXT_DEAD : TEXT_CRITICAL;
 		else if (IsHuntNeedLow())
-			text = TEXT_NEED_LOW; // quirk: also of a dead one
+			text = TEXT_NEED_LOW; // quirk `dinosaur-dead-need`: also of a dead one
 	}
 	value = TSystem::GetLocale()->Get(text);
 }

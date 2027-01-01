@@ -224,7 +224,7 @@ void AStructureSummaryDialog::SetRowData(AUnitBuilding* building, PPropertyValue
 {
 	SetBuildingName(building, *columns[COLUMN_NAME]);
 	ACommonBuildingComponent& data = *building->GetCommonBuildingComponent();
-	// The original adds those of the first building again instead of the linked one's.
+	// Quirk `summary-linked`: the original adds those of the first building again instead of the linked one's.
 	const int count = building->GetLinkedBuilding() != nullptr ? 2 : 1;
 	*columns[COLUMN_PROFIT] = ALocale::FormatMoney(data.GetQuarterProfit() * count);
 	TWString visitors;

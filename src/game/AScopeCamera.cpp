@@ -120,7 +120,7 @@ bool AScopeCamera::ConstClipToWorld() const
 	return false;
 }
 
-// Quirk: of these only the pitch of the base is a sine, and the bounds are angles.
+// Quirk `scope-pitch`: of these only the pitch of the base is a sine, and the bounds are angles.
 float AScopeCamera::ConstMinPitch() const
 {
 	return static_cast<float>(-m_fMaxPitchDown + GetSinPitch(m_oBaseFacing));
@@ -289,7 +289,7 @@ void AScopeCamera::MoveAim(float x, float y, bool isView)
 	GetGuiScreenSize(size);
 	if (IsAimCursorLocked() || isView)
 	{
-		// Quirk: the speeds are mixed up, unlike below.
+		// Quirk `scope-speeds`: the speeds are mixed up, unlike below.
 		pitch = speedX * y;
 		yaw = speedY * x;
 	}

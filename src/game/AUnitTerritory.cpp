@@ -240,7 +240,8 @@ void AUnitTerritory::AdjustTerritoryZone(float radius)
 	m_fRadius = radius;
 	m_fRadiusSq = radius * radius;
 	m_fInverseRadiusSq = 1.0f / m_fRadiusSq;
-	// The original wants the average of the places inside, but starts at the end of the list and finds none.
+	// Quirk `territory-rating`: the original wants the average of the places inside, but starts at the end of the list
+	// and finds none.
 	m_fRating = 0.0f;
 }
 

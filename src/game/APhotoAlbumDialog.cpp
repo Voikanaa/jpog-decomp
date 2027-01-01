@@ -230,7 +230,7 @@ bool APhotoAlbumDialog::OnDeletePhotoEvent(APhotoAlbumDialog* dialog, PGUIButton
 	return true;
 }
 
-// Quirk: the button itself stays enabled.
+// Quirk `album-reset-button`: the button itself stays enabled.
 bool APhotoAlbumDialog::OnResetEvent(APhotoAlbumDialog* dialog, PGUIButton*, TGUIActionEvent*)
 {
 	dialog->m_pAlbum->ResetAlbum(false);

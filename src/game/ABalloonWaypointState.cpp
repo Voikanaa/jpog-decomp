@@ -133,7 +133,6 @@ bool ABalloonWaypointState::ProcessCommand(AGUICommands::eSimJPCommandEnum comma
 
 bool ABalloonWaypointState::OnUpdate(float deltaTime)
 {
-	OnPreRenderEventHandler(this, nullptr, nullptr);
 	AScrollingState::OnUpdate(deltaTime);
 	UpdateContextButtons();
 	const auto showProblem = [this](int text)
@@ -200,10 +199,13 @@ void ABalloonWaypointState::OnActivate()
 	AScrollingState::OnActivate();
 	UpdateContextButtons();
 	m_fListDistance = CalcWaypointListDist();
+	m_oPreRenderListener.Disconnect();
+	m_oPreRenderListener.Connect(&jpog::GetPreRenderEmitter(), this, OnPreRenderEventHandler, 0);
 }
 
 void ABalloonWaypointState::OnDeactivate()
 {
+	m_oPreRenderListener.Disconnect();
 	ShowHint(Toshi::TLString());
 	AScrollingState::OnDeactivate();
 }

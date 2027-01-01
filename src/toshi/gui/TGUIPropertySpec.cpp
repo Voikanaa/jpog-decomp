@@ -37,9 +37,10 @@ TGUIPropertySpec::TGUIPropertySpec(const TPCString& name, const TClass* type, bo
 		m_aEnumNames[i] = TSystem::GetCStringPool()->Get(enumNames[i]);
 }
 
-// The original forgets the sort hint.
+// Quirk `gui-property-sort`: the original leaves the sort hint undefined.
 TGUIPropertySpec::TGUIPropertySpec(const TGUIPropertySpec& other) : TGUIPropertySpec(other.m_oName)
 {
+	m_eKind = other.m_eKind;
 	*this = other;
 }
 
@@ -48,7 +49,8 @@ TGUIPropertySpec::~TGUIPropertySpec()
 	delete[] m_aEnumNames;
 }
 
-// The original keeps the old kind, although the names or the class are of the new one.
+// Quirk `gui-property-kind`: a simple one stays simple. The original also keeps the other kinds, and then takes the
+// names for the class or the other way round; here those get the new kind.
 TGUIPropertySpec& TGUIPropertySpec::operator=(const TGUIPropertySpec& other)
 {
 	if (this == &other)
@@ -58,6 +60,8 @@ TGUIPropertySpec& TGUIPropertySpec::operator=(const TGUIPropertySpec& other)
 	m_bAutoInstall = other.m_bAutoInstall;
 	m_pSourceClass = other.m_pSourceClass;
 	m_iSortHint = other.m_iSortHint;
+	if (m_eKind != other.m_eKind && (m_eKind == KIND_PLAIN || other.m_eKind == KIND_PLAIN))
+		return *this;
 	delete[] m_aEnumNames;
 	m_aEnumNames = nullptr;
 	m_eKind = other.m_eKind;

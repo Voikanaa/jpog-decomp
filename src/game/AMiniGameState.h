@@ -372,7 +372,7 @@ private:
 		~Arrow() override = default;
 
 		bool OnUpdate(float deltaTime) override;
-		// Quirk: nothing calls it, so the arrow has no model and is never seen.
+		// Quirk `game-arrow-model`: nothing calls it, so the arrow has no model and is never seen.
 		virtual void LoadModel(const Toshi::TGUIRectangle& box);
 		void PointAt(const Toshi::TVector3& viewer, const Toshi::TVector3& facing, const Toshi::TVector3& target);
 

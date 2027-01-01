@@ -52,7 +52,7 @@ public:
 
 	// For the next picture. The nearest ones are shown if there are too many.
 	void AddFloat(const Toshi::TLString& text, const Toshi::TGUIColour& colour, const Toshi::TVector3& position);
-	// Quirk: the pictures are never drawn, but the last text that was in the same place is.
+	// Quirk `float-pictures`: the pictures are never drawn, but the last text that was in the same place is.
 	void AddFloat(Toshi::TGUITextureSection* picture1, Toshi::TGUITextureSection* picture2,
 	              const Toshi::TGUIColour& colour, const Toshi::TVector3& position);
 	// For `duration` seconds, moving along y by `speed` a second (up is negative). False if there are too many.

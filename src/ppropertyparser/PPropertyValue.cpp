@@ -169,7 +169,7 @@ bool PPropertyValue::ChangeType(const TClass* type)
 	return true;
 }
 
-// Quirk: assigning a name to a name leaks the old copy, as in the original.
+// Quirk `properties-name-leak`: assigning a name to a name leaks the old copy, as in the original.
 void PPropertyValue::Assign(const PPropertyValue& other)
 {
 	ChangeType(other.m_pType);
@@ -568,7 +568,7 @@ void PPropertyValue::SetTLString(const TLString& value)
 	m_oTLString = value;
 }
 
-// Quirk: setting a name on a name leaks the old copy, as in the original.
+// Quirk `properties-name-leak`: setting a name on a name leaks the old copy, as in the original.
 void PPropertyValue::SetPropertyName(const PPropertyName& value)
 {
 	ChangeType(TYPE_PROPNAME);

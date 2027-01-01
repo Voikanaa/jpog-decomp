@@ -147,7 +147,7 @@ bool ACloudParticles::Update(float deltaTime)
 		UpdateChange(deltaTime);
 	float turn = SPEED * deltaTime;
 	const float sideways = moved.x * side.x + moved.z * side.z;
-	// Only to one side, as the original doesn't look at negative values.
+	// Quirk `cloud-turn`: only to one side, as the original doesn't look at negative values.
 	if (sideways < MAX_MOVE && sideways > 0.0f)
 		turn += MOVE_TURN * sideways;
 	for (unsigned int i = 0; i < m_uiNumParticles; ++i)

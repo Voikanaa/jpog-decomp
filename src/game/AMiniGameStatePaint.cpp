@@ -280,7 +280,7 @@ bool AMiniGameState::OnGUIPaint_Shoot(TGUIScreen* screen, TGUIScreenPaintEvent*)
 
 	const TGUITextureSection* const* markers = &m_apAimCursor[isZoomed ? MARKERS_BIG : MARKERS_SMALL];
 	const int left = x - width / 2;
-	const int top = y - width / 2; // quirk: not the height
+	const int top = y - width / 2; // quirk `game-paint-height`: not the height
 	DrawSection(context, markers[0], left, y - markers[0]->GetHeight() / 2);
 	DrawSection(context, markers[1], left + width - markers[1]->GetWidth(), y - markers[1]->GetHeight() / 2);
 	DrawSection(context, markers[2], x - markers[2]->GetWidth() / 2, top);
@@ -350,9 +350,9 @@ bool AMiniGameState::OnGUIPaint_TakePhoto(TGUIScreen* screen, TGUIScreenPaintEve
 	DrawStretched(context, centres[2], x, y, cornerWidth, centreHeight);
 	DrawStretched(context, centres[3], x - cornerWidth, y, cornerWidth, centreHeight);
 
-	// The original keeps the places of the corners from the first time.
-	const int right = width - cornerWidth;
-	const int bottom = height - cornerHeight;
+	// Quirk `photo-corners`: they stay where they were the first time, also with another resolution.
+	static const int right = width - cornerWidth;
+	static const int bottom = height - cornerHeight;
 	DrawStretched(context, corners[0], 0, 0, cornerWidth, cornerHeight);
 	DrawStretched(context, corners[1], right, 0, cornerWidth, cornerHeight);
 	DrawStretched(context, corners[2], 0, bottom, cornerWidth, cornerHeight);
@@ -631,7 +631,7 @@ void AMiniGameState::GetUnitCollisionCentre(AUnit* unit, TVector3& centre)
 	{
 		AUnitSelection::GetExactUnitPosition(unit, offset);
 	}
-	centre += offset; // quirk: without the bone it is the unit's position twice
+	centre += offset; // quirk `game-target-bone`: without the bone it is the unit's position twice
 }
 
 float AMiniGameState::GetUnitCollisionRadius(AUnit* unit)

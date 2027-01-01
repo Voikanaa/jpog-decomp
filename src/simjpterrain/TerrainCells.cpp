@@ -691,7 +691,8 @@ void ASimJPTerrain::RefreshGrassFlags(unsigned int left, unsigned int, unsigned 
 	const THeightField& heights = *GetHeightField();
 	const unsigned int lastX = std::min(right / SECTION_SIZE, heights.GetFieldSectionsX() - 1);
 	const unsigned int lastZ = std::min(bottom / SECTION_SIZE, heights.GetFieldSectionsZ() - 1);
-	// The original starts at `left` instead of `top` too. That changes what the player sees, so it stays.
+	// Quirk `cells-start`: the original starts at `left` instead of `top` too. That changes what the player sees, so it
+	// stays.
 	for (unsigned int sectionZ = left / SECTION_SIZE; sectionZ <= lastZ; ++sectionZ)
 	{
 		for (unsigned int sectionX = left / SECTION_SIZE; sectionX <= lastX; ++sectionX)

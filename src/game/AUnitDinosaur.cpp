@@ -414,7 +414,7 @@ int AUnitDinosaur::GetTraitIndex(const TCString& name)
 	constexpr int NUM_DINO_TRAITS = 18;
 	for (int i = 0; i < NUM_DINO_TRAITS; ++i)
 		if (name.CompareNoCase(AUnitTraits::GetTraitStringDirect(ETRAIT_DINO, i), -1) == 0)
-			return i; // quirk: without the traits of the base classes
+			return i; // quirk `unit-traits-base`: without the traits of the base classes
 	return AActiveUnit::GetTraitIndex(name);
 }
 

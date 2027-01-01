@@ -128,7 +128,7 @@ public:
 	bool GetValue(const char* name, Toshi::TLString& value);
 	bool GetValue(const char* name, Toshi::TCString& value);
 	bool GetValue(const char* name, Toshi::TPCString& value);
-	// Quirk: wide strings of text files come back empty, as the reader takes them for plain ones.
+	// Quirk `save-wide-strings`: wide strings of text files come back empty, as the reader takes them for plain ones.
 	bool GetValue(const char* name, Toshi::TWString& value);
 	bool GetValue(const char* name, Toshi::TPWString& value);
 	bool GetValue(const char* name, Toshi::TVector2& value);

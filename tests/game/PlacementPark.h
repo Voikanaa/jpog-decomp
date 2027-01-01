@@ -6,6 +6,7 @@
 #include "game/APlayerInfo.h"
 #include "game/ATarget.h"
 #include "game/ScrollingFixture.h"
+#include "game/TestGameKernel.h"
 #include "toshi/kernel/TLocale.h"
 #include "toshi/kernel/TSystem.h"
 
@@ -49,6 +50,7 @@ struct PlacementPark : ScrollingFixture
 	void Point(ARootState& state, float x, float z)
 	{
 		target.SetTargetPoint(Toshi::TVector3(x, 0.0f, z));
+		jpog::test::DrawPicture(0.0f);
 		state.OnUpdate(1.0f); // longer than all waiting times but that of the message
 	}
 	bool Do(ARootState& state, AGUICommands::eSimJPCommandEnum command)

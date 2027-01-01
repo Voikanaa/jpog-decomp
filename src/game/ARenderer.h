@@ -124,7 +124,7 @@ public:
 	unsigned char* GetScreenCaptureBuffer();
 	void FreeScreenCaptureBuffer();
 
-	// Store the display and the graphics settings in the options and back. Quirk: the
+	// Store the display and the graphics settings in the options and back. Quirk `options-resolution`: the
 	// "ScreenResolution" option goes through AOptionLogic as a quality level, so only the width
 	// is saved, and loading it sets the resolution to that width with no height or depth.
 	bool SerialiseOptions(AOptions& options);
@@ -187,3 +187,11 @@ private:
 	jpog::RenderObjectList m_oRenderObjects;
 };
 JPOG_ASSERT_SIZE(ARenderer, 0xA4);
+
+namespace jpog
+{
+
+// Of the game's renderer. The original asks g_oTheApp for it (see GameKernel.h).
+Toshi::TEmitter<ARenderer, ARenderer::PreRenderEvent>& GetPreRenderEmitter();
+
+} // namespace jpog

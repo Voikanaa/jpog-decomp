@@ -166,7 +166,7 @@ bool AMission::Deserialise(ASaveData& data)
 	const unsigned int version = data.GetClassVersionMajor(m_sClass);
 	if (version > 1)
 	{
-		// Quirk: the mission stays as it was made.
+		// Quirk `mission-resumed`: the mission stays as it was made.
 		bool hasResumed = false;
 		data.GetValue("Resumed", hasResumed);
 		int timers = 0;

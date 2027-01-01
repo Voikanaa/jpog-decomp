@@ -456,7 +456,8 @@ void ADinoPerception::UnitCache::Add(const AUnit& self, AUnit& unit, float time,
 		return;
 	if (m_aiCounts[type] >= MAX_UNITS_OF_TYPE[type])
 	{
-		// One that is nearer than others comes in too, but the original doesn't remove the one that is further away.
+		// Quirk `perception-nearer`: one that is nearer than others comes in too, but the original doesn't remove the
+		// one that is further away.
 		if (!distances || distance > distances[type])
 			return;
 		--m_aiCounts[type];

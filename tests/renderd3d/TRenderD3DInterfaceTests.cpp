@@ -593,7 +593,7 @@ TEST_CASE("displays are made, lost and changed as in the original" *
 	    });
 }
 
-TEST_CASE("a device that only has to be reset comes back" *
+TEST_CASE("a device that only has to be reset stays black" *
           doctest::skip(!OriginalModule::TRenderD3DInterface().IsLoaded()))
 {
 	for (const bool original : {true, false})
@@ -610,7 +610,7 @@ TEST_CASE("a device that only has to be reset comes back" *
 		CHECK(side->EndScene());
 		const auto numResets = std::count_if(s_aLog.begin(), s_aLog.end(),
 		                                     [](const std::string& line) { return line.starts_with("Reset "); });
-		CHECK(numResets == (original ? 0 : 1)); // the original stays black forever
+		CHECK(numResets == 0); // quirk `device-black`
 		CHECK_FALSE(side->IsDeviceLost());
 		CHECK_FALSE(side.IsKernelPaused());
 		device.m_ePresent = S_OK;

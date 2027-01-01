@@ -44,8 +44,8 @@ public:
 	};
 
 	AScriptMoveState(); // to record
-	// Doesn't own the transition. With `isFromHere`, a curve (HermiteTransition) starts where the camera is now: quirk:
-	// that changes it for the next time, too. The rest is for the ADissolveState.
+	// Doesn't own the transition. With `isFromHere`, a curve (HermiteTransition) starts where the camera is now: quirk
+	// `script-curve-start`: that changes it for the next time, too. The rest is for the ADissolveState.
 	AScriptMoveState(ACameraMove::Transition* transition, bool isFromHere, ARootState* nextState, float darkenTime,
 	                 float blackTime, float brightenTime);
 	~AScriptMoveState() override;

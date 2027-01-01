@@ -160,7 +160,7 @@ public:
 	PPropertyValueArray();
 	// `count` undefined values (also the grow size).
 	explicit PPropertyValueArray(int count);
-	// Copies `count` values. Quirk: the element count stays 0, so the copies only become
+	// Copies `count` values. Quirk `properties-array-count`: the element count stays 0, so the copies only become
 	// visible through later pushes.
 	PPropertyValueArray(PPropertyValue* values, int count);
 	PPropertyValueArray(const PPropertyValueArray& other);

@@ -213,7 +213,7 @@ void ATornadoParticles::MoveSlices(float deltaTime)
 	{
 		Slice& slice = m_aSlices[i];
 		slice.vPosition = TVector3(m_vPosition.x, height, m_vPosition.z);
-		// The original compares the height in the world, not that over the ground.
+		// Quirk `tornado-ring-height`: the original compares the height in the world, not that over the ground.
 		if (height < GetRingTop(number) && number + 1 < NUM_RINGS)
 			++number;
 		const Ring& ring = m_aRings[number];
@@ -336,7 +336,7 @@ void ATornadoParticles::DrawWalls(float alpha)
 			           if (m_fAlpha < 1.0f)
 				           radius += GetFadeRadius();
 			           TVector3& position = corners[i].vPosition;
-			           // The original doesn't add the height of the ground.
+			           // Quirk `tornado-wall-height`: the original doesn't add the height of the ground.
 			           position = TVector3(Sin(columnAngles[column]) * radius, isUpper ? WALL_HEIGHT : 0.0f,
 			                               Cos(columnAngles[column]) * radius);
 			           position.y += number * STEP;

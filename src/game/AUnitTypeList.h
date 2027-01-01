@@ -20,7 +20,7 @@ public:
 
 	void AddUnitType(const Toshi::TClass& unitClass);
 	void AddUnitType(const AUnit& unit);
-	// The list's end if it isn't there. The original always gives null, so its lists stay empty; nothing reads them.
+	// Quirk `unit-type-list`: always null, not the list's end, so the lists stay empty. Nothing reads them.
 	List::Iterator Find(const Toshi::TClass& unitClass);
 
 private:

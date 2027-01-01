@@ -727,7 +727,8 @@ void AHatcheryComponent::ResetDinoSettings()
 	ResetDinoTime(false);
 }
 
-// Quirk: what was paid for those that have hatched counts until none are left, so stopping earlier refunds it too.
+// Quirk `hatchery-refund`: what was paid for those that have hatched counts until none are left, so stopping earlier
+// refunds it too.
 void AHatcheryComponent::ResetDinoTime(bool isAnnounced)
 {
 	if (!IsValidDinoType(m_iCurrentDinoType) || m_iNumberDemanded == 0)
@@ -803,7 +804,8 @@ int AHatcheryComponent::NumPopControlDinosRequired(int type)
 	return std::max(m_aiPopControl[type] - m_aPopulations[static_cast<std::size_t>(type)].GetNumElements(), 0);
 }
 
-// Forgets the dead. Quirk: the last one takes the place of a dead one, but is itself only looked at the next time.
+// Forgets the dead. Quirk `hatchery-dead`: the last one takes the place of a dead one, but is itself only looked at the
+// next time.
 void AHatcheryComponent::UpdateDinoPopList()
 {
 	for (int type = 0; type < m_iNumDinoTypes; ++type)

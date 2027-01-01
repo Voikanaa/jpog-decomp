@@ -231,7 +231,8 @@ void ADebrisParticles::HitGround(Piece& piece, float ground, float deltaTime) co
 	constexpr float BOUNCE = 0.5f;
 	constexpr float MIN_SPEED = 0.65f;
 	TVector3& velocity = piece.vVelocity;
-	// The original compares the speed with the height of the ground, so that a piece nearly always bounces.
+	// Quirk `debris-bounce`: the original compares the speed with the height of the ground, so that a piece nearly
+	// always bounces.
 	if (TMath::Abs(velocity.y - ground) < 0.1f)
 	{
 		piece.vPosition.y = ground;

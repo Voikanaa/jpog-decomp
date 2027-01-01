@@ -64,7 +64,8 @@ public:
 	void CalcFlockGroupParams();
 	const Toshi::TVector3& GetCentreMass();
 	const Toshi::TVector3& GetAlignmentDir();
-	bool IsWithinFlockMass(AUnit& unit); // quirk: compares the square of the distance with the radius itself
+	bool IsWithinFlockMass(
+	    AUnit& unit); // quirk `flock-mass`: compares the square of the distance with the radius itself
 	// Where the unit should go to stay with the others. False if it has none or wants to flee.
 	bool CalcLocalParams(AUnit& unit, Toshi::TVector3& direction);
 

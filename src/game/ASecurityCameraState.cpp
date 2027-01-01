@@ -56,7 +56,7 @@ bool ASecurityCameraState::OnUpdate(float deltaTime)
 	const bool isHandled = AMiniGameState::OnUpdate(deltaTime);
 	if (m_eViewState == VIEW_AUTOMATIC)
 		AutomaticCameraControl(deltaTime);
-	// Quirk: the original doesn't count the time down, but begins again with each frame.
+	// Quirk `camera-record-icon`: the original doesn't count the time down, but begins again with each frame.
 	m_fRecordIconTime = -deltaTime;
 	if (m_fRecordIconTime <= 0.0f)
 	{

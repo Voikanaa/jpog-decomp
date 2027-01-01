@@ -87,7 +87,8 @@ void AAnimParticleLibrary::AAnimParticleSetting::Read(const PProperties& propert
 		m_fEmitTime = static_cast<float>(frames->GetInteger()) * SECONDS_PER_FRAME;
 		m_eEmitSpeed = ReadEmitSpeed(properties);
 	}
-	// The original compares the particle type, not the value of "splashloop": the splashes of the game never loop.
+	// Quirk `splash-loop`: the original compares the particle type, not the value of "splashloop": the splashes of the
+	// game never loop.
 	if (Find(properties, "splashloop"))
 	{
 		m_bConstant = IsText(type, "constant");

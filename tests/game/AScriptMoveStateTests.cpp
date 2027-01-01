@@ -7,6 +7,7 @@
 #include "game/AWorldCamera.h"
 #include "game/CameraFixture.h"
 #include "game/ParkGui.h"
+#include "game/TestGameKernel.h"
 
 #include <doctest/doctest.h>
 #include <vector>
@@ -84,9 +85,11 @@ TEST_SUITE("AScriptMoveState")
 		CHECK(state.IsPlaying());
 		CHECK(events == std::vector<int>{Event::MOVE_STARTED});
 		CHECK(GetCamera().IsExactly(AFreeCamera::m_sClass));
+		jpog::test::DrawPicture(0.0f);
 		CHECK(GetCamera().GetPosition().x == doctest::Approx(10.0f));
 		CHECK(AParkManager::GetParkManager()->IsTimeCritical());
 		state.OnUpdate(1.0f);
+		jpog::test::DrawPicture(1.0f);
 		CHECK(GetCamera().GetPosition().x == doctest::Approx(20.0f));
 
 		// Another state in between.
@@ -99,9 +102,11 @@ TEST_SUITE("AScriptMoveState")
 		CHECK(GetCamera().GetPosition().x == doctest::Approx(20.0f));
 
 		state.OnUpdate(5.0f);
+		jpog::test::DrawPicture(5.0f);
 		CHECK(GetCamera().GetPosition().x == doctest::Approx(50.0f));
 		CHECK(state.IsPlaying());
 		state.OnUpdate(0.1f);
+		jpog::test::DrawPicture(0.1f);
 		CHECK(events.back() == Event::MOVE_ENDED);
 		CHECK(state.GetNextDissolveState() == nullptr);
 		CHECK(GetState().IsA(ADissolveState::m_sClass));

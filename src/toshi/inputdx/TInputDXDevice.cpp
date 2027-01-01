@@ -184,7 +184,7 @@ bool TInputDXDeviceController::WasDown(int doodad) const
 	return (m_oPreviousState.rgbButtons[button] & kDown) != 0;
 }
 
-// Unlike NormaliseStick, the original subtracts STICK_SATURATE here, not STICK_CENTRE.
+// Quirk `stick-saturate`: unlike NormaliseStick, the original subtracts STICK_SATURATE here, not STICK_CENTRE.
 int TInputDXDeviceController::GetAxisInt(int doodad, int axis) const
 {
 	int position;

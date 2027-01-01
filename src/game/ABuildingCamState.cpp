@@ -48,7 +48,8 @@ bool ABuildingCamState::OnUpdate(float deltaTime)
 	return true;
 }
 
-// Quirk: it always begins with the first camera, and the file's "StartCameraLocator" only changes which one is next.
+// Quirk `camera-start`: it always begins with the first camera, and the file's "StartCameraLocator" only changes which
+// one is next.
 void ABuildingCamState::OnInsertion()
 {
 	AMiniGameState::OnInsertion();
