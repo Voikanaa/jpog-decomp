@@ -286,7 +286,15 @@ public:
 	                                  unsigned int levels, Toshi::TTEXTURERESOURCEFORMAT format,
 	                                  unsigned int flags) override
 	{
-		return Create("CreateEx", data, size, width, height, {levels, static_cast<unsigned int>(format), flags});
+		Toshi::TTextureResource* texture =
+		    Create("CreateEx", data, size, width, height, {levels, static_cast<unsigned int>(format), flags});
+		if (format == Toshi::TEXTUREFORMAT_A1R5G5B5) // the game can change it
+		{
+			auto& fake = static_cast<FakeTexture&>(*texture);
+			fake.m_aPixels = fake.m_aData;
+			fake.m_iPitch = static_cast<int>(width) * 2;
+		}
+		return texture;
 	}
 
 private:

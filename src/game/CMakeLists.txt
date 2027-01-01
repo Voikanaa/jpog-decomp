@@ -542,6 +542,8 @@ set(game_sources
   APopupHudElement.h
   APositionArrow.cpp
   APositionArrow.h
+  APPMHandler.cpp
+  APPMHandler.h
   APriceTagHudElement.cpp
   APriceTagHudElement.h
   APrim.cpp
@@ -677,6 +679,7 @@ set(game_sources
   ATacMapCamera.h
   ATacMapDialog.cpp
   ATacMapDialog.h
+  ATacMapState.cpp
   ATacMapState.h
   ATarget.cpp
   ATarget.h
@@ -872,6 +875,8 @@ set(game_sources
   AWallSceneNode.h
   AWallUnitNode.cpp
   AWallUnitNode.h
+  AWeatherForecastPopup.cpp
+  AWeatherForecastPopup.h
   AWeatherHudElement.cpp
   AWeatherHudElement.h
   AWildLifeAnalyserComponent.cpp
