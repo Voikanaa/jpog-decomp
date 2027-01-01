@@ -9,18 +9,23 @@
 #include "game/AButterflyParticles.h"
 #include "game/ACamera.h"
 #include "game/ACameraManager.h"
+#include "game/ACloudParticles.h"
+#include "game/AElectricFenceParticles.h"
+#include "game/AFireDisasterParticles.h"
 #include "game/AFireParticles.h"
 #include "game/AFishParticles.h"
 #include "game/AFlyingModelParticles.h"
 #include "game/ALandModelParticles.h"
 #include "game/ALensFlareGroupParticles.h"
 #include "game/ALensFlareLocatorParticles.h"
+#include "game/AMistParticles.h"
 #include "game/AModel.h"
 #include "game/AMusterPulseParticles.h"
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
 #include "game/APPMHandler.h"
 #include "game/AParticles.h"
+#include "game/APuffCloudParticles.h"
 #include "game/ARopeParticles.h"
 #include "game/AShellParticles.h"
 #include "game/ASmokeParticles.h"
@@ -784,6 +789,78 @@ ASwarmParticles* AParticleSystem::CreateSwarmParticles(const TVector3& position,
 	                                           }));
 }
 
+AFireDisasterParticles* AParticleSystem::CreateFireDisaster(const TVector3& position)
+{
+	return static_cast<AFireDisasterParticles*>(Start(SYSTEM_FIRE_DISASTER,
+	                                                  [&](AParticles* particles)
+	                                                  {
+		                                                  auto* effect =
+		                                                      static_cast<AFireDisasterParticles*>(particles);
+		                                                  effect->SetNumParticles(effect->GetMaxNumParticles());
+		                                                  effect->SetMaterial(static_cast<MATERIAL>(1));
+		                                                  effect->SetPosition(position);
+		                                                  effect->SetSize(0.1f, 5.5f);
+		                                                  effect->Initialize();
+	                                                  }));
+}
+
+AMistParticles* AParticleSystem::CreateMistParticles(const TVector3& position, float red, float green, float blue)
+{
+	return static_cast<AMistParticles*>(Start(SYSTEM_MIST,
+	                                          [&](AParticles* particles)
+	                                          {
+		                                          auto* effect = static_cast<AMistParticles*>(particles);
+		                                          effect->SetNumParticles(20);
+		                                          effect->SetPosition(position);
+		                                          effect->SetMaterial(static_cast<MATERIAL>(0));
+		                                          effect->SetSize(1.3f, 13.496f);
+		                                          effect->SetMistColour(red, green, blue);
+		                                          effect->Initialize();
+	                                          }));
+}
+
+AElectricFenceParticles* AParticleSystem::CreateElectricFenceParticles(const TVector3& position, ELECTRICFENCE size,
+                                                                       bool isAlongZ)
+{
+	return static_cast<AElectricFenceParticles*>(Start(SYSTEM_ELECTRIC_FENCE,
+	                                                   [&](AParticles* particles)
+	                                                   {
+		                                                   auto* effect =
+		                                                       static_cast<AElectricFenceParticles*>(particles);
+		                                                   effect->SetMaterial(static_cast<MATERIAL>(6));
+		                                                   effect->SetPosition(position);
+		                                                   effect->SetFence(size, isAlongZ);
+		                                                   effect->Initialize();
+	                                                   }));
+}
+
+ACloudParticles* AParticleSystem::CreateClouds(const TVector3& position, float radius, float height)
+{
+	return static_cast<ACloudParticles*>(Start(SYSTEM_CLOUD,
+	                                           [&](AParticles* particles)
+	                                           {
+		                                           auto* effect = static_cast<ACloudParticles*>(particles);
+		                                           effect->SetPosition(position);
+		                                           effect->SetRadius(radius);
+		                                           effect->SetHeight(-height);
+		                                           effect->Initialize();
+	                                           }));
+}
+
+// The number isn't used.
+APuffCloudParticles* AParticleSystem::CreatePuffCloudParticles(const TVector3& position, float, bool followsCamera)
+{
+	return static_cast<APuffCloudParticles*>(Start(SYSTEM_PUFF_CLOUD,
+	                                               [&](AParticles* particles)
+	                                               {
+		                                               auto* effect = static_cast<APuffCloudParticles*>(particles);
+		                                               effect->SetPosition(position);
+		                                               effect->SetNumParticles(150);
+		                                               effect->SetFollowsCamera(followsCamera);
+		                                               effect->Initialize();
+	                                               }));
+}
+
 ALensFlareParticles* AParticleSystem::CreateLensFlareParticles()
 {
 	return static_cast<ALensFlareParticles*>(Start(SYSTEM_LENS_FLARE, StartFlares));
@@ -1024,6 +1101,16 @@ std::unique_ptr<AParticles> AParticleSystem::MakeParticles(SYSTEM type)
 		return std::make_unique<ALandModelParticles>();
 	case SYSTEM_BUTTERFLY:
 		return std::make_unique<AButterflyParticles>();
+	case SYSTEM_CLOUD:
+		return std::make_unique<ACloudParticles>();
+	case SYSTEM_ELECTRIC_FENCE:
+		return std::make_unique<AElectricFenceParticles>();
+	case SYSTEM_FIRE_DISASTER:
+		return std::make_unique<AFireDisasterParticles>();
+	case SYSTEM_MIST:
+		return std::make_unique<AMistParticles>();
+	case SYSTEM_PUFF_CLOUD:
+		return std::make_unique<APuffCloudParticles>();
 	case SYSTEM_SHELL:
 		return std::make_unique<AShellParticles>();
 	case SYSTEM_ROPE:
@@ -1045,7 +1132,7 @@ AParticleSystem::AParticlesNode* AParticleSystem::TakeWaiting(SYSTEM type)
 
 void AParticleSystem::Activate(AParticlesNode* node)
 {
-	m_oActive.InsertTail(node);
+	(node->m_pParticles->IsBeforeScene() ? m_oBeforeScene : m_oActive).InsertTail(node);
 }
 
 void AParticleSystem::Finish(ParticlesList& list, AParticlesNode* node)

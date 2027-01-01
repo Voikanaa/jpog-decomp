@@ -23,7 +23,6 @@ protected:
 	// Turns away from the centre's far side: odd ones to the left, others to the right.
 	void TurnBack(const Toshi::TVector3& position, Toshi::TVector3& velocity, unsigned int index, float angle) const;
 	bool IsFarAway(const Toshi::TVector3& position, float radius) const; // more than 1.5 times that
-	bool IsAnyVisible(float radius) const;                               // a ball around each one
 	static void Accelerate(Toshi::TVector3& velocity, float factor);     // up to a limit
 
 	float m_fMinSpeed;

@@ -10,6 +10,7 @@ public:
 	void Deinitialize() override;
 	bool Update(float deltaTime) override;
 
+	float GetRadius() const { return m_fRadius; }
 	void SetRadius(float radius) { m_fRadius = radius; }
 
 protected:

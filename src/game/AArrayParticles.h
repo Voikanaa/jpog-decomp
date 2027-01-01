@@ -31,6 +31,7 @@ protected:
 		unsigned int uiColour = 0;
 	};
 
+	bool IsAnyVisible(float radius) const;                                // a ball around each one
 	virtual void FillVertices(const Particle& particle, Vertex* corners); // see SetCorners
 
 	std::vector<Particle> m_aParticles; // more than there are shown

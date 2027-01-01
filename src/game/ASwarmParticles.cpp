@@ -124,12 +124,6 @@ void ASwarmParticles::TurnBack(const TVector3& position, TVector3& velocity, uns
 		velocity.RotateY(index % 2 != 0 ? angle : -angle);
 }
 
-bool ASwarmParticles::IsAnyVisible(float radius) const
-{
-	return std::any_of(m_aParticles.begin(), m_aParticles.begin() + m_uiNumParticles,
-	                   [&](const Particle& particle) { return IsBallVisible(particle.vPosition, radius); });
-}
-
 void ASwarmParticles::Accelerate(TVector3& velocity, float factor)
 {
 	constexpr float SLOW = 5.0f;
