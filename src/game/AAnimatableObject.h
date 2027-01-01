@@ -35,7 +35,8 @@ namespace jpog
 {
 void PlayMoveAnim(AAnimatableObject& object, OBJECT_ANIM_STATES state, const Toshi::TCString& name, float modelSpeed,
                   float& animationSpeed);
-bool IsModelRendered(const AAnimatableObject& object); // whether the camera sees it
+bool IsModelRendered(const AAnimatableObject& object);   // whether the camera sees it
+AModelInstanceData* GetModel(AAnimatableObject& object); // or null
 } // namespace jpog
 
 // Tells that an animation has ended.
@@ -222,6 +223,7 @@ private:
 	friend void jpog::PlayMoveAnim(AAnimatableObject& object, OBJECT_ANIM_STATES state, const Toshi::TCString& name,
 	                               float modelSpeed, float& animationSpeed);
 	friend bool jpog::IsModelRendered(const AAnimatableObject& object);
+	friend AModelInstanceData* jpog::GetModel(AAnimatableObject& object);
 
 	AAnimationSystem* GetAnimationSystem();
 

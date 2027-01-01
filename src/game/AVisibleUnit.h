@@ -19,6 +19,8 @@ class AUnitComponent;
 namespace jpog
 {
 
+class AUnitCleaner;
+
 struct LoopSound : public Toshi::TNodeList<LoopSound>::TNode
 {
 	int channel;
@@ -178,6 +180,7 @@ private:
 	static void TSTDCALL InitialiseStatic();
 	static void TSTDCALL DeinitialiseStatic();
 
+	friend class jpog::AUnitCleaner;
 	void SetSpeedMode(SetModeType type, float modifier, bool isRunning);
 
 	AAnimatableObject* m_pAnimatableObject;

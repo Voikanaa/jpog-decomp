@@ -1008,16 +1008,30 @@ target_link_libraries(jpog_game PUBLIC pguicore pguirenderer ppropertyparser sim
 # The types of units that the game finds by their names (Units.dll, which imports the game's code from SimJP.exe). They
 # are part of jpog.exe instead of a DLL.
 set(unit_sources
+  units/AUnitBalloon.cpp
+  units/AUnitBalloon.h
   units/AUnitBalloonRide.cpp
   units/AUnitBalloonRide.h
+  units/AUnitCleaner.cpp
+  units/AUnitCleaner.h
+  units/AUnitCleanerDialog.cpp
+  units/AUnitCleanerDialog.h
   units/AUnitHatchery.cpp
   units/AUnitHatchery.h
+  units/AUnitHatcheryDialog.cpp
+  units/AUnitHatcheryDialog.h
   units/AUnitInvisBeacon.cpp
   units/AUnitInvisBeacon.h
   units/AUnitJeep.cpp
   units/AUnitJeep.h
   units/AUnitRanger.cpp
   units/AUnitRanger.h
+  units/AUnitRangerHelicopter.cpp
+  units/AUnitRangerHelicopter.h
+  units/AUnitTornado.cpp
+  units/AUnitTornado.h
+  units/AUnitVisitorDialog.cpp
+  units/AUnitVisitorDialog.h
   units/AUnitWall.cpp
   units/AUnitWall.h
   units/AUnitWaypoint.cpp

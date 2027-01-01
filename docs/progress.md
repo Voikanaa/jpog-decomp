@@ -20,14 +20,14 @@ an x86 build); do not edit it by hand.
 | PGUICore | 823 | 0 | 823 | 100.0% |
 | PGUIRenderer | 144 | 0 | 144 | 100.0% |
 | SimJPTerrain | 263 | 1 | 262 | 100.0% |
-| Units | 194 | 0 | 0 | 0.0% |
+| Units | 194 | 11 | 181 | 98.9% |
 | TLineShaderD3D | 58 | 0 | 58 | 100.0% |
 | TSkinShaderD3D | 81 | 0 | 81 | 100.0% |
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
 | SimJP | 13680 | 12 | 13302 | 97.3% |
-| **Total** | **20452** | **38** | **19839** | **97.2%** |
+| **Total** | **20452** | **49** | **20020** | **98.1%** |
 <!-- coverage:end -->
 
 ## Verification
