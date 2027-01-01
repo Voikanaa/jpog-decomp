@@ -1,6 +1,7 @@
 #include "game/AApplication.h"
 
 #include "game/AAnimParticleLibrary.h"
+#include "game/ADefaultState.h"
 #include "game/ADummyTask.h"
 #include "game/AFloatHudElement.h"
 #include "game/AGUICommands.h"
@@ -405,6 +406,15 @@ void jpog::ActivateCheat(int)
 {
 }
 
+bool jpog::ProcessCheatCodeInput(const Toshi::TInputInterface::InputEvent*, AInputMap*)
+{
+	return false;
+}
+
+void jpog::ResetCheatCodeInput()
+{
+}
+
 void jpog::ResetForNewGame()
 {
 }
@@ -444,7 +454,7 @@ void jpog::CreateSparks(const Toshi::TVector3&)
 
 ARootState* jpog::CreateDefaultState()
 {
-	std::abort();
+	return new ADefaultState;
 }
 
 ARootState* jpog::CreateSecurityCameraState(AUnitBuilding& building)

@@ -7,6 +7,7 @@ class ADialogFieldManager;
 class AGUIRenderObject;
 class AGUISystem;
 class AGameDialog;
+class AInputMap;
 class ARootState;
 class AToolbarHudElement;
 class AUnitBuilding;
@@ -79,6 +80,10 @@ bool IsCommandDown(AGUICommands::eSimJPCommandEnum command); // one of its keys 
 // The toolbar at the edge of the screen; can be null.
 AToolbarHudElement* CreateToolbar();
 void DeleteToolbar(AToolbarHudElement* toolbar);
+
+// The codes of the AGameController's ACheatActivator: whether the key completed one, and forgetting the keys.
+bool ProcessCheatCodeInput(const Toshi::TInputInterface::InputEvent* event, AInputMap* map);
+void ResetCheatCodeInput();
 
 ARootState* CreateMainMenuState(); // AFrontEndMainMenuState
 ARootState* CreateDefaultState();  // ADefaultState

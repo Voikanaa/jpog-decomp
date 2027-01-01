@@ -129,6 +129,8 @@ set(game_sources
   ADebugMemUsage.h
   ADebugProfile.cpp
   ADebugProfile.h
+  ADefaultState.cpp
+  ADefaultState.h
   ADemolishState.cpp
   ADemolishState.h
   ADemoState.cpp
@@ -538,6 +540,8 @@ set(game_sources
   APhotoAnalyserDialog.h
   APlayerInfo.cpp
   APlayerInfo.h
+  APointerController.cpp
+  APointerController.h
   APopupHudElement.cpp
   APopupHudElement.h
   APositionArrow.cpp

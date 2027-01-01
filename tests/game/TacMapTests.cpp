@@ -288,12 +288,13 @@ TEST_SUITE("ATacMapState")
 		CHECK(cameras.m_pCameras->GetActiveCamera()->GetFocalPoint().x == doctest::Approx(place.x));
 
 		// The selected unit stays selected if it is near.
-		jeep->SetPosition(TVector3(place.x, 0.0f, place.z + 20.0f));
+		cameras.m_pCameras->GetActiveCamera()->SetFocalPoint(TVector3(60.0f, 0.0f, 60.0f), false);
+		jeep->SetPosition(TVector3(60.0f, 0.0f, 80.0f));
 		selection.SetSelectedUnit(jeep);
 		map = &Open();
 		CHECK(map->ProcessCommand(Commands::COMMAND_TAC_MAP_GOTO, nullptr));
 		CHECK(selection.GetSelectedUnit() == jeep);
-		CHECK(cameras.m_pCameras->GetActiveCamera()->GetFocalPoint().x == doctest::Approx(place.x));
+		CHECK(cameras.m_pCameras->GetActiveCamera()->GetFocalPoint().x == doctest::Approx(60.0f));
 		jeep->SetPosition(TVector3(5.0f, 0.0f, 5.0f));
 		GetState().TransferControl(new jpog::test::TestDefaultState);
 		ARootState& defaultState = GetState();

@@ -171,6 +171,7 @@ add_executable(jpog_tests
   game/CameraFixture.h
   game/CameraTests.cpp
   game/CheatTests.cpp
+  game/DefaultStateTests.cpp
   game/DinopediaTests.cpp
   game/FossilDialogTests.cpp
   game/FossilHuntDialogTests.cpp
