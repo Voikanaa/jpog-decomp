@@ -41,6 +41,8 @@ public:
 	explicit PPropertyValue(PProperties* value);
 	explicit PPropertyValue(PPropertyValueArray* value);
 	explicit PPropertyValue(Toshi::TObject* value);
+	// A pointer to a class that isn't defined would become a bool.
+	explicit PPropertyValue(const void*) = delete;
 	~PPropertyValue();
 
 	PPropertyValue& operator=(const PPropertyValue& other);

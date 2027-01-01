@@ -611,27 +611,29 @@ bool AAnimatableObject::SeekStart(const TVector3& target, const TVector3& positi
 	TVector3 flatDirection(direction.x, 0.0f, direction.z);
 	flatDirection.Normalise();
 	const float cosine = TVector3::DotProduct(flatDirection, flatToTarget);
+	// The cosine can be a bit more than 1, which has no angle (NaN). The comparisons are written so that they treat
+	// that as the original's do: it becomes the limit.
 	float angle = TMath::ACos(cosine);
-	if (maxHorizontal < angle)
+	if (!(maxHorizontal >= angle))
 		angle = maxHorizontal;
 	toTarget.Normalise();
 
 	bool isLeft;
-	if (cosine < -0.998f || TMath::Abs(toTarget.y) > 0.9f)
+	if (!(cosine >= -0.998f) || TMath::Abs(toTarget.y) > 0.9f)
 	{
 		// Straight behind, above or below: the side it looks to now.
-		isLeft = m_pModel->m_fSeekHorizontalTarget < 0.0f;
+		isLeft = !(m_pModel->m_fSeekHorizontalTarget >= 0.0f);
 	}
 	else
 	{
 		TVector3 cross;
 		cross.CrossProduct(flatToTarget, flatDirection);
-		isLeft = !(cross.y < 0.0f);
+		isLeft = cross.y >= 0.0f;
 	}
 	m_pModel->m_fSeekHorizontalTarget = (isLeft ? -angle : angle) * horizontalScale;
 
 	float elevation = TMath::ASin(-toTarget.y);
-	if (elevation < -maxVertical)
+	if (!(elevation >= -maxVertical))
 		elevation = -maxVertical;
 	else if (maxVertical < elevation)
 		elevation = maxVertical;

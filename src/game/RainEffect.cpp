@@ -206,7 +206,7 @@ void RainEffect::Render(float deltaTime, AWeatherManager& weather)
 		// New groups begin halfway between the camera and how far it sees, but not more than 50 away.
 		auto* scene =
 		    static_cast<TScene*>(GetRenderInterface()->GetSystemResource(TRenderInterface::SYSRESOURCE_SCENE));
-		TCameraObject& view = *scene->GetCurrentCamera();
+		TCameraObject& view = *scene->GetDefaultCamera(TScene::DEFCAMERA_USER);
 		const float nearClip = view.GetNear();
 		TVector3 centre;
 		GetCamera().GetFacing(centre);

@@ -286,7 +286,10 @@ void TSpriteShaderHAL::Render(TRenderPacket* packet)
 		return;
 	IDirect3DDevice8* device = GetRenderer()->GetD3DDevice();
 	auto& context = static_cast<TRenderContextD3D&>(*GetRenderer()->GetCurrentRenderContext());
+	// Quirk `sprite-no-material`: the original crashes if the picture's library isn't loaded any more.
 	TSpriteMaterialHAL* material = mesh->GetMaterial();
+	if (material == nullptr)
+		return;
 	material->PreRender();
 	if (m_bUseVertexShader)
 	{

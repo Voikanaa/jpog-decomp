@@ -5,6 +5,8 @@
 #include "toshi/kernel/containers/TSortedArray.h"
 #include "toshi/kernel/strings/TCStringPool.h"
 
+#include <span>
+
 class PPropertyValue;
 
 // Read and change the values of game objects by name, as missions and the cheats do (SimJP.exe).
@@ -140,6 +142,10 @@ public:
 	void AddAccessor(const char* name, AAccessor::GetMethod get, AAccessor::SetMethod set,
 	                 AAccessor::CanModifyMethod canModify, AAccessor::SetMethod modify);
 	bool IsEmpty();
+	const Toshi::TSortedArray<ABaseAccessor*, jpog::AccessorNameComparator>& GetAccessors() const // our name
+	{
+		return m_oAccessors;
+	}
 
 private:
 	Toshi::TSortedArray<ABaseAccessor*, jpog::AccessorNameComparator> m_oAccessors;
@@ -174,6 +180,8 @@ public:
 	bool AccessCanModify(const Toshi::TPCString& name, bool& canDecrease, bool& canIncrease);
 	bool AccessModify(const Toshi::TPCString& name, const PPropertyValue& value);
 
+	std::span<const AAccessorTableRef> GetTables() const; // our name
+
 private:
 	static constexpr int MAX_TABLES = 10; // our name
 
@@ -183,6 +191,11 @@ private:
 	int m_iCount;
 	AAccessorTableRef m_aTables[MAX_TABLES];
 };
+
+inline std::span<const AAccessorCollection::AAccessorTableRef> AAccessorCollection::GetTables() const
+{
+	return {m_aTables, static_cast<std::size_t>(m_iCount)};
+}
 
 JPOG_ASSERT_SIZE(ABaseAccessor, 8);
 JPOG_ASSERT_SIZE(AAccessor, 0x18);

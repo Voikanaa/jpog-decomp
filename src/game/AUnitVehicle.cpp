@@ -459,7 +459,7 @@ void AUnitVehicle::HurtUnit(float amount, UnitHurtType, AUnit* attacker)
 		{
 			ResetMinMailSpamTime();
 			GetSafariSteer().SetFleeState();
-			const PPropertyValue dinosaurName(attacker->GetTypeInfo()->GetName());
+			const PPropertyValue dinosaurName(attacker->GetTypeInfo()->GetScreenName());
 			const PPropertyValue depotName(GetDepot()->GetScreenName());
 			events.AddUnitEvent(isCarnivore() ? EVENT_ATTACKED_BY_CARNIVORE : EVENT_ATTACKED, jpog::GetUnitProxy(*this),
 			                    depotName, dinosaurName);
@@ -472,7 +472,7 @@ void AUnitVehicle::HurtUnit(float amount, UnitHurtType, AUnit* attacker)
 	if (!isDinosaur)
 		return;
 	const PPropertyValue depotNumber(GetDepot()->GetUnitCountIdentifier());
-	const PPropertyValue dinosaurName(attacker->GetTypeInfo()->GetName());
+	const PPropertyValue dinosaurName(attacker->GetTypeInfo()->GetScreenName());
 	events.AddUnitEvent(isCarnivore() ? EVENT_DESTROYED_BY_CARNIVORE : EVENT_DESTROYED, jpog::GetUnitProxy(*this),
 	                    depotNumber, depotNumber, dinosaurName);
 	AParkManager::GetParkStats()->AccumulateStatistic(AParkStatistics::STATISTIC_STAFF_FATALITIES_COUNT, 1.0f);
@@ -485,12 +485,13 @@ void AUnitVehicle::SetInactiveReason(InactiveReason reason)
 	{
 		AUnit& depot = *GetDepot();
 		events.AddUnitEvent(EVENT_BROKEN_DOWN, jpog::GetUnitProxy(*this),
-		                    PPropertyValue(depot.GetTypeInfo()->GetName()),
+		                    PPropertyValue(depot.GetTypeInfo()->GetScreenName()),
 		                    PPropertyValue(depot.GetUnitCountIdentifier()));
 	}
 	else if (reason == REASON_NO_FUEL && m_eInactiveReason != REASON_NO_FUEL)
 	{
-		events.AddUnitEvent(EVENT_BATTERY_EMPTY, jpog::GetUnitProxy(*this), PPropertyValue(GetTypeInfo()->GetName()));
+		events.AddUnitEvent(EVENT_BATTERY_EMPTY, jpog::GetUnitProxy(*this),
+		                    PPropertyValue(GetTypeInfo()->GetScreenName()));
 		SetFlag(FLAG_REMOVED);
 		m_fHealth = 0.0f;
 		if (UserHasControl() && GetSafariSteer().IsFlagSet(ASafariSteer::FLAG_USER_MAY_CONTROL))

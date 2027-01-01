@@ -21,3 +21,7 @@ paths:
   (spills become `tN`).
 - `(int)` in Ghidra's output says nothing about rounding: `fistp` truncates only between two `fldcw`, and rounds to
   nearest without them (`round(...)` in `x87_expr.py`). Use `TMath::RoundToInt` for those.
+- **Comparisons with NaN:** after `fcom`/`fnstsw`/`sahf` the original's `jb`, `jbe` and `je` jump for NaN too, `ja`, `jae`
+  and `jne` don't. In C++ every comparison except `!=` is false. Where a value can be NaN (`ACos`/`ASin` of slightly
+  more than 1, `Normalise` of nothing), write what the jump does: `!(a >= b)` for a `jb`, not `a < b`. A NaN that gets
+  through spreads to the animations and the camera and crashes much later (`tools/play_game.py` finds them).

@@ -10,6 +10,7 @@
 #include "game/AnimationFixture.h"
 #include "toshi/kernel/math/TMath.h"
 #include "toshi/kernel/math/TQuaternion.h"
+#include "toshi/kernel/math/TRandom.h"
 #include "toshi/render/TGFXFileObject.h"
 
 #include <cmath>
@@ -404,6 +405,20 @@ TEST_CASE_FIXTURE(Fixture, "AAnimatableObject: looks at something")
 	CHECK(model->m_fSeekVerticalTarget == doctest::Approx(-1.0f));
 	object->SeekStart(TVector3(0.0f, 5.0f, 5.0f), origin, ahead, false, 2.0f, WIDE, Toshi::TMath::HALF_PI / 4.0f);
 	CHECK(model->m_fSeekVerticalTarget == doctest::Approx(-0.5f));
+
+	// At the place itself there is no direction. It becomes the limits, as anything that isn't a number.
+	object->SeekStart(origin, origin, ahead, false, 2.0f, WIDE, WIDE);
+	CHECK(std::isfinite(model->m_fSeekHorizontalTarget));
+	CHECK(std::isfinite(model->m_fSeekVerticalTarget));
+	// Exactly ahead: the cosine can be a bit more than 1.
+	Toshi::TRandom random;
+	random.SetSeed(1);
+	for (int i = 0; i < 2000; ++i)
+	{
+		const TVector3 direction(random.GetFloat2(), 0.0f, random.GetFloat2());
+		object->SeekStart(direction * 7.0f, origin, direction, false, 2.0f, WIDE, WIDE);
+		REQUIRE(std::isfinite(model->m_fSeekHorizontalTarget));
+	}
 
 	object->SeekStartHorzDirectTarget(0.5f, 1.0f);
 	object->SeekStartHorzDirectDelta(9.0f);

@@ -6,6 +6,7 @@
 #include "game/ParkState.h"
 #include "game/UnitLink.h"
 #include "ppropertyparser/PPropertyValue.h"
+#include "toshi/gui/TGUITextureSection.h"
 #include "toshi/gui/TGUIWidget.h"
 #include "toshi/kernel/TSystem.h"
 

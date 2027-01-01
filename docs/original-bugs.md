@@ -389,4 +389,5 @@ The one for CRI movies (`cri-`) is unused.
 | `device-black` | `TRenderD3DInterface::EndScene` | If Windows skips "lost" and says "not reset", the device is never reset and the window stays black |
 | `skin-invalidate` | `TSkinShaderHAL::Invalidate` | Forgets the vertex shader for light scattering, and looks at whether the graphics card moves the vertices now, not whether it did |
 | `terrain-invalidate` | `TTerrainShaderHAL::Invalidate` | Forgets the masks and the buffers of the sky |
+| `sprite-no-material` | `TSpriteShaderHAL::Render` | Crashes if the library of a picture isn't loaded any more: the brackets around a unit when a window for the whole screen opens, such as the Dinopedia |
 | `bone-box` | `TDImp::ComputeBoneBox` | The box of a bone only has its last vertex |
