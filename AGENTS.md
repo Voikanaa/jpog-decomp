@@ -23,6 +23,7 @@ with other tools, open the ones that match the files you change.
 python tools/setup.py            # once: checks the tools and creates .venv
 python tools/build.py            # configures, builds and tests (x86-debug on Windows)
 python tools/format.py           # clang-format; run before committing
+python tools/play_game.py        # after changes of game code: plays the whole game to find crashes
 python tools/coverage.py         # after an x86 build: updates the coverage table, badge and cards
 python tools/check_repo.py       # blocks game files and other things that must not be committed
 ```

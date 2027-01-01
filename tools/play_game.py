@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Plays the real game by itself to find crashes (tests/play/PlayGame.cpp, x86-debug build).
 
-Usage: python tools/play_game.py [scenario ...] [--jobs N] [--seeds N]
+Usage: python tools/play_game.py [scenario ...] [--jobs N] [--seeds N] [--asan]
 
 Every scenario is a program of its own in a copy of the game's folder, without sound of the user's games or saves
 being touched. After a crash or a hang the scenario starts again without the step that failed, so one run finds
 more than one crash. Needs the game; not part of CI. The results are in build/play/.
+
+--asan takes the x86-asan build, which also finds wrong use of memory that doesn't crash at once (slower, results in
+build/play-asan/).
 """
 
 import argparse
@@ -19,12 +22,10 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUILD = ROOT / "build" / "x86-debug"
-OUTPUT = ROOT / "build" / "play"
 MISSIONS = 22
 SCENARIOS = [
     "menus", "commands", "dialogs", "buildings", "units", "tools", "events",
-    "vehicles", "park", "saves", "gamemenus", "settings", "science", "rides", "views",
+    "vehicles", "park", "saves", "gamemenus", "settings", "science", "rides", "views", "clicks", "menuclicks",
 ]  # fmt: skip
 SILENCE = 400  # seconds without a new line in the log; the program itself notices a hang after 60
 MAX_RESTARTS = 25
@@ -33,9 +34,16 @@ OWN_FILES = {"options.ini", "crashes", "data"}
 OWN_DATA = {"savegame", "photos"}
 
 
-def game_folder():
-    cache = (BUILD / "CMakeCache.txt").read_text(encoding="utf-8", errors="replace")
-    return Path(re.search(r"^JPOG_GAME_DIR:\w+=(.+)$", cache, re.M).group(1))
+class Build:
+    def __init__(self, asan):
+        self.folder = ROOT / "build" / ("x86-asan" if asan else "x86-debug")
+        self.output = ROOT / "build" / ("play-asan" if asan else "play")
+        cache = (self.folder / "CMakeCache.txt").read_text(encoding="utf-8", errors="replace")
+        self.game = Path(re.search(r"^JPOG_GAME_DIR:\w+=(.+)$", cache, re.M).group(1))
+        self.programs = [self.folder / "tests" / "play_game.exe"]
+        if asan:
+            compiler = Path(re.search(r"^CMAKE_CXX_COMPILER:\w+=(.+)$", cache, re.M).group(1))
+            self.programs.append(compiler.parent / "clang_rt.asan_dynamic-i386.dll")
 
 
 def link(source, target):
@@ -54,7 +62,8 @@ def remove_folder(folder):
     shutil.rmtree(folder, ignore_errors=True)
 
 
-def make_folder(game, folder):
+def make_folder(build, folder):
+    game = build.game
     remove_folder(folder)
     (folder / "Data").mkdir(parents=True)
     for source, target, own in [(game, folder, OWN_FILES), (game / "Data", folder / "Data", OWN_DATA)]:
@@ -74,28 +83,32 @@ def make_folder(game, folder):
     }.items():
         options = re.sub(rf"^{name} = .*\n", "", options, flags=re.M) + f"{name} = {value};\n"
     (folder / "Options.ini").write_text(options, encoding="latin-1", newline="\n")
-    shutil.copy2(BUILD / "tests" / "play_game.exe", folder)
+    for program in build.programs:
+        shutil.copy2(program, folder)
 
 
 def crash_place(folder):
-    """The exception and the first functions of the newest crash report."""
-    reports = sorted((folder / "crashes").glob("*.log"), key=lambda path: path.stat().st_mtime)
+    """What happened and the first functions of the newest report, of the game or AddressSanitizer."""
+    reports = [*(folder / "crashes").glob("*.log"), *folder.glob("asan.*")]
+    reports.sort(key=lambda path: path.stat().st_mtime)
     if not reports:
         return "no crash report"
     lines = reports[-1].read_text(encoding="utf-8", errors="replace").splitlines()
-    exception = next((i for i, line in enumerate(lines) if line.startswith("Exception")), 0)
+    exception = next((i for i, line in enumerate(lines) if line.startswith("Exception") or "ERROR: " in line), 0)
     return f"{reports[-1]}\n" + "\n".join("      " + line for line in lines[exception : exception + 16] if line)
 
 
-def play(scenario, seed, game):
-    folder = OUTPUT / f"{scenario}-{seed}"
-    make_folder(game, folder)
+def play(scenario, seed, build):
+    folder = build.output / f"{scenario}-{seed}"
+    make_folder(build, folder)
     log = folder / "play.log"
     skipped, failures = [], []
     for _ in range(MAX_RESTARTS):
         log.write_text("", encoding="utf-8")
         program = subprocess.Popen(
-            [folder / "play_game.exe", scenario, str(log), str(seed), ",".join(skipped)], cwd=folder
+            [folder / "play_game.exe", scenario, str(log), str(seed), ",".join(skipped)],
+            cwd=folder,
+            env={**os.environ, "ASAN_OPTIONS": "log_path=asan"},
         )
         size, last_change = 0, time.monotonic()
         while program.poll() is None:
@@ -129,14 +142,15 @@ def main():
     parser.add_argument("scenario", nargs="*", help="default: all")
     parser.add_argument("--jobs", type=int, default=os.cpu_count(), help="games at the same time")
     parser.add_argument("--seeds", type=int, help="how often, with other random numbers (4 for random, else 1)")
+    parser.add_argument("--asan", action="store_true", help="also find wrong use of memory (x86-asan build)")
     arguments = parser.parse_args()
-    game = game_folder()
+    build = Build(arguments.asan)
     scenarios = arguments.scenario or [*SCENARIOS, *(f"mission{i}" for i in range(MISSIONS)), "random"]
     runs = [(s, seed) for s in scenarios for seed in range(1, (arguments.seeds or (4 if s == "random" else 1)) + 1)]
     failed = 0
     start = time.monotonic()
     with ThreadPoolExecutor(arguments.jobs) as pool:
-        for future in as_completed([pool.submit(play, *run, game) for run in runs]):
+        for future in as_completed([pool.submit(play, *run, build) for run in runs]):
             scenario, seed, failures = future.result()
             failed += bool(failures)
             print(f"{'FAILED' if failures else 'ok    '} {scenario} {seed}", flush=True)

@@ -29,6 +29,8 @@
 #include "game/AFossilHuntDigSite.h"
 #include "game/AFossilHuntGround.h"
 #include "game/AFossilHuntManager.h"
+#include "game/AFrontEndNewGameState.h"
+#include "game/AFrontEndOptionsState.h"
 #include "game/AFrontEndSplashState.h"
 #include "game/AGUIMenu.h"
 #include "game/AGUIMenuItem.h"
@@ -40,10 +42,15 @@
 #include "game/AInputHandler.h"
 #include "game/AInputMap.h"
 #include "game/ALoadSaveState.h"
+#include "game/ALostControllerState.h"
 #include "game/AMailReadingState.h"
+#include "game/AMaterialLibraryFiles.h"
+#include "game/AMessagePopupState.h"
 #include "game/AMiniGameController.h"
 #include "game/AMiniGameState.h"
+#include "game/AMission.h"
 #include "game/AMissionController.h"
+#include "game/AMissionFSM.h"
 #include "game/AModalDialogState.h"
 #include "game/AParkEventSystem.h"
 #include "game/AParkInfo.h"
@@ -87,6 +94,9 @@
 #include "game/Ground.h"
 #include "game/ParkState.h"
 #include "game/StateLink.h"
+#include "pguicore/PGUIButton.h"
+#include "pguicore/PGUIListBox.h"
+#include "pguicore/PGUISliderBar.h"
 #include "toshi/gui/TGUIScreen.h"
 #include "toshi/input/TInputDevice.h"
 #include "toshi/input/TInputInterface.h"
@@ -117,6 +127,48 @@
 using Commands = AGUICommands;
 using Toshi::TInputInterface;
 using Toshi::TVector3;
+
+namespace jpog::test
+{
+
+struct MissionAccess
+{
+	static std::vector<AMissionFSMState*> GetStates(AMissionController& missions)
+	{
+		std::vector<AMissionFSMState*> states;
+		if (AMission* mission = GetMission(missions))
+		{
+			auto& list = mission->m_pMachine->m_oStates;
+			for (AMissionFSMState* state = list.Begin(); state != list.End(); state = state->Next())
+				states.push_back(state);
+		}
+		return states;
+	}
+	// As the script does it: what leads to the state often stores something for it.
+	static void SetState(AMissionController& missions, AMissionFSMState* state)
+	{
+		AMission* mission = GetMission(missions);
+		for (AMissionFSMState* from : GetStates(missions))
+			for (AMissionFSMAction* action = from->m_oActions.Begin(); action != from->m_oActions.End();
+			     action = action->Next())
+				if (auto* transition = dynamic_cast<AMissionFSMTransition*>(action);
+				    transition != nullptr && transition->m_pState == state)
+				{
+					transition->ExecuteActionList(mission);
+					mission->m_pState = state;
+					return;
+				}
+		mission->m_pState = state;
+	}
+
+private:
+	static AMission* GetMission(AMissionController& missions) // null if none runs
+	{
+		return missions.m_oRunning.Begin() != missions.m_oRunning.End() ? missions.m_oRunning.Begin() : nullptr;
+	}
+};
+
+} // namespace jpog::test
 
 namespace
 {
@@ -400,6 +452,93 @@ void OpenMenu()
 	RunSeconds(1.0f);
 }
 
+Toshi::TInputDevice& FindDevice(const Toshi::TClass& deviceClass)
+{
+	auto& devices = g_oTheApp.GetRootTask()->GetInputSystem()->GetInputInterface()->GetDevices();
+	for (Toshi::TInputDevice* device = devices.Begin(); device != devices.End(); device = device->Next())
+		if (device->IsA(deviceClass))
+			return *device;
+	Finish("no mouse or keyboard");
+}
+
+void Press(Toshi::TInputDevice& device, int doodad)
+{
+	for (const auto type : {TInputInterface::EVENT_BUTTON_DOWN, TInputInterface::EVENT_BUTTON_UP})
+	{
+		TInputInterface::InputEvent event(&device, doodad, type);
+		AGUISystem::GetGUISystem()->NotifyInputEvent(&event, AInputMap::GetInputMap());
+		Run(2);
+	}
+}
+
+void PointAt(int x, int y)
+{
+	AGUISystem::GetGUISystem()->GetScreen()->SetPointerPosition(x, y);
+	Run(3);
+}
+
+// A place that the player can click.
+struct Spot
+{
+	std::string name;
+	int x;
+	int y;
+};
+
+// All buttons, and some places of each slider and list.
+void CollectSpots(Toshi::TGUIWidget& parent, std::vector<Spot>& spots)
+{
+	const auto& children = parent.GetChildren();
+	for (Toshi::TGUIWidget* child = children.Begin(); child != children.End(); child = child->Next())
+	{
+		if (!child->IsVisible())
+			continue;
+		const bool isButton = child->IsA(PGUIButton::m_sClass);
+		if (child->IsEnabled() &&
+		    (isButton || child->IsA(PGUISliderBar::m_sClass) || child->IsA(PGUIListBox::m_sClass)))
+		{
+			constexpr int PARTS = 10;
+			for (const int part : {5, 1, 9})
+			{
+				Spot spot{child->GetName()->GetString(0), 0, 0};
+				child->TransformWidgetToDevice(child->GetWidth() * part / PARTS, child->GetHeight() * part / PARTS,
+				                               spot.x, spot.y);
+				const auto isSame = [&](const Spot& other) { return other.x == spot.x && other.y == spot.y; };
+				if (std::ranges::none_of(spots, isSame))
+					spots.push_back(spot);
+				if (isButton)
+					break;
+			}
+		}
+		CollectSpots(*child, spots);
+	}
+}
+
+// Clicks everything in a window, which is opened anew for each click.
+void ClickEverything(const std::function<void()>& open, const std::function<void()>& close)
+{
+	Toshi::TInputDevice& mouse = FindDevice(Toshi::TInputDeviceMouse::m_sClass);
+	std::size_t count = 1;
+	for (std::size_t i = 0; i < count; ++i)
+	{
+		open();
+		std::vector<Spot> spots;
+		CollectSpots(*AGUISystem::GetGUISystem()->GetScreen(), spots);
+		count = spots.size();
+		if (i >= count)
+			break;
+		Log("click", spots[i].name + " " + std::to_string(spots[i].x) + " " + std::to_string(spots[i].y));
+		const std::string before = GetStateName();
+		PointAt(spots[i].x, spots[i].y);
+		Press(mouse, Toshi::TInputDeviceMouse::BUTTON_1);
+		Run(20);
+		if (GetStateName() != before)
+			Log("note", GetStateName());
+		close();
+	}
+	Log("note", std::to_string(count) + " places");
+}
+
 void GiveEverything()
 {
 	AParkManager::GetPlayerInfo()->CheatGiveMoney(50'000'000);
@@ -485,6 +624,8 @@ AUnit* CreateUnit(const char* type)
 // What a player can do with a unit: its window with the buttons, and every order.
 void UseUnit(AUnit& unit)
 {
+	if (!unit.IsSelectable()) // the player can't open its window then: some windows need more than such units have
+		return;
 	const Toshi::TManagedPtr<AUnitProxy> proxy = jpog::GetUnitProxy(unit);
 	LookAt(GetPosition(unit));
 	Run(5);
@@ -622,38 +763,48 @@ void CollectDialogs(std::vector<const Toshi::TClass*>& dialogs)
 	        &dialogs);
 }
 
-// Every dialog that needs no unit.
-void PlayDialogs()
+// Those that the released game can open without a unit: the others are only bases, or have no layout in its files.
+std::vector<const Toshi::TClass*> GetParkDialogs()
 {
-	StartPark();
 	std::vector<const Toshi::TClass*> dialogs;
 	CollectDialogs(dialogs);
 	const Toshi::TClass& unitDialog = *Toshi::TClass::Find("AUnitDialog", nullptr);
-	for (const Toshi::TClass* dialog : dialogs)
+	std::erase_if(dialogs,
+	              [&](const Toshi::TClass* dialog)
+	              {
+		              const std::string name = dialog->GetName();
+		              return dialog->IsA(unitDialog) || name == "AGameDialog" || name == "AFullScreenDialog" ||
+		                     name == "AHeadOfficeMainDialog" || name == "ADNAModificationDialog";
+	              });
+	return dialogs;
+}
+
+void OpenDialog(const Toshi::TClass& dialog)
+{
+	const std::string name = dialog.GetName();
+	// The dinopedia has pictures of its own.
+	if (name.starts_with("ADinopedia"))
+		GetState().TransferControl(new ADinopediaState(&dialog));
+	else
 	{
-		const std::string name = dialog->GetName();
-		// Only bases of others, or without a layout in the game's files: the released game can't open them.
-		if (dialog->IsA(unitDialog) || name == "AGameDialog" || name == "AFullScreenDialog" ||
-		    name == "AHeadOfficeMainDialog" || name == "ADNAModificationDialog")
-			continue;
+		auto* state = new AModalDialogState(&dialog);
+		if (name == "APhotoAlbumDialog")
+			static_cast<APhotoAlbumDialog*>(jpog::GetDialog(*state))->AttachPhotoAlbum(AParkManager::GetPhotoAlbum());
+		GetState().TransferControl(state);
+	}
+	RunSeconds(1.0f);
+}
+
+void PlayDialogs()
+{
+	StartPark();
+	for (const Toshi::TClass* dialog : GetParkDialogs())
 		Step(dialog->GetName(),
 		     [&]
 		     {
-			     // The dinopedia has pictures of its own.
-			     if (name.starts_with("ADinopedia"))
-				     GetState().TransferControl(new ADinopediaState(dialog));
-			     else
-			     {
-				     auto* state = new AModalDialogState(dialog);
-				     if (name == "APhotoAlbumDialog")
-					     static_cast<APhotoAlbumDialog*>(jpog::GetDialog(*state))
-					         ->AttachPhotoAlbum(AParkManager::GetPhotoAlbum());
-				     GetState().TransferControl(state);
-			     }
-			     RunSeconds(1.0f);
+			     OpenDialog(*dialog);
 			     CloseAll();
 		     });
-	}
 }
 
 void PlayBuildings()
@@ -764,12 +915,21 @@ int CountUnits()
 // The developers' park: as much of everything as a park can have.
 void StartFullPark()
 {
-	StartPark();
+	StartEmptyPark();
 	Step("everything is built",
 	     []
 	     {
 		     constexpr int EVERYTHING = ~0;
+		     // It opens the dig sites again without releasing the files of those that are open, so they would count
+		     // twice, which breaks loading a saved game. Nothing in the released game calls it.
+		     AParkManager::GetDNAManager()->GetDinoList()->UnloadAllModels();
+		     Run(5);                                    // deletes them
+		     constexpr int FIRST_DINOSAUR_LIBRARY = 16; // as in AGameController::Deserialise
+		     for (int library = FIRST_DINOSAUR_LIBRARY; library < AMaterialLibraryFiles::COUNT - 1; ++library)
+			     if (jpog::IsLoadedMaterialLibrary(library))
+				     jpog::UnloadMaterialLibrary(library);
 		     const bool isComplete = AParkManager::GetParkManager()->DebugPlaceThings(EVERYTHING);
+		     GiveEverything();
 		     Log("note", isComplete ? "complete" : "some of it has no room");
 		     RunSeconds(60.0f);
 	     });
@@ -856,16 +1016,16 @@ void PlaySaves()
 
 void PlayMission(int mission)
 {
-	Step("start",
-	     [&]
-	     {
-		     jpog::ResetForNewGame();
-		     jpog::SetNewPark(false);
-		     AMissionController::GetInstance()->SetCurrentMission(mission);
-		     GetState().TransferControl(jpog::CreateDefaultState());
-		     RunSeconds(3.0f);
-		     Log("note", "state " + GetStateName());
-	     });
+	const auto start = [&]
+	{
+		jpog::ResetForNewGame();
+		jpog::SetNewPark(false);
+		AMissionController::GetInstance()->SetCurrentMission(mission);
+		GetState().TransferControl(jpog::CreateDefaultState());
+		RunSeconds(3.0f);
+		Log("note", "state " + GetStateName());
+	};
+	Step("start", start);
 	Step("a minute", [] { RunSeconds(60.0f); });
 	Step("answer and go on",
 	     []
@@ -877,23 +1037,46 @@ void PlayMission(int mission)
 		     }
 		     Log("note", "state " + GetStateName());
 	     });
+	AMissionController& missions = *AMissionController::GetInstance();
+	const std::size_t count = jpog::test::MissionAccess::GetStates(missions).size();
+	// Everything that the script can do, also how the player wins and loses.
+	for (std::size_t i = 0; i < count; ++i)
+		Step("state " + std::to_string(i),
+		     [&]
+		     {
+			     if (!missions.IsMissionRunning() || !jpog::HasGameController())
+				     start();
+			     const auto states = jpog::test::MissionAccess::GetStates(missions);
+			     if (i >= states.size())
+				     Finish("the script has other states now");
+			     Log("note", states[i]->m_sName->GetString(0));
+			     jpog::test::MissionAccess::SetState(missions, states[i]);
+			     for (int j = 0; j < 4; ++j)
+			     {
+				     RunSeconds(1.0f);
+				     Send(Commands::COMMAND_OK);
+			     }
+		     });
 	Step("save and load",
 	     [&]
 	     {
-		     if (!jpog::GetRootStateController().GetState(ADefaultState::m_sClass))
-			     return;
+		     if (!missions.IsMissionRunning() || !jpog::HasGameController())
+			     start();
+		     // The player can't save during the introduction.
+		     const auto isInPark = [] { return GetState().GetClass().IsExactly(ADefaultState::m_sClass); };
+		     for (int i = 0; i < 90 && !isInPark(); ++i)
+		     {
+			     Send(Commands::COMMAND_OK);
+			     RunSeconds(1.0f);
+		     }
+		     if (!isInPark())
+			     return Log("note", "not saved in " + GetStateName());
 		     const std::string name = "mission" + std::to_string(mission);
 		     Save(name.c_str(), false);
 		     RunSeconds(1.0f);
 		     Load(name.c_str(), true);
 		     RunSeconds(20.0f);
 	     });
-}
-
-void PointAt(int x, int y)
-{
-	AGUISystem::GetGUISystem()->GetScreen()->SetPointerPosition(x, y);
-	Run(3);
 }
 
 // Everything that is placed or drawn on the map.
@@ -1426,6 +1609,7 @@ void PlayViews()
 	    {"save", [] { return ALoadSaveState::CreateState(ALoadSaveState::MODE_SAVE | ALoadSaveState::MODE_IN_PARK); }},
 	    {"options", [] { return new AModalDialogState(&AWindowsOptionsDialog::m_sClass); }},
 	    {"credits", [] { return new ACreditsState("FrontEndCredits1"); }},
+	    {"lost controller", [] { return new ALostControllerState; }},
 	    {"dissolve", [] { return new ADissolveState; }}};
 	for (const auto& [name, create] : VIEWS)
 		Step(name,
@@ -1454,32 +1638,98 @@ void PlayViews()
 	     });
 }
 
+// Every button, slider and list, with the mouse.
+void PlayClicks()
+{
+	const auto close = []
+	{
+		if (!jpog::HasGameController())
+			Finish("the park ended");
+		for (const auto answer : {Commands::COMMAND_YES, Commands::COMMAND_OK})
+			if (GetState().IsA(AMessagePopupState::m_sClass))
+				Send(answer);
+		RunSeconds(0.5f);
+		CloseAll();
+	};
+	StartFullPark();
+	for (const Toshi::TClass* dialog : GetParkDialogs())
+		Step(std::string(dialog->GetName()), [&] { ClickEverything([&] { OpenDialog(*dialog); }, close); });
+	Step("in the park", [&] { ClickEverything([] { Run(5); }, close); });
+	for (const char* type :
+	     {"maintdep", "viewplat", "bllnride", "safari", "welccntr", "shop", "kiosk", "toilet", "hatchery", "herbfdsp",
+	      "carnfdsp", "lurebld", "rangerdp", "scamera", "turret", "shelter", "visitor", "brach", "trex"})
+		Step(std::string("window of ") + type,
+		     [&]
+		     {
+			     AUnit* unit = FindUnit(type);
+			     if (unit == nullptr)
+				     unit = CreateUnit(type);
+			     if (unit == nullptr)
+				     return Log("note", "none");
+			     ClickEverything(
+			         [&]
+			         {
+				         if (unit == nullptr)
+					         return;
+				         const Toshi::TManagedPtr<AUnitProxy> proxy = jpog::GetUnitProxy(*unit);
+				         GetState().TransferControl(new AUnitInfoState(proxy));
+				         RunSeconds(1.0f);
+			         },
+			         [&]
+			         {
+				         close();
+				         unit = FindUnit(type); // a button can sell or kill it
+				         if (unit == nullptr)
+					         unit = CreateUnit(type);
+			         });
+		     });
+}
+
+// The same before a game.
+void PlayMenuClicks()
+{
+	const auto close = []
+	{
+		if (AMissionController* missions = AMissionController::GetInstance(); missions->IsMissionRunning())
+			missions->EndCurrentMission();
+		GetState().ReturnToFrontEnd();
+		RunSeconds(1.0f);
+	};
+	const std::pair<const char*, std::function<ARootState*()>> WINDOWS[] = {
+	    {"missions", [] { return jpog::CreateScenarioState(true); }},
+	    {"exercises", [] { return jpog::CreateScenarioState(false); }},
+	    {"island", [] { return new AFrontEndNewGameState(false); }},
+	    {"site b", [] { return new AFrontEndNewGameState(true); }},
+	    {"load", [] { return ALoadSaveState::CreateState(ALoadSaveState::MODE_LOAD); }},
+	    {"dinopedia", [] { return new ADinopediaState(); }},
+	    {"options", [] { return new AFrontEndOptionsState(&AWindowsOptionsDialog::m_sClass); }},
+	    {"controls",
+	     [] { return new AFrontEndOptionsState(Toshi::TClass::Find("AWindowsControlsOptionsDialog", nullptr)); }},
+	    {"sound", [] { return new AFrontEndOptionsState(Toshi::TClass::Find("AWindowsSoundOptionsDialog", nullptr)); }},
+	    {"video",
+	     [] { return new AFrontEndOptionsState(Toshi::TClass::Find("AWindowsVideoOptionsDialog", nullptr)); }}};
+	Step("main menu", [&] { ClickEverything([] { RunSeconds(1.0f); }, close); });
+	for (const auto& [name, create] : WINDOWS)
+		Step(name,
+		     [&]
+		     {
+			     ClickEverything(
+			         [&]
+			         {
+				         GetState().TransferControl(create());
+				         RunSeconds(1.0f);
+			         },
+			         close);
+		     });
+}
+
 // A player who clicks and presses at random.
 void PlayAtRandom()
 {
 	StartPark();
 	Step("a small park", CreateSmallPark);
-	Toshi::TInputDevice* mouse = nullptr;
-	Toshi::TInputDevice* keyboard = nullptr;
-	auto& devices = g_oTheApp.GetRootTask()->GetInputSystem()->GetInputInterface()->GetDevices();
-	for (Toshi::TInputDevice* device = devices.Begin(); device != devices.End(); device = device->Next())
-	{
-		if (device->IsA(Toshi::TInputDeviceMouse::m_sClass))
-			mouse = device;
-		else if (device->IsA(Toshi::TInputDeviceKeyboard::m_sClass))
-			keyboard = device;
-	}
-	if (!mouse || !keyboard)
-		Finish("no mouse or keyboard");
-	const auto press = [](Toshi::TInputDevice* device, int doodad)
-	{
-		for (const auto type : {TInputInterface::EVENT_BUTTON_DOWN, TInputInterface::EVENT_BUTTON_UP})
-		{
-			TInputInterface::InputEvent event(device, doodad, type);
-			AGUISystem::GetGUISystem()->NotifyInputEvent(&event, AInputMap::GetInputMap());
-			Run(2);
-		}
-	};
+	Toshi::TInputDevice& mouse = FindDevice(Toshi::TInputDeviceMouse::m_sClass);
+	Toshi::TInputDevice& keyboard = FindDevice(Toshi::TInputDeviceKeyboard::m_sClass);
 	// The keys have the numbers of DirectInput, from that of Escape on.
 	constexpr int KEYBOARD = Toshi::TInputDeviceKeyboard::KEY_ESCAPE - DIK_ESCAPE;
 	constexpr int KEYS[] = {DIK_ESCAPE, DIK_RETURN, DIK_SPACE, DIK_TAB, DIK_B,  DIK_P, DIK_M,
@@ -1497,9 +1747,9 @@ void PlayAtRandom()
 				     screen.SetPointerPosition(Random(screen.GetWidth()), Random(screen.GetHeight()));
 				     Run(2);
 				     if (Random(4) == 0)
-					     press(keyboard, KEYBOARD + KEYS[Random(static_cast<int>(std::size(KEYS)))]);
+					     Press(keyboard, KEYBOARD + KEYS[Random(static_cast<int>(std::size(KEYS)))]);
 				     else
-					     press(mouse, Random(5) == 0 ? Toshi::TInputDeviceMouse::BUTTON_1 + 1
+					     Press(mouse, Random(5) == 0 ? Toshi::TInputDeviceMouse::BUTTON_1 + 1
 					                                 : Toshi::TInputDeviceMouse::BUTTON_1);
 				     Run(3);
 			     }
@@ -1516,6 +1766,10 @@ void Play(const std::string& scenario)
 		PlayMenus();
 	else if (scenario == "commands")
 		PlayCommands();
+	else if (scenario == "clicks")
+		PlayClicks();
+	else if (scenario == "menuclicks")
+		PlayMenuClicks();
 	else if (scenario == "dialogs")
 		PlayDialogs();
 	else if (scenario == "buildings")

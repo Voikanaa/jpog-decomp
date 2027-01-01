@@ -80,6 +80,7 @@ Apache-2.0, LGPL; libmspack, LGPL-2.1, is linked statically, as 2.1 allows use u
 - `tools/build.py <preset> [--keep-going] [-DOPT=VAL...]`: configure, build, test. Windows presets
   `x86-debug` (differential tests), `x64-debug`, `x64-release`; also `linux-*`, `macos-*`.
 - `tools/format.py [--check]`: pinned clang-format over `src/`, `tests/`. **Run before committing.**
+- `tools/play_game.py [scenarios] [--asan]`: plays the whole game by itself to find crashes; **run it after changes of game code**.
 - `tools/coverage.py [--check]`: original exports ∩ our x86 symbols; regenerates the progress table,
   README badge and cards. `--check` (CI) also fails on unmatched `Toshi::` symbols (signature drift).
 - Original code: `tools/decomp_show.py <Module> <regex>` or grep `analysis/decomp/` first, REA MCP for

@@ -32,6 +32,15 @@
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
     },
     {
+      "name": "x86-asan",
+      "inherits": "x86-debug",
+      "cacheVariables": {
+        "CMAKE_C_FLAGS": "/DWIN32 /D_WINDOWS /fsanitize=address",
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc /fsanitize=address",
+        "JPOG_GAME_DIR": "${sourceDir}/build/game-asan"
+      }
+    },
+    {
       "name": "x64-debug",
       "inherits": "windows",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
@@ -75,6 +84,7 @@
   ],
   "buildPresets": [
     { "name": "x86-debug", "configurePreset": "x86-debug" },
+    { "name": "x86-asan", "configurePreset": "x86-asan" },
     { "name": "x64-debug", "configurePreset": "x64-debug" },
     { "name": "x64-release", "configurePreset": "x64-release" },
     { "name": "linux-debug", "configurePreset": "linux-debug" },

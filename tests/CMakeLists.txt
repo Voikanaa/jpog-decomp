@@ -438,5 +438,7 @@ endif()
 # Plays the real game by itself. It needs the game and some minutes, so it is no CTest test: tools/play_game.py.
 if(JPOG_X86)
   add_executable(play_game WIN32 play/PlayGame.cpp)
-  target_link_libraries(play_game PRIVATE jpog_program)
+  target_link_libraries(play_game PRIVATE jpog_program delayimp)
+  # Loaded late: it wants the address where the preset x86-asan has its own memory, and only moves if that is taken.
+  target_link_options(play_game PRIVATE /DELAYLOAD:binkw32.dll)
 endif()
