@@ -16,6 +16,7 @@
 #include "game/AMissionController.h"
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
+#include "game/AParkManager.h"
 #include "game/AParticleSystem.h"
 #include "game/APrim.h"
 #include "game/ARenderer.h"
@@ -23,7 +24,9 @@
 #include "game/ASoundManager.h"
 #include "game/ATacMapState.h"
 #include "game/AToshiAnimationSystem.h"
+#include "game/ATreeManager.h"
 #include "game/AVibrationManager.h"
+#include "game/AWallManager.h"
 #include "game/AWeatherManager.h"
 #include "game/StateLink.h"
 #include "pguirenderer/PGUITRDisplayContext.h"
@@ -36,6 +39,7 @@
 #include "toshi/render/TResource.h"
 #include "toshi/terrain/TTerrainInterface.h"
 
+#include <initializer_list>
 #include <new>
 
 using namespace Toshi;
@@ -70,13 +74,12 @@ ARootTask::ARootTask()
 	// The original also loads the Units interface here; its classes are compiled in (src/game/units).
 }
 
+// Quirk: a movie that is playing isn't stopped.
 ARootTask::~ARootTask()
 {
-	if (m_pMoviePlayer != nullptr)
-		m_pMoviePlayer->StopMovie();
-	m_pMoviePlayer.reset();
 	delete m_pFeatureInfo;
 	delete m_pOptions;
+	delete m_pMoviePlayer;
 }
 
 TClass& ARootTask::GetClass() const
@@ -161,7 +164,7 @@ ACameraManager* ARootTask::GetCameraManager() const
 
 AMoviePlayer* ARootTask::GetMoviePlayer()
 {
-	return m_pMoviePlayer.get();
+	return m_pMoviePlayer;
 }
 
 AParticleSystem* ARootTask::GetParticleSystem() const
@@ -213,17 +216,11 @@ void TSTDCALL ARootTask::ShowLoadTip(bool isShown)
 	sm_bShowLoadTip = isShown;
 }
 
-// Quirk: with a state controller the input handler gets this twice, and the state controller doesn't.
-void ARootTask::ActivateSystems(bool isActive)
+namespace
 {
-	TTask* const tasks[] = {m_pGUISystem,
-	                        m_pARenderer,
-	                        m_pAnimationSystem,
-	                        m_pInputHandler,
-	                        m_pRootStateController == nullptr ? nullptr : m_pInputHandler,
-	                        m_pMissionController,
-	                        m_pCameraManager,
-	                        m_pParticleSystem};
+
+void ActivateTasks(std::initializer_list<TTask*> tasks, bool isActive)
+{
 	for (TTask* task : tasks)
 	{
 		if (task != nullptr)
@@ -231,15 +228,24 @@ void ARootTask::ActivateSystems(bool isActive)
 	}
 }
 
+} // namespace
+
+// Quirk: with a state controller the input handler gets this twice, and the state controller doesn't.
 void ARootTask::OnActivate()
 {
-	ActivateSystems(true);
+	ActivateTasks({m_pGUISystem, m_pARenderer, m_pAnimationSystem, m_pInputHandler,
+	               m_pRootStateController == nullptr ? nullptr : m_pInputHandler, m_pMissionController,
+	               m_pCameraManager, m_pParticleSystem},
+	              true);
 	TTask::OnActivate();
 }
 
 void ARootTask::OnDeactivate()
 {
-	ActivateSystems(false);
+	ActivateTasks({m_pGUISystem, m_pARenderer, m_pAnimationSystem, m_pInputHandler,
+	               m_pRootStateController == nullptr ? nullptr : m_pInputHandler, m_pMissionController,
+	               m_pCameraManager, m_pParticleSystem},
+	              false);
 	TTask::OnDeactivate();
 }
 
@@ -303,8 +309,10 @@ bool ARootTask::OnCreate()
 		TResource* parent = renderer->GetSystemResource(static_cast<TRenderInterface::SYSRESOURCES>(7));
 		renderer->CreateResource(TClass::Find("TTerrainShaderHAL", nullptr), "SHTERRAIN", parent)->Create();
 	}
+	AOptionLoadEvent event;
+	m_pOptions->GetOptionLoadEmitter()->Throw(&event);
 	m_pOptions->SaveOptions();
-	m_pMoviePlayer = std::make_unique<ABINKMoviePlayer>();
+	m_pMoviePlayer = new ABINKMoviePlayer();
 	ResetOptions();
 	m_pRootStateController->TransferControl(new AFrontEndSplashState());
 	return TTask::OnCreate();
@@ -467,8 +475,14 @@ void TSTDCALL ARootTask::ResetOptions()
 	}
 	else
 		AWeatherManager::SetScatteringNearFarOffset(0.0f);
-	// TODO(#21): with a created game controller, the original also re-initialises the weather
-	// and the tree and wall fade distances.
+
+	const AGameController* game = g_oTheApp.GetRootTask()->m_pGameController;
+	if (game != nullptr && game->IsCreated())
+	{
+		AParkManager::GetWeatherManager()->ReInit();
+		AParkManager::GetTreeManager()->ReinitTreeFadeDists();
+		AParkManager::GetWallManager()->ReinitWallFadeDists();
+	}
 }
 
 void TSTDCALL ARootTask::GetWaterSettings(int& segments, int& rings)
@@ -583,6 +597,7 @@ void ARootTask::AllocateRenderInterface()
 	const TClass* renderClass = TClass::Find("TRenderD3DInterface", nullptr);
 	m_pRenderInterface = static_cast<TRenderInterface*>(renderClass->CreateObject());
 	m_pRenderInterface->Create(kernel);
+	m_pRenderInterface->DumpStats();
 }
 
 void ARootTask::AllocateARenderer()
@@ -697,11 +712,10 @@ const TRenderAdapter::Mode::Device* ARootTask::CreateDisplayDevice(TRenderInterf
 	// Depth/stencil formats in the order tried; `params` keeps the format of the device found.
 	static const unsigned int s_aBest[] = {4, 2, 3, 0, 1};
 	static const unsigned int s_aDefault[] = {0, 1, 2, 4, 3};
-	TRenderInterface* renderer = TRenderInterface::GetInterface();
 	for (const unsigned int format : bestDepth ? s_aBest : s_aDefault)
 	{
 		params.eDepthStencilFormat = format;
-		if (const TRenderAdapter::Mode::Device* device = renderer->FindDevice(&params))
+		if (const TRenderAdapter::Mode::Device* device = m_pRenderInterface->FindDevice(&params))
 			return device;
 	}
 	return nullptr;
@@ -754,7 +768,6 @@ void ARootTask::CreateSoundSystem()
 void ARootTask::CreateCameraManager()
 {
 	m_pCameraManager->Create();
-	m_pCameraManager->Activate(false); // until there is a park for the cameras
 }
 
 TObject* TSTDCALL ARootTask::CreateObject()

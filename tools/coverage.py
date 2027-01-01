@@ -285,7 +285,9 @@ NOT_EXPORTED_CLASSES = ("SelectedItem@AUnitSelectionHudElement@@", "?GetCar@AMin
                         "?Imp_UpdateAesthetics@AUnitInvisBeacon@@", "?SetBalloonVisible@AUnitBalloon@@",
                         "?SetModelsPosition@AUnitBalloon@@", "?StartCrash@AUnitBalloon@@",
                         "?UpdateCrash@AUnitBalloon@@", "?UpdateSway@AUnitBalloon@@",
-                        "?ShowNewUnit@AUnitVisitorDialog@@")
+                        "?ShowNewUnit@AUnitVisitorDialog@@",
+                        "?0AInputHandler@@", "?1AInputHandler@@", "_7AInputHandler@@", "@AInputHandler@@",
+                        "AMaterialLibraryFiles@@", "MaterialLibrary@ARootTask@@Q")
 
 
 def original_exports(module):

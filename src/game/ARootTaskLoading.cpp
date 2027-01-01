@@ -287,7 +287,9 @@ void ARootTask::InitTerrain()
 		ASimJPTerrain* terrain = AParkManager::GetTerrain();
 		TTerrainShader* shader = terrain->GetTerrainShader();
 		// The rings of the sea get wider the further away they are, and the last one is at the far clip.
-		const int ringSum = sm_iWaterRings * (sm_iWaterRings - 1) / 2;
+		int ringSum = 0;
+		for (int ring = sm_iWaterRings; ring >= 2; --ring)
+			ringSum += ring - 1;
 		const float ringScale =
 		    static_cast<float>(std::sqrt(static_cast<double>(sm_fFarClip / static_cast<float>(ringSum))));
 		shader->SetSkySize(static_cast<unsigned int>(sm_iSkySegs), static_cast<unsigned int>(sm_iSkySlices),
@@ -301,7 +303,7 @@ void ARootTask::InitTerrain()
 		{
 			grass->SetAlphaNear(AFadeDist::GetFadeNear(AFadeDist::TYPE_GRASS));
 			grass->SetAlphaFar(AFadeDist::GetFadeFar(AFadeDist::TYPE_GRASS));
-			bool isGrass = false; // unset in the original if the option is missing
+			bool isGrass = true;
 			m_pOptions->GetOption("Grass", isGrass);
 			grass->EnableGrass(isGrass);
 		}

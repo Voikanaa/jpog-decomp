@@ -1,5 +1,5 @@
 # The part of SimJP.exe's code that is portable, tested and counted as progress. Every function in it does all that
-# the original does; the classes that are only in jpog.exe below still have skeletons.
+# the original does.
 set(game_sources
   AAccessor.cpp
   AAccessor.h
@@ -129,6 +129,8 @@ set(game_sources
   ACreatureSteerAvoidance.cpp
   ACreditsState.cpp
   ACreditsState.h
+  ACRIMoviePlayer.cpp
+  ACRIMoviePlayer.h
   ADebrisParticles.cpp
   ADebrisParticles.h
   ADebugCamera.cpp
@@ -391,6 +393,8 @@ set(game_sources
   AHQualities.h
   AHudElement.cpp
   AHudElement.h
+  AInputHandler.cpp
+  AInputHandler.h
   AInputMap.cpp
   AInputMap.h
   AInteriorAnimatingPath.cpp
@@ -445,6 +449,8 @@ set(game_sources
   AMailReadingState.h
   AMainTask.cpp
   AMainTask.h
+  AMaterialLibraryFiles.cpp
+  AMaterialLibraryFiles.h
   AMenuState.cpp
   AMenuState.h
   AMessagePopup.cpp
@@ -650,6 +656,9 @@ set(game_sources
   ARootState.h
   ARootStateController.cpp
   ARootStateController.h
+  ARootTask.cpp
+  ARootTask.h
+  ARootTaskLoading.cpp
   ARopeParticles.cpp
   ARopeParticles.h
   ASafariLayingState.cpp
@@ -979,6 +988,7 @@ set(game_sources
   CameraMovePlayer.cpp
   CameraMovePlayer.h
   ColourCorrection.h
+  CriLibrary.h
   DeclareClass.h
   DeclareWidget.h
   DNAItemPanel.cpp
@@ -1023,6 +1033,10 @@ set(game_sources
   WeightedChoice.h
   WidgetText.h
 )
+# The application prepares the engine's Direct3D renderer.
+if(JPOG_X86)
+  list(APPEND game_sources AApplication.cpp AApplication.h)
+endif()
 add_library(jpog_game STATIC ${game_sources})
 target_link_libraries(jpog_game PUBLIC pguicore pguirenderer ppropertyparser simjpterrain toshi_kernel toshi_render toshi_terrain)
 
@@ -1076,16 +1090,8 @@ endif()
 add_executable(jpog WIN32
   ${game_sources}
   ${unit_sources}
-  AApplication.cpp
-  AApplication.h
+  ApplicationLink.cpp
   GameLink.cpp
-  AInputHandler.cpp
-  AInputHandler.h
-  AMaterialLibraryFiles.cpp
-  AMaterialLibraryFiles.h
-  ARootTask.cpp
-  ARootTask.h
-  ARootTaskLoading.cpp
   CrashHandler.cpp
   CrashHandler.h
   main.cpp
