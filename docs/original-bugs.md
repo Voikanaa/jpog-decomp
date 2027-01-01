@@ -1,0 +1,40 @@
+# Bugs and flaws of the original game
+
+Our code keeps the behaviour of the original, bugs included. This list is the base for fixes that the player can switch on
+later ([#179](https://github.com/Voikanaa/jpog-decomp/issues/179)). Each flaw has an ID that never changes. "Differs" marks
+those where our code can't follow the original, as it would crash or be undefined behaviour.
+
+**Incomplete:** only the front end and the saved games are listed so far. The others are comments in the code, most of them
+with the word "Quirk" (`grep -rn Quirk src`); they still have to be moved here, and the comments have to get the IDs.
+
+## Front end
+
+| ID | Where | Flaw |
+|---|---|---|
+| `demo-short-time` | `AFrontEndDemoState::ShowNextImage` | The shorter time of the later pictures stays for the first two pictures of the next demo |
+| `splash-shared-times` | `AFrontEndSplashState` | The times of the licences and the title never start again, so a later splash state goes back to the menu at once |
+| `menu-idle-stick` | `AFrontEndMainMenuState::ProcessInput` | A stick only counts as input when it is pushed right or down; the keyboard's virtual stick always counts, so the menu never becomes idle with a keyboard |
+| `menu-idle-deleted` | `AFrontEndMainMenuState::OnUpdate` | Uses the state after it was deleted. Differs: returns first |
+| `menu-null-widget` | `AFrontEndMainMenuState::IsMenuButton` | Doesn't expect that the pointer or the focus leaves all widgets. Differs: checks it |
+| `menu-version-hidden` | `AFrontEndMainMenuState::ShowVersion` | The version is made, placed and hidden |
+| `menu-site-b-particles` | `AFrontEndMainMenuState::OnSiteBAction` | A new game on Site B doesn't create the models of the particles, unlike other new games |
+| `scenario-no-first` | `AFrontEndScenarioState::FillList` | Only the list of the missions has a first item; when all exercises are complete, the list box selects one later |
+| `scenario-rescue-label` | `AFrontEndScenarioState::OnInsertion` | Asks for safaris twice instead of rescues, so the label is wrong for a rescue mission that is selected at first |
+| `scenario-empty-list` | `AFrontEndScenarioState::GetSelectedMission` | Crashes when the list is empty. Differs: no mission |
+| `scenario-destructor` | `AFrontEndScenarioState` destructor | Crashes if the state was never in the stack. Differs: checks it |
+
+## Saved games
+
+| ID | Where | Flaw |
+|---|---|---|
+| `save-overwrite-first` | `ALoadSaveStateWin::OnUpdate` | Deletes the old file before the new one is saved, so a failure loses the game |
+| `save-silent-failure` | `ALoadSaveStateWin::SaveGame` | The player isn't told when a game can't be saved |
+| `load-stuck` | `ALoadSaveStateWin::OnUpdate` | When a game can't be loaded in the main menu, the message "loading" stays forever |
+| `load-cancel-delete` | `ALoadSaveStateWin::ProcessCommand` | The key that cancels works for the question whether to overwrite a game, but not whether to delete it |
+| `load-nameless` | `ALoadSaveStateWin::UpdateHeaderInfo` | A file that can't be opened is in the list without a name |
+| `load-site-b-money` | `ALoadSaveStateWin::UpdateHeaderInfo` | The money of a game on Site B is shown as 0 |
+| `load-count` | `ALoadSaveStateWin::RefreshGameList` | The number of files starts undefined. Differs: starts at 0 |
+| `save-midnight` | `ALoadSaveState::CreateSaveName` | Midnight is hour 0 on a clock of 12 hours |
+| `save-progress-dead` | `ALoadSaveState::UpdateProgress` | Nothing sets the size of the saved game, so the progress bar never moves |
+| `save-progress-shared` | `ALoadSaveState::s_pProgress` | The bar of the first popup is used for all later ones |
+| `save-destructor` | `ALoadSaveState` destructor | Crashes without a dialog. Differs: checks it |
