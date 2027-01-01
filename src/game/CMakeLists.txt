@@ -783,6 +783,7 @@ set(game_sources
   AUnitDialog.h
   AUnitDinosaur.cpp
   AUnitDinosaur.h
+  AUnitDinosaurDebugDialog.cpp
   AUnitDinosaurDebugDialog.h
   AUnitDinosaurDialog.cpp
   AUnitDinosaurDialog.h
@@ -845,6 +846,7 @@ set(game_sources
   AUnitTraits.h
   AUnitTypeList.cpp
   AUnitTypeList.h
+  AUnitVaccinationOrderPopup.cpp
   AUnitVaccinationOrderPopup.h
   AUnitVehicle.cpp
   AUnitVehicle.h

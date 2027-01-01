@@ -12,9 +12,7 @@
 #include "game/ARootState.h"
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
-#include "game/AUnitDinosaurDebugDialog.h"
 #include "game/AUnitProxy.h"
-#include "game/AUnitVaccinationOrderPopup.h"
 #include "game/AVisRideComponent.h"
 #include "game/AVisSafariComponent.h"
 #include "game/AVisibleUnit.h"
@@ -41,14 +39,6 @@ namespace
 }
 
 } // namespace
-
-// ?m_sClass@AUnitDinosaurDebugDialog@@2VTClass@Toshi@@A
-Toshi::TClass AUnitDinosaurDebugDialog::m_sClass("AUnitDinosaurDebugDialog", nullptr, nullptr, nullptr, nullptr,
-                                                 nullptr, 0x10000);
-
-// ?m_sClass@AUnitVaccinationOrderPopup@@2VTClass@Toshi@@A
-Toshi::TClass AUnitVaccinationOrderPopup::m_sClass("AUnitVaccinationOrderPopup", nullptr, nullptr, nullptr, nullptr,
-                                                   nullptr, 0x10000);
 
 // ?CreateState@ALoadSaveState@@SGPAV1@I@Z
 ALoadSaveState* ALoadSaveState::CreateState(unsigned int)

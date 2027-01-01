@@ -148,6 +148,7 @@ add_executable(jpog_tests
   game/AUnitComponentTests.cpp
   game/AUnitDialogTests.cpp
   game/AUnitDinosaurDialogTests.cpp
+  game/AUnitDinosaurOrderDialogTests.cpp
   game/AUnitDinosaurTests.cpp
   game/AUnitFactoryTests.cpp
   game/AUnitHelicopterTests.cpp

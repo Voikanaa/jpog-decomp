@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 13155 | 96.2% |
-| **Total** | **20452** | **38** | **19692** | **96.5%** |
+| SimJP | 13680 | 12 | 13212 | 96.7% |
+| **Total** | **20452** | **38** | **19749** | **96.7%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,7 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2027-01-01: the order to vaccinate dinosaurs (`AUnitVaccinationOrderPopup`) and the developers' dialog for a dinosaur's needs (#116).
 - 2027-01-01: the pieces of broken walls and the tornado's funnel, the last effects, and a dozen small functions (#116).
 - 2027-01-01: the effects of electric fences, mist, clouds, puff clouds and a spreading fire, and birds that circle (#116).
 - 2027-01-01: the scores of the landscape with its butterflies, fish and birds (`AEnvironmentManager`) and the ambient sounds (`AAmbientSoundManager`), and the effects of insects, butterflies, birds, fish and rats (#116).
