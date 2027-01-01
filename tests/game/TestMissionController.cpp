@@ -8,6 +8,10 @@
 #include "game/TestParkState.h"
 #include "game/UnitLink.h"
 
+void AMissionController::OpenAllMissions()
+{
+}
+
 bool AMissionController::EndCurrentMission()
 {
 	jpog::test::g_bMissionRunning = false;

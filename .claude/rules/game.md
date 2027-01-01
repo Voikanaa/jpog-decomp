@@ -69,6 +69,8 @@ paths:
   Script numbers of objectives and timers start at 1. `mission_tests` (`MissionTests.cpp`) has the real controller, the other tests `TestMissionController.cpp`.
   `AMiniGameController` keeps the settings of the small games. Their common state is `AMiniGameState` (`.cpp`, `*Weapons`, `*Targets`, `*Paint`; `AMiniGameStateTests.cpp`), with `AScopeCamera` to aim;
   the games are `AMiniSafariState`, `AMiniBalloonState`, `AMiniHuntingState` (unfinished in the original) and `AMiniRgrAttackState` (the ranger's helicopter; input, targets and camera have their own files). Test with `GamePark` in `MiniGamePark.h`.
+  They also have the views from buildings: `ASecurityCameraState`, `ATurretControlState` and `ABuildingCamState` (`BuildingViewTests.cpp`).
+- **Cheats, movies, editors:** `ACheatActivator` (codes and effects; jpog.exe doesn't create it yet), `AMoviePlayingState` (on `jpog::GetMoviePlayer`) and `ATriggerPlaceState`, the developers' editor for triggers.
 - **Dialogs about the park:** `AStructureSummaryDialog` (buildings), `AEntertainmentSummaryDialog` (where visitors watch dinosaurs), `AParkFinanceDialog`, `AParkGuestbookDialog` and `AParkSafetyDialog`. Test with `ParkGui<Park>` (`tests/game/ParkGui.h`: the GUI system in any park), as in `ParkDialogTests.cpp`.
 - **Fossils:** `ADNAInventoryDialog` (sell, get the DNA) and `AFossilMarketDialog` (buy) share `DNAItemPanel.h`; `ADinoSummaryDialog` lists the park's species. Test with
   `tests/game/SpeciesGui.h` (four species and the GUI system), as in `FossilDialogTests.cpp`. `AResearchDialog` and `ADNAModificationDialog` (genes; nothing opens it) are in `ResearchDialogTests.cpp`,

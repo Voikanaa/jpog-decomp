@@ -14,6 +14,7 @@ class PGUIDialog;
 
 namespace Toshi
 {
+class AMoviePlayer;
 class TClass;
 class TGUIInterface;
 class TGUIWidget;
@@ -61,8 +62,9 @@ void* GetScreenCaptureBuffer();
 void FreeScreenCaptureBuffer();
 // Whether the player aims with the camera instead of the mouse (AGameController).
 void UseCameraManagerAsTarget(bool isUsed);
-void RenderMovie();                   // if there is one
-void SetMovieVisible(bool isVisible); // whether RenderMovie draws it
+Toshi::AMoviePlayer* GetMoviePlayer(); // of the root task; can be null
+void RenderMovie();                    // if there is one
+void SetMovieVisible(bool isVisible);  // whether RenderMovie draws it
 
 // The settings of AOptionLogic: from the options, back to them, and what they change in the game (ARootTask).
 void DeserialiseGraphicsOptions();

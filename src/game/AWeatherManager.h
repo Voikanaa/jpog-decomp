@@ -28,6 +28,14 @@ public:
 		SEASON_WET
 	};
 
+	enum WEATHERCHEAT : int // our names
+	{
+		CHEAT_SUNNY = 1,
+		CHEAT_RAIN = 2,
+		CHEAT_HEAT = 4,
+		CHEAT_NO_TORNADO = 8
+	};
+
 	class AWeatherChangedEvent
 	{
 	public:
@@ -44,6 +52,7 @@ public:
 	void GetLightAmbientStructures(WEATHERTYPE weather, Toshi::TVector3& colour);
 
 	void SetWeather(WEATHERTYPE weather);
+	void SetCheat(WEATHERCHEAT cheat);
 	void SetWeatherProbability(WEATHERTYPE weather, WEATHERSEASON season, signed char percent);
 	void LockCurrentWeatherType(bool isLocked);
 	void SetAestheticsPaused(bool isPaused);

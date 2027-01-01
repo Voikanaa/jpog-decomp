@@ -127,6 +127,11 @@ void jpog::UseCameraManagerAsTarget(bool isUsed)
 	g_oStates.isAimingWithCamera = isUsed;
 }
 
+Toshi::AMoviePlayer* jpog::GetMoviePlayer()
+{
+	return g_oStates.moviePlayer;
+}
+
 void jpog::RenderMovie()
 {
 	++g_oStates.movieRenders;

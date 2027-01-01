@@ -21,7 +21,10 @@
 #include "game/AParticleSystem.h"
 #include "game/APlayerInfo.h"
 #include "game/ARootTask.h"
+#include "game/ASecurityCameraState.h"
 #include "game/ASteerTraits.h"
+#include "game/ATurretControlState.h"
+#include "game/AUnitBuilding.h"
 #include "game/GameKernel.h"
 #include "game/Ground.h"
 #include "game/ParkState.h"
@@ -444,14 +447,14 @@ ARootState* jpog::CreateDefaultState()
 	std::abort();
 }
 
-ARootState* jpog::CreateSecurityCameraState(AUnitBuilding&)
+ARootState* jpog::CreateSecurityCameraState(AUnitBuilding& building)
 {
-	std::abort();
+	return new ASecurityCameraState(&building);
 }
 
-ARootState* jpog::CreateTurretControlState(AUnitBuilding&)
+ARootState* jpog::CreateTurretControlState(AUnitBuilding& building)
 {
-	std::abort();
+	return new ATurretControlState(&building);
 }
 
 ARootState* jpog::CreateScenarioState(bool)

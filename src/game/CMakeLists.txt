@@ -85,6 +85,7 @@ set(game_sources
   ABuildingAnimation.h
   ABuildingAnimationSystem.cpp
   ABuildingAnimationSystem.h
+  ABuildingCamState.cpp
   ABuildingCamState.h
   ABuildingExit.cpp
   ABuildingExit.h
@@ -102,6 +103,8 @@ set(game_sources
   ACameraManager.h
   ACameraMove.cpp
   ACameraMove.h
+  ACheatActivator.cpp
+  ACheatActivator.h
   ACleanerControllerList.cpp
   ACleanerControllerList.h
   ACollider2D.cpp
@@ -465,6 +468,8 @@ set(game_sources
   AMoveAnimationSet.h
   AMoviePlayer.cpp
   AMoviePlayer.h
+  AMoviePlayingState.cpp
+  AMoviePlayingState.h
   AMusicManager.cpp
   AMusicManager.h
   AMusterPulseParticles.cpp
@@ -617,6 +622,8 @@ set(game_sources
   AScrollingState.h
   ASecurityCameraComponent.cpp
   ASecurityCameraComponent.h
+  ASecurityCameraState.cpp
+  ASecurityCameraState.h
   ASecurityManager.cpp
   ASecurityManager.h
   ASelectState.cpp
@@ -700,8 +707,12 @@ set(game_sources
   ATrigger.h
   ATriggerManager.cpp
   ATriggerManager.h
+  ATriggerPlaceState.cpp
+  ATriggerPlaceState.h
   ATurretComponent.cpp
   ATurretComponent.h
+  ATurretControlState.cpp
+  ATurretControlState.h
   ATutorialPopup.cpp
   ATutorialPopup.h
   AUnit.cpp
