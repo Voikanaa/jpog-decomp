@@ -15,7 +15,7 @@
 #ifndef BGFX_DEFINES_H_HEADER_GUARD
 #define BGFX_DEFINES_H_HEADER_GUARD
 
-#define BGFX_API_VERSION UINT32_C(162)
+#define BGFX_API_VERSION UINT32_C(178)
 
 /**
  * Color RGB/alpha/depth write. When it's not specified write will be disabled.
@@ -273,6 +273,28 @@
 #define BGFX_DEBUG_TEXT                           UINT32_C(0x00000008) //!< Enable debug text display.
 #define BGFX_DEBUG_PROFILER                       UINT32_C(0x00000010) //!< Enable profiler. This causes per-view statistics to be collected, available through `bgfx::Stats::ViewStats`. This is unrelated to the profiler functions in `bgfx::CallbackI`.
 
+#define BGFX_DIAGNOSTIC_NONE                      UINT32_C(0x00000000) //!< No diagnostics.
+
+/// Report informational debug layer messages, not only warnings and errors.
+/// Requires `Init::debug`.
+#define BGFX_DIAGNOSTIC_VERBOSE                   UINT32_C(0x00000001)
+
+/// Enable GPU-based validation (D3D12 GPU-based validation, Vulkan GPU-assisted
+/// validation). Requires `Init::debug`.
+#define BGFX_DIAGNOSTIC_GPU_VALIDATION            UINT32_C(0x00000002)
+
+/// Enable queue synchronization validation (D3D12 synchronized command queue
+/// validation, Vulkan synchronization validation). Requires `Init::debug`.
+#define BGFX_DIAGNOSTIC_SYNC_VALIDATION           UINT32_C(0x00000004)
+
+/// Wait for the GPU to finish each submitted command buffer before recording
+/// the next one.
+#define BGFX_DIAGNOSTIC_SERIALIZE                 UINT32_C(0x00000008)
+
+/// Check that the type of every fragment shader output a draw call writes matches
+/// the frame buffer attachment it's written to. Requires `Init::debug`.
+#define BGFX_DIAGNOSTIC_DRAW_VALIDATION           UINT32_C(0x00000010)
+
 #define BGFX_BUFFER_NONE                          UINT16_C(0x0000)
 #define BGFX_BUFFER_COMPUTE_READ                  UINT16_C(0x0100) //!< Buffer will be read by shader.
 #define BGFX_BUFFER_COMPUTE_WRITE                 UINT16_C(0x0200) //!< Buffer will be used for writing.
@@ -292,6 +314,11 @@
 #define BGFX_TEXTURE_SRGB                         UINT64_C(0x0000200000000000) //!< Sample texture as sRGB.
 #define BGFX_TEXTURE_BLIT_DST                     UINT64_C(0x0000400000000000) //!< Texture will be used as blit destination.
 #define BGFX_TEXTURE_READ_BACK                    UINT64_C(0x0000800000000000) //!< Texture will be used for read back from GPU.
+
+/// Render target's contents are kept only within a render pass:
+/// not loaded, not stored (a multisampled one is still resolved).
+/// Its memory is not allocated where the renderer can do without it.
+#define BGFX_TEXTURE_RT_TRANSIENT                 UINT64_C(0x0000010000000000)
 #define BGFX_TEXTURE_EXTERNAL_SHARED              UINT64_C(0x0001000000000000) //!< Texture is shared with other device or other process.
 
 /// Texture may be sampled and rendered with either sRGB-ness,
@@ -452,6 +479,11 @@
 #define BGFX_RESET_SUSPEND                        UINT32_C(0x00080000) //!< Suspend rendering.
 #define BGFX_RESET_TRANSPARENT_BACKBUFFER         UINT32_C(0x00100000) //!< Transparent backbuffer. Availability depends on: `BGFX_CAPS_TRANSPARENT_BACKBUFFER`.
 
+#define BGFX_RESET_LOW_LATENCY_ON                 UINT32_C(0x00000400) //!< Enable low latency mode (NVIDIA Reflex). Availability depends on: `BGFX_CAPS_LOW_LATENCY`.
+#define BGFX_RESET_LOW_LATENCY_BOOST              UINT32_C(0x00000800) //!< Enable low latency mode, and keep GPU clocks high even when GPU is mostly idle. Availability depends on: `BGFX_CAPS_LOW_LATENCY`.
+#define BGFX_RESET_LOW_LATENCY_SHIFT              10                   //!< Low latency mode bit shift
+#define BGFX_RESET_LOW_LATENCY_MASK               UINT32_C(0x00000c00) //!< Low latency mode bit mask
+
 #define BGFX_RESET_FULLSCREEN_SHIFT               0
 #define BGFX_RESET_FULLSCREEN_MASK                UINT32_C(0x00000001)
 
@@ -485,18 +517,21 @@
 #define BGFX_CAPS_HDR10                           UINT64_C(0x0000000000000080) //!< HDR10 rendering is supported.
 #define BGFX_CAPS_IMAGE_RW                        UINT64_C(0x0000000000000100) //!< Image Read/Write is supported.
 #define BGFX_CAPS_INDEX32                         UINT64_C(0x0000000000000200) //!< 32-bit indices are supported.
-#define BGFX_CAPS_PRIMITIVE_ID                    UINT64_C(0x0000000000000400) //!< PrimitiveID is available in fragment shader.
-#define BGFX_CAPS_RENDERER_MULTITHREADED          UINT64_C(0x0000000000000800) //!< Renderer is on separate thread.
-#define BGFX_CAPS_SWAP_CHAIN                      UINT64_C(0x0000000000001000) //!< Multiple windows are supported.
-#define BGFX_CAPS_TEXTURE_CUBE_ARRAY              UINT64_C(0x0000000000002000) //!< Cubemap texture array is supported.
-#define BGFX_CAPS_TEXTURE_DIRECT_ACCESS           UINT64_C(0x0000000000004000) //!< CPU direct access to GPU texture memory.
-#define BGFX_CAPS_TEXTURE_EXTERNAL                UINT64_C(0x0000000000008000) //!< External texture is supported.
-#define BGFX_CAPS_TEXTURE_EXTERNAL_SHARED         UINT64_C(0x0000000000010000) //!< External shared texture is supported.
-#define BGFX_CAPS_TRANSPARENT_BACKBUFFER          UINT64_C(0x0000000000020000) //!< Transparent back buffer supported.
-#define BGFX_CAPS_VARIABLE_RATE_SHADING           UINT64_C(0x0000000000040000) //!< Variable Rate Shading
-#define BGFX_CAPS_VERTEX_ATTRIB_UINT10            UINT64_C(0x0000000000080000) //!< Vertex attribute 10_10_10_2 is supported.
-#define BGFX_CAPS_VIDEO_DECODE                    UINT64_C(0x0000000000100000) //!< Hardware video decode is supported.
-#define BGFX_CAPS_VIEWPORT_LAYER_ARRAY            UINT64_C(0x0000000000200000) //!< Viewport layer is available in vertex shader.
+#define BGFX_CAPS_LOW_LATENCY                     UINT64_C(0x0000000000000400) //!< Low latency mode (NVIDIA Reflex) is supported.
+#define BGFX_CAPS_PRIMITIVE_ID                    UINT64_C(0x0000000000000800) //!< PrimitiveID is available in fragment shader.
+#define BGFX_CAPS_RENDERER_MULTITHREADED          UINT64_C(0x0000000000001000) //!< Renderer is on separate thread.
+#define BGFX_CAPS_SHADER_F16                      UINT64_C(0x0000000000002000) //!< 16-bit floats are supported in shaders.
+#define BGFX_CAPS_SWAP_CHAIN                      UINT64_C(0x0000000000004000) //!< Multiple windows are supported.
+#define BGFX_CAPS_TEXTURE_ALIASING                UINT64_C(0x0000000000008000) //!< Transient textures whose uses don't overlap share memory.
+#define BGFX_CAPS_TEXTURE_CUBE_ARRAY              UINT64_C(0x0000000000010000) //!< Cubemap texture array is supported.
+#define BGFX_CAPS_TEXTURE_DIRECT_ACCESS           UINT64_C(0x0000000000020000) //!< CPU direct access to GPU texture memory.
+#define BGFX_CAPS_TEXTURE_EXTERNAL                UINT64_C(0x0000000000040000) //!< External texture is supported.
+#define BGFX_CAPS_TEXTURE_EXTERNAL_SHARED         UINT64_C(0x0000000000080000) //!< External shared texture is supported.
+#define BGFX_CAPS_TRANSPARENT_BACKBUFFER          UINT64_C(0x0000000000100000) //!< Transparent back buffer supported.
+#define BGFX_CAPS_VARIABLE_RATE_SHADING           UINT64_C(0x0000000000200000) //!< Variable Rate Shading
+#define BGFX_CAPS_VERTEX_ATTRIB_UINT10            UINT64_C(0x0000000000400000) //!< Vertex attribute 10_10_10_2 is supported.
+#define BGFX_CAPS_VIDEO_DECODE                    UINT64_C(0x0000000000800000) //!< Hardware video decode is supported.
+#define BGFX_CAPS_VIEWPORT_LAYER_ARRAY            UINT64_C(0x0000000001000000) //!< Viewport layer is available in vertex shader.
 
 #define BGFX_CAPS_FORMAT_TEXTURE_NONE             UINT32_C(0x00000000) //!< Texture format is not supported.
 #define BGFX_CAPS_FORMAT_TEXTURE_2D               UINT32_C(0x00000001) //!< Texture format is supported.
@@ -512,11 +547,22 @@
 #define BGFX_CAPS_FORMAT_TEXTURE_IMAGE_READ       UINT32_C(0x00000400) //!< Texture format can be used as image and read from.
 #define BGFX_CAPS_FORMAT_TEXTURE_IMAGE_WRITE      UINT32_C(0x00000800) //!< Texture format can be used as image and written to.
 #define BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER      UINT32_C(0x00001000) //!< Texture format can be used as frame buffer.
-#define BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER_MSAA UINT32_C(0x00002000) //!< Texture format can be used as MSAA frame buffer.
-#define BGFX_CAPS_FORMAT_TEXTURE_MSAA             UINT32_C(0x00004000) //!< Texture can be sampled as MSAA.
-#define BGFX_CAPS_FORMAT_TEXTURE_MIP_AUTOGEN      UINT32_C(0x00008000) //!< Texture format supports auto-generated mips.
-#define BGFX_CAPS_FORMAT_TEXTURE_BACKBUFFER       UINT32_C(0x00010000) //!< Texture format can be used as back buffer format.
-#define BGFX_CAPS_FORMAT_TEXTURE_VIDEO_DECODE_DST UINT32_C(0x00020000) //!< Texture format can be used as video decode destination.
+#define BGFX_CAPS_FORMAT_TEXTURE_MSAA             UINT32_C(0x00002000) //!< Texture can be sampled as MSAA.
+#define BGFX_CAPS_FORMAT_TEXTURE_MIP_AUTOGEN      UINT32_C(0x00004000) //!< Texture format supports auto-generated mips.
+#define BGFX_CAPS_FORMAT_TEXTURE_BACKBUFFER       UINT32_C(0x00008000) //!< Texture format can be used as back buffer format.
+#define BGFX_CAPS_FORMAT_TEXTURE_VIDEO_DECODE_DST UINT32_C(0x00010000) //!< Texture format can be used as video decode destination.
+#define BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER_MSAA_X2 UINT32_C(0x00020000) //!< Texture format can be used as MSAA frame buffer with 2 samples.
+#define BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER_MSAA_X4 UINT32_C(0x00040000) //!< Texture format can be used as MSAA frame buffer with 4 samples.
+#define BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER_MSAA_X8 UINT32_C(0x00080000) //!< Texture format can be used as MSAA frame buffer with 8 samples.
+#define BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER_MSAA_X16 UINT32_C(0x00100000) //!< Texture format can be used as MSAA frame buffer with 16 samples.
+/// Texture format can be used as MSAA frame buffer with any sample count.
+#define BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER_MSAA (0 \
+	| BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER_MSAA_X2 \
+	| BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER_MSAA_X4 \
+	| BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER_MSAA_X8 \
+	| BGFX_CAPS_FORMAT_TEXTURE_FRAMEBUFFER_MSAA_X16 \
+	)
+
 
 #define BGFX_CAPS_VIDEO_CODEC_NONE                UINT32_C(0x00000000) //!< Video codec is not supported.
 #define BGFX_CAPS_VIDEO_CODEC_BIT_8               UINT32_C(0x00000001) //!< 8-bit sample depth is supported.
@@ -582,10 +628,13 @@
 #define BGFX_PCI_ID_SOFTWARE_RASTERIZER           UINT16_C(0x0001) //!< Software rasterizer.
 #define BGFX_PCI_ID_AMD                           UINT16_C(0x1002) //!< AMD adapter.
 #define BGFX_PCI_ID_APPLE                         UINT16_C(0x106b) //!< Apple adapter.
-#define BGFX_PCI_ID_INTEL                         UINT16_C(0x8086) //!< Intel adapter.
-#define BGFX_PCI_ID_NVIDIA                        UINT16_C(0x10de) //!< NVIDIA adapter.
-#define BGFX_PCI_ID_MICROSOFT                     UINT16_C(0x1414) //!< Microsoft adapter.
 #define BGFX_PCI_ID_ARM                           UINT16_C(0x13b5) //!< ARM adapter.
+#define BGFX_PCI_ID_GOOGLE                        UINT16_C(0x1ae0) //!< Google adapter.
+#define BGFX_PCI_ID_IMAGINATION                   UINT16_C(0x1010) //!< Imagination adapter.
+#define BGFX_PCI_ID_INTEL                         UINT16_C(0x8086) //!< Intel adapter.
+#define BGFX_PCI_ID_MICROSOFT                     UINT16_C(0x1414) //!< Microsoft adapter.
+#define BGFX_PCI_ID_NVIDIA                        UINT16_C(0x10de) //!< NVIDIA adapter.
+#define BGFX_PCI_ID_QUALCOMM                      UINT16_C(0x5143) //!< Qualcomm adapter.
 
 #define BGFX_CUBE_MAP_POSITIVE_X                  UINT8_C(0x00) //!< Cubemap +x.
 #define BGFX_CUBE_MAP_NEGATIVE_X                  UINT8_C(0x01) //!< Cubemap -x.

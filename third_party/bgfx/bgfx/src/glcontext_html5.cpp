@@ -32,7 +32,7 @@ namespace bgfx { namespace gl
 			: m_context(_context)
 		{
 			size_t length = bx::strLen(_canvas) + 1;
-			m_canvas = (char*)bx::alloc(g_allocator, length);
+			m_canvas = (char*)bx::allocPtr(g_allocatorBlk, length);
 			bx::strCopy(m_canvas, length, _canvas);
 
 			makeCurrent();
@@ -46,7 +46,7 @@ namespace bgfx { namespace gl
 		~SwapChainGL()
 		{
 			EMSCRIPTEN_CHECK(emscripten_webgl_destroy_context(m_context) );
-			bx::free(g_allocator, m_canvas);
+			bx::freePtr(m_canvas);
 		}
 
 		void makeCurrent()
@@ -64,12 +64,13 @@ namespace bgfx { namespace gl
 		char* m_canvas;
 	};
 
-	void GlContext::create(const SwapChain& _swapChain, uint32_t _reset)
+	bool GlContext::create(const SwapChain& _swapChain, uint32_t _reset)
 	{
 		if (NULL != m_primary)
 		{
-			return;
+			return true;
 		}
+
 		const bimg::ImageBlockInfo& colorBlockInfo       = bimg::getBlockInfo(bimg::TextureFormat::Enum(_swapChain.formatColor) );
 		const bimg::ImageBlockInfo& depthStecilBlockInfo = bimg::getBlockInfo(bimg::TextureFormat::Enum(_swapChain.formatDepthStencil) );
 
@@ -86,20 +87,37 @@ namespace bgfx { namespace gl
 		EMSCRIPTEN_WEBGL_CONTEXT_HANDLE context = bx::narrowCast<EMSCRIPTEN_WEBGL_CONTEXT_HANDLE>( (uintptr_t) g_platformData.context);
 		if (context > 0)
 		{
-			if (emscripten_webgl_get_context_attributes(context, &s_attrs) >= 0)
+			if (emscripten_webgl_get_context_attributes(context, &s_attrs) < 0)
 			{
-				import();
-				m_primary = BX_NEW(g_allocator, SwapChainGL)(context, canvas);
+				BX_TRACE("Init error: Invalid WebGL context. (Canvas handle: '%s', context handle: %d)", canvas, context);
+				return false;
 			}
-			else
+
+			if (!import() )
 			{
-				BX_TRACE("Invalid WebGL context. (Canvas handle: '%s', context handle: %d)", canvas, context);
+				return false;
 			}
+
+			m_primary = BX_NEW_PTR(g_allocatorBlk, SwapChainGL)(context, canvas);
 		}
 		else
 		{
+			if (NULL == canvas)
+			{
+				BX_TRACE("Init error: WebGL needs a canvas, swap chain native window handle is NULL.");
+				return false;
+			}
+
 			m_primary = createSwapChain( (void*)canvas, _swapChain.width, _swapChain.height);
+
+			if (NULL == m_primary)
+			{
+				BX_TRACE("Init error: Failed to create WebGL context.");
+				return false;
+			}
 		}
+
+		BX_WARN(0 == (_swapChain.flags & BGFX_SWAP_CHAIN_SRGB_BACKBUFFER), "WebGL canvas has no sRGB back buffer.");
 
 		if (0 != _swapChain.width
 		&&  0 != _swapChain.height)
@@ -112,6 +130,8 @@ namespace bgfx { namespace gl
 		}
 
 		makeCurrent(m_primary);
+
+		return true;
 	}
 
 	void GlContext::destroy()
@@ -123,7 +143,7 @@ namespace bgfx { namespace gl
 				m_current = NULL;
 			}
 
-			bx::deleteObject(g_allocator, m_primary);
+			bx::deletePtr(m_primary);
 			m_primary = NULL;
 		}
 	}
@@ -134,6 +154,8 @@ namespace bgfx { namespace gl
 		{
 			return;
 		}
+
+		BX_WARN(0 == (_swapChain.flags & BGFX_SWAP_CHAIN_SRGB_BACKBUFFER), "WebGL canvas has no sRGB back buffer.");
 
 		EMSCRIPTEN_CHECK(emscripten_set_canvas_element_size(
 			  m_primary->m_canvas
@@ -155,9 +177,13 @@ namespace bgfx { namespace gl
 		{
 			EMSCRIPTEN_CHECK(emscripten_webgl_make_context_current(context) );
 
-			SwapChainGL* swapChain = BX_NEW(g_allocator, SwapChainGL)(context, canvas);
+			SwapChainGL* swapChain = BX_NEW_PTR(g_allocatorBlk, SwapChainGL)(context, canvas);
 
-			import();
+			if (!import() )
+			{
+				bx::deletePtr(swapChain);
+				return NULL;
+			}
 
 			return swapChain;
 		}
@@ -174,10 +200,10 @@ namespace bgfx { namespace gl
 
 	void GlContext::destroySwapChain(SwapChainGL* _swapChain)
 	{
-		bx::deleteObject(g_allocator, _swapChain);
+		bx::deletePtr(_swapChain);
 	}
 
-	void GlContext::swap(SwapChainGL* /* _swapChain */)
+	void GlContext::swap(SwapChainGL* /* _swapChain */, bool /* _vsync */)
 	{
 	}
 
@@ -213,9 +239,11 @@ namespace bgfx { namespace gl
 		return func;
 	}
 
-	void GlContext::import()
+	bool GlContext::import()
 	{
 		BX_TRACE("Import:");
+
+		bool imported = true;
 
 #	define GL_EXTENSION(_optional, _proto, _func, _import)                          \
 	{                                                                               \
@@ -223,10 +251,12 @@ namespace bgfx { namespace gl
 		{                                                                           \
 			_func = getProcAddress<_proto>(#_import);                               \
 			BX_TRACE("\t%p " #_func " (" #_import ")", _func);                      \
-			BGFX_FATAL(_optional || NULL != _func, Fatal::UnableToInitialize        \
-				, "Failed to create WebGL/OpenGLES context. GetProcAddress(\"%s\")" \
-				, #_import                                                          \
-				);                                                                  \
+			if (!BX_IGNORE_C4127(_optional)                                         \
+			&&  NULL == _func)                                                      \
+			{                                                                       \
+				BX_TRACE("Init error: Failed to import %s.", #_import);             \
+				imported = false;                                                   \
+			}                                                                       \
 		}                                                                           \
 	}
 
@@ -234,6 +264,7 @@ namespace bgfx { namespace gl
 
 #	undef GL_EXTENSION
 
+		return imported;
 	}
 
 } /* namespace gl */ } // namespace bgfx

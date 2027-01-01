@@ -24,6 +24,9 @@ extern "C" unsigned char _BitScanReverse64(unsigned long* _Index, unsigned __int
 
 extern "C" unsigned char _BitScanForward64(unsigned long* _Index, unsigned __int64 _Mask);
 #		pragma intrinsic(_BitScanForward64)
+
+extern "C" unsigned __int64 __umulh(unsigned __int64 _a, unsigned __int64 _b);
+#		pragma intrinsic(__umulh)
 #	endif // BX_ARCH_64BIT
 #endif // BX_COMPILER_MSVC
 
@@ -109,51 +112,129 @@ namespace bx
 		return tmp == kDoubleExponentMask;
 	}
 
-	inline BX_CONSTEXPR_FUNC float truncRef(float _a)
+	/// True for an argument whose magnitude has no fractional part left.
+	template<typename Ty>
+	inline BX_CONSTEXPR_FUNC bool isIntegralMagnitude(Ty _a)
 	{
-		const uint32_t bits      = floatToBits(_a);
-		const uint32_t sign      = bits &  kFloatSignMask;
-		const uint32_t magnitude = bits & ~kFloatSignMask;
+		using Traits = FloatT<Ty>;
+		using Bits   = typename Traits::Bits;
 
-		if (0x4b000000u <= magnitude)
+		constexpr Bits kIntegralExp = Bits(Traits::kExponentBias + Traits::kMantissaNumBits);
+		constexpr Bits kIntegral    = kIntegralExp << Traits::kExponentBitShift;
+
+		const Bits bits      = Traits::toBits(_a);
+		const Bits magnitude = bits & ~Traits::kSignMask;
+
+		return kIntegral <= magnitude;
+	}
+
+	template<typename Ty>
+	inline BX_CONSTEXPR_FUNC Ty truncT(Ty _a)
+	{
+		using Traits = FloatT<Ty>;
+		using Bits   = typename Traits::Bits;
+		using Int    = typename Traits::Int;
+
+		if (isIntegralMagnitude(_a) )
 		{
 			return _a;
 		}
 
-		const float    tr     = float(int(_a) );
-		const uint32_t trBits = floatToBits(tr) | sign;
-		const float    result = bitsToFloat(trBits);
+		const Bits sign     = Traits::toBits(_a) & Traits::kSignMask;
+		const Int  integral = Int(_a);
+		const Ty   tr       = Ty(integral);
+		const Bits trBits   = Traits::toBits(tr) | sign;
+		const Ty   result   = Traits::fromBits(trBits);
+
 		return result;
+	}
+
+	template<typename Ty>
+	inline BX_CONSTEXPR_FUNC Ty floorT(Ty _a)
+	{
+		using Traits = FloatT<Ty>;
+		using Bits   = typename Traits::Bits;
+		using Int    = typename Traits::Int;
+
+		if (isIntegralMagnitude(_a) )
+		{
+			return _a;
+		}
+
+		const Bits sign     = Traits::toBits(_a) & Traits::kSignMask;
+		const Int  integral = Int(_a);
+		const Ty   tr       = Ty(integral);
+		const Ty   fl       = tr > _a ? tr - Ty(1.0) : tr;
+		const Bits flBits   = Traits::toBits(fl) | sign;
+		const Ty   result   = Traits::fromBits(flBits);
+
+		return result;
+	}
+
+	template<typename Ty>
+	inline BX_CONSTEXPR_FUNC Ty ceilT(Ty _a)
+	{
+		const Ty na     = -_a;
+		const Ty fl     = floorT<Ty>(na);
+		const Ty result = -fl;
+
+		return result;
+	}
+
+	template<typename Ty>
+	inline BX_CONSTEXPR_FUNC Ty roundT(Ty _a)
+	{
+		using Traits = FloatT<Ty>;
+		using Bits   = typename Traits::Bits;
+
+		if (isIntegralMagnitude(_a) )
+		{
+			return _a;
+		}
+
+		constexpr Ty kMagic = Ty(Bits(1) << Traits::kMantissaNumBits);
+
+		const Bits bits   = Traits::toBits(_a);
+		const Bits sign   = bits & Traits::kSignMask;
+		const Ty   absA   = Traits::fromBits(bits & ~Traits::kSignMask);
+		const Ty   raised = absA + kMagic;
+		const Ty   rd     = raised - kMagic;
+		const Bits rdBits = Traits::toBits(rd) | sign;
+		const Ty   result = Traits::fromBits(rdBits);
+
+		return result;
+	}
+
+	inline BX_CONSTEXPR_FUNC float truncRef(float _a)
+	{
+		return truncT<float>(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double truncRef(double _a)
+	{
+		return truncT<double>(_a);
 	}
 
 	inline BX_CONSTEXPR_FUNC float floorRef(float _a)
 	{
-		const uint32_t bits      = floatToBits(_a);
-		const uint32_t sign      = bits &  kFloatSignMask;
-		const uint32_t magnitude = bits & ~kFloatSignMask;
+		return floorT<float>(_a);
+	}
 
-		if (0x4b000000u <= magnitude)
-		{
-			return _a;
-		}
-
-		const float    tr     = float(int(_a) );
-		const float    fl     = tr > _a ? tr - 1.0f : tr;
-		const uint32_t flBits = floatToBits(fl) | sign;
-		const float    result = bitsToFloat(flBits);
-
-		return result;
+	inline BX_CONSTEXPR_FUNC double floorRef(double _a)
+	{
+		return floorT<double>(_a);
 	}
 
 	inline BX_CONSTEXPR_FUNC float ceilRef(float _a)
 	{
-		const float na     = -_a;
-		const float fl     = floorRef(na);
-		const float result = -fl;
-		return result;
+		return ceilT<float>(_a);
 	}
 
-#if BX_SIMD_SUPPORTED
+	inline BX_CONSTEXPR_FUNC double ceilRef(double _a)
+	{
+		return ceilT<double>(_a);
+	}
+
 	inline BX_CONST_FUNC float truncSimd(float _a)
 	{
 		const simd128_t aa     = simd_splat<simd128_t>(_a);
@@ -176,6 +257,17 @@ namespace bx
 		return out;
 	}
 
+	inline BX_CONST_FUNC double floorSimd(double _a)
+	{
+		const simd128_t aa     = simd_splat<simd128_t>(_a);
+		const simd128_t result = simd_f64_floor<simd128_t>(aa);
+
+		alignas(16) double out[2] = { 0.0, 0.0 };
+		simd_st<simd128_t>(out, result);
+
+		return out[0];
+	}
+
 	inline BX_CONST_FUNC float ceilSimd(float _a)
 	{
 		const simd128_t aa     = simd_splat<simd128_t>(_a);
@@ -186,58 +278,28 @@ namespace bx
 
 		return out;
 	}
-#endif // BX_SIMD_SUPPORTED
 
-	inline BX_CONSTEXPR_FUNC float floor(float _a)
+	inline BX_CONST_FUNC double ceilSimd(double _a)
 	{
-#if BX_SIMD_SUPPORTED
-		if (isConstantEvaluated() )
-		{
-			return floorRef(_a);
-		}
+		const simd128_t aa     = simd_splat<simd128_t>(_a);
+		const simd128_t result = simd_f64_ceil<simd128_t>(aa);
 
-		return floorSimd(_a);
-#else
-		return floorRef(_a);
-#endif // BX_SIMD_SUPPORTED
-	}
+		alignas(16) double out[2] = { 0.0, 0.0 };
+		simd_st<simd128_t>(out, result);
 
-	inline BX_CONSTEXPR_FUNC float ceil(float _a)
-	{
-#if BX_SIMD_SUPPORTED
-		if (isConstantEvaluated() )
-		{
-			return ceilRef(_a);
-		}
-
-		return ceilSimd(_a);
-#else
-		return ceilRef(_a);
-#endif // BX_SIMD_SUPPORTED
+		return out[0];
 	}
 
 	inline BX_CONSTEXPR_FUNC float roundRef(float _a)
 	{
-		const uint32_t bits      = floatToBits(_a);
-		const uint32_t sign      = bits &  kFloatSignMask;
-		const uint32_t magnitude = bits & ~kFloatSignMask;
-
-		if (0x4b000000u <= magnitude)
-		{
-			return _a;
-		}
-
-		const float    fl     = floorRef(_a);
-		const float    fr     = _a - fl;
-		const bool     odd    = 0 != (int32_t(fl) & 1);
-		const bool     up     = fr > 0.5f || (fr == 0.5f && odd);
-		const float    rd     = up ? fl + 1.0f : fl;
-		const uint32_t rdBits = floatToBits(rd) | sign;
-		const float    result = bitsToFloat(rdBits);
-		return result;
+		return roundT<float>(_a);
 	}
 
-#if BX_SIMD_SUPPORTED
+	inline BX_CONSTEXPR_FUNC double roundRef(double _a)
+	{
+		return roundT<double>(_a);
+	}
+
 	inline BX_CONST_FUNC float roundSimd(float _a)
 	{
 		const simd128_t aa     = simd_splat<simd128_t>(_a);
@@ -248,20 +310,16 @@ namespace bx
 
 		return out;
 	}
-#endif // BX_SIMD_SUPPORTED
 
-	inline BX_CONSTEXPR_FUNC float round(float _a)
+	inline BX_CONST_FUNC double roundSimd(double _a)
 	{
-#if BX_SIMD_SUPPORTED
-		if (isConstantEvaluated() )
-		{
-			return roundRef(_a);
-		}
+		const simd128_t aa     = simd_splat<simd128_t>(_a);
+		const simd128_t result = simd_f64_round<simd128_t>(aa);
 
-		return roundSimd(_a);
-#else
-		return roundRef(_a);
-#endif // BX_SIMD_SUPPORTED
+		alignas(16) double out[2] = { 0.0, 0.0 };
+		simd_st<simd128_t>(out, result);
+
+		return out[0];
 	}
 
 	inline BX_CONSTEXPR_FUNC float lerp(float _a, float _b, float _t)
@@ -275,12 +333,11 @@ namespace bx
 
 	inline BX_CONSTEXPR_FUNC float invLerp(float _a, float _b, float _value)
 	{
-		return (_value - _a) / (_b - _a);
-	}
+		const float offset = _value - _a;
+		const float range  = _b - _a;
+		const float result = 0.0f == range ? 0.0f : offset / range;
 
-	inline BX_CONSTEXPR_FUNC float sign(float _a)
-	{
-		return float( (0.0f < _a) - (0.0f > _a) );
+		return result;
 	}
 
 	inline BX_CONSTEXPR_FUNC bool signBit(float _a)
@@ -289,52 +346,31 @@ namespace bx
 		return 0 != (bits & kFloatSignMask);
 	}
 
-	inline BX_CONSTEXPR_FUNC float copySign(float _value, float _sign)
+	template<typename Ty>
+	inline BX_CONSTEXPR_FUNC Ty fractT(Ty _a)
 	{
-#if BX_COMPILER_MSVC
-		const uint32_t magnitude = floatToBits(_value) & ~kFloatSignMask;
-		const uint32_t sign      = floatToBits(_sign)  &  kFloatSignMask;
-		const uint32_t bits      = magnitude | sign;
-		const float    result    = bitsToFloat(bits);
+		const Ty tr     = trunc(_a);
+		const Ty result = _a - tr;
+
 		return result;
-#else
-		return __builtin_copysign(_value, _sign);
-#endif // BX_COMPILER_MSVC
 	}
 
-	inline BX_CONSTEXPR_FUNC float abs(float _a)
+	template<typename Ty>
+	inline BX_CONSTEXPR_FUNC Ty fmodT(Ty _a, Ty _b)
 	{
-		return _a < 0.0f ? -_a : _a;
+		const Ty quotient = _a / _b;
+		const Ty whole    = trunc(quotient);
+		const Ty result   = nms(_b, whole, _a);
+
+		return result;
 	}
 
-	inline BX_CONSTEXPR_FUNC float square(float _a)
+	template<typename Ty>
+	inline BX_CONSTEXPR_FUNC Ty modT(Ty _a, Ty _b)
 	{
-		return _a * _a;
-	}
-
-	inline BX_CONSTEXPR_FUNC float trunc(float _a)
-	{
-#if BX_SIMD_SUPPORTED
-		if (isConstantEvaluated() )
-		{
-			return truncRef(_a);
-		}
-
-		return truncSimd(_a);
-#else
-		return truncRef(_a);
-#endif // BX_SIMD_SUPPORTED
-	}
-
-	inline BX_CONSTEXPR_FUNC float fract(float _a)
-	{
-		return _a - trunc(_a);
-	}
-
-	inline BX_CONSTEXPR_FUNC float nms(float _a, float _b, float _c)
-	{
-		const float na     = -_a;
-		const float result = mad(na, _b, _c);
+		const Ty quotient = _a / _b;
+		const Ty whole    = floor(quotient);
+		const Ty result   = nms(_b, whole, _a);
 
 		return result;
 	}
@@ -367,8 +403,10 @@ namespace bx
 			const Ty  satVal   = (ua & signBit) ? LimitsT<Ty>::min : LimitsT<Ty>::max;
 			return 0 != overflow ? satVal : Ty(sum);
 		}
-
-		return sum < ua ? LimitsT<Ty>::max : Ty(sum);
+		else
+		{
+			return sum < ua ? LimitsT<Ty>::max : Ty(sum);
+		}
 	}
 
 	template<typename Ty>
@@ -390,8 +428,10 @@ namespace bx
 
 			return 0 != overflow ? satVal : Ty(diff);
 		}
-
-		return ua > ub ? Ty(diff) : Ty(0);
+		else
+		{
+			return ua > ub ? Ty(diff) : Ty(0);
+		}
 	}
 
 	inline BX_CONSTEXPR_FUNC float mul(float _a, float _b)
@@ -399,14 +439,38 @@ namespace bx
 		return _a * _b;
 	}
 
-	inline BX_CONSTEXPR_FUNC float mad(float _a, float _b, float _c)
+	template<typename Ty>
+	inline BX_CONSTEXPR_FUNC Ty satMul(Ty _a, Ty _b)
 	{
-		const simd32_t aa     = simd32_ld(_a);
-		const simd32_t bb     = simd32_ld(_b);
-		const simd32_t cc     = simd32_ld(_c);
-		const simd32_t result = simd32_f32_madd(aa, bb, cc);
+		static_assert(isInteger<Ty>(), "Type Ty must be an integer type.");
 
-		return bitCast<float>(result);
+		using UTy = MakeUnsignedType<Ty>;
+
+		if constexpr (isSigned<Ty>() )
+		{
+			const bool neg    = (_a < 0) != (_b < 0);
+			const UTy  ua     = UTy(_a < 0 ? UTy(0) - UTy(_a) : UTy(_a) );
+			const UTy  ub     = UTy(_b < 0 ? UTy(0) - UTy(_b) : UTy(_b) );
+			const UTy  umax   = UTy(UTy(LimitsT<Ty>::max) + UTy(neg) );
+			const Ty   satVal = neg ? LimitsT<Ty>::min : LimitsT<Ty>::max;
+
+			if (0 != ub
+			&&  UTy(umax / ub) < ua)
+			{
+				return satVal;
+			}
+
+			const UTy result = UTy(ua * ub);
+
+			return neg ? Ty(UTy(0) - result) : Ty(result);
+		}
+		else
+		{
+			return 0 != _b && UTy(LimitsT<Ty>::max / _b) < _a
+				? LimitsT<Ty>::max
+				: Ty(_a * _b)
+				;
+		}
 	}
 
 	inline BX_CONSTEXPR_FUNC float rcp(float _a)
@@ -429,94 +493,14 @@ namespace bx
 		return mul(_a, rcpSafe(_b) );
 	}
 
-BX_FP_PRECISE_BEGIN()
-
-	inline BX_CONSTEXPR_FUNC float mod(float _a, float _b)
-	{
-		const float quotient = _a / _b;
-		const float whole    = floor(quotient);
-		const float result   = nms(_b, whole, _a);
-		return result;
-	}
-
-	inline BX_CONSTEXPR_FUNC float cos(float _a)
-	{
-		const float scaled = _a * (2.0f*kInvPi);
-		const float real   = floor(scaled);
-		const float xx     = _a - real * kPiHalf;
-		const int32_t bits = int32_t(real) & 3;
-
-		constexpr float kSinC2  = -0.16666667163372039794921875f;
-		constexpr float kSinC4  =  8.333347737789154052734375e-3f;
-		constexpr float kSinC6  = -1.9842604524455964565277099609375e-4f;
-		constexpr float kSinC8  =  2.760012648650445044040679931640625e-6f;
-		constexpr float kSinC10 = -2.50293279435709337121807038784027099609375e-8f;
-
-		constexpr float kCosC2  = -0.5f;
-		constexpr float kCosC4  =  4.166664183139801025390625e-2f;
-		constexpr float kCosC6  = -1.388833043165504932403564453125e-3f;
-		constexpr float kCosC8  =  2.47562347794882953166961669921875e-5f;
-		constexpr float kCosC10 = -2.59630184018533327616751194000244140625e-7f;
-
-		float c0  = xx;
-		float c2  = kSinC2;
-		float c4  = kSinC4;
-		float c6  = kSinC6;
-		float c8  = kSinC8;
-		float c10 = kSinC10;
-
-		if (bits == 0
-		||  bits == 2)
-		{
-			c0  = 1.0f;
-			c2  = kCosC2;
-			c4  = kCosC4;
-			c6  = kCosC6;
-			c8  = kCosC8;
-			c10 = kCosC10;
-		}
-
-		const float xsq    = square(xx);
-		const float tmp0   = mad(c10,  xsq, c8 );
-		const float tmp1   = mad(tmp0, xsq, c6 );
-		const float tmp2   = mad(tmp1, xsq, c4 );
-		const float tmp3   = mad(tmp2, xsq, c2 );
-		const float tmp4   = mad(tmp3, xsq, 1.0);
-		const float result = tmp4 * c0;
-
-		return bits == 1 || bits == 2
-			? -result
-			:  result
-			;
-	}
-
-	inline BX_CONSTEXPR_FUNC float acos(float _a)
-	{
-		constexpr float kAcosC0 =  1.5707288f;
-		constexpr float kAcosC1 = -0.2121144f;
-		constexpr float kAcosC2 =  0.0742610f;
-		constexpr float kAcosC3 = -0.0187293f;
-
-		const float absa   = abs(_a);
-		const float tmp0   = mad(kAcosC3, absa, kAcosC2);
-		const float tmp1   = mad(tmp0,    absa, kAcosC1);
-		const float tmp2   = mad(tmp1,    absa, kAcosC0);
-		const float tmp3   = tmp2 * sqrt(1.0f - absa);
-		const float negate = float(_a < 0.0f);
-		const float tmp4   = tmp3 - 2.0f*negate*tmp3;
-		const float result = negate*kPi + tmp4;
-
-		return result;
-	}
-
 	inline void sinCosApprox(float& _outSinApprox, float& _outCos, float _a)
 	{
 		const float aa     = _a - floor(_a*kInvPi2)*kPi2;
 		const float absA   = abs(aa);
 		const float cosA   = cos(absA);
 		const float cosASq = square(cosA);
-		const float tmp0   = max(0.0f, 1.0f - cosASq);
-		const float tmp1   = sqrt(tmp0);
+		const float tmp0   = 1.0f - cosASq;
+		const float tmp1   = sqrtSafe(tmp0);
 		const float tmp2   = aa > 0.0f && aa < kPi ? 1.0f : -1.0f;
 		const float sinA   = mul(tmp1, tmp2);
 
@@ -524,234 +508,1023 @@ BX_FP_PRECISE_BEGIN()
 		_outCos = cosA;
 	}
 
-	inline BX_CONSTEXPR_FUNC float sin(float _a)
+	template<typename Ty>
+	inline BX_CONSTEXPR_FUNC Ty ldexpT(Ty _a, int32_t _b)
 	{
-		return cos(_a - kPiHalf);
-	}
+		using Traits = FloatT<Ty>;
+		using Bits   = typename Traits::Bits;
 
-	inline BX_CONSTEXPR_FUNC float sinh(float _a)
-	{
-		return 0.5f*(exp(_a) - exp(-_a) );
-	}
+		constexpr int32_t kMinStep = 1 - Traits::kExponentBias;
+		constexpr int32_t kMaxStep =     Traits::kExponentBias;
+		constexpr int32_t kLimit   = 2*Traits::kExponentBias + Traits::kMantissaNumBits + 2;
 
-	inline BX_CONSTEXPR_FUNC float asin(float _a)
-	{
-		return kPiHalf - acos(_a);
-	}
+		const int32_t total = clamp(_b, -kLimit, kLimit);
 
-	inline BX_CONSTEXPR_FUNC float cosh(float _a)
-	{
-		return 0.5f*(exp(_a) + exp(-_a) );
-	}
-
-	inline BX_CONSTEXPR_FUNC float tan(float _a)
-	{
-		return sin(_a) / cos(_a);
-	}
-
-	inline BX_CONSTEXPR_FUNC float tanh(float _a)
-	{
-		const float tmp0   = exp(2.0f*_a);
-		const float tmp1   = tmp0 - 1.0f;
-		const float tmp2   = tmp0 + 1.0f;
-		const float result = tmp1 / tmp2;
-
-		return result;
-	}
-
-	inline BX_CONSTEXPR_FUNC float atan(float _a)
-	{
-		return atan2(_a, 1.0f);
-	}
-
-	inline BX_CONSTEXPR_FUNC float atan2(float _y, float _x)
-	{
-		const float ax     = abs(_x);
-		const float ay     = abs(_y);
-		const float maxaxy = max(ax, ay);
-		const float minaxy = min(ax, ay);
-
-		const uint32_t ysign = floatToBits(_y) & kFloatSignMask;
-
-		if (maxaxy == 0.0f)
+		if (Ty(0.0) == _a
+		||  isNan(_a)
+		||  isInfinite(_a) )
 		{
-			return bitsToFloat(ysign);
+			return _a;
 		}
 
-		constexpr float kAtan2C0 = -0.013480470f;
-		constexpr float kAtan2C1 =  0.057477314f;
-		constexpr float kAtan2C2 = -0.121239071f;
-		constexpr float kAtan2C3 =  0.195635925f;
-		constexpr float kAtan2C4 = -0.332994597f;
-		constexpr float kAtan2C5 =  0.999995630f;
+		int32_t expA = 0;
+		frexp(_a, &expA);
 
-		const float mxy   = minaxy / maxaxy;
-		const float mxysq = square(mxy);
-		const float tmp0  = mad(kAtan2C0, mxysq, kAtan2C1);
-		const float tmp1  = mad(tmp0,     mxysq, kAtan2C2);
-		const float tmp2  = mad(tmp1,     mxysq, kAtan2C3);
-		const float tmp3  = mad(tmp2,     mxysq, kAtan2C4);
-		const float tmp4  = mad(tmp3,     mxysq, kAtan2C5);
-		const float tmp5  = tmp4 * mxy;
-		const float tmp6  = ay > ax   ? kPiHalf - tmp5 : tmp5;
-		const float tmp7  = _x < 0.0f ? kPi     - tmp6 : tmp6;
+		if (expA + total > Traits::kExponentBias + 1)
+		{
+			return signBit(_a) ? -Traits::kInfinity : Traits::kInfinity;
+		}
 
-		const uint32_t bits = floatToBits(tmp7) | ysign;
-		const float  result = bitsToFloat(bits);
+		const int32_t step0 = clamp(total, kMinStep, kMaxStep);
+		const int32_t rest0 = total - step0;
+		const int32_t step1 = clamp(rest0, kMinStep, kMaxStep);
+		const int32_t rest1 = rest0 - step1;
+		const int32_t step2 = clamp(rest1, kMinStep, kMaxStep);
+
+		const Bits exp0 = Bits(step0 + Traits::kExponentBias);
+		const Bits exp1 = Bits(step1 + Traits::kExponentBias);
+		const Bits exp2 = Bits(step2 + Traits::kExponentBias);
+
+		const Bits bits0 = exp0 << Traits::kExponentBitShift;
+		const Bits bits1 = exp1 << Traits::kExponentBitShift;
+		const Bits bits2 = exp2 << Traits::kExponentBitShift;
+
+		const Ty scale0 = Traits::fromBits(bits0);
+		const Ty scale1 = Traits::fromBits(bits1);
+		const Ty scale2 = Traits::fromBits(bits2);
+
+		const Ty tmp0   = _a   * scale0;
+		const Ty tmp1   = tmp0 * scale1;
+		const Ty result = tmp1 * scale2;
 
 		return result;
+	}
+
+BX_PRAGMA_DIAGNOSTIC_PUSH();
+BX_PRAGMA_DIAGNOSTIC_IGNORED_MSVC(4756); // warning C4756: overflow in constant arithmetic
+
+	inline BX_CONSTEXPR_FUNC float mad(float _a, float _b, float _c)
+	{
+		if constexpr (kFmaSupported)
+		{
+			const simd32_t aa     = simd32_ld(_a);
+			const simd32_t bb     = simd32_ld(_b);
+			const simd32_t cc     = simd32_ld(_c);
+			const simd32_t result = simd32_f32_madd(aa, bb, cc);
+
+			return bitCast<float>(result);
+		}
+		else
+		{
+			const float prod   = _a*_b;
+			const float result = prod + _c;
+
+			return result;
+		}
+	}
+
+	inline BX_CONSTEXPR_FUNC double mad(double _a, double _b, double _c)
+	{
+		if constexpr (kFmaSupported)
+		{
+			return _a*_b + _c;
+		}
+		else
+		{
+			const double prod   = _a*_b;
+			const double result = prod + _c;
+
+			return result;
+		}
+	}
+
+BX_PRAGMA_DIAGNOSTIC_POP();
+
+	inline BX_CONSTEXPR_FUNC float nms(float _a, float _b, float _c)
+	{
+		const float na     = -_a;
+		const float result = mad(na, _b, _c);
+
+		return result;
+	}
+
+	inline BX_CONSTEXPR_FUNC double nms(double _a, double _b, double _c)
+	{
+		const double na     = -_a;
+		const double result = mad(na, _b, _c);
+
+		return result;
+	}
+
+	inline BX_CONSTEXPR_FUNC float abs(float _a)
+	{
+		const uint32_t bits      = floatToBits(_a);
+		const uint32_t magnitude = bits & ~kFloatSignMask;
+		const float    result    = bitsToFloat(magnitude);
+
+		return result;
+	}
+
+	inline BX_CONSTEXPR_FUNC double abs(double _a)
+	{
+		const uint64_t bits      = doubleToBits(_a);
+		const uint64_t magnitude = bits & ~kDoubleSignMask;
+		const double   result    = bitsToDouble(magnitude);
+
+		return result;
+	}
+
+	template<typename Ty>
+	requires (isInteger<Ty>() )
+	inline constexpr Ty abs(Ty _a)
+	{
+		if constexpr (isSigned<Ty>() )
+		{
+			const Ty negated = Ty(-_a);
+			const Ty result  = _a < Ty(0) ? negated : _a;
+
+			return result;
+		}
+		else
+		{
+			return _a;
+		}
+	}
+
+	inline BX_CONSTEXPR_FUNC float square(float _a)
+	{
+		return _a * _a;
+	}
+
+	inline BX_CONSTEXPR_FUNC double square(double _a)
+	{
+		return _a * _a;
+	}
+
+	inline BX_CONSTEXPR_FUNC float sign(float _a)
+	{
+		return float( (0.0f < _a) - (0.0f > _a) );
+	}
+
+	inline BX_CONSTEXPR_FUNC double sign(double _a)
+	{
+		const int32_t positive = 0.0 < _a;
+		const int32_t negative = 0.0 > _a;
+		const int32_t signum   = positive - negative;
+		const double  result   = double(signum);
+
+		return result;
+	}
+
+	inline BX_CONSTEXPR_FUNC bool signBit(double _a)
+	{
+		const uint64_t bits = doubleToBits(_a);
+
+		return 0 != (bits & kDoubleSignMask);
+	}
+
+	inline BX_CONSTEXPR_FUNC float copySign(float _value, float _sign)
+	{
+#if BX_COMPILER_MSVC
+		const uint32_t magnitude = floatToBits(_value) & ~kFloatSignMask;
+		const uint32_t sign      = floatToBits(_sign)  &  kFloatSignMask;
+		const uint32_t bits      = magnitude | sign;
+		const float    result    = bitsToFloat(bits);
+		return result;
+#else
+		return __builtin_copysign(_value, _sign);
+#endif // BX_COMPILER_MSVC
+	}
+
+	inline BX_CONSTEXPR_FUNC double copySign(double _value, double _sign)
+	{
+		const uint64_t magnitude = doubleToBits(_value) & ~kDoubleSignMask;
+		const uint64_t sign      = doubleToBits(_sign)  &  kDoubleSignMask;
+		const uint64_t bits      = magnitude | sign;
+		const double   result    = bitsToDouble(bits);
+
+		return result;
+	}
+
+	inline BX_CONSTEXPR_FUNC float trunc(float _a)
+	{
+		if constexpr (kSimdSupported)
+		{
+			if (!isConstantEvaluated() )
+			{
+				return truncSimd(_a);
+			}
+		}
+
+		return truncRef(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double trunc(double _a)
+	{
+		return truncRef(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float floor(float _a)
+	{
+		if constexpr (kSimdSupported)
+		{
+			if (!isConstantEvaluated() )
+			{
+				return floorSimd(_a);
+			}
+		}
+
+		return floorRef(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double floor(double _a)
+	{
+		if constexpr (kSimdSupported)
+		{
+			if (!isConstantEvaluated() )
+			{
+				return floorSimd(_a);
+			}
+		}
+
+		return floorRef(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float ceil(float _a)
+	{
+		if constexpr (kSimdSupported)
+		{
+			if (!isConstantEvaluated() )
+			{
+				return ceilSimd(_a);
+			}
+		}
+
+		return ceilRef(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double ceil(double _a)
+	{
+		if constexpr (kSimdSupported)
+		{
+			if (!isConstantEvaluated() )
+			{
+				return ceilSimd(_a);
+			}
+		}
+
+		return ceilRef(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float round(float _a)
+	{
+		if constexpr (kSimdSupported)
+		{
+			if (!isConstantEvaluated() )
+			{
+				return roundSimd(_a);
+			}
+		}
+
+		return roundRef(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double round(double _a)
+	{
+		if constexpr (kSimdSupported)
+		{
+			if (!isConstantEvaluated() )
+			{
+				return roundSimd(_a);
+			}
+		}
+
+		return roundRef(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float fract(float _a)
+	{
+		return fractT<float>(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double fract(double _a)
+	{
+		return fractT<double>(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC bool isEqual(double _a, double _b, double _epsilon)
+	{
+		const double diff  = _a - _b;
+		const double lhs   = abs(diff);
+		const double absA  = abs(_a);
+		const double absB  = abs(_b);
+		const double scale = max(1.0, absA, absB);
+		const double rhs   = _epsilon * scale;
+
+		return lhs <= rhs;
 	}
 
 	inline BX_CONSTEXPR_FUNC float ldexp(float _a, int32_t _b)
 	{
-		const simd32_t ftob        = simd32_splat(floatToBits(_a));
-		const simd32_t signexpmask = simd32_splat(kFloatSignMask | kFloatExponentMask);
-		const simd32_t mantmask    = simd32_splat(kFloatMantissaMask);
-		const simd32_t b           = simd32_splat(_b);
-		const simd32_t masked      = simd32_and(ftob, signexpmask);
-		const simd32_t expsign0    = simd32_x32_sra(masked, kFloatExponentBitShift);
-		const simd32_t tmp         = simd32_i32_add(expsign0, b);
-		const simd32_t expsign1    = simd32_x32_sll(tmp, kFloatExponentBitShift);
-		const simd32_t mantissa    = simd32_and(ftob, mantmask);
-		const simd32_t bits        = simd32_or(mantissa, expsign1);
-
-		return bitsToFloat(bits.u32);
+		return ldexpT<float>(_a, _b);
 	}
 
-	inline BX_CONSTEXPR_FUNC float log(float _a)
+	inline BX_CONSTEXPR_FUNC double ldexp(double _a, int32_t _b)
 	{
-		if (_a < 0.0f)
+		return ldexpT<double>(_a, _b);
+	}
+
+	inline constexpr float frexp(float _a, int32_t* _outExp)
+	{
+		const uint32_t bits      = floatToBits(_a);
+		const uint32_t magnitude = bits & ~kFloatSignMask;
+
+		if (0 == magnitude
+		||  kFloatExponentMask <= magnitude)
 		{
-			return bitsToFloat(kFloatSignMask | kFloatExponentMask | kFloatMantissaMask);
+			*_outExp = 0;
+
+			return _a;
 		}
 
-		if (_a == 0.0f)
-		{
-			return -kFloatInfinity;
-		}
+		constexpr int32_t  kSubnormalShift = int32_t(kFloatMantissaNumBits) + 2;
+		constexpr uint32_t kSubnormalExp   = uint32_t(int32_t(kFloatExponentBias) + kSubnormalShift);
+		constexpr uint32_t kSubnormalBits  = kSubnormalExp << kFloatExponentBitShift;
+		constexpr uint32_t kNormalSmallest = uint32_t(1) << kFloatExponentBitShift;
+		constexpr uint32_t kHalfExp        = kFloatExponentBias - 1;
+		constexpr uint32_t kHalfBits       = kHalfExp << kFloatExponentBitShift;
 
-		const simd32_t ftob         = simd32_splat(floatToBits(_a));
-		const simd32_t expmask      = simd32_splat(kFloatExponentMask);
-		const simd32_t signmantmask = simd32_splat(kFloatSignMask | kFloatMantissaMask);
-		const simd32_t half         = simd32_splat(UINT32_C(0x3f000000));
+		const bool    subnormal = magnitude < kNormalSmallest;
+		const float   scale     = bitsToFloat(kSubnormalBits);
+		const float   scaled    = _a * scale;
+		const float   value     = subnormal ? scaled : _a;
+		const int32_t bias      = subnormal ? -kSubnormalShift : 0;
 
-		const simd32_t masked0  = simd32_and(ftob, expmask);
-		const simd32_t exp0     = simd32_x32_srl(masked0, kFloatExponentBitShift);
+		const uint32_t valueBits = floatToBits(value);
+		const uint32_t expBits   = valueBits & kFloatExponentMask;
+		const int32_t  raw       = int32_t(expBits >> kFloatExponentBitShift);
+		const int32_t  exp       = raw - int32_t(kFloatExponentBias) + 1;
+		const uint32_t kept      = valueBits & (kFloatSignMask | kFloatMantissaMask);
+		const uint32_t resBits   = kept | kHalfBits;
+		const float    result    = bitsToFloat(resBits);
 
-		int32_t exp = int32_t(exp0.u32) - 0x7e;
-
-		const simd32_t masked1  = simd32_and(ftob, signmantmask);
-		const simd32_t bits     = simd32_or(masked1, half);
-		float ff = bitsToFloat(bits.u32);
-
-		if (ff < kSqrt2*0.5f)
-		{
-			ff *= 2.0f;
-			--exp;
-		}
-
-		constexpr float kLogC0     = 6.666666666666735130e-01f;
-		constexpr float kLogC1     = 3.999999999940941908e-01f;
-		constexpr float kLogC2     = 2.857142874366239149e-01f;
-		constexpr float kLogC3     = 2.222219843214978396e-01f;
-		constexpr float kLogC4     = 1.818357216161805012e-01f;
-		constexpr float kLogC5     = 1.531383769920937332e-01f;
-		constexpr float kLogC6     = 1.479819860511658591e-01f;
-		constexpr float kLogNat2Lo = 1.90821492927058770002e-10f;
-
-		ff -= 1.0f;
-		const float kk     = float(exp);
-		const float hi     = kk*kLogNat2;
-		const float lo     = kk*kLogNat2Lo;
-		const float ss     = ff / (2.0f + ff);
-		const float s2     = square(ss);
-		const float s4     = square(s2);
-
-		const float tmp0   = mad(kLogC6, s4, kLogC4);
-		const float tmp1   = mad(tmp0,   s4, kLogC2);
-		const float tmp2   = mad(tmp1,   s4, kLogC0);
-		const float t1     = s2*tmp2;
-
-		const float tmp3   = mad(kLogC5, s4, kLogC3);
-		const float tmp4   = mad(tmp3,   s4, kLogC1);
-		const float t2     = s4*tmp4;
-
-		const float t12    = t1 + t2;
-		const float hfsq   = 0.5f*square(ff);
-		const float result = hi - ( (hfsq - (ss*(hfsq+t12) + lo) ) - ff);
+		*_outExp = exp + bias;
 
 		return result;
 	}
 
-	inline BX_CONSTEXPR_FUNC float exp(float _a)
+	inline constexpr double frexp(double _a, int32_t* _outExp)
 	{
-		if (abs(_a) <= kNearZero)
+		const uint64_t bits      = doubleToBits(_a);
+		const uint64_t magnitude = bits & ~kDoubleSignMask;
+
+		if (0 == magnitude
+		||  kDoubleExponentMask <= magnitude)
 		{
-			return _a + 1.0f;
+			*_outExp = 0;
+
+			return _a;
 		}
 
-		constexpr float expMin = log(kFloatSmallest);
+		constexpr int32_t  kSubnormalShift = int32_t(kDoubleMantissaNumBits) + 2;
+		constexpr uint64_t kSubnormalExp   = uint64_t(int32_t(kDoubleExponentBias) + kSubnormalShift);
+		constexpr uint64_t kSubnormalBits  = kSubnormalExp << kDoubleExponentShift;
+		constexpr uint64_t kNormalSmallest = uint64_t(1) << kDoubleExponentShift;
+		constexpr uint64_t kHalfExp        = kDoubleExponentBias - 1;
+		constexpr uint64_t kHalfBits       = kHalfExp << kDoubleExponentShift;
 
-		if (_a <= expMin)
-		{
-			return 0.0f;
-		}
+		const bool    subnormal = magnitude < kNormalSmallest;
+		const double  scale     = bitsToDouble(kSubnormalBits);
+		const double  scaled    = _a * scale;
+		const double  value     = subnormal ? scaled : _a;
+		const int32_t bias      = subnormal ? -kSubnormalShift : 0;
 
-		if (isInfinite(_a) && _a < 0.0f)
-		{
-			return 0.0f;
-		}
+		const uint64_t valueBits = doubleToBits(value);
+		const uint64_t expBits   = valueBits & kDoubleExponentMask;
+		const int32_t  raw       = int32_t(expBits >> kDoubleExponentShift);
+		const int32_t  exp       = raw - int32_t(kDoubleExponentBias) + 1;
+		const uint64_t kept      = valueBits & (kDoubleSignMask | kDoubleMantissaMask);
+		const uint64_t resBits   = kept | kHalfBits;
+		const double   result    = bitsToDouble(resBits);
 
-		constexpr float kExpC0  =  1.66666666666666019037e-01f;
-		constexpr float kExpC1  = -2.77777777770155933842e-03f;
-		constexpr float kExpC2  =  6.61375632143793436117e-05f;
-		constexpr float kExpC3  = -1.65339022054652515390e-06f;
-		constexpr float kExpC4  =  4.13813679705723846039e-08f;
-		constexpr float kLogNat2Lo = 1.90821492927058770002e-10f;
-
-		const float kk     = round(_a*kInvLogNat2);
-		const float hi     = _a - kk*kLogNat2;
-		const float lo     =      kk*kLogNat2Lo;
-		const float hml    = hi - lo;
-		const float hmlsq  = square(hml);
-		const float tmp0   = mad(kExpC4, hmlsq, kExpC3);
-		const float tmp1   = mad(tmp0,   hmlsq, kExpC2);
-		const float tmp2   = mad(tmp1,   hmlsq, kExpC1);
-		const float tmp3   = mad(tmp2,   hmlsq, kExpC0);
-		const float tmp4   = hml - hmlsq * tmp3;
-		const float tmp5   = hml*tmp4/(2.0f-tmp4);
-		const float tmp6   = 1.0f - ( (lo - tmp5) - hi);
-		const float result = ldexp(tmp6, int32_t(kk) );
+		*_outExp = exp + bias;
 
 		return result;
 	}
 
-	inline BX_CONSTEXPR_FUNC float pow(float _a, float _b)
+	inline constexpr float modf(float _a, float* _outIntegral)
 	{
-		if (abs(_b) < kFloatSmallest)
+		if (isInfinite(_a) )
 		{
-			return 1.0f;
+			const uint32_t sign = floatToBits(_a) & kFloatSignMask;
+
+			*_outIntegral = _a;
+
+			return bitsToFloat(sign);
 		}
 
-		if (abs(_a) < kFloatSmallest)
+		const float integral = trunc(_a);
+		const float fraction = _a - integral;
+
+		*_outIntegral = integral;
+
+		return fraction;
+	}
+
+	inline constexpr double modf(double _a, double* _outIntegral)
+	{
+		if (isInfinite(_a) )
 		{
-			return 0.0f;
+			const uint64_t sign = doubleToBits(_a) & kDoubleSignMask;
+
+			*_outIntegral = _a;
+
+			return bitsToDouble(sign);
 		}
 
-		return copySign(exp(_b * log(abs(_a) ) ), _a);
+		const double integral = trunc(_a);
+		const double fraction = _a - integral;
+
+		*_outIntegral = integral;
+
+		return fraction;
 	}
 
-	inline BX_CONSTEXPR_FUNC float exp2(float _a)
+	inline BX_CONSTEXPR_FUNC float fmod(float _a, float _b)
 	{
-		return pow(2.0f, _a);
+		return fmodT<float>(_a, _b);
 	}
 
-	inline BX_CONSTEXPR_FUNC float log2(float _a)
+	inline BX_CONSTEXPR_FUNC double fmod(double _a, double _b)
 	{
-		return log(_a) * kInvLogNat2;
+		return fmodT<double>(_a, _b);
+	}
+
+	inline BX_CONSTEXPR_FUNC float mod(float _a, float _b)
+	{
+		return modT<float>(_a, _b);
+	}
+
+	inline BX_CONSTEXPR_FUNC double mod(double _a, double _b)
+	{
+		return modT<double>(_a, _b);
+	}
+
+	inline BX_CONSTEXPR_FUNC uint64_t mulHi64Ref(uint64_t _a, uint64_t _b)
+	{
+		const simd64_t loMask = simd64_splat(uint64_t(UINT32_MAX) );
+		const simd64_t aa     = simd64_splat(_a);
+		const simd64_t bb     = simd64_splat(_b);
+		const simd64_t aLo    = simd64_and(aa, loMask);
+		const simd64_t aHi    = simd64_x64_srl(aa, 32);
+		const simd64_t bLo    = simd64_and(bb, loMask);
+		const simd64_t bHi    = simd64_x64_srl(bb, 32);
+		const simd64_t ll     = simd64_u64_mul(aLo, bLo);
+		const simd64_t lh     = simd64_u64_mul(aLo, bHi);
+		const simd64_t hl     = simd64_u64_mul(aHi, bLo);
+		const simd64_t hh     = simd64_u64_mul(aHi, bHi);
+		const simd64_t llHi   = simd64_x64_srl(ll, 32);
+		const simd64_t lhLo   = simd64_and(lh, loMask);
+		const simd64_t hlLo   = simd64_and(hl, loMask);
+		const simd64_t mid0   = simd64_u64_add(llHi, lhLo);
+		const simd64_t mid    = simd64_u64_add(mid0, hlLo);
+		const simd64_t lhHi   = simd64_x64_srl(lh, 32);
+		const simd64_t hlHi   = simd64_x64_srl(hl, 32);
+		const simd64_t midHi  = simd64_x64_srl(mid, 32);
+		const simd64_t sum0   = simd64_u64_add(hh, lhHi);
+		const simd64_t sum1   = simd64_u64_add(sum0, hlHi);
+		const simd64_t result = simd64_u64_add(sum1, midHi);
+
+		return result.u64;
+	}
+
+	inline BX_CONSTEXPR_FUNC uint64_t mulHi64(uint64_t _a, uint64_t _b)
+	{
+		if (!isConstantEvaluated() )
+		{
+#if BX_COMPILER_MSVC && BX_ARCH_64BIT
+			return __umulh(_a, _b);
+#elif (BX_COMPILER_GCC || BX_COMPILER_CLANG) && BX_ARCH_64BIT
+			__extension__ typedef unsigned __int128 uint128_t;
+			return uint64_t( (uint128_t(_a) * _b)>>64);
+#endif // BX_COMPILER_*
+		}
+
+		return mulHi64Ref(_a, _b);
+	}
+
+	inline BX_CONSTEXPR_FUNC uint64_t twoOverPiWord(int32_t _index)
+	{
+		constexpr uint64_t kTwoOverPi[] =
+		{
+			UINT64_C(0xa2f9836e4e441529),
+			UINT64_C(0xfc2757d1f534ddc0),
+			UINT64_C(0xdb6295993c439041),
+			UINT64_C(0xfe5163abdebbc561),
+			UINT64_C(0xb7246e3a424dd2e0),
+			UINT64_C(0x06492eea09d1921c),
+			UINT64_C(0xfe1deb1cb129a73e),
+			UINT64_C(0xe88235f52ebb4484),
+			UINT64_C(0xe99c7026b45f7e41),
+			UINT64_C(0x3991d639835339f4),
+			UINT64_C(0x9c845f8bbdf9283b),
+			UINT64_C(0x1ff897ffde05980f),
+			UINT64_C(0xef2f118b5a0a6d1f),
+			UINT64_C(0x6d367ecf27cb09b7),
+			UINT64_C(0x4f463f669e5fea2d),
+			UINT64_C(0x7527bac7ebe5f17b),
+			UINT64_C(0x3d0739f78a5292ea),
+			UINT64_C(0x6bfb5fb11f8d5d08),
+			UINT64_C(0x56033046fc7b6bab),
+			UINT64_C(0xf0cfbc209af4361d),
+			UINT64_C(0xa9e391615ee61b08),
+			UINT64_C(0x6599855f14a06840),
+			UINT64_C(0x8dffd8804d732731),
+			UINT64_C(0x06061556ca73a8c9),
+		};
+		constexpr int32_t kNumWords = 24;
+
+		if (0 > _index
+		||  kNumWords <= _index)
+		{
+			return 0;
+		}
+
+		return kTwoOverPi[uint32_t(_index)];
+	}
+
+	inline BX_CONSTEXPR_FUNC uint64_t twoOverPiBit(int32_t _bit)
+	{
+		if (1 > _bit)
+		{
+			return 0;
+		}
+
+		const int32_t  index = (_bit - 1) / 64;
+		const int32_t  shift = 63 - ( (_bit - 1) % 64);
+		const uint64_t word  = twoOverPiWord(index);
+
+		return (word >> shift) & 1;
+	}
+
+	inline BX_CONSTEXPR_FUNC uint64_t twoOverPiWindow(int32_t _bit, int32_t _which)
+	{
+		const int32_t start = _bit + 64*_which;
+		const int32_t index = (0 < start) ? (start - 1) / 64 : -( (1 - start) / 64 + 1);
+		const int32_t shift = start - 1 - 64*index;
+
+		const uint64_t lo = twoOverPiWord(index);
+		const uint64_t hi = twoOverPiWord(index + 1);
+
+		if (0 == shift)
+		{
+			return lo;
+		}
+
+		return (lo << shift) | (hi >> (64 - shift) );
+	}
+
+	inline BX_CONSTEXPR_FUNC double clearLowWord(double _a)
+	{
+		constexpr uint64_t kHighMask = UINT64_C(0xffffffff00000000);
+
+		const uint64_t bits = doubleToBits(_a);
+		const uint64_t high = bits & kHighMask;
+
+		return bitsToDouble(high);
+	}
+
+BX_FP_PRECISE_BEGIN()
+
+	inline BX_CONSTEXPR_FUNC float madExact(float _a, float _b, float _c)
+	{
+		if constexpr (kFmaSupported)
+		{
+			return mad(_a, _b, _c);
+		}
+		else
+		{
+			const simd32_t aa     = simd32_ld(_a);
+			const simd32_t bb     = simd32_ld(_b);
+			const simd32_t cc     = simd32_ld(_c);
+			const simd32_t result = simd32_f32_madd_ref(aa, bb, cc);
+
+			return bitCast<float>(result);
+		}
+	}
+
+	inline BX_CONSTEXPR_FUNC float nmsExact(float _a, float _b, float _c)
+	{
+		const float na     = -_a;
+		const float result = madExact(na, _b, _c);
+
+		return result;
+	}
+
+	inline BX_CONSTEXPR_FUNC float lerpExact(float _a, float _b, float _t)
+	{
+		const float diff   = nmsExact(_t, _a, _a);
+		const float result = madExact(_t, _b, diff);
+
+		return result;
+	}
+
+	inline BX_CONSTEXPR_FUNC float fmodExact(float _a, float _b)
+	{
+		const float quotient = _a / _b;
+		const float whole    = trunc(quotient);
+		const float result   = nmsExact(_b, whole, _a);
+
+		return result;
+	}
+
+	inline BX_CONSTEXPR_FUNC float modExact(float _a, float _b)
+	{
+		const float quotient = _a / _b;
+		const float whole    = floor(quotient);
+		const float result   = nmsExact(_b, whole, _a);
+
+		return result;
+	}
+
+	inline BX_CONSTEXPR_FUNC double madExact(double _a, double _b, double _c)
+	{
+		return _a*_b + _c;
+	}
+
+	inline BX_CONSTEXPR_FUNC double nmsExact(double _a, double _b, double _c)
+	{
+		const double na     = -_a;
+		const double result = madExact(na, _b, _c);
+
+		return result;
+	}
+
+	inline BX_CONSTEXPR_FUNC double fmodExact(double _a, double _b)
+	{
+		const double quotient = _a / _b;
+		const double whole    = trunc(quotient);
+		const double result   = nmsExact(_b, whole, _a);
+
+		return result;
+	}
+
+	inline BX_CONSTEXPR_FUNC double modExact(double _a, double _b)
+	{
+		const double quotient = _a / _b;
+		const double whole    = floor(quotient);
+		const double result   = nmsExact(_b, whole, _a);
+
+		return result;
+	}
+
+	template<typename Ty>
+	inline BX_CONSTEXPR_FUNC Ty mulResidualT(Ty _c, Ty _a, Ty _b)
+	{
+		using Traits = FloatT<Ty>;
+		using Bits   = typename Traits::Bits;
+
+		constexpr Ty kSplit = Ty(Bits(1) << ( (Traits::kMantissaNumBits + 2) / 2) ) + Ty(1.0);
+
+		const Ty prod   = _a * _b;
+		const Ty aSplit = kSplit * _a;
+		const Ty aDiff  = aSplit - _a;
+		const Ty aHi    = aSplit - aDiff;
+		const Ty aLo    = _a - aHi;
+		const Ty bSplit = kSplit * _b;
+		const Ty bDiff  = bSplit - _b;
+		const Ty bHi    = bSplit - bDiff;
+		const Ty bLo    = _b - bHi;
+		const Ty err0   = aHi * bHi - prod;
+		const Ty err1   = err0 + aHi * bLo;
+		const Ty err2   = err1 + aLo * bHi;
+		const Ty err    = err2 + aLo * bLo;
+		const Ty diff   = _c - prod;
+		const Ty result = diff - err;
+
+		return result;
+	}
+
+	template<typename Ty>
+	inline BX_CONSTEXPR_FUNC Ty sqrtT(Ty _a)
+	{
+		using Traits = FloatT<Ty>;
+		using Bits   = typename Traits::Bits;
+
+		if (isNan(_a) )
+		{
+			return _a;
+		}
+
+		if (_a < Ty(0.0) )
+		{
+			constexpr Bits kNanBits = Traits::kExponentMask | Traits::kMantissaMask;
+
+			return Traits::fromBits(kNanBits);
+		}
+
+		if (Ty(0.0) == _a)
+		{
+			return _a;
+		}
+
+		if (isInfinite(_a) )
+		{
+			return _a;
+		}
+
+		int32_t  exp  = 0;
+		const Ty frac = frexp(_a, &exp);
+
+		const bool    odd  = 0 != (exp & 1);
+		const Ty      mant = odd ? frac + frac : frac;
+		const int32_t rest = odd ? (exp - 1) >> 1 : exp >> 1;
+
+		const Bits mantBits = Traits::toBits(mant);
+		const Bits seedBits = Traits::kRsqrtSeed - (mantBits >> 1);
+
+		Ty rsq = Traits::fromBits(seedBits);
+
+		for (uint32_t ii = 0; ii < 5; ++ii)
+		{
+			const Ty rsqSq  = square(rsq);
+			const Ty scaled = mant * rsqSq;
+			const Ty halved = Ty(0.5) * scaled;
+			const Ty corr   = Ty(1.5) - halved;
+
+			rsq = rsq * corr;
+		}
+
+		const Ty approx = mant * rsq;
+		const Ty quot   = mant / approx;
+		const Ty sum    = approx + quot;
+		const Ty root   = Ty(0.5) * sum;
+
+		constexpr Ty kUlp     = Ty(1.0) / Ty(Bits(1) << Traits::kMantissaNumBits);
+		constexpr Ty kHalfUlp = Ty(0.5) * kUlp;
+
+		const Ty ulpUp   = root <  Ty(1.0) ? kHalfUlp : kUlp;
+		const Ty ulpDown = root <= Ty(1.0) ? kHalfUlp : kUlp;
+		const Ty succ    = root + ulpUp;
+		const Ty pred    = root - ulpDown;
+		const Ty resUp   = mulResidualT<Ty>(mant, root, succ);
+		const Ty resDown = mulResidualT<Ty>(mant, root, pred);
+		const Ty rootUp  = Ty(0.0) < resUp ? succ : root;
+		const Ty rounded = resDown <= Ty(0.0) ? pred : rootUp;
+		const Ty result  = ldexpT<Ty>(rounded, rest);
+
+		return result;
+	}
+
+	template<typename Ty>
+	inline BX_CONSTEXPR_FUNC Ty rsqrtT(Ty _a)
+	{
+		using Traits = FloatT<Ty>;
+
+		if (Ty(0.0) == _a)
+		{
+			return Traits::kInfinity;
+		}
+
+		const Ty root   = sqrt(_a);
+		const Ty result = Ty(1.0) / root;
+
+		return result;
+	}
+
+	constexpr bool kClampInverseTrigDomain = true;
+
+	namespace exact
+	{
+		constexpr bool kClampInverseTrigDomain = false;
+
+		inline BX_CONSTEXPR_FUNC float mad(float _a, float _b, float _c)
+		{
+			return madExact(_a, _b, _c);
+		}
+
+		inline BX_CONSTEXPR_FUNC double mad(double _a, double _b, double _c)
+		{
+			return madExact(_a, _b, _c);
+		}
+
+		inline BX_CONSTEXPR_FUNC float nms(float _a, float _b, float _c)
+		{
+			return nmsExact(_a, _b, _c);
+		}
+
+		inline BX_CONSTEXPR_FUNC double nms(double _a, double _b, double _c)
+		{
+			return nmsExact(_a, _b, _c);
+		}
+
+#		include "math_transcendental.inl"
+
+	} // namespace exact
+
+	inline BX_CONSTEXPR_FUNC float sinExact(float _a)
+	{
+		return exact::sin(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float cosExact(float _a)
+	{
+		return exact::cos(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float tanExact(float _a)
+	{
+		return exact::tan(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float asinExact(float _a)
+	{
+		return exact::asin(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float acosExact(float _a)
+	{
+		return exact::acos(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float atanExact(float _a)
+	{
+		return exact::atan(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float sinhExact(float _a)
+	{
+		return exact::sinh(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float coshExact(float _a)
+	{
+		return exact::cosh(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float tanhExact(float _a)
+	{
+		return exact::tanh(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float asinhExact(float _a)
+	{
+		return exact::asinh(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float acoshExact(float _a)
+	{
+		return exact::acosh(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float atanhExact(float _a)
+	{
+		return exact::atanh(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float expExact(float _a)
+	{
+		return exact::exp(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float exp2Exact(float _a)
+	{
+		return exact::exp2(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float logExact(float _a)
+	{
+		return exact::log(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float log2Exact(float _a)
+	{
+		return exact::log2(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float log10Exact(float _a)
+	{
+		return exact::log10(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float log1pExact(float _a)
+	{
+		return exact::log1p(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float atan2Exact(float _y, float _x)
+	{
+		return exact::atan2(_y, _x);
+	}
+
+	inline BX_CONSTEXPR_FUNC float powExact(float _a, float _b)
+	{
+		return exact::pow(_a, _b);
+	}
+
+	inline BX_CONSTEXPR_FUNC double sinExact(double _a)
+	{
+		return exact::sin(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double cosExact(double _a)
+	{
+		return exact::cos(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double tanExact(double _a)
+	{
+		return exact::tan(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double asinExact(double _a)
+	{
+		return exact::asin(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double acosExact(double _a)
+	{
+		return exact::acos(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double atanExact(double _a)
+	{
+		return exact::atan(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double sinhExact(double _a)
+	{
+		return exact::sinh(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double coshExact(double _a)
+	{
+		return exact::cosh(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double tanhExact(double _a)
+	{
+		return exact::tanh(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double asinhExact(double _a)
+	{
+		return exact::asinh(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double acoshExact(double _a)
+	{
+		return exact::acosh(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double atanhExact(double _a)
+	{
+		return exact::atanh(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double expExact(double _a)
+	{
+		return exact::exp(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double exp2Exact(double _a)
+	{
+		return exact::exp2(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double logExact(double _a)
+	{
+		return exact::log(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double log2Exact(double _a)
+	{
+		return exact::log2(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double log10Exact(double _a)
+	{
+		return exact::log10(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double log1pExact(double _a)
+	{
+		return exact::log1p(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC double atan2Exact(double _y, double _x)
+	{
+		return exact::atan2(_y, _x);
+	}
+
+	inline BX_CONSTEXPR_FUNC double powExact(double _a, double _b)
+	{
+		return exact::pow(_a, _b);
 	}
 
 BX_FP_PRECISE_END()
+
+#	include "math_transcendental.inl"
 
 	template<>
 	inline BX_CONSTEXPR_FUNC uint8_t countBits(uint32_t _val)
@@ -759,6 +1532,13 @@ BX_FP_PRECISE_END()
 #if BX_COMPILER_GCC || BX_COMPILER_CLANG
 		return __builtin_popcount(_val);
 #else
+#	if BX_COMPILER_MSVC && BX_SIMD_SSE
+		if (!isConstantEvaluated() )
+		{
+			return uint8_t(_mm_popcnt_u32(_val) );
+		}
+#	endif // BX_COMPILER_MSVC && BX_SIMD_SSE
+
 		const uint32_t tmp0   = (_val >> 1);
 		const uint32_t tmp1   = (tmp0 & 0x55555555);
 		const uint32_t tmp2   = (_val - tmp1);
@@ -787,6 +1567,13 @@ BX_FP_PRECISE_END()
 #if BX_COMPILER_GCC || BX_COMPILER_CLANG
 		return __builtin_popcountll(_val);
 #else
+#	if BX_COMPILER_MSVC && BX_SIMD_SSE && BX_ARCH_64BIT
+		if (!isConstantEvaluated() )
+		{
+			return uint8_t(_mm_popcnt_u64(_val) );
+		}
+#	endif // BX_COMPILER_MSVC && BX_SIMD_SSE && BX_ARCH_64BIT
+
 		const uint32_t lo = uint32_t(_val&UINT32_MAX);
 		const uint32_t hi = uint32_t(_val>>32);
 
@@ -869,7 +1656,14 @@ BX_FP_PRECISE_END()
 	template<>
 	inline BX_CONSTEXPR_FUNC uint8_t countLeadingZeros(unsigned long _val)
 	{
-		return countLeadingZeros<unsigned long long>(_val);
+		if constexpr (sizeof(unsigned long) == sizeof(uint32_t) )
+		{
+			return countLeadingZeros<uint32_t>(uint32_t(_val) );
+		}
+		else
+		{
+			return countLeadingZeros<unsigned long long>(_val);
+		}
 	}
 
 	template<> inline BX_CONSTEXPR_FUNC uint8_t countLeadingZeros(uint8_t  _val) { return countLeadingZeros<uint32_t>(_val)-24; }
@@ -932,7 +1726,14 @@ BX_FP_PRECISE_END()
 	template<>
 	inline BX_CONSTEXPR_FUNC uint8_t countTrailingZeros(unsigned long _val)
 	{
-		return countTrailingZeros<unsigned long long>(_val);
+		if constexpr (sizeof(unsigned long) == sizeof(uint32_t) )
+		{
+			return countTrailingZeros<uint32_t>(uint32_t(_val) );
+		}
+		else
+		{
+			return countTrailingZeros<unsigned long long>(_val);
+		}
 	}
 
 	template<> inline BX_CONSTEXPR_FUNC uint8_t countTrailingZeros(uint8_t  _val) { return min<uint8_t>(8,  countTrailingZeros<uint32_t>(_val) ); }
@@ -984,38 +1785,35 @@ BX_FP_PRECISE_END()
 
 	inline BX_CONSTEXPR_FUNC float rsqrtRef(float _a)
 	{
-		if (_a < kFloatSmallest)
-		{
-			return kFloatInfinity;
-		}
-
-		return pow(_a, -0.5f);
+		return rsqrtT<float>(_a);
 	}
 
 	inline BX_CONST_FUNC float rsqrtSimd(float _a)
 	{
-		if (_a < kFloatSmallest)
+		if (0.0f == _a)
 		{
 			return kFloatInfinity;
 		}
 
-		const simd128_t aa     = simd_splat<simd128_t>(_a);
-		const simd128_t rsqrta = simd_f32_rsqrt<simd128_t>(aa);
+		const simd128_t aa   = simd_splat<simd128_t>(_a);
+		const simd128_t sqrt = simd_f32_sqrt1<simd128_t>(aa);
 
-		float result = 0.0f;
-		simd_x32_st1<simd128_t>(&result, rsqrta);
+		float sqrta = 0.0f;
+		simd_x32_st1<simd128_t>(&sqrta, sqrt);
+
+		const float result = 1.0f / sqrta;
 
 		return result;
 	}
 
 	inline BX_CONSTEXPR_FUNC float sqrtRef(float _a)
 	{
-		if (_a < 0.0f)
-		{
-			return bitsToFloat(kFloatExponentMask | kFloatMantissaMask);
-		}
+		return sqrtT<float>(_a);
+	}
 
-		return _a * pow(_a, -0.5f);
+	inline BX_CONSTEXPR_FUNC double sqrtRef(double _a)
+	{
+		return sqrtT<double>(_a);
 	}
 
 	inline BX_CONST_FUNC float sqrtSimd(float _a)
@@ -1024,13 +1822,9 @@ BX_FP_PRECISE_END()
 		{
 			return bitsToFloat(kFloatExponentMask | kFloatMantissaMask);
 		}
-		else if (_a < kFloatSmallest)
-		{
-			return 0.0f;
-		}
 
 		const simd128_t aa   = simd_splat<simd128_t>(_a);
-		const simd128_t sqrt = simd_f32_sqrt<simd128_t>(aa);
+		const simd128_t sqrt = simd_f32_sqrt1<simd128_t>(aa);
 
 		float result = 0.0f;
 		simd_x32_st1<simd128_t>(&result, sqrt);
@@ -1038,32 +1832,80 @@ BX_FP_PRECISE_END()
 		return result;
 	}
 
-	inline BX_CONSTEXPR_FUNC float rsqrt(float _a)
+	inline BX_CONST_FUNC double sqrtSimd(double _a)
 	{
-#if BX_SIMD_SUPPORTED
-		if (isConstantEvaluated() )
+		if (_a < 0.0)
 		{
-			return rsqrtRef(_a);
+			return bitsToDouble(kDoubleExponentMask | kDoubleMantissaMask);
 		}
 
-		return rsqrtSimd(_a);
-#else
+		const simd128_t aa   = simd_splat<simd128_t>(_a);
+		const simd128_t sqrt = simd_f64_sqrt1<simd128_t>(aa);
+
+		alignas(16) double result[2] = { 0.0, 0.0 };
+		simd_st<simd128_t>(result, sqrt);
+
+		return result[0];
+	}
+
+	inline BX_CONSTEXPR_FUNC float rsqrt(float _a)
+	{
+		if constexpr (kSimdSupported)
+		{
+			if (!isConstantEvaluated() )
+			{
+				return rsqrtSimd(_a);
+			}
+		}
+
 		return rsqrtRef(_a);
-#endif // BX_SIMD_SUPPORTED
+	}
+
+	inline BX_CONSTEXPR_FUNC double rsqrt(double _a)
+	{
+		return rsqrtT<double>(_a);
 	}
 
 	inline BX_CONSTEXPR_FUNC float sqrt(float _a)
 	{
-#if BX_SIMD_SUPPORTED
-		if (isConstantEvaluated() )
+		if constexpr (kSimdSupported)
 		{
-			return sqrtRef(_a);
+			if (!isConstantEvaluated() )
+			{
+				return sqrtSimd(_a);
+			}
 		}
 
-		return sqrtSimd(_a);
-#else
 		return sqrtRef(_a);
-#endif // BX_SIMD_SUPPORTED
+	}
+
+	inline BX_CONSTEXPR_FUNC double sqrt(double _a)
+	{
+		if constexpr (kSimdSupported)
+		{
+			if (!isConstantEvaluated() )
+			{
+				return sqrtSimd(_a);
+			}
+		}
+
+		return sqrtRef(_a);
+	}
+
+	inline BX_CONSTEXPR_FUNC float sqrtSafe(float _a)
+	{
+		const float aa     = max(_a, 0.0f);
+		const float result = sqrt(aa);
+
+		return result;
+	}
+
+	inline BX_CONSTEXPR_FUNC double sqrtSafe(double _a)
+	{
+		const double aa     = max(_a, 0.0);
+		const double result = sqrt(aa);
+
+		return result;
 	}
 
 	inline BX_CONSTEXPR_FUNC bool isEqual(float _a, float _b, float _epsilon)
@@ -1846,7 +2688,7 @@ BX_FP_PRECISE_END()
 	inline void toAxisAngle(Vec3& _outAxis, float& _outAngle, const Quaternion& _a)
 	{
 		const float ww = _a.w;
-		const float sa = sqrt(1.0f - square(ww) );
+		const float sa = sqrtSafe(1.0f - square(ww) );
 
 		_outAngle = 2.0f * acos(ww);
 
@@ -2131,7 +2973,7 @@ BX_FP_PRECISE_END()
 	{
 		const float lo     = _a / 12.92f;
 		const float hi     = pow( (_a + 0.055f) / 1.055f, 2.4f);
-		const float result = lerp(hi, lo, _a <= 0.04045f);
+		const float result = select(_a <= 0.04045f, lo, hi);
 		return result;
 	}
 
@@ -2139,22 +2981,48 @@ BX_FP_PRECISE_END()
 	{
 		const float lo     = _a * 12.92f;
 		const float hi     = pow(abs(_a), 1.0f/2.4f) * 1.055f - 0.055f;
-		const float result = lerp(hi, lo, _a <= 0.0031308f);
+		const float result = select(_a <= 0.0031308f, lo, hi);
 		return result;
+	}
+
+	inline BX_CONST_FUNC uint16_t toHalf(float _a)
+	{
+		const simd32_t value  = { .u32 = bitCast<uint32_t>(_a) };
+		const simd32_t result = simd_f16_fromf32_ni(value);
+		return uint16_t(result.u32);
+	}
+
+	inline BX_CONST_FUNC uint16_t toHalf(double _a)
+	{
+		const simd64_t value  = { .u64 = bitCast<uint64_t>(_a) };
+		const simd64_t result = simd_f16_fromf64_ni(value);
+		return uint16_t(result.u64);
+	}
+
+	template<>
+	inline BX_CONST_FUNC float fromHalf<float>(uint16_t _a)
+	{
+		const simd32_t value  = simd32_splat(uint32_t(_a) );
+		const simd32_t result = simd_f16_tof32_ni(value);
+		return bitCast<float>(result.u32);
+	}
+
+	template<>
+	inline BX_CONST_FUNC double fromHalf<double>(uint16_t _a)
+	{
+		const simd64_t value  = simd64_splat(uint64_t(_a) );
+		const simd64_t result = simd_f16_tof64_ni(value);
+		return bitCast<double>(result.u64);
 	}
 
 	inline BX_CONST_FUNC uint16_t halfFromFloat(float _a)
 	{
-		const simd32_t a      = { .u32 = bitCast<uint32_t>(_a) };
-		const simd32_t result = simd_f16_fromf32_ni(a);
-		return uint16_t(result.u32);
+		return toHalf(_a);
 	}
 
 	inline BX_CONST_FUNC float halfToFloat(uint16_t _a)
 	{
-		const simd32_t a      = simd32_splat(uint32_t(_a) );
-		const simd32_t result = simd_f16_tof32_ni(a);
-		return bitCast<float>(result.u32);
+		return fromHalf<float>(_a);
 	}
 
 } // namespace bx

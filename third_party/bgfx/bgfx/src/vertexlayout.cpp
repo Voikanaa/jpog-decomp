@@ -187,7 +187,7 @@ namespace bgfx
 		uint16_t id;
 	};
 
-	static AttribToId s_attribToId[] =
+	static constexpr AttribToId s_attribToId[] =
 	{
 		// NOTICE:
 		// Attrib must be in order how it appears in Attrib::Enum! id is
@@ -220,6 +220,7 @@ namespace bgfx
 		{ Attrib::TexCoord15, 0x0021 },
 	};
 	static_assert(BX_COUNTOF(s_attribToId) == Attrib::Count);
+	static_assert(bx::isSorted(s_attribToId, BX_COUNTOF(s_attribToId), [](const AttribToId& _lhs, const AttribToId& _rhs) { return _lhs.attr <= _rhs.attr; }) );
 
 	Attrib::Enum idToAttrib(uint16_t id)
 	{
@@ -239,13 +240,31 @@ namespace bgfx
 		return s_attribToId[_attr].id;
 	}
 
+	static constexpr uint16_t kInstanceDataId    = 0x0100;
+	static constexpr uint16_t kInstanceDataIdNum = 16;
+
+	uint16_t instanceDataToId(uint8_t _idx)
+	{
+		return uint16_t(kInstanceDataId + _idx);
+	}
+
+	uint8_t idToInstanceData(uint16_t _id)
+	{
+		const uint16_t idx = uint16_t(_id - kInstanceDataId);
+
+		return idx < kInstanceDataIdNum
+			? uint8_t(idx)
+			: UINT8_MAX
+			;
+	}
+
 	struct AttribTypeToId
 	{
 		AttribType::Enum type;
 		uint16_t id;
 	};
 
-	static AttribTypeToId s_attribTypeToId[] =
+	static constexpr AttribTypeToId s_attribTypeToId[] =
 	{
 		// NOTICE:
 		// AttribType must be in order how it appears in AttribType::Enum!
@@ -262,6 +281,7 @@ namespace bgfx
 		{ AttribType::Uint32, 0x0009 },
 	};
 	static_assert(BX_COUNTOF(s_attribTypeToId) == AttribType::Count);
+	static_assert(bx::isSorted(s_attribTypeToId, BX_COUNTOF(s_attribTypeToId), [](const AttribTypeToId& _lhs, const AttribTypeToId& _rhs) { return _lhs.type <= _rhs.type; }) );
 
 	AttribType::Enum idToAttribType(uint16_t id)
 	{

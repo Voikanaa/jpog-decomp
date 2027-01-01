@@ -7,7 +7,7 @@ namespace jpog::shell
 
 // The game's Bink videos will be decoded by FFmpeg (libavcodec decodes Bink 1 video and audio),
 // loaded at run time so jpog neither links nor ships it (docs/plan.md, Video). The vendored
-// headers (FFmpeg 9.0, third_party/ffmpeg) fix the ABI, so only libraries of the same major
+// headers (FFmpeg 9.1, third_party/ffmpeg) fix the ABI, so only libraries of the same major
 // versions are used: first next to jpog (where tools/fetch_ffmpeg.py installs a pinned build),
 // then from the system. Without them, videos are skipped.
 class FFmpeg

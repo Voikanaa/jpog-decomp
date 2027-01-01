@@ -91,6 +91,9 @@ newaction {
 			pygen.write(pygen.gen(), "../bindings/py/bgfx.py")
 			pygen.write(pygen.gen_pyi(), "../bindings/py/bgfx.pyi")
 
+			local javagen = require "bindings-java"
+			javagen.write(javagen.gen(), "../bindings/java/io/github/bkaradzic/bgfx/Bgfx.java")
+
 			local docsgen = require "docs-rst"
 			docsgen.write(docsgen.gen(), "../docs/bgfx.rst")
 		end
@@ -400,9 +403,9 @@ function exampleProjectDefaults()
 		kind "ConsoleApp"
 		linkoptions {
 			"-framework CoreFoundation",
+			"-framework CoreGraphics",
 			"-framework Foundation",
 			"-framework IOKit",
-			"-framework OpenGLES",
 			"-framework QuartzCore",
 			"-framework UIKit",
 			"-weak_framework Metal",
@@ -588,6 +591,8 @@ or _OPTIONS["with-combined-examples"] then
 		, "52-layered"
 		, "53-sky2"
 		, "54-s2h"
+		, "55-hdr10"
+		, "56-clip"
 		)
 
 

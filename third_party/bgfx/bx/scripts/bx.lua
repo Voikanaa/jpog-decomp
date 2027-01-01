@@ -58,6 +58,20 @@ project "bx"
 
 	defines (userdefines())
 
+	-- bx.test's assert handler throws through bx, and on Apple's arm64 -fno-exceptions leaves
+	-- no unwind info to get past these frames, which aborts instead of reaching the test.
+	configuration { "osx* or ios*" }
+		buildoptions {
+			"-funwind-tables",
+		}
+
+	configuration {}
+
+	configuration { "not vs*" }
+		buildoptions {
+			"-Wpedantic",
+		}
+
 	configuration { "linux-*" }
 		buildoptions {
 			"-fPIC",
@@ -68,6 +82,9 @@ project "bx"
 	if _OPTIONS["with-amalgamated"] then
 		excludes {
 			path.join(BX_DIR, "src/allocator.cpp"),
+			path.join(BX_DIR, "src/bitarray.cpp"),
+			path.join(BX_DIR, "src/blk.cpp"),
+			path.join(BX_DIR, "src/blockstorage.cpp"),
 			path.join(BX_DIR, "src/bounds.cpp"),
 			path.join(BX_DIR, "src/bx.cpp"),
 			path.join(BX_DIR, "src/commandline.cpp"),
@@ -77,7 +94,10 @@ project "bx"
 			path.join(BX_DIR, "src/easing.cpp"),
 			path.join(BX_DIR, "src/file.cpp"),
 			path.join(BX_DIR, "src/filepath.cpp"),
+			path.join(BX_DIR, "src/handletable.cpp"),
 			path.join(BX_DIR, "src/hash.cpp"),
+			path.join(BX_DIR, "src/hashmap.cpp"),
+			path.join(BX_DIR, "src/heap.cpp"),
 			path.join(BX_DIR, "src/literal-parser.cpp"),
 			path.join(BX_DIR, "src/math.cpp"),
 			path.join(BX_DIR, "src/mutex.cpp"),
@@ -86,9 +106,14 @@ project "bx"
 			path.join(BX_DIR, "src/scanner.cpp"),
 			path.join(BX_DIR, "src/semaphore.cpp"),
 			path.join(BX_DIR, "src/settings.cpp"),
+			path.join(BX_DIR, "src/sharedspanallocator.cpp"),
 			path.join(BX_DIR, "src/sort.cpp"),
+			path.join(BX_DIR, "src/storageblk.cpp"),
 			path.join(BX_DIR, "src/string.cpp"),
+			path.join(BX_DIR, "src/stringpool.cpp"),
+			path.join(BX_DIR, "src/superluminal.cpp"),
 			path.join(BX_DIR, "src/thread.cpp"),
+			path.join(BX_DIR, "src/threadspanallocator.cpp"),
 			path.join(BX_DIR, "src/timer.cpp"),
 			path.join(BX_DIR, "src/url.cpp"),
 		}

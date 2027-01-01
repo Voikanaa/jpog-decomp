@@ -218,6 +218,13 @@
 #define BGFX_CONFIG_VIDEO_VULKAN (true \
 	&& BGFX_CONFIG_VIDEO               \
 	&& BGFX_CONFIG_RENDERER_VULKAN     \
+	&& !BX_PLATFORM_ANDROID            \
+	)
+
+#define BGFX_CONFIG_VIDEO_MEDIACODEC (true \
+	&& BGFX_CONFIG_VIDEO                   \
+	&& BGFX_CONFIG_RENDERER_VULKAN         \
+	&& BX_PLATFORM_ANDROID                 \
 	)
 
 /// Enable use of renderer-specific API extensions (e.g. OpenGL extensions,
@@ -311,10 +318,46 @@
 
 /// Granularity dynamic per frame storage grows by, in items. Reserving a
 /// multiple of it up front keeps growing off the common path. Must be power of
-/// two. Default is 1024.
+/// two, at least 64. Default is 1024.
 #ifndef BGFX_CONFIG_DRAW_CALL_BLOCK
 #	define BGFX_CONFIG_DRAW_CALL_BLOCK 1024
 #endif // BGFX_CONFIG_DRAW_CALL_BLOCK
+static_assert(bx::isPowerOf2(BGFX_CONFIG_DRAW_CALL_BLOCK) && 64 <= BGFX_CONFIG_DRAW_CALL_BLOCK, "BGFX_CONFIG_DRAW_CALL_BLOCK must be power of two, at least 64.");
+
+/// Granularity per frame blit item storage grows by. Must be power of two, at
+/// least 64. Default is 64.
+#ifndef BGFX_CONFIG_BLIT_BLOCK
+#	define BGFX_CONFIG_BLIT_BLOCK 64
+#endif // BGFX_CONFIG_BLIT_BLOCK
+static_assert(bx::isPowerOf2(BGFX_CONFIG_BLIT_BLOCK) && 64 <= BGFX_CONFIG_BLIT_BLOCK, "BGFX_CONFIG_BLIT_BLOCK must be power of two, at least 64.");
+
+/// Granularity per frame depth control cache grows by. Must be power of two,
+/// at least 64. Default is 64.
+#ifndef BGFX_CONFIG_DEPTH_CONTROL_BLOCK
+#	define BGFX_CONFIG_DEPTH_CONTROL_BLOCK 64
+#endif // BGFX_CONFIG_DEPTH_CONTROL_BLOCK
+static_assert(bx::isPowerOf2(BGFX_CONFIG_DEPTH_CONTROL_BLOCK) && 64 <= BGFX_CONFIG_DEPTH_CONTROL_BLOCK, "BGFX_CONFIG_DEPTH_CONTROL_BLOCK must be power of two, at least 64.");
+
+/// Granularity per frame transform matrix cache grows by. Must be power of
+/// two, at least 64. Default is 64.
+#ifndef BGFX_CONFIG_MATRIX_BLOCK
+#	define BGFX_CONFIG_MATRIX_BLOCK 64
+#endif // BGFX_CONFIG_MATRIX_BLOCK
+static_assert(bx::isPowerOf2(BGFX_CONFIG_MATRIX_BLOCK) && 64 <= BGFX_CONFIG_MATRIX_BLOCK, "BGFX_CONFIG_MATRIX_BLOCK must be power of two, at least 64.");
+
+/// Granularity per frame scissor rectangle cache grows by. Must be power of
+/// two, at least 64. Default is 64.
+#ifndef BGFX_CONFIG_RECT_BLOCK
+#	define BGFX_CONFIG_RECT_BLOCK 64
+#endif // BGFX_CONFIG_RECT_BLOCK
+static_assert(bx::isPowerOf2(BGFX_CONFIG_RECT_BLOCK) && 64 <= BGFX_CONFIG_RECT_BLOCK, "BGFX_CONFIG_RECT_BLOCK must be power of two, at least 64.");
+
+/// Granularity view storage grows by, in views. Must be power of two, at least
+/// 64. Default is 64.
+#ifndef BGFX_CONFIG_VIEW_BLOCK
+#	define BGFX_CONFIG_VIEW_BLOCK 64
+#endif // BGFX_CONFIG_VIEW_BLOCK
+static_assert(bx::isPowerOf2(BGFX_CONFIG_VIEW_BLOCK) && 64 <= BGFX_CONFIG_VIEW_BLOCK, "BGFX_CONFIG_VIEW_BLOCK must be power of two, at least 64.");
 
 /// Maximum number of blit items per frame.
 ///
@@ -370,7 +413,7 @@
 #endif // BGFX_CONFIG_SORT_KEY_NUM_BITS_DEPTH
 
 /// Number of bits used for sequence number in the sort key. Default is 20.
-/// Determines maximum draw calls per view in sequential mode (2^20 = ~1M).
+/// Determines maximum BGFX_CONFIG_MAX_DRAW_CALLS (2^20 = ~1M).
 #ifndef BGFX_CONFIG_SORT_KEY_NUM_BITS_SEQ
 #	define BGFX_CONFIG_SORT_KEY_NUM_BITS_SEQ 20
 #endif // BGFX_CONFIG_SORT_KEY_NUM_BITS_SEQ
@@ -385,14 +428,20 @@
 #define BGFX_CONFIG_MAX_PROGRAMS (1<<BGFX_CONFIG_SORT_KEY_NUM_BITS_PROGRAM)
 static_assert(bx::isPowerOf2(BGFX_CONFIG_MAX_PROGRAMS), "BGFX_CONFIG_MAX_PROGRAMS must be power of 2.");
 
-/// Maximum number of views. Default is 256. Must be a power of 2.
-/// Views are referenced by ViewId (uint16_t).
-#ifndef BGFX_CONFIG_MAX_VIEWS
-#	define BGFX_CONFIG_MAX_VIEWS 256
-#endif // BGFX_CONFIG_MAX_VIEWS
-static_assert(bx::isPowerOf2(BGFX_CONFIG_MAX_VIEWS), "BGFX_CONFIG_MAX_VIEWS must be power of 2.");
+/// Maximum number of views. Views are referenced by ViewId (uint16_t). Storage
+/// for views is allocated as they are used, so this is only the id range.
+// Cannot be configured via compiler options.
+#define BGFX_CONFIG_MAX_VIEWS 4096
 
-#define BGFX_CONFIG_MAX_VIEW_NAME_RESERVED 6
+/// Minimum number of views storage is kept for. Default is 256. Views past it
+/// get storage when first set or used, up to BGFX_CONFIG_MAX_VIEWS, and give
+/// it back once they are reset and unused. Must be at least BGFX_CONFIG_VIEW_BLOCK.
+#ifndef BGFX_CONFIG_MIN_VIEWS
+#	define BGFX_CONFIG_MIN_VIEWS 256
+#endif // BGFX_CONFIG_MIN_VIEWS
+static_assert(BGFX_CONFIG_VIEW_BLOCK <= BGFX_CONFIG_MIN_VIEWS && BGFX_CONFIG_MIN_VIEWS <= BGFX_CONFIG_MAX_VIEWS, "BGFX_CONFIG_MIN_VIEWS must be between BGFX_CONFIG_VIEW_BLOCK and BGFX_CONFIG_MAX_VIEWS.");
+
+#define BGFX_CONFIG_MAX_VIEW_NAME_RESERVED 7
 
 /// Maximum length of a view name string. Default is 256.
 #ifndef BGFX_CONFIG_MAX_VIEW_NAME
@@ -462,6 +511,18 @@ static_assert(BGFX_CONFIG_MAX_VERTEX_STREAMS < 32, "Must be less than 32!");
 #	define BGFX_CONFIG_MAX_FRAME_BUFFERS 128
 #endif // BGFX_CONFIG_MAX_FRAME_BUFFERS
 
+/// Number of frames unused transient texture or frame buffer is kept. Default is 60.
+#ifndef BGFX_CONFIG_TRANSIENT_KEEP_FRAMES
+#	define BGFX_CONFIG_TRANSIENT_KEEP_FRAMES 60
+#endif // BGFX_CONFIG_TRANSIENT_KEEP_FRAMES
+
+/// Minimum number of frames unused transient texture or frame buffer is kept. Default is 16.
+#ifndef BGFX_CONFIG_MIN_TRANSIENT_KEEP_FRAMES
+#	define BGFX_CONFIG_MIN_TRANSIENT_KEEP_FRAMES 16
+#endif // BGFX_CONFIG_MIN_TRANSIENT_KEEP_FRAMES
+
+static_assert(BGFX_CONFIG_TRANSIENT_KEEP_FRAMES >= BGFX_CONFIG_MIN_TRANSIENT_KEEP_FRAMES, "Must be at least BGFX_CONFIG_MIN_TRANSIENT_KEEP_FRAMES!");
+
 /// Maximum number of attachments (color + depth/stencil) per frame buffer.
 /// Default is 8.
 #ifndef BGFX_CONFIG_MAX_FRAME_BUFFER_ATTACHMENTS
@@ -488,17 +549,17 @@ static_assert(BGFX_CONFIG_MAX_VERTEX_STREAMS < 32, "Must be less than 32!");
 #	define BGFX_CONFIG_MIN_RESOURCE_COMMAND_BUFFER_SIZE (64<<10)
 #endif // BGFX_CONFIG_MIN_RESOURCE_COMMAND_BUFFER_SIZE
 
-#ifndef BGFX_CONFIG_MAX_TRANSIENT_VERTEX_BUFFER_SIZE
-/// Maximum transient vertex buffer size. There is no growth, and all transient
-/// vertices must fit into this buffer.
-#	define BGFX_CONFIG_MAX_TRANSIENT_VERTEX_BUFFER_SIZE (6<<20)
-#endif // BGFX_CONFIG_MAX_TRANSIENT_VERTEX_BUFFER_SIZE
+#ifndef BGFX_CONFIG_MIN_TRANSIENT_VERTEX_BUFFER_SIZE
+/// Minimum transient vertex buffer size. Buffer starts at this size, grows on
+/// demand, and shrinks back when it isn't used.
+#	define BGFX_CONFIG_MIN_TRANSIENT_VERTEX_BUFFER_SIZE (6<<20)
+#endif // BGFX_CONFIG_MIN_TRANSIENT_VERTEX_BUFFER_SIZE
 
-#ifndef BGFX_CONFIG_MAX_TRANSIENT_INDEX_BUFFER_SIZE
-/// Maximum transient index buffer size. There is no growth, and all transient
-/// indices must fit into this buffer.
-#	define BGFX_CONFIG_MAX_TRANSIENT_INDEX_BUFFER_SIZE (2<<20)
-#endif // BGFX_CONFIG_MAX_TRANSIENT_INDEX_BUFFER_SIZE
+#ifndef BGFX_CONFIG_MIN_TRANSIENT_INDEX_BUFFER_SIZE
+/// Minimum transient index buffer size. Buffer starts at this size, grows on
+/// demand, and shrinks back when it isn't used.
+#	define BGFX_CONFIG_MIN_TRANSIENT_INDEX_BUFFER_SIZE (2<<20)
+#endif // BGFX_CONFIG_MIN_TRANSIENT_INDEX_BUFFER_SIZE
 
 #ifndef BGFX_CONFIG_MIN_UNIFORM_BUFFER_SIZE
 /// Mimumum uniform buffer size. This buffer will resize on demand. It's
@@ -508,6 +569,11 @@ static_assert(BGFX_CONFIG_MAX_VERTEX_STREAMS < 32, "Must be less than 32!");
 /// resizes on first use.
 #	define BGFX_CONFIG_MIN_UNIFORM_BUFFER_SIZE (128<<10)
 #endif // BGFX_CONFIG_MIN_UNIFORM_BUFFER_SIZE
+
+#ifndef BGFX_CONFIG_MIN_UNIFORM_CACHE_SIZE
+/// Minimum view and frame uniform cache size. The cache grows on demand.
+#	define BGFX_CONFIG_MIN_UNIFORM_CACHE_SIZE (64<<10)
+#endif // BGFX_CONFIG_MIN_UNIFORM_CACHE_SIZE
 
 #ifndef BGFX_CONFIG_UNIFORM_BUFFER_RESIZE_THRESHOLD_SIZE
 /// Max amount of unused uniform buffer space before uniform buffer resize.
@@ -656,5 +722,17 @@ static_assert(BGFX_CONFIG_MAX_VERTEX_STREAMS < 32, "Must be less than 32!");
 		| BGFX_CONFIG_RENDERER_DIRECT3D12 \
 		)
 #endif // BGFX_CONFIG_BLIT_FALLBACK
+
+#ifndef BGFX_CONFIG_COLOR_RESOLVE_FALLBACK
+#	define BGFX_CONFIG_COLOR_RESOLVE_FALLBACK (0 \
+		| BGFX_CONFIG_RENDERER_WEBGPU         \
+		)
+#endif // BGFX_CONFIG_COLOR_RESOLVE_FALLBACK
+
+#ifndef BGFX_CONFIG_DEPTH_UPLOAD_FALLBACK
+#	define BGFX_CONFIG_DEPTH_UPLOAD_FALLBACK (0 \
+		| BGFX_CONFIG_RENDERER_WEBGPU        \
+		)
+#endif // BGFX_CONFIG_DEPTH_UPLOAD_FALLBACK
 
 #endif // BGFX_CONFIG_H_HEADER_GUARD

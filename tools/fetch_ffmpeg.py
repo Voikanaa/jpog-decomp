@@ -7,7 +7,7 @@ Usage:
 
 The build is an LGPL shared build from BtbN/FFmpeg-Builds (GitHub), month-end release, checked by
 SHA-256; it is never committed or distributed with the game. Its major versions match the vendored
-headers in third_party/ffmpeg (FFmpeg 9.0). Windows x64 and Linux (x64, arm64) only: on macOS,
+headers in third_party/ffmpeg (FFmpeg 9.1). Windows x64 and Linux (x64, arm64) only: on macOS,
 install FFmpeg 9 with Homebrew (`brew install ffmpeg`), where jpog finds it.
 """
 import argparse
@@ -21,15 +21,15 @@ import urllib.request
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RELEASE = "autobuild-2026-09-30-13-08"
-VERSION = "n9.0.2-17-g2a571b6068"
-URL = f"https://github.com/BtbN/FFmpeg-Builds/releases/download/{RELEASE}/ffmpeg-{VERSION}-{{target}}-lgpl-shared-9.0.{{ext}}"
+RELEASE = "autobuild-2026-12-31-12-43"
+VERSION = "n9.1-70-g8012bd6348"
+URL = f"https://github.com/BtbN/FFmpeg-Builds/releases/download/{RELEASE}/ffmpeg-{VERSION}-{{target}}-lgpl-shared-9.1.{{ext}}"
 BUILDS = {
-    "win64": ("zip", "7157177b8a6cb2174c1650ba8c71b363f2c78cba5330f88c4c02cf5b2b880646"),
-    "linux64": ("tar.xz", "7a1ba2af36e5beeb98151e766a903b1d115f2206a86571f17f873cd7292c424f"),
-    "linuxarm64": ("tar.xz", "1aa02c59afe06dea2602b40517a5cb75c0ff6d524f217b5aea1f0ca07977cd51"),
+    "win64": ("zip", "c673ee8c24b61fcbbd7dba23e7f18a30dd4087f995c728b647ad2e4f2faab6bb"),
+    "linux64": ("tar.xz", "9f9098de76ce53ae4a7c6614fd15a6515ecac16a19dc0b72ee805fd2c9d09725"),
+    "linuxarm64": ("tar.xz", "2a24eb57f37254b6db79a261275cc491221bc1d38298572c7bf1b9181921f6ec"),
 }
-# The libraries jpog loads (src/shell/FFmpeg.cpp) and their major versions in FFmpeg 9.0.
+# The libraries jpog loads (src/shell/FFmpeg.cpp) and their major versions in FFmpeg 9.
 LIBRARIES = {"avutil": 61, "swresample": 7, "avcodec": 63, "avformat": 63, "swscale": 10}
 
 

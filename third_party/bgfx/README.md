@@ -7,19 +7,31 @@ This repo contains cmake configuration files that can be used to build bgfx with
 
 ## Building
 
+CMake 3.21 or newer is required.
+
 ```bash
 git clone https://github.com/bkaradzic/bgfx.cmake.git
 cd bgfx.cmake
-git submodule init
-git submodule update
 cmake -S. -Bcmake-build # $CMakeOptions
 cmake --build cmake-build
 ```
 
-If downloading via zip (instead of using git submodules) manually download bx, bimg and bgfx and copy them into the root directory, or locate them via `BX_DIR`, `BIMG_DIR` and `BGFX_DIR` CMake variables.
+Configure uses CMake FetchContent to download the pinned bx, bimg and bgfx revisions into the build directory. A network connection and Git are required for the default build. Subsequent configurations reuse the downloaded sources.
+
+For offline builds, supply local source trees with `BX_DIR`, `BIMG_DIR` and `BGFX_DIR` (absolute paths or paths relative to this repository), or unpack bx, bimg and bgfx into the repository root. Each dependency can be overridden independently. Release source archives already include these folders. `FETCHCONTENT_SOURCE_DIR_BX`, `FETCHCONTENT_SOURCE_DIR_BIMG` and `FETCHCONTENT_SOURCE_DIR_BGFX` also override fetched sources. To override dependency revisions, call `FetchContent_Declare` for `bx`, `bimg` or `bgfx` in the parent project before adding this project.
+
+When fetching this wrapper with FetchContent or CPM, name it `bgfx.cmake`, not `bgfx`: the `bgfx` content name identifies the library sources.
+
+Apple universal builds containing x86 slices require Xcode 14+ (or upstream Clang 14+) for scoped unused-argument handling of the architecture-specific SSE4.2 options.
 
 ## How To Use
 This project is setup to be included a few different ways. To include bgfx source code in your project simply use add_subdirectory to include this project. To build bgfx binaries build the `INSTALL` target (or `make install`). The installed files will be in the directory specified by `CMAKE_INSTALL_PREFIX` which we recommend you set to `./install` so it will export to your build directory. Note you may want to build install on both `Release` and `Debug` configurations.
+
+## Configuration
+
+See [CMakeLists.txt](CMakeLists.txt) for available settings and defaults. Set them with `-D` or as normal variables in a parent project before `add_subdirectory`; parent normal variables take precedence over cache values. Empty numeric bgfx overrides and per-format bimg parser settings leave the corresponding library defaults unchanged.
+
+Disabling AVIF parsing excludes the bundled libavif/dav1d sources. Enabling HEIF parsing requires externally supplied libheif headers and libraries.
 
 ## Features
 * No outside dependencies besides bx, bimg, bgfx, and CMake.

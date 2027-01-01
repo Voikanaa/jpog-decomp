@@ -21,67 +21,6 @@ namespace bx
 	typedef uint32_t simd64_u32_langext_t __attribute__((__vector_size__(8), __aligned__(8)));
 #endif // BX_SIMD_LANGEXT
 
-	inline BX_CONSTEXPR_FUNC double simd_floor(double _x)
-	{
-		const uint64_t xi = bitCast<uint64_t>(_x);
-		const int32_t  exp = int32_t((xi >> 52) & 0x7ff) - 1023;
-
-		if (exp < 0)
-		{
-			return (xi >> 63) ? -1.0 : 0.0;
-		}
-
-		if (exp >= 52)
-		{
-			return _x;
-		}
-
-		const uint64_t mask = (UINT64_C(1) << (52 - exp)) - 1;
-
-		if (0 == (xi & mask))
-		{
-			return _x;
-		}
-
-		const uint64_t trunc = xi & ~mask;
-		return (xi >> 63)
-			? bitCast<double>(trunc) - 1.0
-			: bitCast<double>(trunc)
-			;
-	}
-
-	inline BX_CONSTEXPR_FUNC double simd_ceil(double _x)
-	{
-		return -simd_floor(-_x);
-	}
-
-	inline BX_CONSTEXPR_FUNC double simd_round(double _x)
-	{
-		return (bitCast<uint64_t>(_x) >> 63)
-			? -simd_floor(-_x + 0.5)
-			:  simd_floor( _x + 0.5)
-			;
-	}
-
-	inline BX_CONSTEXPR_FUNC double simd_sqrt(double _x)
-	{
-		if (_x <= 0.0)
-		{
-			return 0.0;
-		}
-
-		uint64_t ii = bitCast<uint64_t>(_x);
-		ii = UINT64_C(0x5fe6eb50c7b537a9) - (ii >> 1);
-
-		double yy = bitCast<double>(ii);
-		yy = yy * (1.5 - 0.5 * _x * yy * yy);
-		yy = yy * (1.5 - 0.5 * _x * yy * yy);
-		yy = yy * (1.5 - 0.5 * _x * yy * yy);
-		yy = yy * (1.5 - 0.5 * _x * yy * yy);
-
-		return _x * yy;
-	}
-
 	BX_SIMD_FORCE_INLINE simd64_t simd64_ld(const void* _ptr)
 	{
 		simd64_t result;
@@ -214,17 +153,32 @@ namespace bx
 		const simd64_f64_ref_t a = bitCast<simd64_f64_ref_t>(_a);
 		const simd64_f64_ref_t b = bitCast<simd64_f64_ref_t>(_b);
 		const simd64_f64_ref_t c = bitCast<simd64_f64_ref_t>(_c);
-		const simd64_f64_ref_t result = { .f64 = a.f64 * b.f64 + c.f64 };
-		return bitCast<simd64_t>(result);
+
+		if (isConstantEvaluated() )
+		{
+			const double prod = a.f64 * b.f64;
+			return simd64_splat(prod + c.f64);
+		}
+
+#if BX_CONFIG_FMA
+#	if BX_COMPILER_MSVC
+		const double result = fma(a.f64, b.f64, c.f64);
+#	else
+		const double result = __builtin_fma(a.f64, b.f64, c.f64);
+#	endif // BX_COMPILER_MSVC
+		return simd64_splat(result);
+#else
+		const double prod   = a.f64 * b.f64;
+		const double result = prod + c.f64;
+		return simd64_splat(result);
+#endif // BX_CONFIG_FMA
 	}
 
 	inline BX_CONSTEXPR_FUNC simd64_t simd64_f64_nmsub(simd64_t _a, simd64_t _b, simd64_t _c)
 	{
-		const simd64_f64_ref_t a = bitCast<simd64_f64_ref_t>(_a);
-		const simd64_f64_ref_t b = bitCast<simd64_f64_ref_t>(_b);
-		const simd64_f64_ref_t c = bitCast<simd64_f64_ref_t>(_c);
-		const simd64_f64_ref_t result = { .f64 = c.f64 - a.f64 * b.f64 };
-		return bitCast<simd64_t>(result);
+		const simd64_t na     = { .u64 = _a.u64 ^ kDoubleSignMask };
+		const simd64_t result = simd64_f64_madd(na, _b, _c);
+		return result;
 	}
 
 	inline BX_CONSTEXPR_FUNC simd64_t simd64_f64_neg(simd64_t _a)
@@ -264,9 +218,9 @@ namespace bx
 	{
 		const simd64_f64_ref_t a = bitCast<simd64_f64_ref_t>(_a);
 		const simd64_f64_ref_t b = bitCast<simd64_f64_ref_t>(_b);
-		const simd64_f64_ref_t s = bitCast<simd64_f64_ref_t>(_s);
-		const simd64_f64_ref_t result = { .f64 = a.f64 + (b.f64 - a.f64) * s.f64 };
-		return bitCast<simd64_t>(result);
+		const simd64_f64_ref_t diff = { .f64 = b.f64 - a.f64 };
+		const simd64_t         ba   = bitCast<simd64_t>(diff);
+		return simd64_f64_madd(_s, ba, _a);
 	}
 
 	inline BX_CONSTEXPR_FUNC simd64_t simd64_f64_rcp(simd64_t _a)
@@ -279,35 +233,35 @@ namespace bx
 	inline BX_CONSTEXPR_FUNC simd64_t simd64_f64_sqrt(simd64_t _a)
 	{
 		const simd64_f64_ref_t a = bitCast<simd64_f64_ref_t>(_a);
-		const simd64_f64_ref_t result = { .f64 = simd_sqrt(a.f64) };
+		const simd64_f64_ref_t result = { .f64 = sqrt(a.f64) };
 		return bitCast<simd64_t>(result);
 	}
 
 	inline BX_CONSTEXPR_FUNC simd64_t simd64_f64_rsqrt(simd64_t _a)
 	{
 		const simd64_f64_ref_t a = bitCast<simd64_f64_ref_t>(_a);
-		const simd64_f64_ref_t result = { .f64 = 1.0 / simd_sqrt(a.f64) };
+		const simd64_f64_ref_t result = { .f64 = 1.0 / sqrt(a.f64) };
 		return bitCast<simd64_t>(result);
 	}
 
 	inline BX_CONSTEXPR_FUNC simd64_t simd64_f64_round(simd64_t _a)
 	{
 		const simd64_f64_ref_t a = bitCast<simd64_f64_ref_t>(_a);
-		const simd64_f64_ref_t result = { .f64 = simd_round(a.f64) };
+		const simd64_f64_ref_t result = { .f64 = round(a.f64) };
 		return bitCast<simd64_t>(result);
 	}
 
 	inline BX_CONSTEXPR_FUNC simd64_t simd64_f64_ceil(simd64_t _a)
 	{
 		const simd64_f64_ref_t a = bitCast<simd64_f64_ref_t>(_a);
-		const simd64_f64_ref_t result = { .f64 = simd_ceil(a.f64) };
+		const simd64_f64_ref_t result = { .f64 = ceil(a.f64) };
 		return bitCast<simd64_t>(result);
 	}
 
 	inline BX_CONSTEXPR_FUNC simd64_t simd64_f64_floor(simd64_t _a)
 	{
 		const simd64_f64_ref_t a = bitCast<simd64_f64_ref_t>(_a);
-		const simd64_f64_ref_t result = { .f64 = simd_floor(a.f64) };
+		const simd64_f64_ref_t result = { .f64 = floor(a.f64) };
 		return bitCast<simd64_t>(result);
 	}
 
@@ -458,12 +412,35 @@ namespace bx
 
 	inline BX_CONSTEXPR_FUNC int simd64_x8_signbitsmask(simd64_t _a)
 	{
-		int result = 0;
-		for (int ii = 0; ii < 8; ++ii)
-		{
-			result |= (int((_a.u64 >> (ii * 8 + 7)) & 1) << ii);
-		}
+		const simd64_t lsb      = simd64_splat(uint8_t(1) );
+		const simd64_t gather   = simd64_splat(UINT64_C(0x0102040810204080) );
+		const simd64_t shifted  = simd64_x64_srl(_a, 7);
+		const simd64_t msbs     = simd64_and(shifted, lsb);
+		const simd64_t gathered = simd64_u64_mul(msbs, gather);
+		const simd64_t top      = simd64_x64_srl(gathered, 56);
+		const int      result   = int(top.u64);
 		return result;
+	}
+
+	inline BX_CONSTEXPR_FUNC bool simd64_x8_signbits_any(simd64_t _a)
+	{
+		return 0 != (_a.u64 & UINT64_C(0x8080808080808080) );
+	}
+
+	inline BX_CONSTEXPR_FUNC int32_t simd64_x8_signbits_first(simd64_t _a)
+	{
+		const simd64_t mask  = simd64_splat(UINT64_C(0x8080808080808080) );
+		const simd64_t signs = simd64_and(_a, mask);
+		const simd64_t cnt   = simd64_x64_cnttz(signs);
+		return int32_t(cnt.u64 >> 3);
+	}
+
+	inline BX_CONSTEXPR_FUNC int32_t simd64_x8_signbits_last(simd64_t _a)
+	{
+		const simd64_t mask  = simd64_splat(UINT64_C(0x8080808080808080) );
+		const simd64_t signs = simd64_and(_a, mask);
+		const simd64_t cnt   = simd64_x64_cntlz(signs);
+		return (63 - int32_t(cnt.u64) ) >> 3;
 	}
 
 	inline BX_CONSTEXPR_FUNC simd64_t simd64_x8_shuffle(simd64_t _a, simd64_t _indices)
@@ -979,6 +956,21 @@ namespace bx
 		return result;
 	}
 
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_i8_cmpeq(simd64_t _a, simd64_t _b)
+	{
+		const simd64_t mask7   = simd64_splat(uint8_t(0x7f) );
+		const simd64_t diff    = simd64_xor(_a, _b);
+		const simd64_t low7    = simd64_and(diff, mask7);
+		const simd64_t carry   = simd64_u64_add(low7, mask7);
+		const simd64_t tmp0    = simd64_or(carry, diff);
+		const simd64_t nonZero = simd64_or(tmp0, mask7);
+		const simd64_t msbs    = simd64_not(nonZero);
+		const simd64_t lsbs    = simd64_x64_srl(msbs, 7);
+		const simd64_t low7s   = simd64_u64_sub(msbs, lsbs);
+		const simd64_t result  = simd64_or(msbs, low7s);
+		return result;
+	}
+
 	inline BX_CONSTEXPR_FUNC simd64_t simd64_u8_satadd(simd64_t _a, simd64_t _b)
 	{
 		simd64_t result{ .u64 = 0 };
@@ -1042,18 +1034,102 @@ namespace bx
 
 	inline BX_CONSTEXPR_FUNC simd64_t simd64_i64_add(simd64_t _a, simd64_t _b)
 	{
-		const simd64_i64_ref_t a = bitCast<simd64_i64_ref_t>(_a);
-		const simd64_i64_ref_t b = bitCast<simd64_i64_ref_t>(_b);
-		const simd64_i64_ref_t result = { a.i64 + b.i64 };
-		return bitCast<simd64_t>(result);
+		return { .u64 = _a.u64 + _b.u64 };
 	}
 
 	inline BX_CONSTEXPR_FUNC simd64_t simd64_i64_sub(simd64_t _a, simd64_t _b)
 	{
-		const simd64_i64_ref_t a = bitCast<simd64_i64_ref_t>(_a);
-		const simd64_i64_ref_t b = bitCast<simd64_i64_ref_t>(_b);
-		const simd64_i64_ref_t result = { a.i64 - b.i64 };
+		return { .u64 = _a.u64 - _b.u64 };
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_i64_neg(simd64_t _a)
+	{
+		return { .u64 = uint64_t(0) - _a.u64 };
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_u64_cmplt(simd64_t _a, simd64_t _b)
+	{
+		return { .u64 = _a.u64 < _b.u64 ? UINT64_MAX : 0 };
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_u64_cmpgt(simd64_t _a, simd64_t _b)
+	{
+		return { .u64 = _a.u64 > _b.u64 ? UINT64_MAX : 0 };
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_u64_min(simd64_t _a, simd64_t _b)
+	{
+		return { .u64 = _a.u64 < _b.u64 ? _a.u64 : _b.u64 };
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_i64_abs(simd64_t _a)
+	{
+		const simd64_i64_ref_t aa = bitCast<simd64_i64_ref_t>(_a);
+		return { .u64 = 0 > aa.i64 ? uint64_t(0) - _a.u64 : _a.u64 };
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_i64_cmpeq(simd64_t _a, simd64_t _b)
+	{
+		return { .u64 = _a.u64 == _b.u64 ? UINT64_MAX : 0 };
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_i64_cmplt(simd64_t _a, simd64_t _b)
+	{
+		const simd64_i64_ref_t aa = bitCast<simd64_i64_ref_t>(_a);
+		const simd64_i64_ref_t bb = bitCast<simd64_i64_ref_t>(_b);
+		return { .u64 = aa.i64 < bb.i64 ? UINT64_MAX : 0 };
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_i64_cmpgt(simd64_t _a, simd64_t _b)
+	{
+		const simd64_i64_ref_t aa = bitCast<simd64_i64_ref_t>(_a);
+		const simd64_i64_ref_t bb = bitCast<simd64_i64_ref_t>(_b);
+		return { .u64 = aa.i64 > bb.i64 ? UINT64_MAX : 0 };
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_i64_min(simd64_t _a, simd64_t _b)
+	{
+		const simd64_i64_ref_t aa = bitCast<simd64_i64_ref_t>(_a);
+		const simd64_i64_ref_t bb = bitCast<simd64_i64_ref_t>(_b);
+		return aa.i64 < bb.i64 ? _a : _b;
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_i64_max(simd64_t _a, simd64_t _b)
+	{
+		const simd64_i64_ref_t aa = bitCast<simd64_i64_ref_t>(_a);
+		const simd64_i64_ref_t bb = bitCast<simd64_i64_ref_t>(_b);
+		return aa.i64 > bb.i64 ? _a : _b;
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_i64_clamp(simd64_t _a, simd64_t _min, simd64_t _max)
+	{
+		return simd64_i64_min(simd64_i64_max(_a, _min), _max);
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_i64_itof(simd64_t _a)
+	{
+		const simd64_i64_ref_t aa     = bitCast<simd64_i64_ref_t>(_a);
+		const simd64_f64_ref_t result = { .f64 = double(aa.i64) };
 		return bitCast<simd64_t>(result);
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_f64_ftoi_trunc(simd64_t _a)
+	{
+		const simd64_f64_ref_t aa      = bitCast<simd64_f64_ref_t>(_a);
+		const bool             inRange = aa.f64 >= -9223372036854775808.0 && aa.f64 < 9223372036854775808.0;
+		const simd64_i64_ref_t result  = { inRange ? int64_t(aa.f64) : INT64_MIN };
+		return bitCast<simd64_t>(result);
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_f64_ftoi_round(simd64_t _a)
+	{
+		const simd64_f64_ref_t aa        = bitCast<simd64_f64_ref_t>(_a);
+		const simd64_i64_ref_t truncated = bitCast<simd64_i64_ref_t>(simd64_f64_ftoi_trunc(_a) );
+		const double           frac      = aa.f64 - double(truncated.i64);
+		const bool             odd       = 0 != (truncated.i64 & 1);
+		const uint64_t         up        = (frac >  0.5 || ( 0.5 == frac && odd) ) ? 1 : 0;
+		const uint64_t         down      = (frac < -0.5 || (-0.5 == frac && odd) ) ? 1 : 0;
+		return { .u64 = uint64_t(truncated.i64) + up - down };
 	}
 
 	inline BX_CONSTEXPR_FUNC simd64_t simd64_and(simd64_t _a, simd64_t _b)
@@ -1098,8 +1174,25 @@ namespace bx
 
 	inline BX_CONSTEXPR_FUNC simd64_t simd64_x64_sra(simd64_t _a, int _count)
 	{
-		const simd64_i64_ref_t a = bitCast<simd64_i64_ref_t>(_a);
-		const simd64_i64_ref_t result = { a.i64 >> _count };
+		const simd64_i64_ref_t aa = bitCast<simd64_i64_ref_t>(_a);
+		const simd64_i64_ref_t result = { aa.i64 >> _count };
+		return bitCast<simd64_t>(result);
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_x64_sll(simd64_t _a, simd64_t _count)
+	{
+		return { .u64 = _a.u64 << (_count.u64 & 63u) };
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_x64_srl(simd64_t _a, simd64_t _count)
+	{
+		return { .u64 = _a.u64 >> (_count.u64 & 63u) };
+	}
+
+	inline BX_CONSTEXPR_FUNC simd64_t simd64_x64_sra(simd64_t _a, simd64_t _count)
+	{
+		const simd64_i64_ref_t aa = bitCast<simd64_i64_ref_t>(_a);
+		const simd64_i64_ref_t result = { aa.i64 >> int32_t(_count.u64 & 63u) };
 		return bitCast<simd64_t>(result);
 	}
 

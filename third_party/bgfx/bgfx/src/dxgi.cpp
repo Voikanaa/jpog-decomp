@@ -10,6 +10,10 @@
 #include "dxgi.h"
 #include "renderer_d3d.h"
 
+#if BX_PLATFORM_WINDOWS
+#	include <dcomp.h>
+#endif // BX_PLATFORM_WINDOWS
+
 #if !BX_PLATFORM_WINDOWS && !BX_PLATFORM_LINUX
 #	include <inspectable.h>
 #	if BX_PLATFORM_WINRT
@@ -52,9 +56,14 @@ namespace bgfx
 	BX_PRAGMA_DIAGNOSTIC_IGNORED_CLANG("-Wunneeded-internal-declaration");
 
 #if BX_PLATFORM_WINDOWS
+	typedef HRESULT (WINAPI* PFN_DCOMPOSITION_CREATE_DEVICE2)(::IUnknown* _renderingDevice, REFIID _iid, void** _device);
+
 	static PFN_CREATE_DXGI_FACTORY  CreateDXGIFactory;
 	static PFN_GET_DEBUG_INTERFACE  DXGIGetDebugInterface;
 	static PFN_GET_DEBUG_INTERFACE1 DXGIGetDebugInterface1;
+	static PFN_DCOMPOSITION_CREATE_DEVICE2 DCompositionCreateDevice2;
+
+	static const GUID IID_IDCompositionDevice = { 0xc37ea93a, 0xe7aa, 0x450d, { 0xb1, 0x6f, 0x97, 0x46, 0xcb, 0x04, 0x07, 0xf3 } };
 #endif // BX_PLATFORM_WINDOWS
 
 	static const GUID IID_IDXGIFactory    = { 0x7b7166ec, 0x21c7, 0x44ae, { 0xb2, 0x1a, 0xc9, 0xae, 0x32, 0x1a, 0xe3, 0x69 } };
@@ -204,7 +213,9 @@ namespace bgfx
 		, m_adapter(NULL)
 		, m_output(NULL)
 		, m_tearingSupported(false)
+		, m_dcompDll(NULL)
 	{
+		bx::memSet(m_composition, 0, sizeof(m_composition) );
 	}
 
 	bool Dxgi::init(Caps& _caps)
@@ -242,6 +253,19 @@ namespace bgfx
 		}
 
 		CreateDXGIFactory = (PFN_CREATE_DXGI_FACTORY)bx::dlsym(m_dxgiDll, "CreateDXGIFactory1");
+
+		m_dcompDll = bx::dlopen("dcomp.dll");
+
+		if (NULL != m_dcompDll)
+		{
+			DCompositionCreateDevice2 = (PFN_DCOMPOSITION_CREATE_DEVICE2)bx::dlsym(m_dcompDll, "DCompositionCreateDevice2");
+
+			if (NULL == DCompositionCreateDevice2)
+			{
+				bx::dlclose(m_dcompDll);
+				m_dcompDll = NULL;
+			}
+		}
 
 		if (NULL == CreateDXGIFactory)
 		{
@@ -400,8 +424,11 @@ namespace bgfx
 					}
 				}
 
-				_caps.supported |= hdr10 ? BGFX_CAPS_HDR10 : 0;
-				_caps.supported |= BX_ENABLED(BX_PLATFORM_WINRT) ? BGFX_CAPS_TRANSPARENT_BACKBUFFER : 0;
+				_caps.supported   |= hdr10 ? BGFX_CAPS_HDR10 : 0;
+				_caps.colorSpace[ColorSpace::Srgb]      = true;
+				_caps.colorSpace[ColorSpace::ScRgb]    |= hdr10;
+				_caps.colorSpace[ColorSpace::Bt2100Pq] |= hdr10;
+				_caps.supported |= BX_ENABLED(BX_PLATFORM_WINRT) || NULL != m_dcompDll ? BGFX_CAPS_TRANSPARENT_BACKBUFFER : 0;
 
 				DX_RELEASE(adapter, adapter == m_adapter ? 1 : 0);
 			}
@@ -431,6 +458,17 @@ namespace bgfx
 
 	void Dxgi::shutdown()
 	{
+		for (uint32_t ii = 0; ii < BX_COUNTOF(m_composition); ++ii)
+		{
+			if (NULL != m_composition[ii].nwh)
+			{
+				compositionRemove(m_composition[ii].nwh);
+			}
+		}
+
+		bx::dlclose(m_dcompDll);
+		m_dcompDll = NULL;
+
 		DX_RELEASE(m_output,  0);
 		DX_RELEASE(m_adapter, 0);
 		DX_RELEASE(m_factory, 0);
@@ -526,14 +564,53 @@ namespace bgfx
 			.Windowed         = _scd.windowed,
 		};
 
-		hr = m_factory->CreateSwapChainForHwnd(
-			  _device
-			, (HWND)_scd.nwh
-			, &scd
-			, &scfd
-			, NULL
-			, reinterpret_cast<IDXGISwapChain1**>(_swapChain)
-		);
+		const bool composition = true
+			&& NULL != m_dcompDll
+			&& DXGI_ALPHA_MODE_PREMULTIPLIED == _scd.alphaMode
+			&& (DXGI_SWAP_EFFECT_FLIP_SEQUENTIAL == _scd.swapEffect || DXGI_SWAP_EFFECT_FLIP_DISCARD == _scd.swapEffect)
+			;
+
+		hr = E_FAIL;
+
+		if (composition)
+		{
+			scd.Scaling = DXGI_SCALING_STRETCH;
+
+			hr = m_factory->CreateSwapChainForComposition(
+				  _device
+				, &scd
+				, NULL
+				, reinterpret_cast<IDXGISwapChain1**>(_swapChain)
+				);
+
+			if (SUCCEEDED(hr) )
+			{
+				hr = compositionSet(_scd.nwh, *_swapChain);
+
+				if (FAILED(hr) )
+				{
+					compositionRemove(_scd.nwh);
+					DX_RELEASE_I(*_swapChain);
+				}
+			}
+
+			BX_WARN(SUCCEEDED(hr), "Transparent back buffer composition failed, hr 0x%08x, window is opaque.", hr);
+		}
+
+		if (FAILED(hr) )
+		{
+			scd.Scaling   = _scd.scaling;
+			scd.AlphaMode = DXGI_ALPHA_MODE_IGNORE;
+
+			hr = m_factory->CreateSwapChainForHwnd(
+				  _device
+				, (HWND)_scd.nwh
+				, &scd
+				, &scfd
+				, NULL
+				, reinterpret_cast<IDXGISwapChain1**>(_swapChain)
+				);
+		}
 #else
 		if (NULL == _scd.ndt)
 		{
@@ -642,7 +719,7 @@ namespace bgfx
 			}
 		}
 
-		updateHdr10(*_swapChain, _scd);
+		updateColorSpace(*_swapChain, _scd);
 
 		return S_OK;
 	}
@@ -653,12 +730,113 @@ namespace bgfx
 		IInspectable* nativeWindow = reinterpret_cast<IInspectable*>(_scd.nwh);
 		return setSwapChain(nativeWindow, NULL);
 #else
-		BX_UNUSED(_scd);
+		compositionRemove(_scd.nwh);
 		return S_OK;
 #endif // BX_PLATFORM_WINRT
 	}
 
-	void Dxgi::updateHdr10(SwapChainI* _swapChain, const DxgiSwapChainDesc& _scd)
+	HRESULT Dxgi::compositionSet(void* _nwh, SwapChainI* _swapChain)
+	{
+#if BX_PLATFORM_WINDOWS
+		DxgiComposition* comp = NULL;
+
+		for (uint32_t ii = 0; ii < BX_COUNTOF(m_composition) && NULL == comp; ++ii)
+		{
+			comp = _nwh == m_composition[ii].nwh ? &m_composition[ii] : NULL;
+		}
+
+		for (uint32_t ii = 0; ii < BX_COUNTOF(m_composition) && NULL == comp; ++ii)
+		{
+			comp = NULL == m_composition[ii].nwh ? &m_composition[ii] : NULL;
+		}
+
+		if (NULL == comp)
+		{
+			BX_TRACE("Too many composition swap chains.");
+			return E_OUTOFMEMORY;
+		}
+
+		if (NULL == comp->device)
+		{
+			IDCompositionDevice* device = NULL;
+			HRESULT hr = DCompositionCreateDevice2(NULL, IID_IDCompositionDevice, (void**)&device);
+
+			if (FAILED(hr) )
+			{
+				BX_TRACE("DCompositionCreateDevice2 failed, hr 0x%08x.", hr);
+				return hr;
+			}
+
+			IDCompositionTarget* target = NULL;
+			hr = device->CreateTargetForHwnd( (HWND)_nwh, TRUE, &target);
+
+			IDCompositionVisual* visual = NULL;
+
+			if (SUCCEEDED(hr) )
+			{
+				hr = device->CreateVisual(&visual);
+			}
+
+			if (SUCCEEDED(hr) )
+			{
+				hr = target->SetRoot(visual);
+			}
+
+			if (FAILED(hr) )
+			{
+				BX_TRACE("DirectComposition target for window failed, hr 0x%08x.", hr);
+				DX_RELEASE_I(visual);
+				DX_RELEASE_I(target);
+				DX_RELEASE_I(device);
+				return hr;
+			}
+
+			comp->nwh    = _nwh;
+			comp->device = device;
+			comp->target = target;
+			comp->visual = visual;
+		}
+
+		IDCompositionVisual* visual = reinterpret_cast<IDCompositionVisual*>(comp->visual);
+		HRESULT hr = visual->SetContent(_swapChain);
+
+		if (SUCCEEDED(hr) )
+		{
+			hr = reinterpret_cast<IDCompositionDevice*>(comp->device)->Commit();
+		}
+
+		return hr;
+#else
+		BX_UNUSED(_nwh, _swapChain);
+		return E_NOTIMPL;
+#endif // BX_PLATFORM_WINDOWS
+	}
+
+	void Dxgi::compositionRemove(void* _nwh)
+	{
+#if BX_PLATFORM_WINDOWS
+		for (uint32_t ii = 0; ii < BX_COUNTOF(m_composition); ++ii)
+		{
+			DxgiComposition& comp = m_composition[ii];
+
+			if (NULL != _nwh
+			&&  _nwh == comp.nwh)
+			{
+				reinterpret_cast<IDCompositionVisual*>(comp.visual)->SetContent(NULL);
+				reinterpret_cast<IDCompositionDevice*>(comp.device)->Commit();
+
+				DX_RELEASE_I(comp.visual);
+				DX_RELEASE_I(comp.target);
+				DX_RELEASE_I(comp.device);
+				comp.nwh = NULL;
+			}
+		}
+#else
+		BX_UNUSED(_nwh);
+#endif // BX_PLATFORM_WINDOWS
+	}
+
+	void Dxgi::updateColorSpace(SwapChainI* _swapChain, const DxgiSwapChainDesc& _scd)
 	{
 #if BX_PLATFORM_WINDOWS
 		::IDXGISwapChain4* swapChain4;
@@ -666,18 +844,44 @@ namespace bgfx
 
 		if (SUCCEEDED(hr) )
 		{
-			const DXGI_COLOR_SPACE_TYPE colorSpace =
-				  _scd.format == DXGI_FORMAT_R10G10B10A2_UNORM  ? DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020
-				: _scd.format == DXGI_FORMAT_R16G16B16A16_FLOAT ? DXGI_COLOR_SPACE_RGB_FULL_G10_NONE_P709
-				:                                                 DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709
+			const bool hdr10 = 0 != (g_caps.supported & BGFX_CAPS_HDR10);
+			const bool pq    = true
+				&& hdr10
+				&& ColorSpace::Bt2100Pq == _scd.colorSpace
+				&& DXGI_FORMAT_R10G10B10A2_UNORM == _scd.format
 				;
+			const bool scRgb = true
+				&& hdr10
+				&& ColorSpace::ScRgb == _scd.colorSpace
+				&& DXGI_FORMAT_R16G16B16A16_FLOAT == _scd.format
+				;
+
+			const DXGI_COLOR_SPACE_TYPE colorSpace =
+				  pq    ? DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020
+				: scRgb ? DXGI_COLOR_SPACE_RGB_FULL_G10_NONE_P709
+				:         DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709
+				;
+
+			BX_WARN(false
+				|| ColorSpace::Count <= _scd.colorSpace
+				|| ColorSpace::Srgb  == _scd.colorSpace
+				|| pq
+				|| scRgb
+				, "Swap chain color space %s is not available (HDR display: %d, DXGI format: %d), using sRGB instead."
+				, getName(_scd.colorSpace)
+				, hdr10
+				, _scd.format
+				);
 
 			hr = swapChain4->SetColorSpace1(colorSpace);
 
-			if (SUCCEEDED(hr) )
+			if (SUCCEEDED(hr)
+			&&  DXGI_COLOR_SPACE_RGB_FULL_G2084_NONE_P2020 != colorSpace)
 			{
-				DXGI_OUTPUT_DESC1 desc;
-
+				swapChain4->SetHDRMetaData(DXGI_HDR_METADATA_TYPE_NONE, 0, NULL);
+			}
+			else if (SUCCEEDED(hr) )
+			{
 				IDXGIOutput* output;
 				hr = _swapChain->GetContainingOutput(&output);
 				if (SUCCEEDED(hr) )
@@ -686,6 +890,7 @@ namespace bgfx
 					hr = output->QueryInterface(IID_IDXGIOutput6, (void**)&output6);
 					if (SUCCEEDED(hr) )
 					{
+						DXGI_OUTPUT_DESC1 desc;
 						hr = output6->GetDesc1(&desc);
 						if (SUCCEEDED(hr) )
 						{
@@ -701,6 +906,21 @@ namespace bgfx
 							BX_TRACE("\t         MinLuminance: %f", desc.MinLuminance);
 							BX_TRACE("\t         MaxLuminance: %f", desc.MaxLuminance);
 							BX_TRACE("\tMaxFullFrameLuminance: %f", desc.MaxFullFrameLuminance);
+
+							DXGI_HDR_METADATA_HDR10 metaData;
+							metaData.RedPrimary[0]   = uint16_t(desc.RedPrimary[0]   * 50000.0f);
+							metaData.RedPrimary[1]   = uint16_t(desc.RedPrimary[1]   * 50000.0f);
+							metaData.GreenPrimary[0] = uint16_t(desc.GreenPrimary[0] * 50000.0f);
+							metaData.GreenPrimary[1] = uint16_t(desc.GreenPrimary[1] * 50000.0f);
+							metaData.BluePrimary[0]  = uint16_t(desc.BluePrimary[0]  * 50000.0f);
+							metaData.BluePrimary[1]  = uint16_t(desc.BluePrimary[1]  * 50000.0f);
+							metaData.WhitePoint[0]   = uint16_t(desc.WhitePoint[0]   * 50000.0f);
+							metaData.WhitePoint[1]   = uint16_t(desc.WhitePoint[1]   * 50000.0f);
+							metaData.MaxMasteringLuminance     = uint32_t(desc.MaxLuminance * 10000.0f);
+							metaData.MinMasteringLuminance     = uint32_t(desc.MinLuminance * 10000.0f);
+							metaData.MaxContentLightLevel      = uint16_t(desc.MaxFullFrameLuminance);
+							metaData.MaxFrameAverageLightLevel = uint16_t(desc.MaxFullFrameLuminance);
+							swapChain4->SetHDRMetaData(DXGI_HDR_METADATA_TYPE_HDR10, sizeof(DXGI_HDR_METADATA_HDR10), &metaData);
 						}
 
 						DX_RELEASE(output6, 1);
@@ -708,21 +928,6 @@ namespace bgfx
 
 					DX_RELEASE(output, 0);
 				}
-
-				DXGI_HDR_METADATA_HDR10 hdr10;
-				hdr10.RedPrimary[0]   = uint16_t(desc.RedPrimary[0]   * 50000.0f);
-				hdr10.RedPrimary[1]   = uint16_t(desc.RedPrimary[1]   * 50000.0f);
-				hdr10.GreenPrimary[0] = uint16_t(desc.GreenPrimary[0] * 50000.0f);
-				hdr10.GreenPrimary[1] = uint16_t(desc.GreenPrimary[1] * 50000.0f);
-				hdr10.BluePrimary[0]  = uint16_t(desc.BluePrimary[0]  * 50000.0f);
-				hdr10.BluePrimary[1]  = uint16_t(desc.BluePrimary[1]  * 50000.0f);
-				hdr10.WhitePoint[0]   = uint16_t(desc.WhitePoint[0]   * 50000.0f);
-				hdr10.WhitePoint[1]   = uint16_t(desc.WhitePoint[1]   * 50000.0f);
-				hdr10.MaxMasteringLuminance     = uint32_t(desc.MaxLuminance * 10000.0f);
-				hdr10.MinMasteringLuminance     = uint32_t(desc.MinLuminance * 10000.0f);
-				hdr10.MaxContentLightLevel      = uint16_t(desc.MaxFullFrameLuminance);
-				hdr10.MaxFrameAverageLightLevel = uint16_t(desc.MaxFullFrameLuminance);
-				hr = swapChain4->SetHDRMetaData(DXGI_HDR_METADATA_TYPE_HDR10, sizeof(DXGI_HDR_METADATA_HDR10), &hdr10);
 			}
 
 			DX_RELEASE(swapChain4, 1);
@@ -795,7 +1000,7 @@ namespace bgfx
 
 		if (SUCCEEDED(hr) )
 		{
-			updateHdr10(_swapChain, _scd);
+			updateColorSpace(_swapChain, _scd);
 		}
 
 		return hr;

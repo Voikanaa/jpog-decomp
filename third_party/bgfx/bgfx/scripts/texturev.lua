@@ -44,6 +44,7 @@ project "l-smash"
 			"-Wno-sign-compare",
 			"-Wno-type-limits",
 			"-Wno-undef",
+			"-Wno-unused-but-set-variable",
 			"-Wno-unused-function",
 			"-Wno-unused-parameter",
 		}
@@ -209,11 +210,15 @@ project "texturev"
 		kind "ConsoleApp"
 		linkoptions {
 			"-framework CoreFoundation",
+			"-framework CoreGraphics",
 			"-framework Foundation",
 			"-framework IOKit",
-			"-framework OpenGLES",
 			"-framework QuartzCore",
 			"-framework UIKit",
+			"-weak_framework Metal",
+			"-weak_framework VideoToolbox",
+			"-weak_framework CoreMedia",
+			"-weak_framework CoreVideo",
 		}
 
 	configuration { "xcode*", "ios" }

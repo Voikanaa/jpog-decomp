@@ -7,6 +7,7 @@
 #include <bx/readerwriter.h>
 #include <bx/endian.h>
 #include <bx/math.h>
+#include <bx/pixelformat.h>
 
 #include <bimg/decode.h>
 #include <bimg/encode.h>
@@ -21,7 +22,6 @@
 #include <bx/commandline.h>
 #include <bx/file.h>
 
-#include <string>
 
 #define BIMG_TEXTUREC_VERSION_MAJOR 1
 #define BIMG_TEXTUREC_VERSION_MINOR 18
@@ -110,7 +110,7 @@ void imagePremultiplyAlpha(void* _inOut, uint32_t _width, uint32_t _height, uint
 		{
 			for (uint32_t xx = 0; xx < _width; ++xx)
 			{
-				const uint32_t offset = yy*pitch + xx*bpp/8;
+				const uint64_t offset = (uint64_t(zz)*_height + yy)*pitch + xx*bpp/8;
 
 				float rgba[4];
 				unpack(rgba, &inOut[offset]);
@@ -122,6 +122,39 @@ void imagePremultiplyAlpha(void* _inOut, uint32_t _width, uint32_t _height, uint
 			}
 		}
 	}
+}
+
+static const void* imagePadToBlocks(void* _dst, const void* _src, uint32_t _width, uint32_t _height, uint32_t _depth, uint32_t _dstWidth, uint32_t _dstHeight, uint32_t _bytesPerPixel)
+{
+	if (_width  == _dstWidth
+	&&  _height == _dstHeight)
+	{
+		return _src;
+	}
+
+	const uint32_t srcPitch = _width   *_bytesPerPixel;
+	const uint32_t dstPitch = _dstWidth*_bytesPerPixel;
+
+	const uint8_t* src = (const uint8_t*)_src;
+	uint8_t*       dst = (uint8_t*)_dst;
+
+	for (uint32_t zz = 0; zz < _depth; ++zz, src += uint64_t(srcPitch)*_height, dst += uint64_t(dstPitch)*_dstHeight)
+	{
+		for (uint32_t yy = 0; yy < _dstHeight; ++yy)
+		{
+			const uint8_t* srcRow = &src[uint64_t(bx::min(yy, _height-1) )*srcPitch];
+			uint8_t*       dstRow = &dst[uint64_t(yy)*dstPitch];
+
+			bx::memCopy(dstRow, srcRow, srcPitch);
+
+			for (uint32_t xx = _width; xx < _dstWidth; ++xx)
+			{
+				bx::memCopy(&dstRow[xx*_bytesPerPixel], &srcRow[(_width-1)*_bytesPerPixel], _bytesPerPixel);
+			}
+		}
+	}
+
+	return _dst;
 }
 
 bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData, uint32_t _inputSize, const Options& _options, bx::Error* _err)
@@ -138,6 +171,8 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 		return NULL;
 	}
 
+	const bimg::ColorPrimaries::Enum primaries = NULL != input ? input->m_primaries : bimg::ColorPrimaries::Count;
+
 	if (NULL != input)
 	{
 		bimg::TextureFormat::Enum inputFormat  = input->m_format;
@@ -153,10 +188,39 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 			outputFormat = bimg::TextureFormat::R8;
 		}
 
-		const bimg::ImageBlockInfo&  inputBlockInfo  = bimg::getBlockInfo(inputFormat);
-		const bimg::ImageBlockInfo&  outputBlockInfo = bimg::getBlockInfo(outputFormat);
-		const uint32_t blockWidth  = outputBlockInfo.blockWidth;
-		const uint32_t blockHeight = outputBlockInfo.blockHeight;
+		const bimg::ImageBlockInfo& parsedBlockInfo = bimg::getBlockInfo(inputFormat);
+		const bimg::ImageBlockInfo& outputBlockInfo = bimg::getBlockInfo(outputFormat);
+
+		const bool grayInput = true
+			&& !bimg::isCompressed(inputFormat)
+			&& bx::EncodingType::Unorm == bx::EncodingType::Enum(parsedBlockInfo.encoding)
+			&& (8 == parsedBlockInfo.rBits || 16 == parsedBlockInfo.rBits)
+			&& 0 == parsedBlockInfo.bBits
+			&& 0 == parsedBlockInfo.aBits
+			;
+
+		if (grayInput
+		&&  (0 != outputBlockInfo.bBits || 0 != outputBlockInfo.aBits) )
+		{
+			const bool wide = 16 == parsedBlockInfo.rBits;
+
+			bimg::ImageContainer* rgba = bimg::imageConvert(_allocator, wide ? bimg::TextureFormat::RGBA16 : bimg::TextureFormat::RGBA8, *input);
+
+			if (NULL != rgba)
+			{
+				bimg::imageFree(input);
+				input       = rgba;
+				inputFormat = rgba->m_format;
+			}
+		}
+
+		const bool partialBlocks = true
+			&& bimg::TextureFormat::ASTC4x4   <= outputFormat
+			&& bimg::TextureFormat::ASTC12x12 >= outputFormat
+			;
+
+		const uint32_t blockWidth  = partialBlocks ? 1 : outputBlockInfo.blockWidth;
+		const uint32_t blockHeight = partialBlocks ? 1 : outputBlockInfo.blockHeight;
 		const uint32_t minBlockX   = outputBlockInfo.minBlockX;
 		const uint32_t minBlockY   = outputBlockInfo.minBlockY;
 		uint32_t outputWidth  = bx::max(blockWidth  * minBlockX, ( (input->m_width  + blockWidth  - 1) / blockWidth )*blockWidth);
@@ -234,6 +298,9 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 				outputWidth  = outputWidth * _options.maxSize / outputHeight;
 				outputHeight = _options.maxSize;
 			}
+
+			outputWidth  = bx::max(blockWidth  * minBlockX, ( (outputWidth  + blockWidth  - 1) / blockWidth )*blockWidth);
+			outputHeight = bx::max(blockHeight * minBlockY, ( (outputHeight + blockHeight - 1) / blockHeight)*blockHeight);
 		}
 
 		const bool needResize = false
@@ -252,6 +319,34 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 			&& !_options.pma
 			&& (bimg::LightingModel::Count == _options.radiance)
 			;
+
+		const bool signedNormalInput = bimg::TextureFormat::BC5 == inputFormat;
+
+		if (bimg::isCompressed(inputFormat)
+		&& (!passThru || inputFormat != outputFormat) )
+		{
+			const bool decodeToFloat = false
+				|| _options.normalMap
+				|| bimg::TextureFormat::BC6H  == inputFormat
+				|| bimg::TextureFormat::BC6HU == inputFormat
+				;
+
+			const bimg::TextureFormat::Enum format = decodeToFloat ? bimg::TextureFormat::RGBA32F : bimg::TextureFormat::RGBA8;
+
+			bimg::ImageContainer* decoded = bimg::imageConvert(_allocator, format, *input);
+
+			if (NULL == decoded)
+			{
+				bimg::imageFree(input);
+
+				BX_ERROR_SET(_err, TEXTRUREC_ERROR, "Failed to decode input image.");
+				return NULL;
+			}
+
+			bimg::imageFree(input);
+			input       = decoded;
+			inputFormat = format;
+		}
 
 		if (!_options.sdf
 		&&  needResize)
@@ -284,18 +379,6 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 			bimg::imageFree(src);
 			bimg::imageFree(input);
 
-			if (bimg::isCompressed(inputFormat) )
-			{
-				if (inputFormat == bimg::TextureFormat::BC6H)
-				{
-					inputFormat = bimg::TextureFormat::RGBA32F;
-				}
-				else
-				{
-					inputFormat = bimg::TextureFormat::RGBA8;
-				}
-			}
-
 			input = bimg::imageConvert(_allocator, inputFormat, *dst);
 			bimg::imageFree(dst);
 		}
@@ -313,6 +396,11 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 			}
 
 			bimg::imageFree(input);
+			if (NULL != output)
+			{
+				output->m_primaries = primaries;
+			}
+
 			return output;
 		}
 
@@ -362,6 +450,11 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 			}
 
 			bimg::imageFree(input);
+			if (NULL != output)
+			{
+				output->m_primaries = primaries;
+			}
+
 			return output;
 		}
 
@@ -393,37 +486,41 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 				// Normal map.
 				if (_options.normalMap)
 				{
-					uint32_t size = (uint32_t)bimg::imageGetSize(
+					uint32_t width  = mip.m_width;
+					uint32_t height = mip.m_height;
+
+					const size_t size = size_t(bimg::imageGetSize(
 						  NULL
-						, uint16_t(dstMip.m_width)
-						, uint16_t(dstMip.m_height)
-						, 0
+						, dstMip.m_width
+						, dstMip.m_height
+						, dstMip.m_depth
 						, false
 						, false
 						, 1
 						, bimg::TextureFormat::RGBA32F
-						);
+						) );
 					temp = bx::alloc(_allocator, size);
 					float* rgba32f = (float*)temp;
 					float* rgbaDst = (float*)bx::alloc(_allocator, size);
+					float* padded  = (float*)bx::alloc(_allocator, size);
 
 					bimg::imageDecodeToRgba32f(_allocator
 						, rgba32f
 						, mip.m_data
-						, mip.m_width
-						, mip.m_height
+						, width
+						, height
 						, mip.m_depth
-						, dstMip.m_width*16
+						, width*16
 						, mip.m_format
 						);
 
-					if (bimg::TextureFormat::BC5 != mip.m_format)
+					if (!signedNormalInput)
 					{
-						for (uint32_t yy = 0; yy < mip.m_height; ++yy)
+						for (uint32_t yy = 0; yy < height; ++yy)
 						{
-							for (uint32_t xx = 0; xx < mip.m_width; ++xx)
+							for (uint32_t xx = 0; xx < width; ++xx)
 							{
-								const uint32_t offset = (yy*mip.m_width + xx) * 4;
+								const uint64_t offset = (uint64_t(yy)*width + xx) * 4;
 								float* inout = &rgba32f[offset];
 								inout[0] = inout[0] * 2.0f - 1.0f;
 								inout[1] = inout[1] * 2.0f - 1.0f;
@@ -435,18 +532,18 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 
 					imageRgba32fNormalize(
 						  rgba32f
-						, dstMip.m_width
-						, dstMip.m_height
-						, dstMip.m_width*16
+						, width
+						, height
+						, width*16
 						, rgba32f
 						);
 
 					bimg::imageRgba32f11to01(
 						  rgbaDst
-						, dstMip.m_width
-						, dstMip.m_height
+						, width
+						, height
 						, dstMip.m_depth
-						, dstMip.m_width*16
+						, width*16
 						, rgba32f
 						);
 
@@ -454,7 +551,7 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 					bimg::imageEncodeFromRgba32f(
 						  _allocator
 						, dstData
-						, rgbaDst
+						, imagePadToBlocks(padded, rgbaDst, width, height, dstMip.m_depth, dstMip.m_width, dstMip.m_height, 16)
 						, dstMip.m_width
 						, dstMip.m_height
 						, dstMip.m_depth
@@ -465,31 +562,37 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 
 					for (uint8_t lod = 1; lod < numMips && _err->isOk(); ++lod)
 					{
+						const uint32_t mipWidth  = bx::max(1u, width /2);
+						const uint32_t mipHeight = bx::max(1u, height/2);
+
 						bimg::imageRgba32fDownsample2x2NormalMap(
 							  rgba32f
-							, dstMip.m_width
-							, dstMip.m_height
-							, dstMip.m_width*16
-							, bx::strideAlign(dstMip.m_width/2, blockWidth)*16
+							, width
+							, height
+							, width*16
+							, mipWidth*16
 							, rgba32f
 							);
 
-						bimg::imageRgba32f11to01(
-							  rgbaDst
-							, dstMip.m_width
-							, dstMip.m_height
-							, dstMip.m_depth
-							, dstMip.m_width*16
-							, rgba32f
-							);
+						width  = mipWidth;
+						height = mipHeight;
 
 						bimg::imageGetRawData(*output, side, lod, output->m_data, output->m_size, dstMip);
 						dstData = const_cast<uint8_t*>(dstMip.m_data);
 
+						bimg::imageRgba32f11to01(
+							  rgbaDst
+							, width
+							, height
+							, dstMip.m_depth
+							, width*16
+							, rgba32f
+							);
+
 						bimg::imageEncodeFromRgba32f(
 							  _allocator
 							, dstData
-							, rgbaDst
+							, imagePadToBlocks(padded, rgbaDst, width, height, dstMip.m_depth, dstMip.m_width, dstMip.m_height, 16)
 							, dstMip.m_width
 							, dstMip.m_height
 							, dstMip.m_depth
@@ -499,36 +602,42 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 							);
 					}
 
+					bx::free(_allocator, padded);
 					bx::free(_allocator, rgbaDst);
 				}
 				// HDR
-				else if ( (!bimg::isCompressed(inputFormat) && 8 != inputBlockInfo.rBits)
+				else if (8 != bimg::getBlockInfo(inputFormat).rBits
 					 || outputFormat == bimg::TextureFormat::BC6H
 					 || outputFormat == bimg::TextureFormat::BC7
 						)
 				{
-					uint32_t size = (uint32_t)bimg::imageGetSize(
+					uint32_t width  = mip.m_width;
+					uint32_t height = mip.m_height;
+					uint32_t depth  = mip.m_depth;
+
+					const size_t size = size_t(bimg::imageGetSize(
 						  NULL
-						, uint16_t(dstMip.m_width)
-						, uint16_t(dstMip.m_height)
-						, uint16_t(dstMip.m_depth)
+						, dstMip.m_width
+						, dstMip.m_height
+						, dstMip.m_depth
 						, false
 						, false
 						, 1
 						, bimg::TextureFormat::RGBA32F
-						);
+						) );
 					temp = bx::alloc(_allocator, size);
 					float* rgba32f = (float*)temp;
 					float* rgbaDst = (float*)bx::alloc(_allocator, size);
+					float* padded  = (float*)bx::alloc(_allocator, size);
 
 					bimg::imageDecodeToRgba32f(
 						  _allocator
 						, rgba32f
 						, mip.m_data
-						, mip.m_width
-						, mip.m_height
-						, mip.m_depth
-						, dstMip.m_width*16
+						, width
+						, height
+						, depth
+						, width*16
 						, mip.m_format
 						);
 
@@ -536,9 +645,9 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 					{
 						imagePremultiplyAlpha(
 							  rgba32f
-							, dstMip.m_width
-							, dstMip.m_height
-							, dstMip.m_depth
+							, width
+							, height
+							, depth
 							, bimg::TextureFormat::RGBA32F
 							);
 					}
@@ -546,7 +655,7 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 					bimg::imageEncodeFromRgba32f(
 						  _allocator
 						, dstData
-						, rgba32f
+						, imagePadToBlocks(padded, rgba32f, width, height, depth, dstMip.m_width, dstMip.m_height, 16)
 						, dstMip.m_width
 						, dstMip.m_height
 						, dstMip.m_depth
@@ -559,10 +668,10 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 					&&  _err->isOk() )
 					{
 						bimg::imageRgba32fToLinear(rgba32f
-							, mip.m_width
-							, mip.m_height
-							, mip.m_depth
-							, mip.m_width*16
+							, width
+							, height
+							, depth
+							, width*16
 							, rgba32f
 							);
 
@@ -570,20 +679,24 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 						{
 							bimg::imageRgba32fLinearDownsample2x2(
 								  rgba32f
-								, dstMip.m_width
-								, dstMip.m_height
-								, dstMip.m_depth
-								, dstMip.m_width*16
+								, width
+								, height
+								, depth
+								, width*16
 								, rgba32f
 								);
+
+							width  = bx::max(1u, width /2);
+							height = bx::max(1u, height/2);
+							depth  = bx::max(1u, depth /2);
 
 							if (_options.pma)
 							{
 								imagePremultiplyAlpha(
 									  rgba32f
-									, dstMip.m_width
-									, dstMip.m_height
-									, dstMip.m_depth
+									, width
+									, height
+									, depth
 									, bimg::TextureFormat::RGBA32F
 									);
 							}
@@ -593,17 +706,17 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 
 							bimg::imageRgba32fToGamma(
 								  rgbaDst
-								, mip.m_width
-								, mip.m_height
-								, mip.m_depth
-								, mip.m_width*16
+								, width
+								, height
+								, depth
+								, width*16
 								, rgba32f
 								);
 
 							bimg::imageEncodeFromRgba32f(
 								  _allocator
 								, dstData
-								, rgbaDst
+								, imagePadToBlocks(padded, rgbaDst, width, height, depth, dstMip.m_width, dstMip.m_height, 16)
 								, dstMip.m_width
 								, dstMip.m_height
 								, dstMip.m_depth
@@ -614,21 +727,22 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 						}
 					}
 
+					bx::free(_allocator, padded);
 					bx::free(_allocator, rgbaDst);
 				}
 				// SDF
 				else if (_options.sdf)
 				{
-					uint32_t size = (uint32_t)bimg::imageGetSize(
+					size_t size = size_t(bimg::imageGetSize(
 						  NULL
-						, uint16_t(dstMip.m_width)
-						, uint16_t(dstMip.m_height)
-						, uint16_t(dstMip.m_depth)
+						, dstMip.m_width
+						, dstMip.m_height
+						, dstMip.m_depth
 						, false
 						, false
 						, 1
 						, bimg::TextureFormat::R8
-						);
+						) );
 					temp = bx::alloc(_allocator, size);
 					uint8_t* r8 = (uint8_t*)temp;
 
@@ -665,16 +779,16 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 							, alphaRef
 							);
 
-						size = (uint32_t)bimg::imageGetSize(
+						size = size_t(bimg::imageGetSize(
 							NULL
-							, uint16_t(dstMip.m_width)
-							, uint16_t(dstMip.m_height)
-							, uint16_t(dstMip.m_depth)
+							, dstMip.m_width
+							, dstMip.m_height
+							, dstMip.m_depth
 							, false
 							, false
 							, 1
 							, bimg::TextureFormat::RGBA8
-						);
+						) );
 						void* rgbaTemp = bx::alloc(_allocator, size);
 						uint8_t* rgba = (uint8_t*)rgbaTemp;
 
@@ -737,26 +851,30 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 				// RGBA8
 				else
 				{
-					uint32_t size = (uint32_t)bimg::imageGetSize(
+					uint32_t width  = mip.m_width;
+					uint32_t height = mip.m_height;
+
+					const size_t size = size_t(bimg::imageGetSize(
 						  NULL
-						, uint16_t(dstMip.m_width)
-						, uint16_t(dstMip.m_height)
-						, uint16_t(dstMip.m_depth)
+						, dstMip.m_width
+						, dstMip.m_height
+						, dstMip.m_depth
 						, false
 						, false
 						, 1
 						, bimg::TextureFormat::RGBA8
-						);
+						) );
 					temp = bx::alloc(_allocator, size);
-					uint8_t* rgba = (uint8_t*)temp;
+					uint8_t* rgba   = (uint8_t*)temp;
+					uint8_t* padded = (uint8_t*)bx::alloc(_allocator, size);
 
 					bimg::imageDecodeToRgba8(
 						  _allocator
 						, rgba
 						, mip.m_data
-						, mip.m_width
-						, mip.m_height
-						, mip.m_width*4
+						, width
+						, height
+						, width*4
 						, mip.m_format
 						);
 
@@ -764,9 +882,9 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 					if (_options.alphaTest)
 					{
 						coverage = bimg::imageAlphaTestCoverage(bimg::TextureFormat::RGBA8
-							, mip.m_width
-							, mip.m_height
-							, mip.m_width*4
+							, width
+							, height
+							, width*4
 							, rgba
 							, _options.edge
 							);
@@ -776,27 +894,24 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 					if (_options.iqa)
 					{
 						ref = bx::alloc(_allocator, size);
-						bx::memCopy(ref, rgba, size);
+						bx::memCopy(ref, rgba, size_t(width)*height*4);
 					}
 
 					if (_options.pma)
 					{
 						imagePremultiplyAlpha(
 							  rgba
-							, dstMip.m_width
-							, dstMip.m_height
+							, width
+							, height
 							, dstMip.m_depth
 							, bimg::TextureFormat::RGBA8
 							);
 					}
 
-					bimg::imageGetRawData(*output, side, 0, output->m_data, output->m_size, dstMip);
-					dstData = const_cast<uint8_t*>(dstMip.m_data);
-
 					bimg::imageEncodeFromRgba8(
 						  _allocator
 						, dstData
-						, rgba
+						, imagePadToBlocks(padded, rgba, width, height, dstMip.m_depth, dstMip.m_width, dstMip.m_height, 4)
 						, dstMip.m_width
 						, dstMip.m_height
 						, dstMip.m_depth
@@ -807,21 +922,27 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 
 					for (uint8_t lod = 1; lod < numMips && _err->isOk(); ++lod)
 					{
+						const uint32_t mipWidth  = bx::max(1u, width /2);
+						const uint32_t mipHeight = bx::max(1u, height/2);
+
 						bimg::imageRgba8Downsample2x2(rgba
-							, dstMip.m_width
-							, dstMip.m_height
+							, width
+							, height
 							, dstMip.m_depth
-							, dstMip.m_width*4
-							, bx::strideAlign(dstMip.m_width/2, blockWidth)*4
+							, width*4
+							, mipWidth*4
 							, rgba
 							);
+
+						width  = mipWidth;
+						height = mipHeight;
 
 						if (_options.alphaTest)
 						{
 							bimg::imageScaleAlphaToCoverage(bimg::TextureFormat::RGBA8
-								, dstMip.m_width
-								, dstMip.m_height
-								, dstMip.m_width*4
+								, width
+								, height
+								, width*4
 								, rgba
 								, coverage
 								, _options.edge
@@ -832,8 +953,8 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 						{
 							imagePremultiplyAlpha(
 								  rgba
-								, dstMip.m_width
-								, dstMip.m_height
+								, width
+								, height
 								, dstMip.m_depth
 								, bimg::TextureFormat::RGBA8
 								);
@@ -845,7 +966,7 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 						bimg::imageEncodeFromRgba8(
 							  _allocator
 							, dstData
-							, rgba
+							, imagePadToBlocks(padded, rgba, width, height, dstMip.m_depth, dstMip.m_width, dstMip.m_height, 4)
 							, dstMip.m_width
 							, dstMip.m_height
 							, dstMip.m_depth
@@ -857,15 +978,19 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 
 					if (NULL != ref)
 					{
+						bimg::imageGetRawData(*output, side, 0, output->m_data, output->m_size, dstMip);
+
 						bimg::imageDecodeToRgba8(
 							  _allocator
-							, rgba
-							, output->m_data
-							, mip.m_width
-							, mip.m_height
-							, mip.m_width*mip.m_bpp/8
+							, padded
+							, dstMip.m_data
+							, dstMip.m_width
+							, dstMip.m_height
+							, dstMip.m_width*4
 							, outputFormat
 							);
+
+						bx::memCopy(rgba, mip.m_width*4, padded, dstMip.m_width*4, mip.m_width*4, mip.m_height);
 
 						float result = bimg::imageQualityRgba8(
 							  ref
@@ -878,6 +1003,8 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 
 						bx::free(_allocator, ref);
 					}
+
+					bx::free(_allocator, padded);
 				}
 
 				bx::free(_allocator, temp);
@@ -894,6 +1021,11 @@ bimg::ImageContainer* convert(bx::AllocatorI* _allocator, const void* _inputData
 		output = NULL;
 	}
 
+	if (NULL != output)
+	{
+		output->m_primaries = primaries;
+	}
+
 	return output;
 }
 
@@ -904,6 +1036,7 @@ static const char* const s_outputExt[] =
 	"hdr",
 	"ktx",
 	"ktx2",
+	"pfm",
 	"png",
 	NULL,
 };
@@ -927,6 +1060,7 @@ static const FileFormatDesc s_fileFormatDesc[] =
 	{ "jpg",  "JPEG Interchange Format."     },
 	{ "ktx",  "Khronos Texture."             },
 	{ "ktx2", "Khronos Texture 2."           },
+	{ "pfm",  "Portable Float Map."          },
 	{ "pgm",  "Portable Gray Map."           },
 	{ "png",  "Portable Network Graphics."   },
 	{ "ppm",  "Portable Pixel Map."          },
@@ -1100,19 +1234,18 @@ void help(const char* _error = NULL, bool _showHelp = true)
 
 void help(const bx::StringView _str, const bx::Error& _err)
 {
-	std::string str;
+	bx::FixedString1024 str;
 	if (!_str.isEmpty() )
 	{
-		str.append(_str.getPtr(), _str.getTerm() - _str.getPtr() );
+		str.append(_str);
 		str.append(": ");
 	}
 
-	const bx::StringView& sv = _err.getMessage();
 	str.append("'");
-	str.append(sv.getPtr(), sv.getTerm() - sv.getPtr() );
+	str.append(_err.getMessage() );
 	str.append("'");
 
-	help(str.c_str(), false);
+	help(str.getCPtr(), false);
 }
 
 class AlignedAllocator : public bx::AllocatorI
@@ -1141,7 +1274,10 @@ public:
 
 int main(int _argc, const char* _argv[])
 {
-	bx::CommandLine cmdLine(_argc, _argv, s_options, BX_COUNTOF(s_options) );
+	bx::DefaultAllocator defaultAllocator;
+	bx::CommandLineArgs args(&defaultAllocator, _argc, _argv);
+
+	bx::CommandLine cmdLine(args.getArgc(), args.getArgv(), s_options, BX_COUNTOF(s_options) );
 
 	if (cmdLine.hasArg('v', "version") )
 	{
@@ -1224,6 +1360,7 @@ int main(int _argc, const char* _argv[])
 	saveAs = saveAs.isEmpty() ? bx::strFindI(outputFileName, ".png") : saveAs;
 	saveAs = saveAs.isEmpty() ? bx::strFindI(outputFileName, ".exr") : saveAs;
 	saveAs = saveAs.isEmpty() ? bx::strFindI(outputFileName, ".hdr") : saveAs;
+	saveAs = saveAs.isEmpty() ? bx::strFindI(outputFileName, ".pfm") : saveAs;
 	if (saveAs.isEmpty() )
 	{
 		help("Output file format must be specified.");
@@ -1315,9 +1452,10 @@ int main(int _argc, const char* _argv[])
 		{
 			options.format = bimg::TextureFormat::RGBA16F;
 		}
-		else if (options.format != bimg::TextureFormat::RGBA16F)
+		else if (options.format != bimg::TextureFormat::RGBA16F
+			 &&  options.format != bimg::TextureFormat::RGBA32F)
 		{
-			help("Output EXR format must be RGBA16F.");
+			help("Output EXR format must be RGBA16F or RGBA32F.");
 			return bx::kExitFailure;
 		}
 	}
@@ -1368,7 +1506,6 @@ int main(int _argc, const char* _argv[])
 		return bx::kExitFailure;
 	}
 
-	bx::DefaultAllocator defaultAllocator;
 	AlignedAllocator allocator(&defaultAllocator, 16);
 
 	uint8_t* inputData = (uint8_t*)bx::alloc(&allocator, inputSize);
@@ -1422,6 +1559,8 @@ int main(int _argc, const char* _argv[])
 					, mip.m_data
 					, output->m_format
 					, false
+					, output->m_primaries
+					, bimg::ColorTransfer::Count
 					, &err
 					);
 			}
@@ -1432,7 +1571,22 @@ int main(int _argc, const char* _argv[])
 				bimg::imageWriteExr(&writer
 					, mip.m_width
 					, mip.m_height
-					, mip.m_width*8
+					, mip.m_width*getBitsPerPixel(mip.m_format)/8
+					, mip.m_data
+					, output->m_format
+					, false
+					, output->m_primaries
+					, &err
+					);
+			}
+			else if (!bx::strFindI(saveAs, "pfm").isEmpty() )
+			{
+				bimg::ImageMip mip;
+				bimg::imageGetRawData(*output, 0, 0, output->m_data, output->m_size, mip);
+				bimg::imageWritePfm(&writer
+					, mip.m_width
+					, mip.m_height
+					, mip.m_width*getBitsPerPixel(mip.m_format)/8
 					, mip.m_data
 					, output->m_format
 					, false

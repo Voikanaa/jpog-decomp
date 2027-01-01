@@ -8,11 +8,6 @@
 # You should have received a copy of the CC0 Public Domain Dedication along with
 # this software. If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
 
-# To prevent this warning: https://cmake.org/cmake/help/git-stage/policy/CMP0072.html
-if(POLICY CMP0072)
-	cmake_policy(SET CMP0072 NEW)
-endif()
-
 # Ensure the directory exists
 if(NOT IS_DIRECTORY ${BGFX_DIR})
 	message(SEND_ERROR "Could not load bgfx, directory does not exist. ${BGFX_DIR}")
@@ -20,13 +15,8 @@ if(NOT IS_DIRECTORY ${BGFX_DIR})
 endif()
 
 # Grab the bgfx source files
-file(
-	GLOB
-	BGFX_SOURCES
-	${BGFX_DIR}/src/*.cpp
-	${BGFX_DIR}/src/*.h
-	${BGFX_DIR}/include/bgfx/*.h
-	${BGFX_DIR}/include/bgfx/c99/*.h
+file(GLOB BGFX_SOURCES ${BGFX_DIR}/src/*.cpp ${BGFX_DIR}/src/*.h ${BGFX_DIR}/include/bgfx/*.h
+	 ${BGFX_DIR}/include/bgfx/c99/*.h
 )
 
 set(BGFX_AMALGAMATED_SOURCE ${BGFX_DIR}/src/amalgamated.cpp)
@@ -147,9 +137,7 @@ if(${CMAKE_SYSTEM_NAME} MATCHES iOS|tvOS)
 			"-framework OpenGLES -framework Metal -framework UIKit -framework CoreGraphics -framework QuartzCore -framework IOKit -framework CoreFoundation"
 	)
 	if(BGFX_CONFIG_VIDEO)
-		target_link_libraries(
-			bgfx PUBLIC "-framework VideoToolbox -framework CoreMedia -framework CoreVideo"
-		)
+		target_link_libraries(bgfx PUBLIC "-framework VideoToolbox -framework CoreMedia -framework CoreVideo")
 	endif()
 elseif(APPLE)
 	find_library(COCOA_LIBRARY Cocoa)
@@ -172,9 +160,7 @@ elseif(APPLE)
 		mark_as_advanced(VIDEOTOOLBOX_LIBRARY)
 		mark_as_advanced(COREMEDIA_LIBRARY)
 		mark_as_advanced(COREVIDEO_LIBRARY)
-		target_link_libraries(
-			bgfx PUBLIC ${VIDEOTOOLBOX_LIBRARY} ${COREMEDIA_LIBRARY} ${COREVIDEO_LIBRARY}
-		)
+		target_link_libraries(bgfx PUBLIC ${VIDEOTOOLBOX_LIBRARY} ${COREMEDIA_LIBRARY} ${COREVIDEO_LIBRARY})
 	endif()
 endif()
 
@@ -183,13 +169,19 @@ if(UNIX
    AND NOT EMSCRIPTEN
    AND NOT ANDROID
 )
-	find_package(X11 REQUIRED)
-	find_package(OpenGL REQUIRED)
+	find_package(X11)
+	find_package(OpenGL)
+	if(NOT X11_FOUND)
+		message(WARNING "X11 not found: the bgfx library target will not build (tools are unaffected)")
+	endif()
+	if(NOT OPENGL_FOUND)
+		message(WARNING "OpenGL not found: the bgfx library target will not build (tools are unaffected)")
+	endif()
 	#The following commented libraries are linked by bx
 	#find_package(Threads REQUIRED)
 	#find_library(LIBRT_LIBRARIES rt)
 	#find_library(LIBDL_LIBRARIES dl)
-	target_link_libraries(bgfx PUBLIC ${X11_LIBRARIES} ${OPENGL_LIBRARIES})
+	target_link_libraries(bgfx PUBLIC X11::X11 OpenGL::GL)
 endif()
 
 # Exclude glx context on non-unix
@@ -203,12 +195,8 @@ set_target_properties(bgfx PROPERTIES FOLDER "bgfx")
 # in Xcode we need to specify these files as objective-c++ (instead of renaming to .mm)
 if(XCODE)
 	set_source_files_properties(
-		${BGFX_DIR}/src/renderer_vk.cpp
-		${BGFX_DIR}/src/renderer_webgpu.cpp
-		${BGFX_DIR}/src/video_mtl.cpp
-		PROPERTIES
-			LANGUAGE OBJCXX
-			XCODE_EXPLICIT_FILE_TYPE sourcecode.cpp.objcpp
+		${BGFX_DIR}/src/renderer_vk.cpp ${BGFX_DIR}/src/renderer_webgpu.cpp ${BGFX_DIR}/src/video_mtl.cpp
+		PROPERTIES LANGUAGE OBJCXX XCODE_EXPLICIT_FILE_TYPE sourcecode.cpp.objcpp
 	)
 endif()
 

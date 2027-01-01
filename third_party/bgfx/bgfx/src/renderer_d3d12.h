@@ -42,7 +42,11 @@ extern "C" struct PIXEventsThreadInfo* WINAPI bgfx_PIXGetThreadInfo();
 extern "C" uint64_t                    WINAPI bgfx_PIXEventsReplaceBlock(PIXEventsThreadInfo* _threadInfo, bool _getEarliestTime);
 #	endif // BX_PLATFORM_WINDOWS
 
+BX_PRAGMA_DIAGNOSTIC_PUSH();
+BX_PRAGMA_DIAGNOSTIC_IGNORED_CLANG_GCC("-Wundef");
+BX_PRAGMA_DIAGNOSTIC_IGNORED_CLANG_GCC("-Wunused-but-set-variable");
 #	include <pix3.h>
+BX_PRAGMA_DIAGNOSTIC_POP();
 
 #	define _PIX3_BEGINEVENT(_commandList, _color, _name) PIXBeginEvent(_commandList, toPixColor(_color), _name)
 #	define _PIX3_SETMARKER(_commandList, _color, _name)  PIXSetMarker(_commandList, toPixColor(_color), _name)
@@ -57,10 +61,10 @@ extern "C" uint64_t                    WINAPI bgfx_PIXEventsReplaceBlock(PIXEven
 #	define PIX3_ENDEVENT(_commandList)                  BX_UNUSED(_commandList)
 #endif // BGFX_CONFIG_DEBUG_ANNOTATION
 
-#define BGFX_D3D12_PROFILER_BEGIN(_view, _abgr)                   \
-	BX_MACRO_BLOCK_BEGIN                                          \
-		PIX3_BEGINEVENT(m_commandList, _abgr, g_viewName[_view]); \
-		BGFX_PROFILER_BEGIN(g_viewName[view], _abgr);             \
+#define BGFX_D3D12_PROFILER_BEGIN(_view, _abgr)          \
+	BX_MACRO_BLOCK_BEGIN                                 \
+		PIX3_BEGINEVENT(m_commandList, _abgr, viewName); \
+		BGFX_PROFILER_BEGIN(viewName, _abgr);            \
 	BX_MACRO_BLOCK_END
 
 #define BGFX_D3D12_PROFILER_BEGIN_LITERAL(_name, _abgr)           \
@@ -241,6 +245,69 @@ namespace bgfx { namespace d3d12
 		uint16_t m_numBlocks;
 	};
 
+	struct TransientStagingD3D12
+	{
+		ID3D12Resource* m_ptr = NULL;
+		TransientStaging* m_staging = NULL;
+	};
+
+	struct HeapAllocationD3D12
+	{
+		static constexpr uint32_t kCommitted = UINT32_MAX;
+
+		uint32_t blockIdx = kCommitted;
+		uint32_t offset   = 0;
+		uint32_t size     = 0;
+		uint16_t slabIdx  = 0;
+	};
+
+	struct MemoryKindD3D12
+	{
+		enum Enum
+		{
+			Buffer,
+			Texture,
+
+			Count
+		};
+	};
+
+	struct MemoryAllocatorD3D12
+	{
+		static constexpr uint32_t kMinSlabSize  = 8<<20;
+		static constexpr uint32_t kMaxSlabSize  = 64<<20;
+		static constexpr uint32_t kMaxBlockSize = kMaxSlabSize/4;
+		static constexpr uint32_t kMinFreeSize  = 2*kMinSlabSize;
+		static constexpr uint32_t kMinBlockSize = 4<<10;
+		static constexpr uint32_t kSmallSize    = 64<<10;
+		static constexpr uint32_t kSlabShift    = 32;
+		static constexpr uint16_t kMaxSlabs     = 256;
+
+		using Allocator = bx::TwoLevelSegregatedFitAllocatorT<kMinBlockSize, false>;
+
+		struct Slab
+		{
+			ID3D12Heap*           heap;
+			uint32_t              size;
+			MemoryKindD3D12::Enum kind;
+		};
+
+		MemoryAllocatorD3D12();
+
+		void shutdown();
+		ID3D12Resource* createResource(MemoryKindD3D12::Enum _kind, const D3D12_RESOURCE_DESC* _resourceDesc, D3D12_RESOURCE_STATES _state, HeapAllocationD3D12* _alloc);
+		void free(const HeapAllocationD3D12& _alloc);
+		uint64_t getFree() const;
+
+		bool addSlab(Allocator& _allocator, uint32_t _size, MemoryKindD3D12::Enum _kind);
+		void removeSlab(uint16_t _slabIdx);
+
+		Allocator* m_allocator[MemoryKindD3D12::Count];
+		uint8_t m_numSlabs[MemoryKindD3D12::Count];
+		Slab m_slab[kMaxSlabs];
+		bx::HandleAllocT<kMaxSlabs> m_slabHandle;
+	};
+
 	struct BufferD3D12
 	{
 		BufferD3D12()
@@ -254,6 +321,7 @@ namespace bgfx { namespace d3d12
 
 		void create(uint32_t _size, void* _data, uint16_t _flags, bool _vertex, uint32_t _stride = 0);
 		void update(ID3D12GraphicsCommandList* _commandList, uint32_t _offset, uint32_t _size, void* _data, bool _discard = false);
+		void copy(ID3D12GraphicsCommandList* _commandList, ID3D12Resource* _src, uint32_t _size);
 		void destroy();
 
 		D3D12_RESOURCE_STATES setState(ID3D12GraphicsCommandList* _commandList, D3D12_RESOURCE_STATES _state);
@@ -265,6 +333,7 @@ namespace bgfx { namespace d3d12
 		D3D12_UNORDERED_ACCESS_VIEW_DESC m_uavdRaw;
 
 		ID3D12Resource* m_ptr;
+		HeapAllocationD3D12 m_alloc;
 		D3D12_GPU_VIRTUAL_ADDRESS m_gpuVA;
 		D3D12_RESOURCE_STATES m_state;
 		uint32_t m_size;
@@ -347,6 +416,30 @@ namespace bgfx { namespace d3d12
 		uint16_t m_numUniforms;
 		uint16_t m_size;
 		uint8_t m_numPredefined;
+	};
+
+	struct PipelineRequestD3D12
+	{
+		uint32_t             m_hash;
+		uint64_t             m_state;
+		uint64_t             m_stencil;
+		uint32_t             m_rgba;
+		uint32_t             m_sampleMask;
+		int32_t              m_depthBias;
+		float                m_slopeScale;
+		float                m_biasClamp;
+		FrameBufferHandle    m_fbh;
+		ProgramHandle        m_program;
+		uint8_t              m_numStreams;
+		uint8_t              m_numInstanceData;
+		bool                 m_index32;
+		bool                 m_depthClamp;
+		bool                 m_compute;
+		const VertexLayout*  m_layouts[BGFX_CONFIG_MAX_VERTEX_STREAMS];
+		void*                m_cachedData;
+		uint32_t             m_cachedSize;
+		ID3D12PipelineState* m_pso;
+		HRESULT              m_result;
 	};
 
 	struct ProgramD3D12
@@ -436,6 +529,25 @@ namespace bgfx { namespace d3d12
 
 	struct VideoDecoderD3D12;
 
+	struct TransientTextureD3D12
+	{
+		static constexpr uint32_t kMaxName = 64;
+
+		D3D12_RESOURCE_DESC   desc;
+		D3D12_RESOURCE_DESC   resolveDesc;
+		D3D12_CLEAR_VALUE     clearValue;
+		D3D12_RESOURCE_STATES state;
+		uint64_t              size;
+		uint64_t              alignment;
+		uint64_t              resolveOffset;
+		uint64_t              offset;
+		uint32_t              heapGeneration;
+		uint16_t              last;
+		bool                  hasClearValue;
+		bool                  hasResolve;
+		char                  name[kMaxName];
+	};
+
 	struct TextureD3D12
 	{
 		enum Enum
@@ -454,18 +566,24 @@ namespace bgfx { namespace d3d12
 			, m_subStates(NULL)
 			, m_numMips(0)
 			, m_videoDecoder(NULL)
+			, m_transient(NULL)
 		{
 			bx::memSet(&m_srvd, 0, sizeof(m_srvd) );
 			bx::memSet(&m_uavd, 0, sizeof(m_uavd) );
 			m_srvHandle.ptr = 0;
+			m_sampleDesc = { 1, 0 };
 		}
 
 		void* create(const Memory* _mem, uint64_t _flags, uint8_t _skip, uint64_t _external);
 		void destroy();
 		void clear(ID3D12GraphicsCommandList* _commandList, uint8_t _mip, uint8_t _numMips, uint16_t _layer, uint16_t _numLayers);
 		void update(ID3D12GraphicsCommandList* _commandList, uint8_t _side, uint8_t _mip, const Rect& _rect, uint16_t _z, uint16_t _depth, uint16_t _pitch, const Memory* _mem);
-		void resolve(ID3D12GraphicsCommandList* _commandList, uint8_t _resolve, uint32_t _layer, uint32_t _numLayers, uint32_t _mip);
+		void resolve(ID3D12GraphicsCommandList* _commandList, uint8_t _resolve, uint32_t _layer, uint32_t _numLayers, uint32_t _mip, const Rect& _rect);
 		D3D12_RESOURCE_STATES setState(ID3D12GraphicsCommandList* _commandList, D3D12_RESOURCE_STATES _state);
+
+		void transientInit(const D3D12_RESOURCE_DESC& _desc, const D3D12_CLEAR_VALUE* _clearValue, D3D12_RESOURCE_STATES _state, bool _resolve, bool _depth);
+		void transientCreate(ID3D12Heap* _heap, uint64_t _offset, uint32_t _heapGeneration);
+		void transientRelease();
 
 		void setState(ID3D12GraphicsCommandList* _commandList, D3D12_RESOURCE_STATES _state, uint16_t _firstMip, uint16_t _numMips, uint16_t _firstSlice, uint16_t _numSlices);
 		void setPlaneStates(ID3D12GraphicsCommandList* _commandList, D3D12_RESOURCE_STATES _depthState, D3D12_RESOURCE_STATES _stencilState);
@@ -484,11 +602,13 @@ namespace bgfx { namespace d3d12
 		D3D12_UNORDERED_ACCESS_VIEW_DESC m_uavd;
 		D3D12_CPU_DESCRIPTOR_HANDLE m_srvHandle;
 		ID3D12Resource* m_ptr;
+		HeapAllocationD3D12 m_alloc;
 		ID3D12Resource* m_singleMsaa;
 		HANDLE m_handle;
 		void* m_directAccessPtr;
 		D3D12_RESOURCE_STATES m_state;
 		D3D12_RESOURCE_STATES* m_subStates;
+		DXGI_SAMPLE_DESC m_sampleDesc;
 		uint64_t m_flags;
 		uint32_t m_width;
 		uint32_t m_height;
@@ -499,6 +619,7 @@ namespace bgfx { namespace d3d12
 		uint8_t m_textureFormat;
 		uint8_t m_numMips;
 		VideoDecoderD3D12* m_videoDecoder;
+		TransientTextureD3D12* m_transient;
 	};
 
 	constexpr uint16_t kMainFrameBufferIdx = BGFX_CONFIG_MAX_FRAME_BUFFERS;
@@ -537,7 +658,7 @@ namespace bgfx { namespace d3d12
 		HRESULT present(uint32_t _syncInterval, uint32_t _flags);
 		void preReset();
 		void postReset();
-		void resolve();
+		void resolve(const Rect& _rect);
 		void clear(ID3D12GraphicsCommandList* _commandList, const Clear& _clear, const float _palette[][4], const D3D12_RECT* _rect = NULL, uint32_t _num = 0);
 		D3D12_RESOURCE_STATES setState(ID3D12GraphicsCommandList* _commandList, uint8_t _idx, D3D12_RESOURCE_STATES _state);
 
@@ -581,6 +702,9 @@ namespace bgfx { namespace d3d12
 			, m_externalQueue(false)
 		{
 			static_assert(BX_COUNTOF(m_commandList) == BX_COUNTOF(m_release) );
+			setAllocatorHandle(m_release, g_allocatorHandle);
+			setAllocatorHandle(m_free, g_allocatorHandle);
+			setAllocatorHandle(m_transientStaging, g_allocatorHandle);
 		}
 
 		void init(ID3D12Device* _device, ID3D12CommandQueue* _queue);
@@ -589,7 +713,9 @@ namespace bgfx { namespace d3d12
 		uint64_t kick();
 		void finish(uint64_t _waitFence = UINT64_MAX, bool _finishAll = false);
 		bool tryFinish(uint64_t _waitFence);
-		void release(ID3D12Resource* _ptr);
+		void release(IUnknown* _ptr);
+		void free(const HeapAllocationD3D12& _alloc);
+		void releaseTransientStaging(TransientStaging* _staging);
 		bool consume(uint32_t _ms = UINT32_MAX);
 
 		void addExternal(TextureHandle _handle);
@@ -645,10 +771,13 @@ namespace bgfx { namespace d3d12
 		uint64_t m_completedFence;
 		ID3D12Fence* m_fence;
 		CommandList m_commandList[kMaxCommandLists];
-		typedef stl::vector<ID3D12Resource*> ResourceArray;
+		using ResourceArray = bx::ArrayT<IUnknown*>;
 		ResourceArray m_release[kMaxCommandLists];
-		typedef stl::vector<TextureHandle> ExternalTextureArray;
-		ExternalTextureArray m_external;
+		using AllocationArray = bx::ArrayT<HeapAllocationD3D12>;
+		AllocationArray m_free[kMaxCommandLists];
+		bx::ArrayT<TransientStaging*> m_transientStaging[kMaxCommandLists];
+		using ExternalTextureArray = bx::ArrayT<TextureHandle>;
+		ExternalTextureArray m_external{g_allocatorHandle};
 		bx::RingBufferControl m_control;
 		bool m_externalQueue;
 
@@ -750,7 +879,8 @@ namespace bgfx { namespace d3d12
 	struct TimerQueryD3D12
 	{
 		TimerQueryD3D12()
-			: m_control(kMinTimerQueries)
+			: m_query(kMinTimerQueries)
+			, m_control(kMinTimerQueries)
 		{
 		}
 
@@ -788,8 +918,8 @@ namespace bgfx { namespace d3d12
 
 		uint64_t m_frequency;
 
-		Result m_result[BGFX_CONFIG_MAX_VIEWS+1];
-		Query m_query[kMaxTimerQueries];
+		TimerResultT<Result> m_result;
+		TimerQueryArrayT<Query> m_query;
 
 		ID3D12Resource*  m_readback;
 		ID3D12QueryHeap* m_queryHeap;
