@@ -36,7 +36,7 @@ AGameState::~AGameState() = default;
 
 AGameController* TSTDCALL AGameState::GetGameController()
 {
-	return sm_poGameController;
+	return sm_poGameController; // Quirk `game-state-controller`: nothing ever sets it
 }
 
 bool AGameState::ProcessInput(const TInputInterface::InputEvent* event, AInputMap* map)

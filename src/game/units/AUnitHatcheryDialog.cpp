@@ -6,7 +6,6 @@
 #include "game/ADinoInfo.h"
 #include "game/ADinoList.h"
 #include "game/AGUIRenderModel.h"
-#include "game/AGameState.h"
 #include "game/AHatcheryComponent.h"
 #include "game/ALocale.h"
 #include "game/AParkManager.h"
@@ -93,8 +92,7 @@ AUnitHatcheryDialog::AUnitHatcheryDialog() : AUnitBuildingDialog("AUnitHatcheryD
 	light->SetLightDirectionMatrix(parkLights->GetLightDirectionMatrix());
 	light->SetLightColourMatrix(parkLights->GetLightColourMatrix());
 	m_pPreview->AddWidget(m_pModel, 0);
-	m_oFlushListener.Connect(&AGameState::GetGameController()->GetFlushDinosaurModelsEmitter(), this,
-	                         OnFlushDinosaurModelsResponse, 0);
+	m_oFlushListener.Connect(&jpog::GetFlushDinosaurModelsEmitter(), this, OnFlushDinosaurModelsResponse, 0);
 }
 
 AUnitHatcheryDialog::~AUnitHatcheryDialog()

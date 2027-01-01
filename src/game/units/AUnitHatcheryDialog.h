@@ -10,6 +10,14 @@ class ADinoInfo;
 class AGUIRenderModel;
 class PGUISliderBar;
 
+namespace jpog
+{
+
+// Of the park's AGameController. Each program defines it.
+Toshi::TEmitter<AGameController, AGameController::FlushDinosaurModelsEvent>& GetFlushDinosaurModelsEmitter();
+
+} // namespace jpog
+
 // The dialog of the hatchery, with the species that it hatches (Units.dll).
 class AUnitHatcheryDialog : public AUnitBuildingDialog
 {

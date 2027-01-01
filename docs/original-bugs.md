@@ -63,6 +63,7 @@ The comments in the code have the same IDs (``grep -rn 'Quirk `' src``). `tools/
 | `options-resolution` | `ARenderer::SerialiseOptions` | Only the width of the resolution is saved, and loading it sets no height or depth |
 | `profiler-file-name` | `ALoadTimeProfiler::FormatFileName` | The numbers have no leading zeros and January is 0, so different times can give the same name |
 | `time-quarter-second` | `AParkTime` | Adds a quarter of a second and not the time, so `IsNewQuarterSecond` is true after every update |
+| `game-state-controller` | `AGameState::GetGameController` | Always returns null, as nothing ever sets the pointer. Nothing in the original calls it: the game uses the one of `ARootTask` |
 
 ## Movie players
 
