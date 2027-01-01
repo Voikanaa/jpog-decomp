@@ -7,6 +7,7 @@
 #include "game/ABloodParticles.h"
 #include "game/ALocator.h"
 #include "game/ASparkParticles.h"
+#include "game/AUnitTraits.h"
 #include "game/ParticlePark.h"
 #include "game/TestParticles.h"
 #include "game/TestVisibleUnit.h"
@@ -32,6 +33,7 @@ class EffectUnit : public TestVisibleUnit
 {
 public:
 	TClass& GetClass() const override;
+	int GetNumTraits() const override { return TRAIT_HUNGER_THIRST_STRESS + 1; } // steps read the last ones
 	void FootstepCallback(const AAnimBreakpoint* breakpoint) override { AVisibleUnit::FootstepCallback(breakpoint); }
 	static TClass m_sClass;
 

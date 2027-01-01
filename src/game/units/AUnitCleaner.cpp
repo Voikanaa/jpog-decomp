@@ -439,7 +439,7 @@ void AUnitCleaner::Wander()
 bool AUnitCleaner::IsBeingCleaned(const ARoadPoint& point)
 {
 	Toshi::TNodeList<AUnit>& units = AUnitManager::GetUnitManager()->GetUnitList();
-	for (auto it = units.Begin(); it != units.End(); ++it)
+	for (AUnit* it = units.Begin(); it != units.End(); it = it->Next())
 	{
 		AUnit& unit = *it;
 		if (!unit.IsDying() && unit.IsStaff() && unit.GetSteerPointer()->GetCurrentRoadPoint() == &point &&

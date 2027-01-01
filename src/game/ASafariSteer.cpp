@@ -896,7 +896,7 @@ bool ASafariSteer::IsAnythingOnGroundHit(const TVector2& position, bool isFence,
 		return true;
 	if (isBuilding)
 	{
-		for (auto it = m_oNearbyBuildings.Begin(); it != m_oNearbyBuildings.End(); ++it)
+		for (NearbyBuilding* it = m_oNearbyBuildings.Begin(); it != m_oNearbyBuildings.End(); it = it->Next())
 		{
 			AUnit* building = AUnit::GetUnitFromProxy(it->m_pUnit);
 			if (building && isHit(*building->GetCollisionGeom()))

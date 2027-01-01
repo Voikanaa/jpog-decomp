@@ -350,8 +350,11 @@ float TTerrainInterface::GetLODHeight(float x, float z) const
 	const unsigned int elementX = jpog::TruncateLow32(x);
 	const unsigned int elementZ = jpog::TruncateLow32(z);
 	const THeightField* field = m_pHeightField;
-	const unsigned int lod =
-	    m_pSections[(elementZ >> 4) * field->GetFieldSectionsX() + (elementX >> 4)].m_uiLODState & 3;
+	// Quirk `terrain-outside`: the original reads behind the sections for points beyond the last ones, such as grass at
+	// the edge. Here they have the finest level; the heights themselves are those of the edge.
+	const unsigned int section = (elementZ >> 4) * field->GetFieldSectionsX() + (elementX >> 4);
+	const bool isInside = section < field->GetFieldSectionsX() * field->GetFieldSectionsZ();
+	const unsigned int lod = isInside ? m_pSections[section].m_uiLODState & 3 : 0;
 	const unsigned int mask = 7u >> (3 - lod);
 	const unsigned int x0 = elementX - (elementX & mask);
 	const unsigned int z0 = elementZ - (elementZ & mask);

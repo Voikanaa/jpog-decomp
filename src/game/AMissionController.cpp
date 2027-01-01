@@ -656,12 +656,14 @@ void AMissionController::SetMissionParameters(int count, PPropertyValue* values)
 
 bool AMissionController::IsObjectiveComplete(int objective) const
 {
-	return m_pObjectives && m_pObjectives[objective].m_bIsComplete;
+	return m_pObjectives && objective < m_iObjectiveCount && m_pObjectives[objective].m_bIsComplete;
 }
 
 void AMissionController::SetObjectiveStatus(int objective, bool isComplete)
 {
-	if (m_pObjectives)
+	// Quirk `mission-third-objective`: the script of the third ranger attack sets a third objective, but has two. The
+	// original writes behind the list then, which can destroy anything; here it does nothing.
+	if (m_pObjectives && objective < m_iObjectiveCount)
 		m_pObjectives[objective].m_bIsComplete = isComplete;
 }
 
@@ -730,6 +732,8 @@ TPCString AMissionController::FindObjectiveTip(int objective)
 
 void AMissionController::SetObjectiveParameters(int objective, int count, PPropertyValue* values)
 {
+	if (objective >= m_iObjectiveCount)
+		return; // Quirk `mission-third-objective`
 	AObjectiveInfo& info = m_pObjectives[objective];
 	info.m_bHasValues = true;
 	info.m_iValues = count;

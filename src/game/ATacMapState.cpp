@@ -336,6 +336,10 @@ void ATacMapState::OnRemoval()
 		AGUISystem::GetGUISystem()->GetTextureFactory()->DestroyTexture(m_sTexture);
 		m_sTexture = -1;
 	}
+	// Quirk `map-picture`: the original leaves the deleted picture in the dialog, which reads it when it is laid out
+	// again.
+	if (m_pMap != nullptr)
+		m_pMap->SetParameter(0, static_cast<TGUITextureSection*>(nullptr));
 	m_pSection.reset();
 	m_aPixels.clear();
 	if (m_pTexture != nullptr)

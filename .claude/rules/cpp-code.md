@@ -17,3 +17,5 @@ paths:
 - Names and signatures come from the exported mangled symbols (`symbols/`) and must match them
   exactly. **Class declarations must follow the vtable order in `symbols/vtables.csv`.**
 - Keep code warning-free (CI builds with `JPOG_WERROR=ON`). Style: `CONTRIBUTING.md`.
+- `TNodeList::Begin()` is a pointer to the first object: go on with `it = it->Next()`. `++it` compiles and reads what lies behind it
+  in memory. (`TQList`, `TMap` and the property classes have iterators.)

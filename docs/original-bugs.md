@@ -89,6 +89,7 @@ The one for CRI movies (`cri-`) is unused.
 
 | ID | Where | Flaw |
 |---|---|---|
+| `terrain-outside` | `TTerrainInterface::GetLODHeight` | Points beyond the last sections take their level of detail from the memory behind them (grass at the edge of the map). Differs: takes the finest level |
 | `terrain-destroy` | `TTerrainInterface::Destroy` | Crashes for a terrain that wasn't created with a renderer. Differs: destroys what there is |
 | `terrain-uv-matrices` | `TTerrainInterface` constructor | Sets only 4 of its 16 matrices of texture coordinates |
 | `terrain-texture-mesh` | `TTerrainInterface::ActivateTerrainSection` | Expects that a section whose ground changed has got a mesh. Differs: checks it |
@@ -214,6 +215,7 @@ The one for CRI movies (`cri-`) is unused.
 
 | ID | Where | Flaw |
 |---|---|---|
+| `map-picture` | `ATacMapState::OnRemoval` | Deletes the picture of the map, but leaves it in the dialog, which reads it when it opens again |
 | `map-water` | `ATacMapState::AddTerrain` | Water keeps the colour of the last land, but it is transparent |
 | `map-muster-row` | `ATacMapState::AddMusterTriggers` | One row too low |
 | `map-red-blue` | `ATacMapState::AddRed` | Red and blue are the wrong way around in all functions for colours |
@@ -271,6 +273,7 @@ The one for CRI movies (`cri-`) is unused.
 | `mission-trex` | `AMission::IsSpeciesInSet` | Looks for "TRex", but the species is called "trex", so a tyrannosaur is never in its own set |
 | `mission-carnivore-types` | `AMission::GetCarnivoreTypeCount` | Counts all species in the game, not those in the park |
 | `mission-unit-dying` | `AMission::UnitExists` | A unit that is dying exists |
+| `mission-third-objective` | `AMissionController::SetObjectiveParameters`, `SetObjectiveStatus` | The script of the third ranger attack (`RgrAttk4.mis`) sets a third objective but has two, so it writes behind the list |
 | `mission-texts` | `AMissionParser::ParseObjParam` | Sets only the first missing text, as often as there are missing ones |
 | `mission-systems` | `AMissionParser::StringToGameSystem` | Two systems have the same name, so 0x40 is never found |
 | `mission-building-dying` | `AMission::GetBuildingCount` | Buildings that are being destroyed count |

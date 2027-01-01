@@ -30,3 +30,10 @@ paths:
 - `support/FloatCompare.h`: ULP compare + `InputGenerator`.
 - Call `__thiscall` originals via `Method<R, Args...>`; by-value class returns pass the hidden
   result pointer first.
+- **The whole game:** `tools/play_game.py [scenarios] [--seeds N] [--jobs N]` plays it without a player to find crashes
+  (`play/PlayGame.cpp`, x86, needs the game; not in ctest or CI; about 15 minutes for everything on 16 threads). Each run has its own
+  folder in `build/play/` with its log and crash reports; the exit code is 1 if anything failed. Run it after changes of game code.
+  A step that crashes is skipped the next time, so one run finds all crashes. Only do what a player can: no windows of units that
+  aren't selectable, no saving during a camera flight. `--asan` uses the preset `x86-asan` (AddressSanitizer), which finds wrong use of
+  memory that mostly doesn't crash: needs `tools/build.py x86-asan` and a copy of the game without links in `build/game-asan/`.
+  Four tests can't pass in that preset (wrong on purpose, or the original DLLs' own errors). Don't rebuild while it runs, or its crash reports have no names.
