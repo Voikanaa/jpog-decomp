@@ -372,10 +372,8 @@ float TTerrainInterface::GetLODHeightFromCache(float x, float z)
 {
 	const int elementX = jpog::TruncateThroughDouble(x);
 	const int elementZ = jpog::TruncateThroughDouble(z);
-	const int lod =
-	    m_pSections[(elementZ >> 4) * static_cast<int>(m_pHeightField->GetFieldSectionsX()) + (elementX >> 4)]
-	        .m_uiLODState &
-	    3;
+	const int section = (elementZ >> 4) * static_cast<int>(m_pHeightField->GetFieldSectionsX()) + (elementX >> 4);
+	const int lod = static_cast<int>(m_pSections[section].m_uiLODState & 3);
 	// The cache starts one element before the cached section, in both directions.
 	const float* cache = GetHeightCache() + m_uiHeightCacheWidth + 1;
 	const int width = static_cast<int>(m_uiHeightCacheWidth);

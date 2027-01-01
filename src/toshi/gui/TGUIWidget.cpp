@@ -1458,7 +1458,8 @@ void TGUIWidget::SetStyle(TGUIStyle* style)
 		m_uiParameterCount = static_cast<unsigned char>(style->GetParameterCount());
 		m_aParameters.reset(m_uiParameterCount != 0 ? new PPropertyValue[m_uiParameterCount] : nullptr);
 		InitParameters(0, m_uiParameterCount);
-		m_aComponentCaches.reset(new TGUIComponentCache[static_cast<std::size_t>(m_pWidgetInfo->GetComponentCount())]);
+		m_aComponentCaches =
+		    std::make_unique<TGUIComponentCache[]>(static_cast<std::size_t>(m_pWidgetInfo->GetComponentCount()));
 	}
 	style->ApplyFixedWidgetProperties(this);
 }
@@ -1474,7 +1475,7 @@ void TGUIWidget::NotifyStyleChanged()
 	m_uiParameterCount = count;
 	if (count == 0)
 		return;
-	m_aParameters.reset(new PPropertyValue[count]);
+	m_aParameters = std::make_unique<PPropertyValue[]>(count);
 	InitParameters(0, count);
 	for (int i = 0; i < std::min<int>(oldCount, count); ++i)
 	{

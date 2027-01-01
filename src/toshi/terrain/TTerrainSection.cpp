@@ -129,7 +129,7 @@ int TTerrainSection::SectionFrustumCheck(TPlane* planes, unsigned int count, int
 			continue;
 		const TPlane::PlaneComparison side = box.ComparePlane(planes[i]);
 		if (side == TPlane::PlaneComparison_Positive)
-			result ^= bit;
+			result ^= static_cast<int>(bit);
 		else if (side == TPlane::PlaneComparison_Negative)
 			return -1;
 	}
@@ -313,7 +313,7 @@ signed char TTerrainSection::ComputeLOD(TVector3& eye, signed char& highest)
 		else if (!(low * low >= distanceSq))
 		{
 			lod = 2;
-			highest = low > 0.0f ? (lev2 > 0.0f ? 0 : 1) : 2;
+			highest = static_cast<signed char>(low > 0.0f ? (lev2 > 0.0f ? 0 : 1) : 2);
 		}
 		else if (!(lev2 * lev2 >= distanceSq))
 		{
@@ -334,7 +334,7 @@ signed char TTerrainSection::ComputeLOD(TVector3& eye, signed char& highest)
 	else if (!(low * low >= distanceSq))
 	{
 		lod = 3;
-		highest = low > 0.0f ? (lev2 > 0.0f ? 1 : 2) : 3;
+		highest = static_cast<signed char>(low > 0.0f ? (lev2 > 0.0f ? 1 : 2) : 3);
 	}
 	else if (!(lev2 * lev2 >= distanceSq))
 	{

@@ -553,7 +553,8 @@ void AParkManager::ClearUIFlags(unsigned int x, unsigned int z, unsigned int typ
 			return;
 		const unsigned int shift = ASimJPTerrain::s_uiTerrainUIShift;
 		const unsigned int half = ASimJPTerrain::s_uiTerrainUIBlockSize >> 1;
-		AWallUnitNode* post = m_pWallManager->GetPost(((x >> shift) << shift) + half, ((z >> shift) << shift) + half);
+		const auto middle = [=](auto place) { return static_cast<int>(((place >> shift) << shift) + half); };
+		AWallUnitNode* post = m_pWallManager->GetPost(middle(x), middle(z));
 		if (post) // the original doesn't check that
 			m_pWallManager->DestroyPost(post, true);
 	}
