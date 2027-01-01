@@ -1,6 +1,7 @@
 // The parts of units, and what those of the same type share.
 
 #include "game/ACommonBuildingData.h"
+#include "game/ASecurityCameraComponent.h"
 #include "game/ASecurityManager.h"
 #include "game/AUnitComponent.h"
 #include "game/AUnitFactory.h"
@@ -227,14 +228,34 @@ TEST_CASE("AUnitTypeList: has each class once")
 	memory.SeenDinosaur(unit);
 }
 
+namespace
+{
+
+class TestCamera : public ASecurityCameraComponent
+{
+public:
+	bool AlertBreakout(const Toshi::TVector2&, const Toshi::TManagedPtr<AUnitProxy>& unit) override
+	{
+		++m_iAlerts;
+		m_pUnit = unit.Get();
+		return m_bSees;
+	}
+
+	bool m_bSees = false;
+	int m_iAlerts = 0;
+	AUnitProxy* m_pUnit = nullptr;
+};
+
+} // namespace
+
 TEST_CASE("ASecurityManager: the first camera that sees it reports a breakout")
 {
 	const TestGameKernel kernel;
 	ASecurityManager manager;
 	CHECK(manager.Create());
-	ASecurityCameraComponent blind;
-	ASecurityCameraComponent seeing;
-	ASecurityCameraComponent last;
+	TestCamera blind;
+	TestCamera seeing;
+	TestCamera last;
 	seeing.m_bSees = true;
 	manager.AddCamera(&blind);
 	manager.AddCamera(&seeing);

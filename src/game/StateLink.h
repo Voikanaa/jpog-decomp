@@ -9,6 +9,7 @@ class AGUISystem;
 class AGameDialog;
 class ARootState;
 class AToolbarHudElement;
+class AUnitBuilding;
 class PGUIDialog;
 
 namespace Toshi
@@ -68,6 +69,7 @@ ARootState* CreateMainMenuState(); // AFrontEndMainMenuState
 ARootState* CreateDefaultState();  // ADefaultState
 // AFrontEndScenarioState: the list of the missions, or with false that of the exercises.
 ARootState* CreateScenarioState(bool isMissionMode);
+ARootState* CreateSecurityCameraState(AUnitBuilding& building); // ASecurityCameraState: the view of its camera
 
 // What the root task has while there is an AFrontEndState, and the game around a park, which it has while there is an
 // AGameState.

@@ -157,14 +157,6 @@ jpog::ColourCorrection& jpog::GetColourCorrection()
 	return test::g_oColours;
 }
 
-bool jpog::AlertCameraOfBreakout(ASecurityCameraComponent& camera, const Toshi::TVector2&,
-                                 const Toshi::TManagedPtr<AUnitProxy>& unit)
-{
-	++camera.m_iAlerts;
-	camera.m_pUnit = unit.Get();
-	return camera.m_bSees;
-}
-
 bool jpog::AreParkEventsDisabled()
 {
 	return test::g_bNoParkEvents;

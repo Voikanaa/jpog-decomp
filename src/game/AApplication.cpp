@@ -423,15 +423,14 @@ void jpog::CreateSparks(const Toshi::TVector3&)
 {
 }
 
-bool jpog::AlertCameraOfBreakout(ASecurityCameraComponent&, const Toshi::TVector2&,
-                                 const Toshi::TManagedPtr<AUnitProxy>&)
-{
-	return false;
-}
-
 // The states of the park and the mini games are not written yet (#116); nothing asks for them before there is a park.
 
 ARootState* jpog::CreateDefaultState()
+{
+	std::abort();
+}
+
+ARootState* jpog::CreateSecurityCameraState(AUnitBuilding&)
 {
 	std::abort();
 }

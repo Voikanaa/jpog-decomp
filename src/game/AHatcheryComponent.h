@@ -114,8 +114,6 @@ private:
 	void DinoCostHit();                // does nothing
 	void CancelDinoProductionRebate(); // does nothing
 
-	AUnitBuilding* GetBuilding();
-
 	bool m_bVaccinates;
 	ADinoConstants::DinoClass m_eCurrentDinoClass;
 	int m_iCurrentDinoType;

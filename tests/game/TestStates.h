@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+class AUnitBuilding;
 class ADialogFieldManager;
 class AGUIRenderObject;
 class AGUISystem;
@@ -47,6 +48,7 @@ struct TestStates
 	std::function<ARootState*()> createMainMenu;
 	std::function<ARootState*()> createDefault;
 	std::function<ARootState*(bool isMissionMode)> createScenario;
+	std::function<ARootState*(AUnitBuilding& building)> createSecurityCamera;
 	std::function<AGameDialog*(const Toshi::TClass*)> getGameDialog;
 	ADialogFieldManager* fieldManager = nullptr;
 	std::vector<AGUIRenderObject*> renderObjects;

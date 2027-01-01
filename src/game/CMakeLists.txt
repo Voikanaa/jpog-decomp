@@ -591,6 +591,8 @@ set(game_sources
   AScriptMoveState.h
   AScrollingState.cpp
   AScrollingState.h
+  ASecurityCameraComponent.cpp
+  ASecurityCameraComponent.h
   ASecurityManager.cpp
   ASecurityManager.h
   ASelectState.cpp

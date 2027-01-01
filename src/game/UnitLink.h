@@ -26,7 +26,6 @@ class ARootState;
 class ASmokeParticles;
 class ASplashParticles;
 class AUnit;
-class ASecurityCameraComponent;
 class PGUIMenuTreeItemStyle;
 
 namespace jpog
@@ -47,10 +46,6 @@ Toshi::TResource* GetFlockSceneNode();
 Toshi::TResource* GetAttachmentSceneNode();
 // Of the active camera.
 Toshi::TVector3 GetCameraPosition();
-
-// ASecurityCameraComponent::AlertBreakout: gives whether the camera saw the unit that broke out.
-bool AlertCameraOfBreakout(ASecurityCameraComponent& camera, const Toshi::TVector2& position,
-                           const Toshi::TManagedPtr<AUnitProxy>& unit);
 
 // How high the water of the park is.
 float GetWaterHeight();

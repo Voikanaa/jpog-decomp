@@ -48,6 +48,11 @@ AAccessorTable AHatcheryComponent::sm_oAccessorTable;
 namespace
 {
 
+AUnitBuilding& GetBuilding(AHatcheryComponent& hatchery)
+{
+	return static_cast<AUnitBuilding&>(*hatchery.GetOwner());
+}
+
 constexpr int NO_TYPE = -1;
 constexpr int NO_ANIMATION = -1;
 constexpr int NO_ITEM = -1;
@@ -471,7 +476,7 @@ void AHatcheryComponent::GetCurrentDinoNumber(PPropertyValue& value)
 
 void AHatcheryComponent::SetCurrentDinoNumber(const PPropertyValue& value)
 {
-	if (GetBuilding()->IsDamagedStopWorking())
+	if (GetBuilding(*this).IsDamagedStopWorking())
 	{
 		ChangeNumberDemanded(0, true, true);
 		ResetDinoSettings();
@@ -499,7 +504,7 @@ void AHatcheryComponent::CanModifyCurrentDinoNumber(bool& canDecrease, bool& can
 
 void AHatcheryComponent::ModifyCurrentDinoNumber(const PPropertyValue& value)
 {
-	if (GetBuilding()->IsDamagedStopWorking())
+	if (GetBuilding(*this).IsDamagedStopWorking())
 	{
 		ChangeNumberDemanded(0, true, true);
 		ResetDinoSettings();
@@ -614,7 +619,7 @@ void AHatcheryComponent::Imp_UpdateControl(float)
 			InitNextPopControlDino();
 		return;
 	}
-	if (GetBuilding()->IsDamagedStopWorking())
+	if (GetBuilding(*this).IsDamagedStopWorking())
 		ResetDinoSettings();
 	else if (time >= m_fLastAuxPlayTime + m_fAuxPlayTimePeriod && m_fNextReleaseTime > time + m_fAuxPlayTimePeriod &&
 	         m_iBatchLeft == 0)
@@ -661,7 +666,7 @@ void AHatcheryComponent::ReleaseDinosaurBatch()
 
 void AHatcheryComponent::ReleaseDinosaur()
 {
-	AUnitBuilding* building = GetBuilding();
+	AUnitBuilding* building = &GetBuilding(*this);
 	if (GetSpecies().AtMaximumDinoCapacity())
 	{
 		building->SendBuildingEvent(EVENT_PARK_FULL);
@@ -752,7 +757,7 @@ void AHatcheryComponent::PlayFeedingAnimation()
 	const int item = IsCarnivore(m_eCurrentDinoClass) ? m_iCarnAuxPlayItem : m_iHerbAuxPlayItem;
 	if (item == NO_ITEM)
 		return;
-	if (AUnitComponent* component = GetBuilding()->GetComponent(AAuxAestheticComponent::m_sClass))
+	if (AUnitComponent* component = GetBuilding(*this).GetComponent(AAuxAestheticComponent::m_sClass))
 		static_cast<AAuxAestheticComponent*>(component)->PlayItem(item);
 }
 
@@ -762,7 +767,7 @@ void AHatcheryComponent::ForceOpenDoors(bool isOpen, const ADinoInfo* dinosaur)
 	{
 		if (animation == NO_ANIMATION)
 			return;
-		auto& door = static_cast<ADoorAnimation&>(GetBuilding()->GetBuildingAnimation(animation));
+		auto& door = static_cast<ADoorAnimation&>(GetBuilding(*this).GetBuildingAnimation(animation));
 		if (isOpen)
 			door.RequestDoorOpen();
 		else
@@ -871,9 +876,4 @@ void AHatcheryComponent::DinoCostHit()
 
 void AHatcheryComponent::CancelDinoProductionRebate()
 {
-}
-
-AUnitBuilding* AHatcheryComponent::GetBuilding()
-{
-	return static_cast<AUnitBuilding*>(GetOwner());
 }

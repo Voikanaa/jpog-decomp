@@ -124,6 +124,7 @@ add_executable(jpog_tests
   game/ASaveDataTests.cpp
   game/AScriptMoveStateTests.cpp
   game/AScrollingStateTests.cpp
+  game/ASecurityCameraComponentTests.cpp
   game/ASelectStateTests.cpp
   game/AServiceTargetTests.cpp
   game/AShootingUnitComponentTests.cpp
