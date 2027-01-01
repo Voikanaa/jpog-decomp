@@ -4,10 +4,15 @@
 #include "game/GameKernel.h"
 #include "toshi/kernel/TScheduler.h"
 
-struct Toshi::TestSchedulerTime
+namespace Toshi
+{
+
+struct TestSchedulerTime
 {
 	static void Set(TScheduler& scheduler, float time) { scheduler.m_fCurrentTimeDelta = time; }
 };
+
+} // namespace Toshi
 
 namespace
 {
