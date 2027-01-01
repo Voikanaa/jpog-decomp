@@ -57,6 +57,7 @@ with the word "Quirk" (`grep -rn Quirk src`); they still have to be moved here, 
 |---|---|---|
 | `cri-destructor` | `ACRIMoviePlayer` destructor | Doesn't shut the library down |
 | `cri-sound-off` | `ACRIMoviePlayer::InitializeAudioResource` | Without sound it opens the device all the same, and then uses it |
+| `cri-no-movie` | `ACRIMoviePlayer::InitializeMoviePlayer` | If the movie can't be created, its work memory is never freed, and the sound and the texture stay too |
 | `cri-loop-name` | `ACRIMoviePlayer::Update` | A movie that loops starts again without the extension of its file |
 | `cri-load` | `ACRIMoviePlayer::LoadMovie` | Always loads the same movie, from the disk of a developer |
 | `cri-convert` | `ACRIMoviePlayer::ConvertARGBToRGBA` | Only makes the pixels one colour, and writes four pixels behind the last one |

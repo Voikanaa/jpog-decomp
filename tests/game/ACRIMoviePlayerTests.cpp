@@ -5,6 +5,7 @@
 #include "game/GuiSystem.h"
 #include "render/FakeRenderer.h"
 #include "toshi/kernel/math/TVector2.h"
+#include "toshi/kernel/memory/TMemory.h"
 #include "toshi/render/TSpriteShader.h"
 
 #include <doctest/doctest.h>
@@ -43,7 +44,7 @@ public:
 	void* CreateMovie(const MovieSettings& settings) override
 	{
 		workSize = settings.iWorkSize;
-		return isBroken ? nullptr : &status;
+		return &status;
 	}
 	void DestroyMovie(void*) override { calls += "destroy;"; }
 	void StartFile(void*, const char* path) override { Begin("file ", path); }
@@ -80,7 +81,20 @@ public:
 	int sounds = 0;
 	int workSize = 0;
 	bool hasFrame = true;
-	bool isBroken = false;
+};
+
+// What the game has. It keeps the memory that the player loses (quirk `cri-no-movie`).
+class NoLibrary : public jpog::CriLibrary
+{
+public:
+	~NoLibrary() override { tfree(lost); }
+	void* CreateMovie(const MovieSettings& settings) override
+	{
+		lost = settings.pWork;
+		return CriLibrary::CreateMovie(settings);
+	}
+
+	void* lost = nullptr;
 };
 
 // Writes down the rectangles that are drawn.
@@ -216,7 +230,8 @@ TEST_SUITE("ACRIMoviePlayer")
 
 	TEST_CASE_FIXTURE(Fixture, "no library, which is what the game has")
 	{
-		jpog::g_pCriLibrary = &jpog::g_oNoCriLibrary;
+		NoLibrary noLibrary;
+		jpog::g_pCriLibrary = &noLibrary;
 		player.InitializeMoviePlayer();
 		CHECK(player.GetFrameBufferWidth() == 1024);
 		CHECK(player.GetFrameBufferHeight() == 512);

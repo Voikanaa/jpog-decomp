@@ -97,6 +97,7 @@ bool ACRIMoviePlayer::InitializeMoviePlayer()
 	m_oMovieSettings.i10 = 1;
 	m_oMovieSettings.i14 = 1;
 	m_oMovieSettings.iWorkSize = library.GetWorkSize(m_oMovieSettings);
+	// Quirk `cri-no-movie`: without a movie nothing frees this, as ShutdownMoviePlayer then does nothing.
 	m_oMovieSettings.pWork = tmalloc(m_oMovieSettings.iWorkSize, nullptr, -1);
 	m_pMovie = library.CreateMovie(m_oMovieSettings);
 	m_bInitialized = m_pMovie != nullptr && m_oMovieSettings.pWork != nullptr;
