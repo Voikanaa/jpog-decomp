@@ -37,7 +37,11 @@ public:
 		m_pActivePerception = perception;
 	}
 
+	const AGeom* GetCollisionGeom() override { return m_pShape ? m_pShape : AUnitDinosaur::GetCollisionGeom(); }
+
 	static Toshi::TClass m_sClass;
+
+	const AGeom* m_pShape = nullptr; // instead of that of its file
 
 protected:
 	Toshi::TClass& GetSteerClass() const override { return AStationarySteer::m_sClass; }

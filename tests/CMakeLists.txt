@@ -101,6 +101,7 @@ add_executable(jpog_tests
   game/AMaterialLibraryFilesTests.cpp
   game/AMenuStateTests.cpp
   game/AMessagePopupTests.cpp
+  game/AMiniGameStateTests.cpp
   game/AMinimapTests.cpp
   game/AModelReposTests.cpp
   game/AMusicManagerTests.cpp
@@ -177,6 +178,7 @@ add_executable(jpog_tests
   game/JeepPark.cpp
   game/JeepPark.h
   game/LayingStatesTests.cpp
+  game/MiniGameHudTests.cpp
   game/OptionsDialogs.h
   game/OptionsDialogTests.cpp
   game/ParkDialogTests.cpp

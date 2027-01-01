@@ -329,6 +329,17 @@ void* operator new[](std::size_t size)
 	return tmalloc(static_cast<int>(size), nullptr, -1);
 }
 
+// The standard library doesn't always build these on the ones above: with a sanitizer they have a heap of their own.
+void* operator new(std::size_t size, const std::nothrow_t&) noexcept
+{
+	return tmalloc(static_cast<int>(size), nullptr, -1);
+}
+
+void* operator new[](std::size_t size, const std::nothrow_t&) noexcept
+{
+	return tmalloc(static_cast<int>(size), nullptr, -1);
+}
+
 void operator delete(void* memory) noexcept
 {
 	tfree(memory);

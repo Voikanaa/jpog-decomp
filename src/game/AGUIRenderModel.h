@@ -37,8 +37,9 @@ protected:
 	void UpdateCamera(float deltaTime);
 	void UpdateCameraSettings(); // does nothing
 
-private:
 	Toshi::TQuaternion m_oRotation; // of the model, then of the camera
+
+private:
 	float m_fViewAngle = 0.0f;
 	float m_fViewRadius = 10.0f; // nothing uses it
 	bool m_bTurning;

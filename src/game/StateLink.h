@@ -48,6 +48,19 @@ AGUISystem* GetGameGUISystem(); // of the root task
 void AddRenderObject(AGUIRenderObject* object, int order);
 void RemoveRenderObject(AGUIRenderObject* object);
 Toshi::TRenderInterface* GetRenderInterface();
+// A small picture of the next frame, for the photos: wait until it is ready, use it and free it (ARenderer).
+enum class ScreenCapture
+{
+	Waiting,
+	Ready,
+	Failed
+};
+void RequestScreenCapture(int width, int height);
+ScreenCapture GetScreenCaptureState();
+void* GetScreenCaptureBuffer();
+void FreeScreenCaptureBuffer();
+// Whether the player aims with the camera instead of the mouse (AGameController).
+void UseCameraManagerAsTarget(bool isUsed);
 void RenderMovie();                   // if there is one
 void SetMovieVisible(bool isVisible); // whether RenderMovie draws it
 

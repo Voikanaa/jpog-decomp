@@ -419,6 +419,11 @@ set(game_sources
   AMiniGameMsgHudElement.h
   AMiniGameState.cpp
   AMiniGameState.h
+  AMiniGameStatePaint.cpp
+  AMiniGameStateTargets.cpp
+  AMiniGameStateWeapons.cpp
+  AMiniGameStatsHudElement.cpp
+  AMiniGameStatsHudElement.h
   AMinimap.cpp
   AMinimap.h
   AMission.cpp
@@ -531,6 +536,8 @@ set(game_sources
   APrimWallManagerPlugin.h
   AQualities.cpp
   AQualities.h
+  ARadarHudElement.cpp
+  ARadarHudElement.h
   ARandomAnimations.cpp
   ARandomAnimations.h
   ARangerControllerList.cpp
@@ -587,6 +594,8 @@ set(game_sources
   ASaveData.h
   AScopeCamera.cpp
   AScopeCamera.h
+  AScoreHudElement.cpp
+  AScoreHudElement.h
   AScriptMoveManager.cpp
   AScriptMoveManager.h
   AScriptMoveState.cpp
@@ -752,6 +761,8 @@ set(game_sources
   AUnitRoadBuilding.h
   AUnitSelection.cpp
   AUnitSelection.h
+  AUnitSelectionHudElement.cpp
+  AUnitSelectionHudElement.h
   AUnitStaff.cpp
   AUnitStaff.h
   AUnitStaffDialog.cpp
