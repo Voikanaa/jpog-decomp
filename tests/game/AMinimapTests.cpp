@@ -55,6 +55,7 @@ struct Fixture : jpog::test::ParkGui<jpog::test::CameraManagerFixture>
 	    : ParkGui("[texturesections]\nminimap_pos\tPictures\t0\t0\t10\t6\t0\tfalse\tfalse\tfalse;\n\n", {},
 	              "jpog_minimap")
 	{
+		WriteConstants("Vector3Constants { MiniMapLandCol = { 226, 222, 46 }; MiniMapEdgeCol = { 96, 94, 13 }; }\n");
 		REQUIRE(cameras->SetCameraType(&AWorldCamera::m_sClass));
 		TRenderInterface& gameRenderer = *TRenderInterface::GetRenderer();
 		static jpog::test::FakeClass<jpog::test::FakeSpriteShader> s_oClass("TMapShader", Toshi::TShader::m_sClass);
@@ -64,10 +65,6 @@ struct Fixture : jpog::test::ParkGui<jpog::test::CameraManagerFixture>
 		jpog::test::g_oStates.renderer = &gameRenderer;
 		m_pAccess->SetDisplayContext(new ArrowContext());
 		m_pAccess->CreateTextures(gameRenderer);
-		const std::string text =
-		    "Vector3Constants { MiniMapLandCol = { 226, 222, 46 }; MiniMapEdgeCol = { 96, 94, 13 }; }\n";
-		folder.Write("Data/Constant.ini", jpog::test::Bytes(text.begin(), text.end()));
-		AConstants::Initialise();
 		minimap = std::make_unique<AMinimap>();
 		REQUIRE(minimap->Init());
 	}

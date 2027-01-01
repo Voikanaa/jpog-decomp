@@ -25,6 +25,7 @@ struct Fixture : jpog::test::ParkGui<jpog::test::CameraManagerFixture>
 	Fixture() : ParkGui("", {}, "jpog_script_move")
 	{
 		jpog::test::ParkManagerAccess::SetScriptMoveManager(&moves);
+		WriteConstants();
 		REQUIRE(cameras->SetCameraType(&AWorldCamera::m_sClass));
 		GetCamera().StopAllInterpolations();
 		from.SetPosition(TVector3(10.0f, -20.0f, 30.0f));
