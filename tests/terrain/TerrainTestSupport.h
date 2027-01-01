@@ -41,7 +41,13 @@ public:
 		data.insert(data.end(), bytes, bytes + size);
 		return size;
 	}
-	bool Seek(int, TSEEK) override { return false; }
+	bool Seek(int offset, TSEEK origin) override
+	{
+		if (origin != TSEEK_SET)
+			return false;
+		position = static_cast<size_t>(offset);
+		return true;
+	}
 	int Tell() override { return static_cast<int>(position); }
 	int GetSize() override { return static_cast<int>(data.size()); }
 	int GetCChar() override { return -1; }

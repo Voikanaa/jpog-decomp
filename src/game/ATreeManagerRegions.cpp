@@ -87,6 +87,14 @@ constexpr int GROUP_SIZE = 1 << GROUP_SHIFT;
 
 } // namespace
 
+int ATreeManager::sm_iDefaultNoOfClumpingPoints = 128;
+int ATreeManager::sm_iDefaultClumpingDist = 34;
+float ATreeManager::sm_fDefaultChanceOfTreesOutsideClump = 1.0f / 6.0f;
+float ATreeManager::sm_fDefaultChanceOfTreesOnFlatGround = 1.0f;
+float ATreeManager::sm_fDefaultChanceOfTreesOnSteepGround = 1.0f / 6.0f;
+float ATreeManager::sm_fDefaultNoise = 0.1f;
+float ATreeManager::sm_fDefaultChanceOfAppearingHigh = 0.2f;
+
 ATreeManager::ATreeRegionsPreview::ATreeRegionsPreview(int width, int depth, ASimJPHeightFieldGeneration* heights)
     : m_pHeights(heights), m_iWidth((width >> (CELL_SHIFT + GROUP_SHIFT)) + 1),
       m_iHeight((depth >> (CELL_SHIFT + GROUP_SHIFT)) + 1),

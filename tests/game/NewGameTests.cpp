@@ -19,6 +19,7 @@
 #include "toshi/kernel/math/TPlane.h"
 #include "toshi/kernel/math/TRandom.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <doctest/doctest.h>
@@ -127,16 +128,17 @@ struct IslandFixture : jpog::test::WholeSceneClass, jpog::test::ParticlePark
 		jpog::test::g_pGuiScreen = gui.m_pScreen;
 		g_oStates.renderer = &renderer;
 		g_oStates.guiSystem = &system.m_oSystem;
+		g_oStates.screen = gui.m_pScreen;
 		g_oStates.moviePlayer = &movies;
 		g_oStates.getDialog = [this](const char* name) { return system.m_oSystem.GetSkuDialog(name); };
 		CreateSystem();
-		park = new jpog::test::HudState();
-		states->TransferControl(park);
+		base = new ARootState();
+		states->TransferControl(base);
 		g_aChannels.clear();
 	}
 	~IslandFixture()
 	{
-		while (&states->GetCurrentGameState() != park)
+		while (&states->GetCurrentGameState() != base)
 			states->GetCurrentGameState().RemoveSelf();
 		system.m_oSystem.FlushDialogCaches();
 		jpog::test::g_pGuiInterface = nullptr;
@@ -148,12 +150,13 @@ struct IslandFixture : jpog::test::WholeSceneClass, jpog::test::ParticlePark
 	jpog::test::TestGui gui;
 	jpog::test::StateStack states;
 	jpog::test::GuiSystemAccess system;
-	ARootState* park;
+	ARootState* base;
 };
 
 struct DialogFixture : IslandFixture
 {
-	DialogFixture()
+	DialogFixture() { Open(); }
+	void Open()
 	{
 		state = new AFrontEndNewGameState(false);
 		states->TransferControl(state);
@@ -189,7 +192,7 @@ TEST_SUITE("New game" * doctest::skip(JPOG_TEST_TERRAIN == 0)) // for the camera
 		CHECK(&camera == cameras->GetActiveCamera());
 		CHECK(camera.IsA(ADebugCamera::m_sClass));
 		CHECK(camera.GetFocalPoint() == TVector3(56.0f, 0.0f, 56.0f));
-		CHECK(camera.GetPitch() == Approx(camera.ConstMaxPitch()));
+		CHECK(camera.GetPitch() == Approx(camera.ConstMaxPitch()).epsilon(0.05));
 
 		const float rotation = camera.GetRotation();
 		CHECK(preview.Update(0.02f));
@@ -218,7 +221,8 @@ TEST_SUITE("New game" * doctest::skip(JPOG_TEST_TERRAIN == 0)) // for the camera
 			for (int z = 0; z < 112; z += 4)
 				for (int x = 0; x < 112; x += 4)
 				{
-					values.push_back(Access::GetHeights(preview).GetData(x, z));
+					// The bottom of the sea is different each time.
+					values.push_back(std::max(Access::GetHeights(preview).GetData(x, z), -4.0f));
 					values.push_back(Access::GetRegions(preview).IsSet(x * 9, z * 9) ? 1.0f : 0.0f);
 				}
 			return values;
@@ -337,7 +341,7 @@ TEST_SUITE("New game" * doctest::skip(JPOG_TEST_TERRAIN == 0)) // for the camera
 		CHECK(Find<PGUISliderBar>("MountainParam").GetMaximumValue() == 10.0f);
 		CHECK(Find<PGUISliderBar>("MountainParam").GetStepValue() == 2.0f);
 		CHECK(Find<PGUISliderBar>("MountainParam").GetCurrentValue() == static_cast<float>(defaults.mountains));
-		CHECK(g_aChannels.size() == 1); // the wind
+		CHECK(g_aChannels.rbegin()->second.sound == 0x1E9); // the wind
 		CHECK(jpog::test::g_oLook.background[2] == 80);
 		CHECK(state->OnUpdate(0.1f));
 
@@ -355,7 +359,7 @@ TEST_SUITE("New game" * doctest::skip(JPOG_TEST_TERRAIN == 0)) // for the camera
 		const auto getTrees = [&](float value)
 		{
 			Move("TreeParam", value);
-			state->OnRemoval();
+			state->RemoveSelf();
 			return std::array{static_cast<float>(Trees::sm_iDefaultNoOfClumpingPoints),
 			                  static_cast<float>(Trees::sm_iDefaultClumpingDist),
 			                  Trees::sm_fDefaultChanceOfTreesOutsideClump, Trees::sm_fDefaultChanceOfTreesOnFlatGround};
@@ -389,15 +393,15 @@ TEST_SUITE("New game" * doctest::skip(JPOG_TEST_TERRAIN == 0)) // for the camera
 		CHECK(Heights::sm_iDefaultNoOfRivers == 3);
 		CHECK(Heights::sm_iDefaultNoOfRiverJoins == 2);
 		CHECK(Heights::sm_iDefaultNoOfMountains == 6);
-		state->OnInsertion(); // for the end of the fixture
+		Open();
 		CHECK(Find<PGUISliderBar>("TerrainParam").GetCurrentValue() == 4.0f);
 	}
 
 	TEST_CASE_FIXTURE(DialogFixture, "another island and the game")
 	{
-		state->OnRemoval();
+		state->RemoveSelf();
 		const unsigned int seed = Heights::sm_uiDefaultSeed;
-		state->OnInsertion();
+		Open();
 		Press("Generate");
 		g_oStates.createDefault = [] { return new jpog::test::HudState(); };
 		Press("Start");

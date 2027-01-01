@@ -39,6 +39,9 @@ and load when a matching file is read or edited.
    circumvention (tools, internals, patched/no-CD exes), and don't help run a cracked exe. There is
    no runnable original: verify with differential tests against the unprotected engine DLLs and
    static analysis.
+6. **Stay 1:1 with the original:** same results bit for bit, same order of calls and side effects, its bugs included.
+   Document every bug and flaw: a comment in the code and a line in `docs/original-bugs.md`. Only where following it
+   would crash or be undefined behaviour in C++ does our code differ, and the comment says how.
 
 ## License
 GPL-3.0-or-later (`LICENSE`), covering our code/tools/docs only: not the game, its assets or
