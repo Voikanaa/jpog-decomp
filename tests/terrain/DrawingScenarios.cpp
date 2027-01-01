@@ -2,9 +2,8 @@
 
 #include "render/FakeRenderer.h"
 #include "terrain/Numbers.h"
-#include "terrain/QuietTerrainShader.h"
+#include "terrain/QuietTerrainShaders.h"
 #include "terrain/TerrainLog.h"
-#include "toshi/kernel/containers/TManagedPtr.h"
 #include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/kernel/math/TVector4.h"
@@ -59,19 +58,18 @@ void LogState()
 	Log("  clip flags %x\n", static_cast<unsigned int>(context->GetClipFlags()));
 }
 
-class DrawnMaterial : public TTerrainMaterial
+class DrawnMaterial : public QuietTerrainMaterial
 {
 public:
-	void SetUVMatrix(TMatrix44*, int) override {}
 	void OnDestroy() override
 	{
-		TTerrainMaterial::OnDestroy();
+		QuietTerrainMaterial::OnDestroy();
 		Log("destroy a terrain material\n");
 	}
 };
 FakeClass<DrawnMaterial> g_oMaterialClass("TDrawnMaterial", TMaterial::m_sClass);
 
-class DrawnMesh : public TTerrainMesh
+class DrawnMesh : public QuietTerrainMesh
 {
 public:
 	bool Render() override
@@ -91,17 +89,14 @@ public:
 	{
 		if (s_iNumCreated++ == 0)
 			Log("TTerrainMesh::Create %x %u %u\n", flags, maxVertices, maxIndices);
-		return TTerrainMesh::Create(flags, maxVertices, maxIndices);
+		return QuietTerrainMesh::Create(flags, maxVertices, maxIndices);
 	}
-	bool Allocate() override { return true; }
-	void Deallocate() override {}
 	bool Lock(LockBuffer* buffer) override
 	{
 		static const LockBuffer s_oEmpty = {};
 		Log("Lock, %s\n", std::memcmp(buffer, &s_oEmpty, sizeof(LockBuffer)) == 0 ? "empty" : "not empty");
 		std::memset(s_afVertices, 0, sizeof(s_afVertices));
-		buffer->oVertices.apStreams[0] = s_afVertices;
-		return g_bCanLock;
+		return QuietTerrainMesh::Lock(buffer) && g_bCanLock;
 	}
 	void Unlock(unsigned short numVertices, unsigned short numIndices) override
 	{
@@ -118,9 +113,6 @@ public:
 	const TVector3& GetPosition() const { return m_oPosition; }
 
 	static inline int s_iNumCreated = 0;
-
-private:
-	static inline float s_afVertices[17 * 17 * 8];
 };
 FakeClass<DrawnMesh> g_oMeshClass("TDrawnMesh", TMesh::m_sClass);
 
@@ -170,7 +162,7 @@ public:
 	bool HasTerrain() const { return m_pTerrain != nullptr; }
 };
 
-class DrawnGrassMesh : public TGrassMesh
+class DrawnGrassMesh : public QuietGrassMesh
 {
 public:
 	bool Create(int type, const TVector3& position) override
@@ -181,7 +173,7 @@ public:
 			Log("  type %d\n", type);
 		}
 		m_iNumber = s_iNumCreated;
-		return TGrassMesh::Create(type, position);
+		return QuietGrassMesh::Create(type, position);
 	}
 	bool ComputeHeightStream() override
 	{
@@ -199,28 +191,23 @@ public:
 	}
 	static inline int s_iNumCreated = 0;
 
-protected:
-	bool Allocate() override { return true; }
-	void Deallocate() override {}
-
 private:
 	int m_iNumber = 0;
 };
 FakeClass<DrawnGrassMesh> g_oGrassMeshClass("TDrawnGrassMesh", TMesh::m_sClass);
 
-class DrawnGrassShader : public TGrassShader
+class DrawnGrassShader : public QuietGrassShader
 {
 public:
 	bool Create(TTerrainInterface* terrain) override
 	{
 		Log("TGrassShader::Create %d\n", terrain == TTerrainInterface::GetTerrainInterface());
-		m_pTerrain = terrain;
-		return TShader::Create();
+		return QuietGrassShader::Create(terrain);
 	}
 	void ResetGrass(TTerrainInterface* terrain) override
 	{
 		Log("ResetGrass %d\n", terrain == TTerrainInterface::GetTerrainInterface());
-		m_pTerrain = terrain;
+		QuietGrassShader::ResetGrass(terrain);
 	}
 	TGrassMesh* CreateMesh(const char* name) override
 	{
@@ -228,36 +215,9 @@ public:
 	}
 	float GetAlphaFar() override { return 60.0f; }
 	bool IsGrass() override { return g_bGrass; }
-
-	void Flush() override {}
-	void Render(TRenderPacket*) override {}
-	bool IsLightScattering() override { return {}; }
-	void SetLightScattering(bool) override {}
-	TGrassMaterial* CreateMaterial(const char*) override { return {}; }
-	void SetSunTheta(float) override {}
-	void SetSunIntensity(float) override {}
-	void SetBetaRayMult(float) override {}
-	void SetBetaMieMult(float) override {}
-	void SetInscatteringMult(float) override {}
-	void SetHG(float) override {}
-	void SetReflectance(float) override {}
-	float GetSunTheta() override { return {}; }
-	float GetSunIntensity() override { return {}; }
-	float GetBetaRayMult() override { return {}; }
-	float GetBetaMieMult() override { return {}; }
-	float GetInscatteringMult() override { return {}; }
-	float GetHG() override { return {}; }
-	float GetReflectance() override { return {}; }
-	void SetAmbient(TVector3&) override {}
-	void SetSun(TVector3&) override {}
-	void SetAlphaNear(float) override {}
-	void SetAlphaFar(float) override {}
-	float GetAlphaNear() override { return {}; }
-	bool IsCapableGrass(TTerrainShader*) override { return {}; }
-	void EnableGrass(bool) override {}
 };
 
-class DrawnWaterShader : public TWaterShader
+class DrawnWaterShader : public QuietWaterShader
 {
 public:
 	bool Create(TTerrainInterface* terrain) override
@@ -270,29 +230,6 @@ public:
 		Log("ResetWater %s\n", terrain == nullptr ? "nothing" : "a terrain");
 		TWaterShader::ResetWater(terrain);
 	}
-
-	void Flush() override {}
-	void Render(TRenderPacket*) override {}
-	bool Render() override { return {}; }
-	TWaterMaterial* CreateMaterial(const char*) override { return {}; }
-	TWaterMesh* CreateMesh(const char*) override { return {}; }
-	void SetSunTheta(float) override {}
-	void SetSunIntensity(float) override {}
-	void SetBetaRayMult(float) override {}
-	void SetBetaMieMult(float) override {}
-	void SetInscatteringMult(float) override {}
-	void SetHG(float) override {}
-	void SetReflectance(float) override {}
-	float GetSunTheta() override { return {}; }
-	float GetSunIntensity() override { return {}; }
-	float GetBetaRayMult() override { return {}; }
-	float GetBetaMieMult() override { return {}; }
-	float GetInscatteringMult() override { return {}; }
-	float GetHG() override { return {}; }
-	float GetReflectance() override { return {}; }
-	void SetAmbient(TVector3&) override {}
-	void SetSun(TVector3&) override {}
-	void SetLightColours(TVector3&, TVector3&) override {}
 };
 
 // A mesh of a decal.
@@ -516,7 +453,7 @@ std::vector<TTerrainDecal*> MakeDecals(DrawnTerrain& terrain, TMaterial* materia
 			}
 		}
 	}
-	// The constructors remove this type, so that nothing can make such a decal.
+	// Nothing can make a decal of this type: the constructor removes it.
 	constexpr std::size_t FLAGS = 0x38;
 	for (std::size_t i = 12; i < 18; ++i)
 		*reinterpret_cast<unsigned int*>(reinterpret_cast<char*>(decals[i]) + FLAGS) |= TTerrainDecal::TYPE_SNAPPED;
@@ -657,9 +594,8 @@ void LogTerrainWith(DrawingRenderer& renderer, unsigned int size, unsigned int s
 
 void LogDrawing()
 {
-	// The terrain has a reference too; without ours it would delete the renderer.
-	const TManagedPtr<TRenderInterface> reference(new DrawingRenderer());
-	auto& renderer = static_cast<DrawingRenderer&>(*reference.Get());
+	DrawingRenderer renderer;
+	renderer.IncRefCount(nullptr); // or the terrain would delete it
 	renderer.Create(nullptr);
 	Log("system resources %d\n", renderer.CreateSystemResources());
 	Log("renderer %d\n", renderer.GetSystemResource(TRenderInterface::SYSRESOURCE_SHSYS) != nullptr);

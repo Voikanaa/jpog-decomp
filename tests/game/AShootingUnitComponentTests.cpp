@@ -108,7 +108,7 @@ struct Fixture : jpog::test::ParticlePark
 
 } // namespace
 
-TEST_SUITE("AShootingUnitComponent" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_SUITE("AShootingUnitComponent")
 {
 	TEST_CASE_FIXTURE(Fixture, "scores targets by their place")
 	{

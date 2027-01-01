@@ -8,7 +8,8 @@
 namespace jpog
 {
 class TerrainDecalPolyMesh;
-}
+struct DecalMeshes;
+} // namespace jpog
 
 namespace Toshi
 {
@@ -37,6 +38,7 @@ public:
 	static float TSTDCALL DistPointTo2DPlane(TVector2* point, TVector3* plane);
 
 protected:
+	friend struct jpog::DecalMeshes;
 	friend class TTerrainDecal;
 	friend class TTerrainSection;
 
@@ -67,12 +69,6 @@ private:
 	                          const TVector2& uv01, const TVector2& uv11);
 	void BuildMeshesFromPolyList();
 	void SortDecalsByMaterial();
-
-	// Ours; parts of the functions above and of Render.
-	void ClipAndAdd(TVector3* planes, signed char planeCount, short& positionCount, short& uvCount);
-	void FinishMesh(TSysMesh* mesh, int numVertices, int numIndices);
-	void BuildSnappedMesh();
-	bool BuildPolyMeshes(); // false if there are no triangles
 
 	// Clipped triangles, shared by every decal section while its meshes are built.
 	static TVector2 s_avGeomBuffer[BUFFER_SIZE];

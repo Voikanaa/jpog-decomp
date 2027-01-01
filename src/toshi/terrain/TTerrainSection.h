@@ -10,6 +10,11 @@ namespace jpog
 class TerrainQuadTree;
 }
 
+namespace jpog
+{
+struct TerrainActivation;
+}
+
 namespace Toshi
 {
 
@@ -114,6 +119,7 @@ public:
 
 private:
 	friend class TTerrainInterface;
+	friend struct jpog::TerrainActivation;
 	friend class ::jpog::TerrainQuadTree;
 
 	// Changes the bits in SYSTEM_FLAGS only.

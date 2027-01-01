@@ -7,6 +7,11 @@
 #include "toshi/kernel/math/TVector2.h"
 #include "toshi/kernel/math/TVector3.h"
 
+namespace jpog
+{
+struct DecalMeshes;
+}
+
 namespace Toshi
 {
 
@@ -70,6 +75,7 @@ protected:
 	friend class TTerrainDecalSection;
 	friend class TTerrainInterface;
 	friend class TTerrainSection;
+	friend struct jpog::DecalMeshes;
 
 	// A polygon of `count` points (x/z) and texture coordinates. Points outside the height field
 	// are moved onto its edge.

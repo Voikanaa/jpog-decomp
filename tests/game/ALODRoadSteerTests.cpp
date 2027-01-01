@@ -56,7 +56,7 @@ float Walk(ASteer& steer, float seconds)
 
 } // namespace
 
-TEST_SUITE("ALODRoadSteer" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_SUITE("ALODRoadSteer")
 {
 	TEST_CASE("walking until the next junction")
 	{

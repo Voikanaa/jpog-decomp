@@ -8,7 +8,6 @@ using jpog::test::PlacementPark;
 using Toshi::TVector2;
 using Toshi::TVector3;
 
-#if JPOG_TEST_TERRAIN
 namespace
 {
 
@@ -282,4 +281,3 @@ TEST_SUITE("ABuildPlacementState")
 		CHECK(park.IsCurrent(*park.m_pState));
 	}
 }
-#endif

@@ -27,7 +27,6 @@ using jpog::test::PlacementPark;
 using jpog::test::RoadStatePark;
 using Toshi::TVector3;
 
-#if JPOG_TEST_TERRAIN
 namespace
 {
 
@@ -478,7 +477,6 @@ TEST_SUITE("AParkManager")
 
 TEST_SUITE("ADemolishState")
 {
-	// Roads turn red with a picture on the ground, which needs a real terrain (#66).
 	TEST_CASE("trees")
 	{
 		RoadStatePark park("jpog_demolish_trees");
@@ -684,4 +682,3 @@ TEST_SUITE("AUnitMaintenanceState")
 		CHECK(park.walls->GetWall(64, 28, WALLDIR_POSZ, true) == nullptr);
 	}
 }
-#endif

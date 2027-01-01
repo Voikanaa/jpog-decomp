@@ -8,7 +8,7 @@
 
 using Toshi::TVector2;
 
-TEST_CASE("ATerrainAnalyserComponent: trees in view" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_CASE("ATerrainAnalyserComponent: trees in view")
 {
 	// Flat, 128x128, with trees in one section of 16x16.
 	jpog::test::TestTerrain terrain(8);

@@ -68,6 +68,7 @@ struct ParticlePark : CameraManagerFixture
 		WriteParticleFiles(folder);
 		REQUIRE(cameras->SetCameraType(&AWorldCamera::m_sClass));
 		UseSwitchShaders();
+		renderer.IncRefCount(nullptr); // or the last terrain would delete it
 		renderer.SetCurrentRenderContext(&context);
 		g_oStates.renderer = &renderer;
 		FakeSysMesh::s_apRendered.clear();

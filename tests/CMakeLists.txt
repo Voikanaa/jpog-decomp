@@ -20,7 +20,6 @@ add_library(jpog_test_support OBJECT
   game/TestParticles.h
   game/TestSoundManager.cpp
   game/TestStates.cpp
-  game/TestTerrainCreation.cpp
   game/TestStates.h
   game/TestUnit.cpp
   game/TestUnit.h

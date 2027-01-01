@@ -100,8 +100,7 @@ private:
 };
 
 #if defined(_M_IX86)
-// Until TTerrainInterface can be built, the fake interface is written at the original's 32-bit
-// offsets, so the tests that need one run in x86 builds only.
+// For the differential tests: the original's functions read it too, so it is written at their 32-bit offsets.
 // A height field and a terrain interface whose height field and sections point at it, the way
 // TTerrainInterface::Create sets them up. The sections are built by our constructor.
 struct Terrain

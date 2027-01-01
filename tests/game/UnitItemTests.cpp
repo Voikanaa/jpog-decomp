@@ -26,8 +26,6 @@ using namespace jpog::test;
 using Toshi::TManagedPtr;
 using Toshi::TVector3;
 
-#if JPOG_TEST_TERRAIN
-
 namespace
 {
 
@@ -407,5 +405,3 @@ TEST_CASE_FIXTURE(Fixture, "AUnitHatchery: needs the box with its power")
 	manager->DestroyAllUnits();
 	ParkManagerAccess::SetDNAManager(nullptr);
 }
-
-#endif

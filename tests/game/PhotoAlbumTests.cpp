@@ -229,7 +229,6 @@ TEST_SUITE("photo album")
 
 	TEST_CASE("points for dinosaurs")
 	{
-#if JPOG_TEST_TERRAIN
 		jpog::test::JeepPark park("10.0",
 		                          "BoundingGeometry { Body { PrimType = \"ePrimSphere\"; Position = { 0.0, 0.0, 0.0 }; "
 		                          "Rotation = { 0.0, 0.0, 0.0, 1.0 }; Radius = 1.0; } }\n");
@@ -285,7 +284,6 @@ TEST_SUITE("photo album")
 		CHECK(takePhoto() == 0.0f);
 		park.AddConstants("LOW_DinoFadeNearDistance = 0; ", "");
 		AFadeDist::LoadFadeData(0);
-#endif
 	}
 
 	TEST_CASE("the dialog of the album")

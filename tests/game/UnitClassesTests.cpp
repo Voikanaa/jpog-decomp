@@ -31,8 +31,6 @@ using namespace jpog::test;
 using Toshi::TClass;
 using Toshi::TVector3;
 
-#if JPOG_TEST_TERRAIN
-
 namespace
 {
 
@@ -202,5 +200,3 @@ TEST_SUITE("Units of the game")
 		CHECK(park.manager->GetNumUnits("rgrcopt") == 1);
 	}
 }
-
-#endif

@@ -11,8 +11,7 @@
 #include "toshi/terrain/TTerrainSection.h"
 #include "toshi/terrain/Truncation.h"
 
-namespace Toshi
-{
+using namespace Toshi;
 
 namespace
 {
@@ -118,10 +117,26 @@ template <typename Vertex> void FillLowEnd(Vertex* vertices, const unsigned shor
 
 } // namespace
 
-bool TTerrainInterface::ActivateMesh(unsigned int x, unsigned int z, TTerrainSection* section)
+namespace jpog
 {
-	const TStrataFieldBuffer* strata = CacheStrataBuffer(x, z, section);
-	const TShadowFieldBuffer* shadow = CacheShadowBuffer(x, z, section);
+
+// The parts of ActivateTerrainSection. The original has them inline.
+struct TerrainActivation
+{
+	// Takes a mesh for the section and fills it. False if there are no more.
+	static bool ActivateMesh(TTerrainInterface& terrain, unsigned int x, unsigned int z, TTerrainSection* section);
+	static void UpdateSectionTexture(TTerrainInterface& terrain, unsigned int x, unsigned int z,
+	                                 TTerrainSection* section);
+	static void ActivateGrass(TTerrainInterface& terrain, unsigned int x, unsigned int z, TTerrainSection* section,
+	                          const TVector3& eye);
+	static void UseGrassMesh(TTerrainInterface& terrain, TTerrainGrassMesh* grass);
+};
+
+bool TerrainActivation::ActivateMesh(TTerrainInterface& terrain, unsigned int x, unsigned int z,
+                                     TTerrainSection* section)
+{
+	const TStrataFieldBuffer* strata = terrain.CacheStrataBuffer(x, z, section);
+	const TShadowFieldBuffer* shadow = terrain.CacheShadowBuffer(x, z, section);
 	if (strata == nullptr)
 		return true;
 	signed char low;
@@ -134,12 +149,12 @@ bool TTerrainInterface::ActivateMesh(unsigned int x, unsigned int z, TTerrainSec
 	}
 	if (shadow == nullptr)
 		return true;
-	TTerrainMeshEx* entry = GetFreeMesh();
+	TTerrainMeshEx* entry = terrain.GetFreeMesh();
 	if (entry == nullptr)
 	{
-		DeactivateTerrainSectionMesh(section);
-		IncreaseVertexCacheTStamp();
-		m_bOutOfMeshes = true;
+		terrain.DeactivateTerrainSectionMesh(section);
+		terrain.IncreaseVertexCacheTStamp();
+		terrain.m_bOutOfMeshes = true;
 		return false;
 	}
 
@@ -148,16 +163,16 @@ bool TTerrainInterface::ActivateMesh(unsigned int x, unsigned int z, TTerrainSec
 	entry->m_pSection = section;
 	entry->m_pNextInSection = section->m_pMeshList;
 	section->m_pMeshList = entry;
-	m_pHeightField->GetSectionDataRaw(x, z, corner.y, s_aiOffsets);
+	terrain.m_pHeightField->GetSectionDataRaw(x, z, corner.y, s_aiOffsets);
 	entry->m_pMesh->SetPosition(corner);
 	entry->m_pMesh->SetUnknownFlag4000(!(section->m_fMinHeight > 0.0f));
 	if (!entry->m_pMesh->Lock(&buffer))
 		return true;
 	void* vertices = buffer.oVertices.apStreams[0];
-	const unsigned short* remap = GetVRemapTable();
-	if (m_pTerrainShader->IsHighEndTerrain())
+	const unsigned short* remap = terrain.GetVRemapTable();
+	if (terrain.m_pTerrainShader->IsHighEndTerrain())
 		FillHighEnd(static_cast<unsigned int*>(vertices), remap, *strata, *shadow);
-	else if (!m_pTerrainShader->IsTerrainDetailPass())
+	else if (!terrain.m_pTerrainShader->IsTerrainDetailPass())
 		FillLowEnd(static_cast<LowEndVertex*>(vertices), remap, corner);
 	else
 		FillLowEnd(static_cast<DetailVertex*>(vertices), remap, corner);
@@ -166,44 +181,46 @@ bool TTerrainInterface::ActivateMesh(unsigned int x, unsigned int z, TTerrainSec
 }
 
 // Draws the ground of a section that changed onto its texture.
-void TTerrainInterface::UpdateSectionTexture(unsigned int x, unsigned int z, TTerrainSection* section)
+void TerrainActivation::UpdateSectionTexture(TTerrainInterface& terrain, unsigned int x, unsigned int z,
+                                             TTerrainSection* section)
 {
-	const unsigned int mask = ComputeGrassMask(section);
+	const unsigned int mask = terrain.ComputeGrassMask(section);
 	if (mask < NO_GRASS)
 		section->m_uiFlags |= TTerrainSection::FLAG_GRASS;
 	else
 		section->m_uiFlags &= ~static_cast<unsigned int>(TTerrainSection::FLAG_GRASS);
-	// The original expects that the section has got a mesh; we check it.
+	// Quirk `terrain-texture-mesh`: expects that the section has got a mesh. Differs: checks it.
 	if (section->m_pMeshList == nullptr || section->m_pMeshList->m_pMesh == nullptr)
 		return;
-	TStrataFieldBuffer* strata = CacheStrataBuffer(x, z, section);
-	TShadowFieldBuffer* shadow = CacheShadowBuffer(x, z, section);
+	TStrataFieldBuffer* strata = terrain.CacheStrataBuffer(x, z, section);
+	TShadowFieldBuffer* shadow = terrain.CacheShadowBuffer(x, z, section);
 	if (strata == nullptr || shadow == nullptr)
 		return;
 	section->SetDirty(false);
-	m_pTerrainShader->RenderToTexture(section->m_pMeshList->m_pMesh, mask, strata->m_aui8Strata,
-	                                  shadow->m_aui8Strengths, shadow->m_aui8Sunlight);
+	terrain.m_pTerrainShader->RenderToTexture(section->m_pMeshList->m_pMesh, mask, strata->m_aui8Strata,
+	                                          shadow->m_aui8Strengths, shadow->m_aui8Sunlight);
 }
 
 // Gives the section the grass mesh that wasn't drawn for the longest time, if it is close enough.
-void TTerrainInterface::ActivateGrass(unsigned int x, unsigned int z, TTerrainSection* section, const TVector3& eye)
+void TerrainActivation::ActivateGrass(TTerrainInterface& terrain, unsigned int x, unsigned int z,
+                                      TTerrainSection* section, const TVector3& eye)
 {
 	const unsigned int centreX = x * SECTION_SIZE + SECTION_SIZE / 2;
 	const unsigned int centreZ = z * SECTION_SIZE + SECTION_SIZE / 2;
-	const TVector3 centre(static_cast<float>(centreX), -m_pHeightField->GetHeight(centreX, centreZ),
+	const TVector3 centre(static_cast<float>(centreX), -terrain.m_pHeightField->GetHeight(centreX, centreZ),
 	                      static_cast<float>(centreZ));
 	const float distance = TVector3::DistanceSq(centre, eye);
-	const float range = m_pGrassShader->GetAlphaFar();
-	if (distance >= range * range || !m_pGrassShader->IsGrass())
+	const float range = terrain.m_pGrassShader->GetAlphaFar();
+	if (distance >= range * range || !terrain.m_pGrassShader->IsGrass())
 		return;
-	TTerrainGrassMesh* grass = m_oActiveGrassMeshes.Tail();
-	if (grass == nullptr || grass->m_uiTimeStamp == m_uiActivationStamp)
+	TTerrainGrassMesh* grass = terrain.m_oActiveGrassMeshes.Tail();
+	if (grass == nullptr || grass->m_uiTimeStamp == terrain.m_uiActivationStamp)
 		return;
 	if (grass->m_pSection != nullptr)
 		grass->m_pSection->m_pGrassMesh = nullptr;
 	grass->m_pSection = section;
 	section->m_pGrassMesh = grass;
-	UseGrassMesh(grass);
+	UseGrassMesh(terrain, grass);
 	TGrassMesh* mesh = grass->m_pMesh;
 	mesh->SetPosition(TVector3(static_cast<float>(x) * 16.0f, 0.0f, static_cast<float>(z) * 16.0f));
 
@@ -216,12 +233,19 @@ void TTerrainInterface::ActivateGrass(unsigned int x, unsigned int z, TTerrainSe
 	section->m_uiLODState = (section->m_uiLODState & LOD_STATE) | lod | TTerrainSection::sm_ui32Counter;
 }
 
-void TTerrainInterface::UseGrassMesh(TTerrainGrassMesh* grass)
+void TerrainActivation::UseGrassMesh(TTerrainInterface& terrain, TTerrainGrassMesh* grass)
 {
 	TDList<TTerrainGrassMesh>::Remove(grass);
-	grass->m_uiTimeStamp = m_uiActivationStamp;
-	m_oActiveGrassMeshes.InsertHead(grass);
+	grass->m_uiTimeStamp = terrain.m_uiActivationStamp;
+	terrain.m_oActiveGrassMeshes.InsertHead(grass);
 }
+
+} // namespace jpog
+
+namespace Toshi
+{
+
+using jpog::TerrainActivation;
 
 TTerrainSection* TTerrainInterface::ActivateTerrainSection(unsigned int x, unsigned int z, TTerrainSection* section,
                                                            TVector3* eye)
@@ -236,7 +260,7 @@ TTerrainSection* TTerrainInterface::ActivateTerrainSection(unsigned int x, unsig
 	    (section->m_fCentreY - section->m_fExtentY >= 0.0f || !(section->m_fExtentY + section->m_fCentreY > 0.0f)))
 		return section;
 	ComputeAuxBuffer(x, z);
-	if (section->m_pMeshList == nullptr && (m_bOutOfMeshes || !ActivateMesh(x, z, section)))
+	if (section->m_pMeshList == nullptr && (m_bOutOfMeshes || !TerrainActivation::ActivateMesh(*this, x, z, section)))
 		return section;
 
 	TDList<TTerrainSection>::Remove(section);
@@ -248,9 +272,9 @@ TTerrainSection* TTerrainInterface::ActivateTerrainSection(unsigned int x, unsig
 		section->m_oDecalMesh.Render(section);
 	if ((section->m_uiFlags & TTerrainSection::FLAG_DIRTY) != 0 &&
 	    (m_pGrassShader->IsGrass() || !m_pTerrainShader->IsHighEndTerrain()))
-		UpdateSectionTexture(x, z, section);
+		TerrainActivation::UpdateSectionTexture(*this, x, z, section);
 	if (section->m_pGrassMesh == nullptr && eye != nullptr)
-		ActivateGrass(x, z, section, *eye);
+		TerrainActivation::ActivateGrass(*this, x, z, section, *eye);
 	if (m_pTerrainShader->IsHighEndTerrain())
 	{
 		DeactivateTerrainSectionShadow(section);
@@ -273,7 +297,7 @@ TTerrainSection* TTerrainInterface::ActivateTerrainSection(unsigned int x, unsig
 		TTerrainGrassMesh* grass = section->m_pGrassMesh;
 		grass->m_pMesh->SetSectionFlags(static_cast<int>(section->m_uiFlags));
 		grass->m_pMesh->Render();
-		UseGrassMesh(grass);
+		TerrainActivation::UseGrassMesh(*this, grass);
 	}
 	context->SetClipFlags(oldClipFlags);
 	return section;

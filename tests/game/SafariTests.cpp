@@ -101,7 +101,6 @@ TEST_SUITE("Safari")
 		CHECK(position.IsEqual(TVector2(40.0f, 48.0f)));
 	}
 
-#if JPOG_TEST_TERRAIN
 	TEST_CASE("finds a way with gentle turns")
 	{
 		SafariPark park("jpog_safari_path");
@@ -296,9 +295,7 @@ TEST_SUITE("Safari")
 		CHECK(manager.CanDemolishGate(gatePlace));
 		ParkManagerAccess::SetBuildingAnimSys(nullptr);
 	}
-#endif
 
-#if JPOG_TEST_TERRAIN
 	// The players have built these from place to place: between those our ways have to be the same as the original's.
 	TEST_CASE("finds the ways of the original's parks")
 	{
@@ -388,5 +385,4 @@ TEST_SUITE("Safari")
 		    "^(\\t*UnitPtr|AttractionName) = |^\\t+Flags = 65u;$");
 		CHECK((count == 5 || !std::filesystem::exists(ORIGINAL_ISLANDS)));
 	}
-#endif
 }

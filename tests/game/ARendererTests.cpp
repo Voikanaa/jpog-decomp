@@ -1,4 +1,4 @@
-// What ARenderer does without a park: drawing the terrain needs all of TTerrainInterface (#66).
+// What ARenderer does without a park.
 
 #include "game/ACameraManager.h"
 #include "game/AConstants.h"
@@ -145,7 +145,7 @@ struct RendererFixture : jpog::test::WholeSceneClass, jpog::test::CameraManagerF
 
 } // namespace
 
-TEST_SUITE("ARenderer" * doctest::skip(JPOG_TEST_TERRAIN == 0)) // for the cameras
+TEST_SUITE("ARenderer") // for the cameras
 {
 	TEST_CASE_FIXTURE(RendererFixture, "has a viewport for the sky and one in front of it")
 	{

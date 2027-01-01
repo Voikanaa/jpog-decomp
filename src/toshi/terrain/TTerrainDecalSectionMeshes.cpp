@@ -26,8 +26,125 @@ using jpog::TerrainDecalVertex;
 using jpog::TruncateLow32;
 using jpog::TruncateThroughDouble;
 
+using namespace Toshi;
+
+namespace jpog
+{
+
+// Parts of TTerrainDecalSection's functions. The original has them inline.
+struct DecalMeshes
+{
+	static bool BuildPolyMeshes(TTerrainDecalSection& section); // false if there are no triangles
+	static void BuildSnappedMesh(TTerrainDecalSection& section);
+	static void ClipAndAdd(TTerrainDecalSection& section, TVector3* planes, signed char planeCount,
+	                       short& positionCount, short& uvCount);
+	static void FinishMesh(TTerrainDecalSection& section, TSysMesh* mesh, int numVertices, int numIndices);
+};
+
+bool DecalMeshes::BuildPolyMeshes(TTerrainDecalSection& section)
+{
+	while (TerrainDecalPolyMesh* mesh = section.m_oPolyMeshes.Head())
+	{
+		TDList<TerrainDecalPolyMesh>::Remove(mesh);
+		mesh->Destroy();
+	}
+	if (section.m_pDecal->m_oPolys.IsEmpty())
+		return false;
+
+	unsigned int numLeft = section.m_pDecal->m_uiNumPolys;
+	const auto start = [&]
+	{
+		TerrainDecalPolyMesh* mesh = TerrainDecalPolyMesh::Make();
+		mesh->Create(static_cast<short>(numLeft), section.m_pDecal->m_iZBias, section.m_pDecal->m_pMaterial);
+		return mesh;
+	};
+	const auto finish = [&](TerrainDecalPolyMesh* mesh)
+	{
+		mesh->Unlock();
+		section.m_oPolyMeshes.InsertHead(mesh);
+	};
+	TerrainDecalPolyMesh* mesh = start();
+	for (auto poly = section.m_pDecal->m_oPolys.Begin(); poly != section.m_pDecal->m_oPolys.End(); ++poly)
+	{
+		if (!mesh->HasSpace())
+		{
+			finish(mesh);
+			mesh = start();
+		}
+		mesh->Add(*poly, *section.m_pDecal->m_pTerrain);
+		numLeft--;
+	}
+	finish(mesh);
+	section.m_bBuilt = true;
+	return true;
+}
+
+// A grid over the bounds of the polygon, with the texture coordinates of the points that are in its corners (or of the
+// first point).
+void DecalMeshes::BuildSnappedMesh(TTerrainDecalSection& section)
+{
+	const TVector2* points = section.m_pDecal->m_pPositions;
+	float minX = points[0].x;
+	float maxX = minX;
+	float minZ = points[0].y;
+	float maxZ = minZ;
+	int corner00 = 0; // x, z: 0 is the smallest, 1 the largest
+	int corner10 = 0;
+	int corner01 = 0;
+	int corner11 = 0;
+	for (int i = 1; i < 4; i++)
+	{
+		const float x = points[i].x;
+		const float z = points[i].y;
+		minX = x < minX ? x : minX;
+		maxX = x > maxX ? x : maxX;
+		minZ = z < minZ ? z : minZ;
+		maxZ = z > maxZ ? z : maxZ;
+		if (minX == x)
+		{
+			if (minZ == z)
+				corner00 = i;
+			if (maxZ == z)
+				corner01 = i;
+		}
+		if (maxX == x)
+		{
+			if (maxZ == z)
+				corner11 = i;
+			if (minZ == z)
+				corner10 = i;
+		}
+	}
+	const TVector2* uvs = section.m_pDecal->m_pUVs;
+	section.BuildMeshesQuickClip(TruncateThroughDouble(minX), TruncateThroughDouble(minZ), TruncateThroughDouble(maxX),
+	                             TruncateThroughDouble(maxZ), uvs[corner00], uvs[corner10], uvs[corner01],
+	                             uvs[corner11]);
+}
+
+void DecalMeshes::ClipAndAdd(TTerrainDecalSection& section, TVector3* planes, signed char planeCount,
+                             short& positionCount, short& uvCount)
+{
+	signed char count = 0;
+	// The original uses the number of positions for both.
+	if (section.ClipPolygon2D(section.m_pDecal->m_pPositions, section.m_pDecal->m_pUVs, section.m_pDecal->m_iNumPoints,
+	                          &section.s_avGeomBuffer[positionCount], &section.s_avUVBuffer[positionCount], count,
+	                          planes, planeCount))
+		section.AddClippedPolyToBuffer(positionCount, uvCount, count);
+}
+
+void DecalMeshes::FinishMesh(TTerrainDecalSection& section, TSysMesh* mesh, int numVertices, int numIndices)
+{
+	mesh->Unlock(static_cast<unsigned short>(numVertices), static_cast<unsigned short>(numIndices));
+	mesh->SetMaterial(section.m_pDecal->m_pMaterial);
+	mesh->SetZBias(section.m_pDecal->m_iZBias);
+}
+
+} // namespace jpog
+
 namespace Toshi
 {
+
+using jpog::DecalMeshes;
 
 namespace
 {
@@ -126,11 +243,11 @@ void TTerrainDecalSection::Render()
 			NoTesselate();
 			break;
 		case TTerrainDecal::TYPE_SNAPPED:
-			BuildSnappedMesh();
+			DecalMeshes::BuildSnappedMesh(*this);
 			break;
 		case TTerrainDecal::TYPE_POLYS:
 			// Quirk `decal-lights`: without triangles the lights of the node stay.
-			if (!BuildPolyMeshes())
+			if (!DecalMeshes::BuildPolyMeshes(*this))
 				return;
 			break;
 		default:
@@ -142,94 +259,6 @@ void TTerrainDecalSection::Render()
 	for (TerrainDecalPolyMesh* mesh = m_oPolyMeshes.Head(); mesh != nullptr; mesh = m_oPolyMeshes.Next(mesh))
 		mesh->Render();
 	lights.Restore();
-}
-
-bool TTerrainDecalSection::BuildPolyMeshes()
-{
-	while (TerrainDecalPolyMesh* mesh = m_oPolyMeshes.Head())
-	{
-		TDList<TerrainDecalPolyMesh>::Remove(mesh);
-		mesh->Destroy();
-	}
-	if (m_pDecal->m_oPolys.IsEmpty())
-		return false;
-
-	unsigned int numLeft = m_pDecal->m_uiNumPolys;
-	const auto start = [&]
-	{
-		TerrainDecalPolyMesh* mesh = TerrainDecalPolyMesh::Make();
-		mesh->Create(static_cast<short>(numLeft), m_pDecal->m_iZBias, m_pDecal->m_pMaterial);
-		return mesh;
-	};
-	const auto finish = [&](TerrainDecalPolyMesh* mesh)
-	{
-		mesh->Unlock();
-		m_oPolyMeshes.InsertHead(mesh);
-	};
-	TerrainDecalPolyMesh* mesh = start();
-	for (auto poly = m_pDecal->m_oPolys.Begin(); poly != m_pDecal->m_oPolys.End(); ++poly)
-	{
-		if (!mesh->HasSpace())
-		{
-			finish(mesh);
-			mesh = start();
-		}
-		mesh->Add(*poly, *m_pDecal->m_pTerrain);
-		numLeft--;
-	}
-	finish(mesh);
-	m_bBuilt = true;
-	return true;
-}
-
-// A grid over the bounds of the polygon, with the texture coordinates of the points that are in its corners (or of the
-// first point).
-void TTerrainDecalSection::BuildSnappedMesh()
-{
-	const TVector2* points = m_pDecal->m_pPositions;
-	float minX = points[0].x;
-	float maxX = minX;
-	float minZ = points[0].y;
-	float maxZ = minZ;
-	int corner00 = 0; // x, z: 0 is the smallest, 1 the largest
-	int corner10 = 0;
-	int corner01 = 0;
-	int corner11 = 0;
-	for (int i = 1; i < 4; i++)
-	{
-		const float x = points[i].x;
-		const float z = points[i].y;
-		minX = x < minX ? x : minX;
-		maxX = x > maxX ? x : maxX;
-		minZ = z < minZ ? z : minZ;
-		maxZ = z > maxZ ? z : maxZ;
-		if (minX == x)
-		{
-			if (minZ == z)
-				corner00 = i;
-			if (maxZ == z)
-				corner01 = i;
-		}
-		if (maxX == x)
-		{
-			if (maxZ == z)
-				corner11 = i;
-			if (minZ == z)
-				corner10 = i;
-		}
-	}
-	const TVector2* uvs = m_pDecal->m_pUVs;
-	BuildMeshesQuickClip(TruncateThroughDouble(minX), TruncateThroughDouble(minZ), TruncateThroughDouble(maxX),
-	                     TruncateThroughDouble(maxZ), uvs[corner00], uvs[corner10], uvs[corner01], uvs[corner11]);
-}
-
-void TTerrainDecalSection::ClipAndAdd(TVector3* planes, signed char planeCount, short& positionCount, short& uvCount)
-{
-	signed char count = 0;
-	// The original uses the number of positions for both.
-	if (ClipPolygon2D(m_pDecal->m_pPositions, m_pDecal->m_pUVs, m_pDecal->m_iNumPoints, &s_avGeomBuffer[positionCount],
-	                  &s_avUVBuffer[positionCount], count, planes, planeCount))
-		AddClippedPolyToBuffer(positionCount, uvCount, count);
 }
 
 void TTerrainDecalSection::Tesselate()
@@ -267,19 +296,19 @@ void TTerrainDecalSection::Tesselate()
 			{
 				TVector3 first[] = {
 				    {1.0f, 0.0f, x0}, {-DIAGONAL, DIAGONAL, z0 * DIAGONAL + -DIAGONAL * x0}, {0.0f, -1.0f, -z1}};
-				ClipAndAdd(first, 3, positionCount, uvCount);
+				DecalMeshes::ClipAndAdd(*this, first, 3, positionCount, uvCount);
 				TVector3 second[] = {
 				    {0.0f, 1.0f, z0}, {-1.0f, 0.0f, -x1}, {DIAGONAL, -DIAGONAL, x0 * DIAGONAL + z0 * -DIAGONAL}};
-				ClipAndAdd(second, 3, positionCount, uvCount);
+				DecalMeshes::ClipAndAdd(*this, second, 3, positionCount, uvCount);
 			}
 			else
 			{
 				TVector3 first[] = {
 				    {1.0f, 0.0f, x0}, {0.0f, 1.0f, z0}, {-DIAGONAL, -DIAGONAL, -DIAGONAL * x1 + z0 * -DIAGONAL}};
-				ClipAndAdd(first, 3, positionCount, uvCount);
+				DecalMeshes::ClipAndAdd(*this, first, 3, positionCount, uvCount);
 				TVector3 second[] = {
 				    {-1.0f, 0.0f, -x1}, {0.0f, -1.0f, -z1}, {DIAGONAL, DIAGONAL, z0 * DIAGONAL + DIAGONAL * x1}};
-				ClipAndAdd(second, 3, positionCount, uvCount);
+				DecalMeshes::ClipAndAdd(*this, second, 3, positionCount, uvCount);
 			}
 		}
 	}
@@ -299,17 +328,10 @@ void TTerrainDecalSection::NoTesselate()
 	                     {0.0f, -1.0f, -static_cast<float>(z + SECTION_SIZE)}};
 	short positionCount = 0;
 	short uvCount = 0;
-	ClipAndAdd(planes, 4, positionCount, uvCount);
-	// Without a polygon it isn't built, so the next Render tries again.
+	DecalMeshes::ClipAndAdd(*this, planes, 4, positionCount, uvCount);
+	// Quirk `decal-flat`: without a polygon it isn't built, so the next Render tries again.
 	if (positionCount != 0)
 		BuildMeshes(positionCount);
-}
-
-void TTerrainDecalSection::FinishMesh(TSysMesh* mesh, int numVertices, int numIndices)
-{
-	mesh->Unlock(static_cast<unsigned short>(numVertices), static_cast<unsigned short>(numIndices));
-	mesh->SetMaterial(m_pDecal->m_pMaterial);
-	mesh->SetZBias(m_pDecal->m_iZBias);
 }
 
 void TTerrainDecalSection::BuildMeshes(int count)
@@ -338,7 +360,7 @@ void TTerrainDecalSection::BuildMeshes(int count)
 			mesh->SetUnknown51((m_pDecal->m_uiFlags & FLAG_UNKNOWN_2) != 0);
 			auto* vertices = static_cast<TerrainDecalVertex*>(buffer.oVertices.apStreams[0]);
 			unsigned short* indices = buffer.oIndices.pIndices;
-			// The original expects that the mesh could be locked; we check it.
+			// Quirk `decal-lock`. Differs: checks it.
 			const bool isLocked = vertices != nullptr && indices != nullptr;
 			for (int vertex = 0; vertex < numVertices; vertex++, source++)
 			{
@@ -352,7 +374,7 @@ void TTerrainDecalSection::BuildMeshes(int count)
 			}
 			for (int index = 0; isLocked && index < numVertices; index++)
 				indices[index] = static_cast<unsigned short>(index);
-			FinishMesh(mesh, numVertices, numVertices);
+			DecalMeshes::FinishMesh(*this, mesh, numVertices, numVertices);
 		}
 	}
 	m_bBuilt = true;
@@ -406,7 +428,7 @@ void TTerrainDecalSection::BuildMeshesQuickClip(int x0, int z0, int x1, int z1, 
 			TVector2 uv;
 			uv.Lerp(uv0, uv1, static_cast<float>(x - x0) * stepX);
 			const float height = terrain->GetLODHeight(static_cast<float>(x), static_cast<float>(z));
-			// The original expects that the mesh could be locked; we check it.
+			// Quirk `decal-lock`. Differs: checks it.
 			if (vertices != nullptr && vertex < numVertices)
 				vertices[vertex++] = {static_cast<float>(x), -0.1f - height, static_cast<float>(z), colour, uv.x, uv.y};
 		}
@@ -431,7 +453,7 @@ void TTerrainDecalSection::BuildMeshesQuickClip(int x0, int z0, int x1, int z1, 
 		}
 		add(first + 2 * countX - 1);
 	}
-	FinishMesh(mesh, numVertices, numIndices);
+	DecalMeshes::FinishMesh(*this, mesh, numVertices, numIndices);
 	m_bBuilt = true;
 }
 

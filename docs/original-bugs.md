@@ -4,7 +4,7 @@ Our code keeps the behaviour of the original, bugs included. This list is the ba
 later ([#179](https://github.com/Voikanaa/jpog-decomp/issues/179)). Each flaw has an ID that never changes. "Differs" marks
 those where our code can't follow the original, as it would crash or be undefined behaviour.
 
-**Incomplete:** only the front end, the saved games, the root task and the unused movie player are listed so far. The others are comments in the code, most of them
+**Incomplete:** only the front end, the saved games, the root task, the unused movie player and the building and drawing of the terrain are listed so far. The others are comments in the code, most of them
 with the word "Quirk" (`grep -rn Quirk src`); they still have to be moved here, and the comments have to get the IDs.
 
 ## Front end
@@ -63,3 +63,18 @@ with the word "Quirk" (`grep -rn Quirk src`); they still have to be moved here, 
 | `cri-convert` | `ACRIMoviePlayer::ConvertARGBToRGBA` | Only makes the pixels one colour, and writes four pixels behind the last one |
 | `cri-path-length` | `ACRIMoviePlayer::StartMovie` | Long names write behind the buffer. Differs: cuts them |
 | `cri-lock` | `ACRIMoviePlayer::RenderToTexture` | Expects that the texture can be locked. Differs: checks it |
+
+## Building and drawing the terrain
+
+| ID | Where | Flaw |
+|---|---|---|
+| `terrain-destroy` | `TTerrainInterface::Destroy` | Crashes for a terrain that wasn't created with a renderer. Differs: destroys what there is |
+| `terrain-uv-matrices` | `TTerrainInterface` constructor | Sets only 4 of its 16 matrices of texture coordinates |
+| `terrain-texture-mesh` | `TTerrainInterface::ActivateTerrainSection` | Expects that a section whose ground changed has got a mesh. Differs: checks it |
+| `decal-lock` | `TTerrainDecalSection`, `TTerrainDecalMesh` | Expect that a decal's mesh can be locked. Differs: check it |
+| `decal-lights` | `TTerrainDecalSection::Render` | The lights of a decal made of triangles stay on if it has no triangles |
+| `decal-height` | `TTerrainDecalSection::BuildMeshes` | A corner between the elements of the ground gets the height of the element before it, so the decal can be above or below the ground |
+| `decal-flat` | `TTerrainDecalSection::NoTesselate` | A flat decal that doesn't touch the section is clipped again for every picture |
+| `decal-snapped` | `TTerrainDecal` constructor for polygons | Removes the type of decals that lie on whole elements, so that nothing can make one. The game asks for it |
+| `decal-rectangle` | `TTerrainDecal` constructor for rectangles | Doesn't set the bounds, so that only rectangles that the ground's meshes draw are ever seen |
+| `decal-size` | `TTerrainDecalSection::BuildMeshesQuickClip` | Nothing splits a mesh that is too big for 16-bit numbers. Differs: leaves out the rest |

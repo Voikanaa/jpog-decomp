@@ -134,7 +134,7 @@ float Walk(ASteer& steer, float seconds)
 
 } // namespace
 
-TEST_SUITE("ACreatureSteer" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_SUITE("ACreatureSteer")
 {
 	TEST_CASE("a new steer stands still")
 	{

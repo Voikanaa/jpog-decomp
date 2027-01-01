@@ -14,7 +14,7 @@ an x86 build); do not edit it by hand.
 | TInputDXInterface | 96 | 0 | 96 | 100.0% |
 | TRenderInterface | 1048 | 1 | 1047 | 100.0% |
 | TRenderD3DInterface | 310 | 0 | 310 | 100.0% |
-| TTerrainInterface | 203 | 0 | 188 | 92.6% |
+| TTerrainInterface | 203 | 0 | 203 | 100.0% |
 | PPropertyParser | 245 | 0 | 245 | 100.0% |
 | TGuiInterface | 1157 | 1 | 1156 | 100.0% |
 | PGUICore | 823 | 0 | 823 | 100.0% |
@@ -27,7 +27,7 @@ an x86 build); do not edit it by hand.
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
 | SimJP | 13680 | 12 | 13668 | 100.0% |
-| **Total** | **20452** | **51** | **20386** | **99.9%** |
+| **Total** | **20452** | **51** | **20401** | **100.0%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,8 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2027-01-01: **every function of the original is reimplemented.** The last 15 are those of `TTerrainInterface.dll` (#66) that make a terrain, draw its sections and build the meshes of its
+  decals. jpog.exe now runs on our own DLL. `terrain/TerrainComparison` draws six terrains with the original DLL and ours: all 174,651 lines of the log are the same.
 - 2027-01-01: the new game dialog with its island, the lists of exercises, missions and saved games, the demo, and the dust and splashes of new terrain (#116). No stubs are left; `docs/original-bugs.md` starts the list of the original's flaws.
 - 2027-01-01: the game's renderer (`ARenderer`, #21, #116): the sky, what the water reflects, the terrain with what stands on it, the GUI,
   movies and the photos' small pictures. A park in jpog.exe is drawn: an island with its coast, sea, clouds, trees and the HUD.

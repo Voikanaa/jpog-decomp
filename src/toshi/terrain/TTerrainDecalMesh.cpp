@@ -89,7 +89,7 @@ void TSTDCALL TTerrainDecalMesh::Create()
 		TSysMesh::LockBuffer buffer = {};
 		mesh->Lock(&buffer);
 		auto* vertices = static_cast<jpog::TerrainDecalVertex*>(buffer.oVertices.apStreams[0]);
-		// The original expects that the mesh could be locked; we check it.
+		// Quirk `decal-lock`. Differs: checks it.
 		if (vertices != nullptr && buffer.oIndices.pIndices != nullptr)
 		{
 			for (unsigned int side = 0; side < 4; side++)

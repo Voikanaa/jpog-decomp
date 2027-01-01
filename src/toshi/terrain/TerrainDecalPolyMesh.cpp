@@ -51,7 +51,7 @@ void TerrainDecalPolyMesh::Add(const TTerrainDecal::APoly& poly, const TTerrainI
 	{
 		const TVector2& position = poly.m_aPositions[i];
 		const float y = -terrain.GetLODHeight(position.x, position.y) - 0.05f;
-		// The original expects that the mesh could be locked; we check it.
+		// Quirk `decal-lock`. Differs: checks it.
 		if (m_pVertices != nullptr && m_pIndices != nullptr)
 		{
 			static_cast<TerrainDecalVertex*>(m_pVertices)[m_uiNumVertices] = {

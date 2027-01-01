@@ -13,7 +13,7 @@ and load when a matching file is read or edited.
 - Order: TKernelInterface → file formats → other engine modules → SimJP game code → platform swap;
   the portable foundation (phase P: multi-OS CI, `src/platform/`, shell) runs in parallel.
 - **Current state:** kernel, PPropertyParser, TApplication, TInputInterface, TInputDXInterface,
-  TRenderInterface, TRenderD3DInterface, TLineShaderD3D, TSysShaderD3D, TSpriteShaderD3D, TSkinShaderD3D, TTerrainShaderD3D, TGuiInterface, PGUIRenderer, PGUICore and SimJPTerrain 100% (drop-in DLLs), Units 100% (`jpog_units`); the game code of SimJP.exe 100% (`jpog_game`); 99.9% of all: only 15 functions of TTerrainInterface are left (#66). M2 reached:
+  TRenderInterface, TRenderD3DInterface, TLineShaderD3D, TSysShaderD3D, TSpriteShaderD3D, TSkinShaderD3D, TTerrainShaderD3D, TGuiInterface, PGUIRenderer, PGUICore, SimJPTerrain and TTerrainInterface 100% (drop-in DLLs), Units 100% (`jpog_units`); the game code of SimJP.exe 100% (`jpog_game`): **all original functions are reimplemented**. Next: `docs/original-bugs.md`, the fix layer (#179), the platform swap. M2 reached:
   `jpog.exe` boots to the main menu with video, audio, mouse and keyboard on our kernel (L2, #21). Phase P done: kernel, tests and the portable shell
   `jpog` pass on Windows, Linux (GCC, Clang, ASan/UBSan) and macOS in CI.
 - Portable stack: SDL3, bgfx, miniaudio, FFmpeg (loaded at run time), Dear ImGui, Tracy,
@@ -69,7 +69,7 @@ Apache-2.0, LGPL linked dynamically).
   `PPropertyParser`), third-party (`binkw32`, `fmod`, `libmmd`), `Data/`, `Shaders/D3D/`, ISO.
   `game_run/` = the copy the x86 build makes once and runs in; safe to delete. Both gitignored.
 - `src/`: `common/` (ABI, layout checks), `platform/` (OS layer), `toshi/` (`kernel/`, `input/`, `inputdx/`, `application/` complete,
-  `render/`, `lineshader/`, `sysshader/`, `spriteshader/`, `skinshader/`, `terrainshader/`, `gui/` complete, `terrain/` all but construction and rendering), `ppropertyparser/`, `pguirenderer/`, `pguicore/` and `simjpterrain/`
+  `render/`, `lineshader/`, `sysshader/`, `spriteshader/`, `skinshader/`, `terrainshader/`, `gui/`, `terrain/` complete), `ppropertyparser/`, `pguirenderer/`, `pguicore/` and `simjpterrain/`
   (complete), `game/` (`jpog_game`: portable game code; `units/`: `jpog_units`, the unit classes of Units.dll; **jpog.exe**, x86, on the engine DLLs), `shell/` (portable
   **jpog**: SDL3 + bgfx, not x86).
 - `tests/` doctest suite: unit and differential tests. `symbols/` exports/imports, `classes.csv`,

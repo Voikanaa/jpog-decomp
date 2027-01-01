@@ -45,10 +45,10 @@ paths:
   in a unit's file. jpog.exe compiles them in, as the original DLL imports SimJP.exe. What Units.dll doesn't export is in
   namespace `jpog`. Test with `UnitItemTests.cpp` (made-up files) and `tests/game/OriginalUnits.h` (the game's files).
 - **`ARenderer`** (`ARendererPark.cpp` draws the park) is in `jpog_game`; `RenderLink.h` has what it needs of the program. Its tests have no
-  park, as the terrain can't be constructed there. A park starts in jpog.exe (transfer control to an `ADefaultState`) and is
+  park. A park starts in jpog.exe (transfer control to an `ADefaultState`) and is
   drawn; "New Game" in the menu does that.
-- `tests/game/TestTerrain.h`: a flat terrain for tests of what stands on it. It has no vtable (#66), so nothing virtual works, and
-  the sanitizers of GCC and Clang skip those tests (`JPOG_TEST_TERRAIN`); MSVC's address sanitizer runs them.
+- `tests/game/TestTerrain.h`: a flat terrain for tests of what stands on it. It is an
+  `ASimJPTerrain` without a renderer. `SwitchShaders.h` has the fake shaders of a terrain with one.
 - **States:** `ARootStateController` runs a stack of `ARootState`s (test with `tests/game/StateFixture.h`; what they need of the GUI is in `StateLink.h`), those of the park being `AGameState`s, and `AScrollingState`s if the player can move the camera. The last one is current:
   `AFrontEndSplashState` (licences, logo, intro, title) → `AFrontEndMainMenuState` → `AFrontEndNewGameState`, `AFrontEndScenarioState` (exercises, missions) or `ALoadSaveStateWin`. `ACreditsState` shows the slides of `Credits.ini`. Each names the
   picture behind the GUI in its `AGUIGameHUD` (also the hints, the parts of the HUD and its buttons); `AGUISystem::OnScreenPaint` draws it, then the movie.
@@ -76,7 +76,7 @@ paths:
   They also have the views from buildings: `ASecurityCameraState`, `ATurretControlState` and `ABuildingCamState` (`BuildingViewTests.cpp`).
 - **Cheats, movies, editors:** `ACheatActivator` (codes and effects; jpog.exe doesn't create it yet), `AMoviePlayingState` (on `jpog::GetMoviePlayer`) and `ATriggerPlaceState`, the developers' editor for triggers.
 - **Park:** `AParkManager` owns the managers (`AParkManagerTask.cpp`: creation, the HUD, updates; `*Terrain`, `*Saving`, `*Debug`; accessors in `AParkManager.cpp`). `park_manager_tests`
-  (`ParkManagerTests.cpp`) has the real task without a terrain and HUD; all other programs have `TestParkManager.cpp`. `TestTerrainCreation.cpp` replaces what is next to the terrain's constructor until #66 is done.
+  (`ParkManagerTests.cpp`) has the real task without a terrain and HUD; all other programs have `TestParkManager.cpp`.
   HUD elements with the name of a dialog: `AMoneyHudElement`, `AParkStatsHudElement`, `AUnitLabelHudElement`, `AUnitStatsHudElement` (`ParkHudElementTests.cpp`; `FollowedUnit.h` is whom the last two show).
 - **Default state:** `ADefaultState` (selecting units, the HUD, cheat codes through `jpog::ProcessCheatCodeInput`) and `APointerController`, which aims the `ATarget` at the mouse (`DefaultStateTests.cpp`).
 - **Map:** `ATacMapState` paints the ground (`APPMHandler` pictures, read by `CreateTextures`, which `ARootTask` calls), buildings and fences once into 16-bit pixels, and five times a second what moves on a copy. `AWeatherForecastPopup` shows three kinds of weather (`TacMapTests.cpp`).
@@ -144,11 +144,11 @@ paths:
 - `src/pguirenderer/`: PGUIRenderer.dll (#106), portable: draws the GUI with the sprite shader.
 - `src/pguicore/`: PGUICore.dll (#111), portable: the widgets, layout managers and menus of the game's dialogs. The
   `PGUI_*` macros in `PGUIClass.h` and `PGUIClassDefinition.h` declare and define what every widget class has.
-- `src/simjpterrain/`: SimJPTerrain.dll (#113). The island generator and what stands on the ground (`TerrainCells.cpp`), the height field and `TerrainSafety.cpp` are portable. The rest of the terrain (`ASimJPTerrain.cpp`,
-  `ASimJPPrevTerrain*`) is only in the x86 build, on the original TTerrainInterface.dll.
+- `src/simjpterrain/`: SimJPTerrain.dll (#113). Portable: the island generator, what stands on the ground (`TerrainCells.cpp`), the height field and `TerrainSafety.cpp`. The terrain itself is `ASimJPTerrain.cpp`.
   Bugs that change what the player sees are kept, with a comment. `terrain/TerrainComparison` runs everything with the original DLL and ours.
-- `src/toshi/terrain/` (lib `toshi_terrain`, #66): height field, sections, decals, quad tree and interface, portable.
-  Construction and drawing are missing, so jpog.exe still uses the original DLL. Turn floats into integers with
+- `src/toshi/terrain/` (lib `toshi_terrain`, #66): TTerrainInterface.dll, portable: height field, sections, decals, quad tree and interface
+  (`TTerrainConstruction.cpp`, `TTerrainActivation.cpp` draws a section, `TTerrainDecalSectionMeshes.cpp`). `terrain/DrawingScenarios.cpp` draws terrains
+  with the original DLL and ours. Turn floats into integers with
   `Truncation.h`: a plain cast differs on ARM for values out of range.
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`
   (`tools/make_import_lib.py`, `cmake/OriginalModules.cmake`, `jpog_original_module(Name)`).

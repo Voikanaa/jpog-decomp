@@ -22,7 +22,6 @@ using Toshi::TClass;
 using Toshi::TObject;
 using Toshi::TVector3;
 
-#if JPOG_TEST_TERRAIN
 namespace
 {
 
@@ -221,4 +220,3 @@ TEST_SUITE("AVisBalloonComponent")
 		}
 	}
 }
-#endif

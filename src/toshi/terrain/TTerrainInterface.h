@@ -12,7 +12,9 @@
 
 namespace jpog
 {
+struct TerrainActivation;
 class TerrainQuadTree;
+struct TerrainResources;
 namespace test
 {
 struct TerrainAccess;
@@ -224,6 +226,8 @@ protected:
 
 private:
 	friend class TTerrainSection;
+	friend struct jpog::TerrainActivation;
+	friend struct jpog::TerrainResources;
 	friend struct jpog::test::TerrainAccess;
 
 	static TObject* TSTDCALL CreateObject();
@@ -239,15 +243,6 @@ private:
 	void OutputIndex(TTPatchStrip* strips, unsigned int& count, TTerrainSection* section, unsigned char a,
 	                 unsigned char b, unsigned char c, unsigned char d, unsigned char e, unsigned char f,
 	                 unsigned char g);
-
-	// Ours; parts of Create and ActivateTerrainSection.
-	void CreateResources(TRenderInterface& renderer);
-	void OrderShaders(TRenderInterface& renderer);
-	// Takes a mesh for the section and fills it. False if there are no more.
-	bool ActivateMesh(unsigned int x, unsigned int z, TTerrainSection* section);
-	void UpdateSectionTexture(unsigned int x, unsigned int z, TTerrainSection* section);
-	void ActivateGrass(unsigned int x, unsigned int z, TTerrainSection* section, const TVector3& eye);
-	void UseGrassMesh(TTerrainGrassMesh* grass);
 
 	TTERRAIN_DATA static TTerrainInterface* ms_pTerrainInterface;
 	TTERRAIN_DATA static unsigned int s_ui32TStamp;

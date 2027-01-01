@@ -6,6 +6,7 @@
 #include "game/ARoadPoint.h"
 #include "game/ARoadSegment.h"
 #include "game/AVisitorTemptation.h"
+#include "game/Ground.h"
 #include "game/RoadPark.h"
 #include "game/SaveFixture.h"
 #include "game/TestVisitors.h"
@@ -33,7 +34,7 @@ unsigned int GetBlocks(RoadPark& park, unsigned int sectionX, unsigned int secti
 
 } // namespace
 
-TEST_SUITE("ARoadNetwork" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_SUITE("ARoadNetwork")
 {
 	TEST_CASE("a road and a crossing")
 	{
@@ -382,13 +383,22 @@ TEST_SUITE("ARoadNetwork" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 		CHECK_FALSE(park.At(20, 28));
 	}
 
-	// SetSelectionInvalid needs a real terrain (#66).
 	TEST_CASE("the lights of a thing at the road")
 	{
 		RoadPark park("jpog_roads");
 		park.Build(4.0f, 4.0f, 28.0f, 4.0f);
 		ARoadPoint& point = *park.At(12, 4);
 		point.GetAddonObject()->GetTransformObject()->SetParent(jpog::test::g_apSceneLights[4]);
+		point.SetSelectionNone();
+		CHECK(point.GetAddonObject()->GetTransformObject()->Parent() == jpog::test::g_apSceneLights[0]);
+
+		// With a picture on the ground.
+		for (int i = 0; i < 2; ++i)
+		{
+			point.SetSelectionInvalid();
+			CHECK(point.GetAddonObject()->GetTransformObject()->Parent() ==
+			      jpog::test::g_apSceneLights[jpog::LIGHTS_INVALID]);
+		}
 		point.SetSelectionNone();
 		CHECK(point.GetAddonObject()->GetTransformObject()->Parent() == jpog::test::g_apSceneLights[0]);
 

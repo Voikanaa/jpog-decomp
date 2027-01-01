@@ -134,7 +134,7 @@ struct BusyPark : BenchPark, VisitorTypes
 
 } // namespace
 
-TEST_SUITE("ARoadAddonInteraction" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_SUITE("ARoadAddonInteraction")
 {
 	TEST_CASE("who sits down")
 	{
@@ -204,7 +204,7 @@ TEST_SUITE("ARoadAddonInteraction" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 	}
 }
 
-TEST_SUITE("AVisitorInteractionNode" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_SUITE("AVisitorInteractionNode")
 {
 	TEST_CASE("when a visitor starts one")
 	{

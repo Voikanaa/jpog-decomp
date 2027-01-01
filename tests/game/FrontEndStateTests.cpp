@@ -351,7 +351,7 @@ TEST_SUITE("Front end")
 	}
 }
 
-TEST_SUITE("Main menu" * doctest::skip(JPOG_TEST_TERRAIN == 0)) // for the cameras
+TEST_SUITE("Main menu") // for the cameras
 {
 	TEST_CASE_FIXTURE(EffectFrontEnd, "the pictures of the demo")
 	{

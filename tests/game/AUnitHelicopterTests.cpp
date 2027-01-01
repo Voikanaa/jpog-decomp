@@ -113,7 +113,7 @@ TVector3 GetRotor(TestHelicopter& unit)
 
 } // namespace
 
-TEST_SUITE("AUnitHelicopter" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_SUITE("AUnitHelicopter")
 {
 	TEST_CASE("fuel")
 	{
@@ -323,7 +323,7 @@ TEST_SUITE("AUnitHelicopter" * doctest::skip(JPOG_TEST_TERRAIN == 0))
 	}
 }
 
-TEST_SUITE("AUnitHelicopterCommon" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_SUITE("AUnitHelicopterCommon")
 {
 	TEST_CASE("at the depot")
 	{

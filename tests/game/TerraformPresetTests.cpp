@@ -19,7 +19,6 @@ using jpog::test::FakeSysMesh;
 using jpog::test::PlacementPark;
 using Toshi::TVector3;
 
-#if JPOG_TEST_TERRAIN
 namespace
 {
 
@@ -253,4 +252,3 @@ TEST_SUITE("ATerraformPreset")
 		CHECK(park.GetHeight(64, 64) > 5.0f);
 	}
 }
-#endif

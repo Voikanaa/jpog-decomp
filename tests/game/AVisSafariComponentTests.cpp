@@ -76,7 +76,7 @@ struct Fixture : jpog::test::JeepPark
 
 } // namespace
 
-TEST_SUITE("AVisSafariComponent" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_SUITE("AVisSafariComponent")
 {
 	TEST_CASE_FIXTURE(Fixture, "has a car in the garage")
 	{

@@ -20,7 +20,6 @@ constexpr int STICK = 0x10001;
 
 TEST_SUITE("AScrollingState")
 {
-#if JPOG_TEST_TERRAIN
 	TEST_CASE("the keys")
 	{
 		ScrollingFixture fixture("jpog_scrolling_keys");
@@ -163,5 +162,4 @@ TEST_SUITE("AScrollingState")
 		state.DisableLockToCenter();
 		CHECK(moveFrom(TVector3(30.0f, 0.0f, 20.0f)) == std::pair(30.0f, 20.0f));
 	}
-#endif
 }

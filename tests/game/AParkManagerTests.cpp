@@ -8,8 +8,6 @@
 #include <doctest/doctest.h>
 #include <filesystem>
 
-#if JPOG_TEST_TERRAIN
-
 using jpog::test::ParkManagerAccess;
 
 TEST_SUITE("AParkManager")
@@ -61,5 +59,3 @@ TEST_SUITE("AParkManager")
 		}
 	}
 }
-
-#endif

@@ -17,7 +17,9 @@
 #include <iterator>
 #include <new>
 
-namespace Toshi
+using namespace Toshi;
+
+namespace jpog
 {
 
 namespace
@@ -26,7 +28,6 @@ namespace
 constexpr unsigned int NUM_SECTION_VERTICES = 17 * 17;
 constexpr unsigned int NUM_SECTION_INDICES = 48;
 constexpr unsigned int TERRAIN_MESH_FLAGS = 0x12;
-constexpr unsigned int HEIGHT_CACHE_WIDTH = 19;
 
 // An array with its count before it, as the compiler of the original makes them.
 template <typename T> T* NewArray(unsigned int count)
@@ -41,6 +42,136 @@ template <typename T> T* NewArray(unsigned int count)
 }
 
 } // namespace
+
+// What Create makes only with a renderer. The original has it inline.
+struct TerrainResources
+{
+	static void Create(TTerrainInterface& terrain, TRenderInterface& renderer);
+
+private:
+	static void OrderShaders(const TTerrainInterface& terrain, TRenderInterface& renderer);
+};
+
+void TerrainResources::Create(TTerrainInterface& terrain, TRenderInterface& renderer)
+{
+	terrain.m_oBeginSceneListener.Connect(renderer.GetBeginSceneEmitter(), &terrain,
+	                                      TTerrainInterface::BeginSceneCallback, 0);
+
+	// What a terrain before this one left, or new ones.
+	const auto create = [&](const char* type, const char* name)
+	{
+		TResource* shaders = renderer.GetSystemResource(TRenderInterface::SYSRESOURCE_SHADERS);
+		return renderer.CreateResource(TClass::Find(type, nullptr), name, shaders);
+	};
+	terrain.m_pTerrainShader = static_cast<TTerrainShader*>(renderer.FindOrphanedResource("SHTERRAIN", nullptr));
+	if (terrain.m_pTerrainShader == nullptr)
+	{
+		terrain.m_pTerrainShader = static_cast<TTerrainShader*>(create("TTerrainShaderHAL", "SHTERRAIN"));
+		terrain.m_pTerrainShader->Create();
+	}
+	terrain.m_pTerrainShader->SetTerrain(&terrain);
+
+	const bool isHighEnd = terrain.m_pTerrainShader->IsHighEndTerrain();
+	const unsigned int numBuffers = isHighEnd ? 1 : 400;
+	TTerrainInterface::s_ui32DefaultStrataBufferCacheSize = numBuffers;
+	TTerrainInterface::s_ui32DefaultShadowBufferCacheSize = numBuffers;
+	TTerrainInterface::s_ui32DefaultGrassMeshCacheSize = 350;
+	TTerrainInterface::s_ui32DefaultMeshBufferCacheSize = isHighEnd ? 3969 : 900;
+	terrain.m_uiStrataBufferCacheSize = numBuffers;
+	terrain.m_uiShadowBufferCacheSize = numBuffers;
+	terrain.m_pSystemShader = renderer.GetSystemResource(TRenderInterface::SYSRESOURCE_SHSYS);
+	terrain.m_pTerrainShader->SetSkySize(20, 20, 80.0f, 145.0f);
+	terrain.m_pTerrainShader->SetWaterSize(24, 40, 0.5f, 0.5f);
+	terrain.m_pTerrainShader->SetSunTheta(1.28f);
+	terrain.m_pTerrainShader->SetSunIntensity(1.0f);
+	terrain.m_pTerrainShader->SetBetaRayMult(2.0f);
+	terrain.m_pTerrainShader->SetBetaMieMult(1.7f);
+	terrain.m_pTerrainShader->SetInscatteringMult(2.25f);
+	terrain.m_pTerrainShader->SetHG(-0.2f);
+	for (TMaterial*& material : terrain.m_apMaterials)
+	{
+		material = terrain.m_pTerrainShader->CreateMaterial(nullptr);
+		material->Create();
+	}
+
+	terrain.m_pMeshCache = NewArray<TTerrainMeshEx>(TTerrainInterface::s_ui32DefaultMeshBufferCacheSize);
+	terrain.m_pGrassMeshCache = static_cast<TTerrainGrassMesh*>(tmalloc(
+	    static_cast<int>(TTerrainInterface::s_ui32DefaultGrassMeshCacheSize * sizeof(TTerrainGrassMesh)), nullptr, -1));
+	for (unsigned int i = 0; i < TTerrainInterface::s_ui32DefaultGrassMeshCacheSize; i++)
+		new (&terrain.m_pGrassMeshCache[i]) TTerrainGrassMesh;
+	for (unsigned int i = 0; i < TTerrainInterface::s_ui32DefaultMeshBufferCacheSize; i++)
+	{
+		TTerrainMeshEx& entry = terrain.m_pMeshCache[i];
+		entry.m_pMesh = terrain.m_pTerrainShader->CreateMesh(nullptr);
+		entry.m_pMesh->SetMaterial(terrain.m_apMaterials[0]);
+		entry.m_pMesh->Create(TERRAIN_MESH_FLAGS, NUM_SECTION_VERTICES, NUM_SECTION_INDICES);
+		terrain.m_oFreeMeshes.InsertTail(&entry);
+	}
+
+	terrain.m_pGrassShader = static_cast<TGrassShader*>(renderer.FindOrphanedResource("SHGRASS", nullptr));
+	if (terrain.m_pGrassShader == nullptr)
+	{
+		terrain.m_pGrassShader = static_cast<TGrassShader*>(create("TGrassShaderHAL", "SHGRASS"));
+		terrain.m_pGrassShader->Create(&terrain);
+	}
+	else
+	{
+		terrain.m_pGrassShader->ResetGrass(&terrain);
+	}
+	for (unsigned int i = 0; i < TTerrainInterface::s_ui32DefaultGrassMeshCacheSize; i++)
+	{
+		TTerrainGrassMesh& entry = terrain.m_pGrassMeshCache[i];
+		TGrassMesh* mesh = terrain.m_pGrassShader->CreateMesh(nullptr);
+		mesh->Create(0, TVector3::VEC_ZERO);
+		entry.m_pMesh = mesh;
+		terrain.m_oActiveGrassMeshes.InsertTail(&entry);
+	}
+
+	terrain.m_pWaterShader = static_cast<TWaterShader*>(renderer.FindOrphanedResource("SHSSWATER", nullptr));
+	if (terrain.m_pWaterShader == nullptr)
+	{
+		terrain.m_pWaterShader = static_cast<TWaterShader*>(create("TWaterShaderHAL", "SHSSWATER"));
+		terrain.m_pWaterShader->Create(&terrain);
+	}
+	terrain.m_pWaterShader->ResetWater(&terrain);
+
+	OrderShaders(terrain, renderer);
+	TTerrainDecalMesh::Create();
+}
+
+// The order of the shaders is the one they draw in.
+void TerrainResources::OrderShaders(const TTerrainInterface& terrain, TRenderInterface& renderer)
+{
+	TResource* system = renderer.GetSystemResource(TRenderInterface::SYSRESOURCE_SHSYS);
+	TResource* skin = renderer.GetSystemResource(TRenderInterface::SYSRESOURCE_SHSKIN);
+	TResource* line = renderer.GetSystemResource(TRenderInterface::SYSRESOURCE_SHLINE);
+	TResource* sprite = renderer.FindOrphanedResource("SHSPRITE", nullptr);
+	const bool isHighEnd = terrain.m_pTerrainShader->IsHighEndTerrain();
+	TResource* const order[] = {terrain.m_pTerrainShader,
+	                            isHighEnd ? skin : terrain.m_pWaterShader,
+	                            isHighEnd ? terrain.m_pWaterShader : skin,
+	                            terrain.m_pGrassShader,
+	                            system,
+	                            line,
+	                            sprite};
+	for (TResource* shader : order)
+	{
+		if (shader != nullptr)
+			renderer.SetAsLastChild(shader);
+	}
+}
+
+} // namespace jpog
+
+namespace Toshi
+{
+
+namespace
+{
+
+constexpr unsigned int HEIGHT_CACHE_WIDTH = 19;
+
+}
 
 JPOG_DEFINE_CLASS_WITH_STATICS(TTerrainInterface, TObject)
 
@@ -59,7 +190,7 @@ TTerrainInterface::TTerrainInterface()
 		for (unsigned int x = 0; x < 17; x++)
 			s_avSectionUV[z * 17 + x] = TVector2(static_cast<float>(x) * 0.0625f, static_cast<float>(z) * 0.0625f);
 	}
-	// The original only sets the first four.
+	// Quirk `terrain-uv-matrices`: only the first four.
 	for (int i = 0; i < 4; i++)
 		m_aUVMatrices[i].Identity();
 	m_uiHeightCacheWidth = HEIGHT_CACHE_WIDTH;
@@ -95,7 +226,7 @@ void TTerrainInterface::Create(TClass& heightField, unsigned int sectionsX, unsi
 	if (m_pHeightField != nullptr)
 		m_pHeightField->Create(sectionsX, sectionsZ);
 
-	m_pSections = NewArray<TTerrainSection>(sectionsX * sectionsZ);
+	m_pSections = jpog::NewArray<TTerrainSection>(sectionsX * sectionsZ);
 	for (unsigned int z = 0; z < sectionsZ; z++)
 	{
 		for (unsigned int x = 0; x < sectionsX; x++)
@@ -103,115 +234,7 @@ void TTerrainInterface::Create(TClass& heightField, unsigned int sectionsX, unsi
 	}
 	m_pQuadTree = new (tmalloc(sizeof(jpog::TerrainQuadTree), nullptr, -1)) jpog::TerrainQuadTree(this);
 	if (renderer != nullptr)
-		CreateResources(*renderer);
-}
-
-void TTerrainInterface::CreateResources(TRenderInterface& renderer)
-{
-	m_oBeginSceneListener.Connect(renderer.GetBeginSceneEmitter(), this, BeginSceneCallback, 0);
-
-	// What a terrain before this one left, or new ones.
-	const auto create = [&](const char* type, const char* name)
-	{
-		TResource* shaders = renderer.GetSystemResource(TRenderInterface::SYSRESOURCE_SHADERS);
-		return renderer.CreateResource(TClass::Find(type, nullptr), name, shaders);
-	};
-	m_pTerrainShader = static_cast<TTerrainShader*>(renderer.FindOrphanedResource("SHTERRAIN", nullptr));
-	if (m_pTerrainShader == nullptr)
-	{
-		m_pTerrainShader = static_cast<TTerrainShader*>(create("TTerrainShaderHAL", "SHTERRAIN"));
-		m_pTerrainShader->Create();
-	}
-	m_pTerrainShader->SetTerrain(this);
-
-	const bool isHighEnd = m_pTerrainShader->IsHighEndTerrain();
-	const unsigned int numBuffers = isHighEnd ? 1 : 400;
-	s_ui32DefaultStrataBufferCacheSize = numBuffers;
-	s_ui32DefaultShadowBufferCacheSize = numBuffers;
-	s_ui32DefaultGrassMeshCacheSize = 350;
-	s_ui32DefaultMeshBufferCacheSize = isHighEnd ? 3969 : 900;
-	m_uiStrataBufferCacheSize = numBuffers;
-	m_uiShadowBufferCacheSize = numBuffers;
-	m_pSystemShader = renderer.GetSystemResource(TRenderInterface::SYSRESOURCE_SHSYS);
-	m_pTerrainShader->SetSkySize(20, 20, 80.0f, 145.0f);
-	m_pTerrainShader->SetWaterSize(24, 40, 0.5f, 0.5f);
-	m_pTerrainShader->SetSunTheta(1.28f);
-	m_pTerrainShader->SetSunIntensity(1.0f);
-	m_pTerrainShader->SetBetaRayMult(2.0f);
-	m_pTerrainShader->SetBetaMieMult(1.7f);
-	m_pTerrainShader->SetInscatteringMult(2.25f);
-	m_pTerrainShader->SetHG(-0.2f);
-	for (TMaterial*& material : m_apMaterials)
-	{
-		material = m_pTerrainShader->CreateMaterial(nullptr);
-		material->Create();
-	}
-
-	m_pMeshCache = NewArray<TTerrainMeshEx>(s_ui32DefaultMeshBufferCacheSize);
-	m_pGrassMeshCache = static_cast<TTerrainGrassMesh*>(
-	    tmalloc(static_cast<int>(s_ui32DefaultGrassMeshCacheSize * sizeof(TTerrainGrassMesh)), nullptr, -1));
-	for (unsigned int i = 0; i < s_ui32DefaultGrassMeshCacheSize; i++)
-		new (&m_pGrassMeshCache[i]) TTerrainGrassMesh;
-	for (unsigned int i = 0; i < s_ui32DefaultMeshBufferCacheSize; i++)
-	{
-		TTerrainMeshEx& entry = m_pMeshCache[i];
-		entry.m_pMesh = m_pTerrainShader->CreateMesh(nullptr);
-		entry.m_pMesh->SetMaterial(m_apMaterials[0]);
-		entry.m_pMesh->Create(TERRAIN_MESH_FLAGS, NUM_SECTION_VERTICES, NUM_SECTION_INDICES);
-		m_oFreeMeshes.InsertTail(&entry);
-	}
-
-	m_pGrassShader = static_cast<TGrassShader*>(renderer.FindOrphanedResource("SHGRASS", nullptr));
-	if (m_pGrassShader == nullptr)
-	{
-		m_pGrassShader = static_cast<TGrassShader*>(create("TGrassShaderHAL", "SHGRASS"));
-		m_pGrassShader->Create(this);
-	}
-	else
-	{
-		m_pGrassShader->ResetGrass(this);
-	}
-	for (unsigned int i = 0; i < s_ui32DefaultGrassMeshCacheSize; i++)
-	{
-		TTerrainGrassMesh& entry = m_pGrassMeshCache[i];
-		TGrassMesh* mesh = m_pGrassShader->CreateMesh(nullptr);
-		mesh->Create(0, TVector3::VEC_ZERO);
-		entry.m_pMesh = mesh;
-		m_oActiveGrassMeshes.InsertTail(&entry);
-	}
-
-	m_pWaterShader = static_cast<TWaterShader*>(renderer.FindOrphanedResource("SHSSWATER", nullptr));
-	if (m_pWaterShader == nullptr)
-	{
-		m_pWaterShader = static_cast<TWaterShader*>(create("TWaterShaderHAL", "SHSSWATER"));
-		m_pWaterShader->Create(this);
-	}
-	m_pWaterShader->ResetWater(this);
-
-	OrderShaders(renderer);
-	TTerrainDecalMesh::Create();
-}
-
-// The order of the shaders is the one they draw in.
-void TTerrainInterface::OrderShaders(TRenderInterface& renderer)
-{
-	TResource* system = renderer.GetSystemResource(TRenderInterface::SYSRESOURCE_SHSYS);
-	TResource* skin = renderer.GetSystemResource(TRenderInterface::SYSRESOURCE_SHSKIN);
-	TResource* line = renderer.GetSystemResource(TRenderInterface::SYSRESOURCE_SHLINE);
-	TResource* sprite = renderer.FindOrphanedResource("SHSPRITE", nullptr);
-	const bool isHighEnd = m_pTerrainShader->IsHighEndTerrain();
-	TResource* const order[] = {m_pTerrainShader,
-	                            isHighEnd ? skin : m_pWaterShader,
-	                            isHighEnd ? m_pWaterShader : skin,
-	                            m_pGrassShader,
-	                            system,
-	                            line,
-	                            sprite};
-	for (TResource* shader : order)
-	{
-		if (shader != nullptr)
-			renderer.SetAsLastChild(shader);
-	}
+		jpog::TerrainResources::Create(*this, *renderer);
 }
 
 } // namespace Toshi

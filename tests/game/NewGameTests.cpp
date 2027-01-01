@@ -183,7 +183,7 @@ struct DialogFixture : IslandFixture
 
 } // namespace
 
-TEST_SUITE("New game" * doctest::skip(JPOG_TEST_TERRAIN == 0)) // for the cameras
+TEST_SUITE("New game") // for the cameras
 {
 	TEST_CASE_FIXTURE(IslandFixture, "the camera turns around the middle of the island")
 	{

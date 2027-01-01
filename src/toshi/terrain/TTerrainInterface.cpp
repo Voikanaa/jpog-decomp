@@ -652,7 +652,7 @@ int TTerrainInterface::GetNumThrashedStrata()
 void TTerrainInterface::Destroy()
 {
 	m_oBeginSceneListener.Disconnect();
-	// The original expects that Create was called, with a renderer; we check what is there.
+	// Quirk `terrain-destroy`: expects that Create was called, with a renderer. Differs: checks what is there.
 	if (m_pHeightField != nullptr)
 		ResetSections();
 	for (unsigned int i = 0; m_pMeshCache != nullptr && i < s_ui32DefaultMeshBufferCacheSize; i++)

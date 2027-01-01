@@ -14,8 +14,6 @@
 #include <string>
 #include <vector>
 
-#if JPOG_TEST_TERRAIN
-
 using doctest::Approx;
 using jpog::test::AmbiencePark;
 using jpog::test::g_aChannels;
@@ -285,5 +283,3 @@ TEST_CASE("AAmbientSoundManager: the game's file")
 	sounds.Update(1.0f);
 	CHECK(sounds.Destroy());
 }
-
-#endif

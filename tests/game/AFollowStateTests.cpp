@@ -25,7 +25,6 @@ protected:
 
 } // namespace
 
-#if JPOG_TEST_TERRAIN
 TEST_SUITE("AFollowState")
 {
 	TEST_CASE("the camera follows the selected unit")
@@ -114,4 +113,3 @@ TEST_SUITE("ADemoState")
 		CHECK(fixture.m_pCamera->TakeLog() == "L0.125 ");
 	}
 }
-#endif

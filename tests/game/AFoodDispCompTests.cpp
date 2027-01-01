@@ -67,7 +67,7 @@ struct FoodPark : jpog::test::Airfield
 
 } // namespace
 
-TEST_SUITE("AFoodDispComp" * doctest::skip(JPOG_TEST_TERRAIN == 0))
+TEST_SUITE("AFoodDispComp")
 {
 	TEST_CASE("its settings")
 	{
