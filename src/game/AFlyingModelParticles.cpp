@@ -158,7 +158,7 @@ AFlyingModelParticles::Model* AFlyingModelParticles::MoveModel(Model* model, flo
 	return model->Next();
 }
 
-// The original can also let them circle around a place, but nothing turns that on.
+// Those of the map preview circle around a place, which isn't written yet.
 bool AFlyingModelParticles::Update(float deltaTime)
 {
 	constexpr float MIN_TIME = 5.0f;

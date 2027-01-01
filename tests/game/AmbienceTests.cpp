@@ -70,8 +70,11 @@ struct AmbiencePark : RendererClasses, jpog::test::ParticlePark
 	{
 		const T* found = nullptr;
 		for (const auto& particles : jpog::test::ParticleSystemAccess::GetAll(*system))
-			if (typeid(*particles) == typeid(T))
-				found = static_cast<const T*>(particles.get());
+		{
+			const AParticles& effect = *particles;
+			if (typeid(effect) == typeid(T))
+				found = static_cast<const T*>(&effect);
+		}
 		REQUIRE(found != nullptr);
 		return *found;
 	}
