@@ -368,7 +368,7 @@ foreach(program sound_tests park_event_tests mission_tests park_manager_tests we
   target_include_directories(${program} PRIVATE .)
   target_link_libraries(${program} PRIVATE jpog_game doctest)
 endforeach()
-set_tests_properties(game/SoundManagerTests.cpp game/MissionTests.cpp game/WeatherTests.cpp game/TreeTests.cpp
+set_tests_properties(game/SoundManagerTests.cpp game/MissionTests.cpp game/ParkManagerTests.cpp game/WeatherTests.cpp game/TreeTests.cpp
                      game/AmbienceTests.cpp game/MailTests.cpp game/ParkEventTests.cpp PROPERTIES ENVIRONMENT
   "TMP=${test_temp};TEMP=${test_temp};TMPDIR=${test_temp};LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/lsan.supp")
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
