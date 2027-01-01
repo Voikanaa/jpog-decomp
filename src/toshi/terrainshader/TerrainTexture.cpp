@@ -209,12 +209,6 @@ void LoadMasks(IDirect3DDevice8* device)
 	}
 }
 
-void ReleaseMasks()
-{
-	for (IDirect3DTexture8*& mask : g_apMasks)
-		SafeRelease(mask);
-}
-
 } // namespace jpog::terrain
 
 namespace Toshi

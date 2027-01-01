@@ -90,6 +90,5 @@ template <class T> void SafeRelease(T*& object)
 bool LoadTexture(IDirect3DDevice8* device, const char* fileName, IDirect3DTexture8*& texture);
 // The textures that RenderToTexture leaves out quarters of a mesh with.
 void LoadMasks(IDirect3DDevice8* device);
-void ReleaseMasks();
 
 } // namespace jpog::terrain
