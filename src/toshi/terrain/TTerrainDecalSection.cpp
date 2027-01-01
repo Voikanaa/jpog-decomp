@@ -2,9 +2,10 @@
 
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/kernel/memory/TMemory.h"
-#include "toshi/render/TResource.h"
+#include "toshi/render/TSysMesh.h"
 #include "toshi/terrain/TTerrainDecal.h"
 #include "toshi/terrain/TTerrainSection.h"
+#include "toshi/terrain/TerrainDecalPolyMesh.h"
 
 #include <utility>
 
@@ -15,22 +16,6 @@ namespace
 {
 
 constexpr int MAX_CLIPPED_POINTS = 16;
-
-// A mesh of a TYPE_POLYS decal section (not exported; built by Render). Destroying it destroys
-// the mesh's resource.
-struct MeshNode : TGenericDList::TNode
-{
-	TResource* m_pMesh;
-	unsigned char m_aUnknownC[0x40];
-
-	void Destroy()
-	{
-		if (m_pMesh != nullptr)
-			m_pMesh->DestroyResource();
-		Remove();
-		tfree(this);
-	}
-};
 
 // The two ways the original computes the signed distance to a plane: with a single plane, and
 // with several (the roundings differ).
@@ -112,10 +97,10 @@ void TTerrainDecalSection::Invalidate()
 	m_ppMeshes = nullptr;
 	m_iNumMeshes = 0;
 
-	while (TGenericDList::TNode* node = m_oMeshNodes.Head())
+	while (jpog::TerrainDecalPolyMesh* mesh = m_oPolyMeshes.Head())
 	{
-		TDList<TGenericDList::TNode>::Remove(node);
-		static_cast<MeshNode*>(node)->Destroy();
+		TDList<jpog::TerrainDecalPolyMesh>::Remove(mesh);
+		mesh->Destroy();
 	}
 	m_bBuilt = false;
 }

@@ -108,7 +108,6 @@ public:
 	// The first decal over the section with the material.
 	TTerrainDecal* GetDecalWithMaterial(TMaterial* material);
 	void InvalidateDecals();
-	// Not reimplemented yet: it needs the renderer.
 	void RenderDecals();
 
 	TTERRAIN_DATA static unsigned int sm_ui32Counter;

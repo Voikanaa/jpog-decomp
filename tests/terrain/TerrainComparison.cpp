@@ -1,11 +1,12 @@
-// Uses everything in SimJPTerrain.dll and logs what happens. TerrainComparison.cmake runs it with the
-// original DLL and with ours: the logs must be the same.
+// Uses everything in SimJPTerrain.dll, and TTerrainInterface.dll to draw terrains, and logs what happens.
+// TerrainComparison.cmake runs it with the original DLLs and with ours: the logs must be the same.
 //
 //   terrain_comparison <game folder> <name of the log file in the current folder> [line whose numbers are logged as
 //   well]
 
 #define DOCTEST_CONFIG_DISABLE
 #include "support/ImportOverride.h"
+#include "terrain/DrawingScenarios.h"
 #include "terrain/IslandScenarios.h"
 #include "terrain/TerrainLog.h"
 #include "terrain/TerrainScenarios.h"
@@ -134,6 +135,7 @@ int main(int argc, char** argv)
 	TKernelInterface kernel(argc, argv, false);
 	jpog::test::LogIslandGeneration(files);
 	jpog::test::LogTerrain(kernel, files);
+	jpog::test::LogDrawing();
 	std::fclose(jpog::test::g_pLog);
 	return 0;
 }

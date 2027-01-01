@@ -49,6 +49,7 @@ public:
 	bool Validate() override;
 	void Invalidate() override; // also gives the vertices and indices up
 
+	void SetUnknown51(bool set) { m_bUnknown51 = set; }             // nobody looks at it
 	unsigned int GetMaxVertices() const { return m_uiMaxVertices; } // our names
 	unsigned int GetMaxIndices() const { return m_uiMaxIndices; }
 

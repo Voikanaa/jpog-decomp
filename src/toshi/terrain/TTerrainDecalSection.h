@@ -5,19 +5,23 @@
 #include "toshi/kernel/containers/TGenericDList.h"
 #include "toshi/kernel/math/TVector2.h"
 
+namespace jpog
+{
+class TerrainDecalPolyMesh;
+}
+
 namespace Toshi
 {
 
 class TMaterial;
-class TResource;
+class TSysMesh;
 class TTerrainDecal;
 class TTerrainSection;
 class TVector3;
 
 // The part of a TTerrainDecal over one terrain section (TTerrainInterface.dll): it clips the
 // decal's polygon to the section and keeps the meshes built from it. Linked into the section's
-// list and, through m_pNextInDecal, into the decal's. The mesh building and drawing are not
-// reimplemented yet (they need the renderer).
+// list and, through m_pNextInDecal, into the decal's. It builds the meshes when it is first drawn.
 class TTerrainDecalSection : public TGenericDList::TNode
 {
 public:
@@ -42,6 +46,7 @@ protected:
 	TMaterial* GetMaterial();
 	// Destroys the meshes; they are built again when next drawn.
 	void Invalidate();
+	void Render();
 
 private:
 	enum : unsigned int
@@ -52,8 +57,22 @@ private:
 	// Splits the polygon of `count` points at the end of the buffers into a fan of triangles in
 	// its place, and moves both counts past them.
 	void AddClippedPolyToBuffer(short& positionCount, short& uvCount, signed char count);
+	// Along the triangles of the terrain, or as one polygon.
+	void Tesselate();
+	void NoTesselate();
+	// From the first `count` points in the buffers.
+	void BuildMeshes(int count);
+	// A grid from (x0, z0) to (x1, z1), with the texture coordinates of its corners.
+	void BuildMeshesQuickClip(int x0, int z0, int x1, int z1, const TVector2& uv00, const TVector2& uv10,
+	                          const TVector2& uv01, const TVector2& uv11);
 	void BuildMeshesFromPolyList();
 	void SortDecalsByMaterial();
+
+	// Ours; parts of the functions above and of Render.
+	void ClipAndAdd(TVector3* planes, signed char planeCount, short& positionCount, short& uvCount);
+	void FinishMesh(TSysMesh* mesh, int numVertices, int numIndices);
+	void BuildSnappedMesh();
+	bool BuildPolyMeshes(); // false if there are no triangles
 
 	// Clipped triangles, shared by every decal section while its meshes are built.
 	static TVector2 s_avGeomBuffer[BUFFER_SIZE];
@@ -63,10 +82,10 @@ private:
 	bool m_bBuilt;
 	TTerrainSection* m_pSection;
 	signed char m_iNumMeshes;
-	TResource** m_ppMeshes;
+	TSysMesh** m_ppMeshes;
 	TTerrainDecal* m_pDecal;
-	unsigned char m_ui8LOD;                    // the section's level of detail the meshes were built for
-	TDList<TGenericDList::TNode> m_oMeshNodes; // TYPE_POLYS meshes
+	unsigned char m_ui8LOD;                           // the section's level of detail the meshes were built for
+	TDList<jpog::TerrainDecalPolyMesh> m_oPolyMeshes; // of TYPE_POLYS
 };
 
 JPOG_ASSERT_SIZE(TTerrainDecalSection, 0x2c);

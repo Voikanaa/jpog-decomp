@@ -4,7 +4,9 @@
 #include "toshi/kernel/math/TPlane.h"
 #include "toshi/kernel/math/TVector3.h"
 #include "toshi/kernel/memory/TMemory.h"
+#include "toshi/render/TTerrainMesh.h"
 #include "toshi/terrain/THeightField.h"
+#include "toshi/terrain/TTerrainBuffers.h"
 #include "toshi/terrain/TTerrainDecal.h"
 #include "toshi/terrain/TTerrainDecalSection.h"
 #include "toshi/terrain/TTerrainInterface.h"
@@ -449,6 +451,24 @@ void TSTDCALL TTerrainSection::ResetCounter(TTerrainInterface& terrain)
 	{
 		for (unsigned int x = 0; x < field->GetFieldSectionsX(); x++)
 			terrain.m_pSections[z * field->GetFieldSectionsX() + x].m_uiLODState = 0;
+	}
+}
+
+void TTerrainSection::RenderDecals()
+{
+	for (TTerrainDecalSection* decalSection = m_oDecalSections.Head(); decalSection != nullptr;
+	     decalSection = m_oDecalSections.Next(decalSection))
+	{
+		TTerrainDecal* decal = decalSection->GetDecal();
+		if (decal->GetType() == TTerrainDecal::TYPE_MESH)
+		{
+			for (TTerrainMeshEx* entry = m_pMeshList; entry != nullptr; entry = entry->m_pNextInSection)
+				entry->m_pMesh->RenderDecal(decal);
+		}
+		else
+		{
+			decalSection->Render();
+		}
 	}
 }
 

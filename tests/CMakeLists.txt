@@ -404,10 +404,12 @@ endif()
 
 # New islands and the terrain, with the original SimJPTerrain.dll and with ours.
 if(JPOG_X86)
-  add_executable(terrain_comparison terrain/FakeTerrainRenderer.h terrain/IslandScenarios.cpp
+  add_executable(terrain_comparison terrain/DrawingScenarios.cpp terrain/DrawingScenarios.h
+                                    terrain/FakeTerrainRenderer.h terrain/IslandScenarios.cpp
                                     terrain/IslandScenarios.h terrain/Numbers.h terrain/TerrainComparison.cpp
                                     terrain/TerrainLog.h terrain/TerrainScenarios.cpp terrain/TerrainScenarios.h
-                                    ../src/game/Memory.cpp)
+                                    ../src/game/Memory.cpp ../src/toshi/render/TSpriteShader.cpp
+                                    ../src/toshi/render/TSysMesh.cpp)
   target_link_libraries(terrain_comparison PRIVATE jpog_common original::TKernelInterface original::TRenderInterface
                                                    original::TTerrainInterface original::SimJPTerrain doctest)
   target_include_directories(terrain_comparison PRIVATE .)
@@ -415,7 +417,7 @@ if(JPOG_X86)
   if(EXISTS "${JPOG_ORIGINAL_DIR}/SimJPTerrain.dll")
     add_test(NAME terrain/TerrainComparison COMMAND ${CMAKE_COMMAND}
       "-DPROGRAM=$<TARGET_FILE:terrain_comparison>" "-DGAME=${JPOG_ORIGINAL_DIR}"
-      "-DOUR_TERRAIN=$<TARGET_FILE_DIR:simjpterrain_dll>" "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/terrain_comparison"
+      "-DOUR_TERRAIN=$<TARGET_FILE_DIR:simjpterrain_dll>;$<TARGET_FILE_DIR:toshi_terrain_dll>" "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/terrain_comparison"
       -P "${CMAKE_CURRENT_SOURCE_DIR}/terrain/TerrainComparison.cmake")
   endif()
 endif()
