@@ -83,6 +83,8 @@ using Access = jpog::test::TreeAccess;
 namespace
 {
 
+#if JPOG_TEST_TERRAIN
+
 const char* const NAMES[] = {"jpalms",   "jpalmm",   "jpalml",   "tallpalm", "cocopalm", "greepalm",
                              "sagopalm", "chkferns", "chkfernm", "chkfernl", "treefrns", "treefrnm",
                              "treefrnl", "paleojp",  "paleocyc", "dpalml"};
@@ -126,8 +128,6 @@ int Count(Toshi::TQList<Trees::ATreeNode>& trees)
 		++count;
 	return count;
 }
-
-#if JPOG_TEST_TERRAIN
 
 // The renderer finds these by name, so the linker would drop them.
 struct RendererClasses
