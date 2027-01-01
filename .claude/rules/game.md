@@ -42,7 +42,7 @@ paths:
   `UnfinishedInternal.cpp` has what SimJP.exe doesn't export. `AParticleSystem` keeps a fixed number of each effect (`AParticles`); `MakeParticles`
   makes them. `AAnimParticleLibrary` has the settings of particle effects; the vehicle's tests keep
   the particles it creates (`tests/game/TestParticles.h`). `ParticlePark.h` is a park with the real particle system. `ABuildingParticles` plays the effects on buildings (`Data/Particle/buildpar.txt`).
-  `UnfinishedPark.cpp` has the same for the park's managers, which the tests replace with ones that remember what was asked (`tests/game/TestParkManagers.h`, `TestVisitors.h`).
+  The tests replace the park's managers with ones that remember what was asked (`tests/game/TestParkManagers.h`, `TestVisitors.h`).
 - `tests/game/TestTerrain.h`: a flat terrain for tests of what stands on it. It has no vtable (#66), so nothing virtual works, and
   the sanitizers of GCC and Clang skip those tests (`JPOG_TEST_TERRAIN`); MSVC's address sanitizer runs them.
 - **States:** `ARootStateController` runs a stack of `ARootState`s (test with `tests/game/StateFixture.h`; what they need of the GUI is in `StateLink.h`), those of the park being `AGameState`s, and `AScrollingState`s if the player can move the camera. The last one is current:
@@ -71,6 +71,9 @@ paths:
   the games are `AMiniSafariState`, `AMiniBalloonState`, `AMiniHuntingState` (unfinished in the original) and `AMiniRgrAttackState` (the ranger's helicopter; input, targets and camera have their own files). Test with `GamePark` in `MiniGamePark.h`.
   They also have the views from buildings: `ASecurityCameraState`, `ATurretControlState` and `ABuildingCamState` (`BuildingViewTests.cpp`).
 - **Cheats, movies, editors:** `ACheatActivator` (codes and effects; jpog.exe doesn't create it yet), `AMoviePlayingState` (on `jpog::GetMoviePlayer`) and `ATriggerPlaceState`, the developers' editor for triggers.
+- **Park:** `AParkManager` owns the managers (`AParkManagerTask.cpp`: creation, the HUD, updates; `*Terrain`, `*Saving`, `*Debug`; accessors in `AParkManager.cpp`). `park_manager_tests`
+  (`ParkManagerTests.cpp`) has the real task without a terrain and HUD; all other programs have `TestParkManager.cpp`. `TestTerrainCreation.cpp` replaces what is next to the terrain's constructor until #66 is done.
+  HUD elements with the name of a dialog: `AMoneyHudElement`, `AParkStatsHudElement`, `AUnitLabelHudElement`, `AUnitStatsHudElement` (`ParkHudElementTests.cpp`; `FollowedUnit.h` is whom the last two show).
 - **Default state:** `ADefaultState` (selecting units, the HUD, cheat codes through `jpog::ProcessCheatCodeInput`) and `APointerController`, which aims the `ATarget` at the mouse (`DefaultStateTests.cpp`).
 - **Map:** `ATacMapState` paints the ground (`APPMHandler` pictures, read by `CreateTextures`, which `ARootTask` will call), buildings and fences once into 16-bit pixels, and five times a second what moves on a copy. `AWeatherForecastPopup` shows three kinds of weather (`TacMapTests.cpp`).
 - **Ambience:** `AEnvironmentManager` and `AAmbientSoundManager` are real in `ambience_tests` (`AmbienceTests.cpp`; `EffectTests.cpp` has the effects that need a terrain); all other programs have `TestAmbience.cpp`.

@@ -530,8 +530,12 @@ set(game_sources
   AParkInfo.h
   AParkManager.cpp
   AParkManager.h
+  AParkManagerDebug.cpp
   AParkManagerDialogState.cpp
   AParkManagerDialogState.h
+  AParkManagerSaving.cpp
+  AParkManagerTask.cpp
+  AParkManagerTerrain.cpp
   AParkSafetyDialog.cpp
   AParkSafetyDialog.h
   AParkStatistics.cpp
@@ -1027,7 +1031,6 @@ add_executable(jpog WIN32
   Memory.cpp
   MovieSound.cpp
   Unfinished.cpp
-  UnfinishedPark.cpp
   UnfinishedInternal.cpp
   StateLink.cpp
   WeatherLink.cpp

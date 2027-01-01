@@ -231,6 +231,11 @@ struct ParkManagerAccess
 		AParkManager::m_pTerrainSelection = terrainSelection;
 	}
 
+	bool PlaceRoads() { return manager.DebugPlaceRoads(); }
+	bool PlaceFences() { return manager.DebugPlaceFences(); }
+	bool SaveTerrain(ASaveData& data) { return manager.SerialiseTerrain(data); }
+	bool LoadTerrain(ASaveData& data) { return manager.DeserialiseTerrain(data); }
+
 	AParkManager manager;
 	APhotoAlbum album;
 	ARoadNetwork roads;

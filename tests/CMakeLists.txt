@@ -20,6 +20,7 @@ add_library(jpog_test_support OBJECT
   game/TestParticles.h
   game/TestSoundManager.cpp
   game/TestStates.cpp
+  game/TestTerrainCreation.cpp
   game/TestStates.h
   game/TestUnit.cpp
   game/TestUnit.h
@@ -114,6 +115,7 @@ add_executable(jpog_tests
   game/AParamTests.cpp
   game/AParkInfoTests.cpp
   game/AParkManagerDialogStateTests.cpp
+  game/AParkManagerTests.cpp
   game/AParkTimeTests.cpp
   game/AParserTests.cpp
   game/APlayerInfoTests.cpp
@@ -209,6 +211,7 @@ add_executable(jpog_tests
   game/TestAmbience.cpp
   game/TestMissionController.cpp
   game/TestParkEventSystem.cpp
+  game/TestParkManager.cpp
   game/TestTreeManager.cpp
   game/TestWeatherManager.cpp
   game/TriggerEditorTests.cpp
@@ -331,34 +334,37 @@ endif()
 # The tests above replace these classes, so the real ones have programs of their own.
 add_executable(sound_tests main.cpp game/FakeFmod.cpp game/FakeFmod.h game/SoundManagerTests.cpp
                            game/TestGameKernel.cpp game/TestGameKernel.h render/GameFiles.h)
-add_executable(park_event_tests main.cpp game/MailTests.cpp game/ParkEventTests.cpp game/TestMissionController.cpp
+add_executable(park_event_tests main.cpp game/TestParkManager.cpp game/MailTests.cpp game/ParkEventTests.cpp game/TestMissionController.cpp
                                 game/TestAmbience.cpp game/TestTreeManager.cpp)
 target_link_libraries(park_event_tests PRIVATE jpog_test_support)
 target_compile_definitions(park_event_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
-add_executable(mission_tests main.cpp game/MissionTests.cpp game/TestAmbience.cpp game/TestTreeManager.cpp)
+add_executable(mission_tests main.cpp game/TestParkManager.cpp game/MissionTests.cpp game/TestAmbience.cpp game/TestTreeManager.cpp)
 target_link_libraries(mission_tests PRIVATE jpog_test_support toshi_lineshader)
 target_compile_definitions(mission_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
-add_executable(weather_tests main.cpp game/BuildingFixture.cpp game/TestAmbience.cpp game/TestTreeManager.cpp
+add_executable(park_manager_tests main.cpp game/ParkManagerTests.cpp)
+target_link_libraries(park_manager_tests PRIVATE jpog_test_support toshi_lineshader)
+add_executable(weather_tests main.cpp game/TestParkManager.cpp game/BuildingFixture.cpp game/TestAmbience.cpp game/TestTreeManager.cpp
                              game/WallPark.cpp game/WeatherTests.cpp)
 target_link_libraries(weather_tests PRIVATE jpog_test_support toshi_lineshader)
 target_compile_definitions(weather_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
-add_executable(tree_tests main.cpp game/BuildingFixture.cpp game/TestAmbience.cpp game/TestWeatherManager.cpp
+add_executable(tree_tests main.cpp game/TestParkManager.cpp game/BuildingFixture.cpp game/TestAmbience.cpp game/TestWeatherManager.cpp
                           game/TreeTests.cpp game/WallPark.cpp)
 target_link_libraries(tree_tests PRIVATE jpog_test_support toshi_lineshader)
 target_compile_definitions(tree_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
-add_executable(ambience_tests main.cpp game/AmbienceTests.cpp game/BuildingFixture.cpp
+add_executable(ambience_tests main.cpp game/TestParkManager.cpp game/AmbienceTests.cpp game/BuildingFixture.cpp
                               game/EffectTests.cpp game/TestMissionController.cpp game/TestParkEventSystem.cpp game/TestTreeManager.cpp
                               game/TestWeatherManager.cpp game/WallPark.cpp)
 target_link_libraries(ambience_tests PRIVATE jpog_test_support toshi_lineshader)
 target_compile_definitions(ambience_tests PRIVATE JPOG_ORIGINAL_DIR="${JPOG_ORIGINAL_DIR}")
 add_test(NAME game/SoundManagerTests.cpp COMMAND sound_tests)
 add_test(NAME game/MissionTests.cpp COMMAND mission_tests)
+add_test(NAME game/ParkManagerTests.cpp COMMAND park_manager_tests)
 add_test(NAME game/WeatherTests.cpp COMMAND weather_tests)
 add_test(NAME game/TreeTests.cpp COMMAND tree_tests)
 add_test(NAME game/AmbienceTests.cpp COMMAND ambience_tests)
 add_test(NAME game/ParkEventTests.cpp COMMAND park_event_tests "--source-file=*ParkEventTests.cpp")
 add_test(NAME game/MailTests.cpp COMMAND park_event_tests "--source-file=*MailTests.cpp")
-foreach(program sound_tests park_event_tests mission_tests weather_tests tree_tests ambience_tests)
+foreach(program sound_tests park_event_tests mission_tests park_manager_tests weather_tests tree_tests ambience_tests)
   target_include_directories(${program} PRIVATE .)
   target_link_libraries(${program} PRIVATE jpog_game doctest)
 endforeach()
@@ -366,7 +372,7 @@ set_tests_properties(game/SoundManagerTests.cpp game/MissionTests.cpp game/Weath
                      game/AmbienceTests.cpp game/MailTests.cpp game/ParkEventTests.cpp PROPERTIES ENVIRONMENT
   "TMP=${test_temp};TEMP=${test_temp};TMPDIR=${test_temp};LSAN_OPTIONS=suppressions=${CMAKE_CURRENT_SOURCE_DIR}/lsan.supp")
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  foreach(program jpog_test_support sound_tests park_event_tests mission_tests weather_tests tree_tests ambience_tests)
+  foreach(program jpog_test_support sound_tests park_event_tests mission_tests park_manager_tests weather_tests tree_tests ambience_tests)
     target_compile_options(${program} PRIVATE "-Wno-#warnings")
   endforeach()
 endif()

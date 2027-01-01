@@ -209,7 +209,7 @@ void AParkManager::SetTimeCritical(bool timeCritical)
 
 bool AParkManager::IsPaused() const
 {
-	return m_i30 > 0;
+	return m_iPauseCount > 0;
 }
 
 float AParkManager::GetBuildingFlattenHeight()
@@ -417,7 +417,7 @@ bool AParkManager::SetParkState(ParkState parkState)
 		TellUnits(&AUnit::OnParkClosingChange, false);
 	if (!m_bPlayedOpenMovie && m_eParkState == PARK_OPEN)
 	{
-		m_b86 = true;
+		m_bJustOpened = true;
 		m_bPlayedOpenMovie = true;
 	}
 	ParkStateEvent event{oldState, m_eParkState};
@@ -499,6 +499,19 @@ bool AParkManager::ToggleParkOpenClosed()
 bool AParkManager::ToggleParkEmergencyMode()
 {
 	return SetParkState(GetToggleParkEmergencyState());
+}
+
+// What the tutorials call the headquarters.
+AUnitBuilding* AParkManager::GetJpiBuilding() const
+{
+	const Toshi::TPCString name = TSystem::GetCStringPool()->Get("Jpi");
+	Toshi::TNodeList<AUnit>& units = AUnitManager::GetUnitManager()->GetUnitList();
+	for (AUnit* unit = units.Begin(); unit != units.End(); unit = unit->Next())
+	{
+		if (!unit->IsDying() && unit->GetTypeInfo()->GetTypeName() == name)
+			return static_cast<AUnitBuilding*>(unit);
+	}
+	return nullptr;
 }
 
 void AParkManager::StopParkEmergencySiren()
