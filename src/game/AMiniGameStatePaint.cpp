@@ -29,6 +29,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 
 using Toshi::TGUIColour;
 using Toshi::TGUIDisplayContext;
