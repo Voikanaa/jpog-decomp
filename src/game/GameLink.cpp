@@ -22,6 +22,7 @@
 #include "game/RenderLink.h"
 #include "game/StateLink.h"
 #include "game/UnitLink.h"
+#include "game/units/AUnitHatcheryDialog.h"
 #include "simjpterrain/ASimJPTerrain.h"
 #include "toshi/kernel/TLocale.h"
 #include "toshi/kernel/math/TVector3.h"
@@ -315,6 +316,12 @@ TMaterial* jpog::GetRoadMaterial(RoadMaterial material)
 TMaterial* jpog::GetSafariPointMaterial()
 {
 	return GetGameMaterial(MATERIAL_SAFARI_POINT);
+}
+
+// The dialog that needs it only opens in a park.
+Toshi::TEmitter<AGameController, AGameController::FlushDinosaurModelsEvent>& jpog::GetFlushDinosaurModelsEmitter()
+{
+	return GetGameController()->GetFlushDinosaurModelsEmitter();
 }
 
 TLightingNode* jpog::GetSceneLights(SceneLights lights)
