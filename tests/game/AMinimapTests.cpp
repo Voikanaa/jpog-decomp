@@ -65,9 +65,13 @@ struct Fixture : jpog::test::ParkGui<jpog::test::CameraManagerFixture>
 		jpog::test::g_oStates.renderer = &gameRenderer;
 		m_pAccess->SetDisplayContext(new ArrowContext());
 		m_pAccess->CreateTextures(gameRenderer);
+		// As in the original, the map doesn't free its texture if that is the first one.
+		firstTexture = GetSystem().GetTextureFactory()->GetTextureID(Toshi::TSystem::GetCStringPool()->Get("first"));
 		minimap = std::make_unique<AMinimap>();
 		REQUIRE(minimap->Init());
 	}
+	~Fixture() { GetSystem().GetTextureFactory()->DestroyTexture(firstTexture); }
+
 	// The newest texture: the older ones are only destroyed at the next frame.
 	static int GetPixel(int x, int y)
 	{
@@ -79,6 +83,7 @@ struct Fixture : jpog::test::ParkGui<jpog::test::CameraManagerFixture>
 	}
 
 	std::unique_ptr<AMinimap> minimap;
+	short firstTexture;
 };
 
 } // namespace
