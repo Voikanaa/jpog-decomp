@@ -12,9 +12,7 @@
 #include "game/ARootState.h"
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
-#include "game/AUnitDinosaurDebugDialog.h"
 #include "game/AUnitProxy.h"
-#include "game/AUnitVaccinationOrderPopup.h"
 #include "game/AVisRideComponent.h"
 #include "game/AVisSafariComponent.h"
 #include "game/AVisibleUnit.h"
@@ -42,64 +40,8 @@ namespace
 
 } // namespace
 
-// ?m_sClass@AUnitDinosaurDebugDialog@@2VTClass@Toshi@@A
-Toshi::TClass AUnitDinosaurDebugDialog::m_sClass("AUnitDinosaurDebugDialog", nullptr, nullptr, nullptr, nullptr,
-                                                 nullptr, 0x10000);
-
-// ?m_sClass@AUnitVaccinationOrderPopup@@2VTClass@Toshi@@A
-Toshi::TClass AUnitVaccinationOrderPopup::m_sClass("AUnitVaccinationOrderPopup", nullptr, nullptr, nullptr, nullptr,
-                                                   nullptr, 0x10000);
-
 // ?CreateState@ALoadSaveState@@SGPAV1@I@Z
 ALoadSaveState* ALoadSaveState::CreateState(unsigned int)
 {
 	NotWritten("ALoadSaveState::CreateState");
-}
-
-// ?GetClass@AParkManager@@UBEAAVTClass@Toshi@@XZ
-Toshi::TClass& AParkManager::GetClass() const
-{
-	NotWritten("AParkManager::GetClass");
-}
-
-// ?OnCreate@AParkManager@@UAE_NXZ
-bool AParkManager::OnCreate()
-{
-	NotWritten("AParkManager::OnCreate");
-}
-
-// ?OnUpdate@AParkManager@@UAE_NM@Z
-bool AParkManager::OnUpdate(float)
-{
-	NotWritten("AParkManager::OnUpdate");
-}
-
-// ?OnActivate@AParkManager@@UAEXXZ
-void AParkManager::OnActivate()
-{
-	NotWritten("AParkManager::OnActivate");
-}
-
-// ?OnDeactivate@AParkManager@@UAEXXZ
-void AParkManager::OnDeactivate()
-{
-	NotWritten("AParkManager::OnDeactivate");
-}
-
-// ?OnDestroy@AParkManager@@MAEXXZ
-void AParkManager::OnDestroy()
-{
-	NotWritten("AParkManager::OnDestroy");
-}
-
-// ?TriggerDinoRampagePopup@AParkManager@@QAEXXZ
-void AParkManager::TriggerDinoRampagePopup()
-{
-	NotWritten("AParkManager::TriggerDinoRampagePopup");
-}
-
-// ?TriggerFenceBreakPopup@AParkManager@@QAEXXZ
-void AParkManager::TriggerFenceBreakPopup()
-{
-	NotWritten("AParkManager::TriggerFenceBreakPopup");
 }

@@ -80,6 +80,7 @@ void FadeInHeadOfficeEvent(int type);
 enum GameEvent
 {
 	GAME_EVENT_FATALITY = 0,
+	GAME_EVENT_PARK_OPENED = 1, // for the first time
 	GAME_EVENT_MONEY_WARNING = 2
 };
 enum GameMovie

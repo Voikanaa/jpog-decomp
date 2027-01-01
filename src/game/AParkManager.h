@@ -4,6 +4,7 @@
 #include "toshi/kernel/TEvent.h"
 #include "toshi/kernel/TObject.h"
 #include "toshi/kernel/TScheduler.h"
+#include "toshi/kernel/containers/TArray.h"
 
 namespace Toshi
 {
@@ -20,19 +21,28 @@ class AAwardManager;
 class ABuildingAnimationSystem;
 class ACleanerControllerList;
 class ACorporateInfo;
+class ADinoRampageHudElement;
 class ADNAManager;
 class AEnvironmentManager;
+class AFatalityHudElement;
+class AFenceBreakHudElement;
 class AFloatHudElement;
 class AFossilHuntManager;
+class AHelpMessageHudElement;
 class ALensFlareGroupParticles;
 class AMiniGameController;
 class AMinimap;
+class AMoneyHudElement;
+class AParkEventHudElement;
 class AParkEventSystem;
 class AParkInfo;
 class AParkStatistics;
+class AParkStatsHudElement;
+class AParkStatusHudElement;
 class AParkTime;
 class APhotoAlbum;
 class APlayerInfo;
+class APriceTagHudElement;
 class ARangerControllerList;
 class AResearchManager;
 class ARoadNetwork;
@@ -44,19 +54,29 @@ class ASimJPTerrain;
 class ASteerInteractionManager;
 class ASteerManager;
 class ATerrainSelection;
+class ATornadoHudElement;
 class ATreeManager;
 class ATriggerManager;
 class AUnitBuilding;
+class AUnitLabelHudElement;
 class AUnitSelection;
+class AUnitSelectionHudElement;
+class AUnitStatsHudElement;
 class AWallManager;
 class AWeatherManager;
 
+namespace jpog
+{
+struct ParkParts;
+}
 namespace jpog::test
 {
 struct ParkManagerAccess; // tests set the managers that they need
 } // namespace jpog::test
 
-// The running park (SimJP.exe): owns the managers of everything in it. Only its accessors are written so far.
+// The running park (SimJP.exe): owns the managers of everything in it. Its creation is in
+// AParkManagerTask.cpp, its terrain in AParkManagerTerrain.cpp, its saving in AParkManagerSaving.cpp and the
+// developers' parks in AParkManagerDebug.cpp.
 class AParkManager : public Toshi::TTask
 {
 public:
@@ -198,6 +218,7 @@ private:
 	void CreateInitialStaff();
 	void CreateDebugIsland();
 	void CreateDebugIslaNubla();
+	friend struct jpog::ParkParts;
 	friend struct jpog::test::ParkManagerAccess;
 
 	static AAdvisorSystem* m_pAdvisorSystem;
@@ -242,30 +263,28 @@ private:
 	bool m_bIsTimeCritical;
 	float m_fGameTimeScale;
 	float m_fBuildingFlattenHeight;
-	int m_i30;
+	int m_iPauseCount;
 	ParkState m_eParkState;
-	int m_i38;
-	int m_i3C;
-	int m_i40;
-	int m_i44;
-	int m_i48;
-	int m_i4C;
-	int m_i50;
-	int m_i54;
-	int m_i58;
-	int m_i5C;
-	int m_i60;
-	int m_i64;
-	int m_i68;
-	int m_i6C;
+	Toshi::TArray<AActualStaffControllerList*> m_aStaffLists; // cleaners, rangers and vets
+	// The park's parts of the HUD; the minimap is another one.
+	AHelpMessageHudElement* m_pHelpMessages;
+	AMoneyHudElement* m_pMoney;
+	AParkEventHudElement* m_pParkEvents;
+	AUnitSelectionHudElement* m_pSelection;
+	AUnitStatsHudElement* m_pUnitStats;
+	AParkStatsHudElement* m_pParkStatistics;
+	AUnitLabelHudElement* m_pUnitLabel;
+	AFatalityHudElement* m_pFatalities;
+	APriceTagHudElement* m_pPriceTag;
+	AParkStatusHudElement* m_pParkStatus;
 	AFloatHudElement* m_pFloatHudElement;
-	int m_i74;
-	int m_i78;
-	int m_i7C;
+	AFenceBreakHudElement* m_pFenceBreak;
+	ADinoRampageHudElement* m_pDinoRampage;
+	ATornadoHudElement* m_pTornado;
 	int m_iSirenChannel; // of the emergency; -1 for none
 	bool m_bPlayedOpenMovie;
 	bool m_bIsNewGame;
-	bool m_b86;
+	bool m_bJustOpened; // for the first time: the player gets a message about it
 	bool m_bSaveAsMission;
 	bool m_bRecievedVisitorFatalityWarning;
 	Toshi::TEmitter<AParkManager, ParkStateEvent> m_oParkStateEvent;

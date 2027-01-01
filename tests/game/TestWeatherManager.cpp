@@ -53,6 +53,11 @@ void AWeatherManager::GetLightAmbientStructures(WEATHERTYPE, Toshi::TVector3& co
 	colour = Toshi::TVector3(0.25f, 0.5f, 0.75f);
 }
 
+Toshi::TLString AWeatherManager::GetWeatherTypeLabel(WEATHERTYPE)
+{
+	return {};
+}
+
 float AWeatherManager::GetCurrentTemperature()
 {
 	return 20.0f;
