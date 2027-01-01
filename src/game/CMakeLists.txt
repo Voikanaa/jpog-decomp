@@ -488,6 +488,8 @@ set(game_sources
   AModel.h
   AModelRepos.cpp
   AModelRepos.h
+  AMoneyHudElement.cpp
+  AMoneyHudElement.h
   AMoveAnimationSet.cpp
   AMoveAnimationSet.h
   AMoviePlayer.cpp
@@ -534,6 +536,8 @@ set(game_sources
   AParkSafetyDialog.h
   AParkStatistics.cpp
   AParkStatistics.h
+  AParkStatsHudElement.cpp
+  AParkStatsHudElement.h
   AParkStatusHudElement.cpp
   AParkStatusHudElement.h
   AParkTime.cpp
@@ -806,6 +810,8 @@ set(game_sources
   AUnitIcons.h
   AUnitInfoState.cpp
   AUnitInfoState.h
+  AUnitLabelHudElement.cpp
+  AUnitLabelHudElement.h
   AUnitMaintenanceState.cpp
   AUnitMaintenanceState.h
   AUnitManager.cpp
@@ -838,6 +844,8 @@ set(game_sources
   AUnitStaffDialog.h
   AUnitStaticData.cpp
   AUnitStaticData.h
+  AUnitStatsHudElement.cpp
+  AUnitStatsHudElement.h
   AUnitTerritory.cpp
   AUnitTerritory.h
   AUnitTimer.cpp
@@ -953,6 +961,7 @@ set(game_sources
   FeatureLock.h
   FlightControl.h
   FmodApi.h
+  FollowedUnit.h
   GameKernel.h
   Ground.cpp
   Ground.h
