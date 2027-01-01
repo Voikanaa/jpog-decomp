@@ -434,3 +434,9 @@ if(JPOG_X86)
       -P "${CMAKE_CURRENT_SOURCE_DIR}/terrain/TerrainComparison.cmake")
   endif()
 endif()
+
+# Plays the real game by itself. It needs the game and some minutes, so it is no CTest test: tools/play_game.py.
+if(JPOG_X86)
+  add_executable(play_game WIN32 play/PlayGame.cpp)
+  target_link_libraries(play_game PRIVATE jpog_program)
+endif()

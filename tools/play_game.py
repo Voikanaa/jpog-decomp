@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Plays the real game by itself to find crashes (tests/play/PlayGame.cpp, x86-debug build).
+
+Usage: python tools/play_game.py [scenario ...] [--jobs N] [--seeds N]
+
+Every scenario is a program of its own in a copy of the game's folder, without sound of the user's games or saves
+being touched. After a crash or a hang the scenario starts again without the step that failed, so one run finds
+more than one crash. Needs the game; not part of CI. The results are in build/play/.
+"""
+
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BUILD = ROOT / "build" / "x86-debug"
+OUTPUT = ROOT / "build" / "play"
+MISSIONS = 22
+SCENARIOS = ["menus", "commands", "dialogs", "buildings", "units", "tools", "events", "vehicles", "saves"]
+SILENCE = 400  # seconds without a new line in the log; the program itself notices a hang after 60
+MAX_RESTARTS = 25
+# What a program writes to or what is different for each of them; the rest are links to the one copy.
+OWN_FILES = {"options.ini", "crashes", "data"}
+OWN_DATA = {"savegame", "photos"}
+
+
+def game_folder():
+    cache = (BUILD / "CMakeCache.txt").read_text(encoding="utf-8", errors="replace")
+    return Path(re.search(r"^JPOG_GAME_DIR:\w+=(.+)$", cache, re.M).group(1))
+
+
+def link(source, target):
+    """A hard link for a file, a junction for a folder: neither needs rights or space."""
+    if source.is_dir():
+        subprocess.run(["cmd", "/c", "mklink", "/J", str(target), str(source)], check=True, stdout=subprocess.DEVNULL)
+    else:
+        os.link(source, target)
+
+
+def remove_folder(folder):
+    for path in [folder, folder / "Data"]:
+        for entry in path.iterdir() if path.is_dir() else []:
+            if entry.is_junction():
+                entry.rmdir()  # only the link
+    shutil.rmtree(folder, ignore_errors=True)
+
+
+def make_folder(game, folder):
+    remove_folder(folder)
+    (folder / "Data").mkdir(parents=True)
+    for source, target, own in [(game, folder, OWN_FILES), (game / "Data", folder / "Data", OWN_DATA)]:
+        for entry in source.iterdir():
+            if entry.name.lower() not in own:
+                link(entry, target / entry.name)
+    (folder / "Data" / "SaveGame").mkdir()
+    options = (game / "Options.ini").read_text(encoding="latin-1") if (game / "Options.ini").exists() else ""
+    for name, value in {
+        "ScreenWindowed": "true",
+        "ScreenWidth": "0x00000320u",
+        "ScreenHeight": "0x00000258u",
+        "SFXVolume": "0f",
+        "AmbientVolume": "0f",
+        "VoiceVolume": "0f",
+        "MusicVolume": "0f",
+    }.items():
+        options = re.sub(rf"^{name} = .*\n", "", options, flags=re.M) + f"{name} = {value};\n"
+    (folder / "Options.ini").write_text(options, encoding="latin-1", newline="\n")
+    shutil.copy2(BUILD / "tests" / "play_game.exe", folder)
+
+
+def crash_place(folder):
+    """The exception and the first functions of the newest crash report."""
+    reports = sorted((folder / "crashes").glob("*.log"), key=lambda path: path.stat().st_mtime)
+    if not reports:
+        return "no crash report"
+    lines = reports[-1].read_text(encoding="utf-8", errors="replace").splitlines()
+    exception = next((i for i, line in enumerate(lines) if line.startswith("Exception")), 0)
+    return f"{reports[-1]}\n" + "\n".join("      " + line for line in lines[exception : exception + 16] if line)
+
+
+def play(scenario, seed, game):
+    folder = OUTPUT / f"{scenario}-{seed}"
+    make_folder(game, folder)
+    log = folder / "play.log"
+    skipped, failures = [], []
+    for _ in range(MAX_RESTARTS):
+        log.write_text("", encoding="utf-8")
+        program = subprocess.Popen(
+            [folder / "play_game.exe", scenario, str(log), str(seed), ",".join(skipped)], cwd=folder
+        )
+        size, last_change = 0, time.monotonic()
+        while program.poll() is None:
+            time.sleep(0.5)
+            if log.stat().st_size != size:
+                size, last_change = log.stat().st_size, time.monotonic()
+            elif time.monotonic() - last_change > SILENCE:
+                program.kill()
+                program.wait()
+                break
+        lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
+        shutil.copy2(log, folder / f"play-{len(skipped)}.log")
+        failures += [(line, "") for line in lines if line.startswith("fail ") and (line, "") not in failures]
+        if lines and lines[-1].startswith("finish "):
+            if lines[-1] != "finish done":
+                failures.append((lines[-1], ""))
+            return scenario, seed, failures
+        hangs = time.monotonic() - last_change > SILENCE
+        step = next((line[6:] for line in reversed(lines) if line.startswith("begin ")), "")
+        after = lines[-1] if lines else "nothing"
+        failures.append((f"{'hang' if hangs else 'crash'} in '{step}' after '{after}'",
+                         "" if hangs else crash_place(folder)))  # fmt: skip
+        if not step or step in skipped or step == "the program starts":
+            break
+        skipped.append(step)
+    return scenario, seed, failures
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("scenario", nargs="*", help="default: all")
+    parser.add_argument("--jobs", type=int, default=6, help="games at the same time")
+    parser.add_argument("--seeds", type=int, default=4, help="how many players that click at random")
+    arguments = parser.parse_args()
+    game = game_folder()
+    scenarios = arguments.scenario or [*SCENARIOS, *(f"mission{i}" for i in range(MISSIONS)), "random"]
+    runs = [(s, seed) for s in scenarios for seed in (range(1, arguments.seeds + 1) if s == "random" else [1])]
+    failed = 0
+    start = time.monotonic()
+    with ThreadPoolExecutor(arguments.jobs) as pool:
+        for scenario, seed, failures in pool.map(lambda run: play(*run, game), runs):
+            failed += bool(failures)
+            print(f"{'FAILED' if failures else 'ok    '} {scenario} {seed}", flush=True)
+            for what, where in failures:
+                print(f"  {what}" + (f"\n    {where}" if where else ""), flush=True)
+    print(f"{len(runs) - failed} of {len(runs)} passed in {time.monotonic() - start:.0f} s")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

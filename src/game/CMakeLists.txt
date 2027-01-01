@@ -1101,12 +1101,12 @@ endif()
 
 # jpog.exe: our reimplementation of SimJP.exe. It links against the engine DLLs through import libraries
 # and runs on ours, or on an original one with JPOG_REPLACE_<MODULE>=OFF.
-add_executable(jpog WIN32
+# An object library, so that play_game.exe (tests/play) is made of the same.
+add_library(jpog_program OBJECT
   ${game_sources}
   ${unit_sources}
   ApplicationLink.cpp
   GameLink.cpp
-  main.cpp
   Memory.cpp
   MovieSound.cpp
   StateLink.cpp
@@ -1114,11 +1114,13 @@ add_executable(jpog WIN32
 )
 # Like SimJP.exe, jpog.exe links the engine modules it uses directly (our kernel DLL replaces the
 # original TKernelInterface.dll at run time) and imports their data explicitly.
-target_link_libraries(jpog PRIVATE jpog_common original::TKernelInterface original::TApplication original::TRenderInterface
+target_link_libraries(jpog_program PUBLIC jpog_common original::TKernelInterface original::TApplication original::TRenderInterface
                                    original::TRenderD3DInterface original::TGuiInterface original::TInputInterface original::TInputDXInterface original::TTerrainInterface original::SimJPTerrain original::PGUIRenderer original::PGUICore
                                    original::PPropertyParser original::binkw32 original::fmod
                                    jpog_crash dsound)
-target_compile_definitions(jpog PRIVATE JPOG_IMPORT_ENGINE_DATA JPOG_IMPORT_PPROPERTYPARSER_DATA)
+target_compile_definitions(jpog_program PUBLIC JPOG_IMPORT_ENGINE_DATA JPOG_IMPORT_PPROPERTYPARSER_DATA)
+add_executable(jpog WIN32 main.cpp)
+target_link_libraries(jpog PRIVATE jpog_program)
 
 # The engine loads its modules, shaders and data relative to the working directory, so the game
 # runs from the local game copy (gitignored). Copy the exe there after each build when it exists.
