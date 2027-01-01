@@ -125,6 +125,7 @@ add_executable(jpog_tests
   game/AScrollingStateTests.cpp
   game/ASelectStateTests.cpp
   game/AServiceTargetTests.cpp
+  game/AShootingUnitComponentTests.cpp
   game/AStaffControllerTests.cpp
   game/ASteerKinematics2DTests.cpp
   game/ASteerManagerTests.cpp

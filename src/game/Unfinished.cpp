@@ -16,7 +16,6 @@
 #include "game/APhotoAlbumDialog.h"
 #include "game/APhotoAnalyserDialog.h"
 #include "game/ARootState.h"
-#include "game/AShootingUnitComponent.h"
 #include "game/ATacMapState.h"
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
@@ -63,10 +62,6 @@ Toshi::TClass AHatcheryComponent::m_sClass("AHatcheryComponent", nullptr, nullpt
 
 // ?m_sClass@AMiniGameState@@2VTClass@Toshi@@A
 Toshi::TClass AMiniGameState::m_sClass("AMiniGameState", nullptr, nullptr, nullptr, nullptr, nullptr, 0x10000);
-
-// ?m_sClass@AShootingUnitComponent@@2VTClass@Toshi@@A
-Toshi::TClass AShootingUnitComponent::m_sClass("AShootingUnitComponent", nullptr, nullptr, nullptr, nullptr, nullptr,
-                                               0x10000);
 
 // ?m_sClass@AUnitDinosaurDebugDialog@@2VTClass@Toshi@@A
 Toshi::TClass AUnitDinosaurDebugDialog::m_sClass("AUnitDinosaurDebugDialog", nullptr, nullptr, nullptr, nullptr,

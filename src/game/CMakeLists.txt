@@ -602,6 +602,8 @@ set(game_sources
   AServoMotor.h
   AShellParticles.cpp
   AShellParticles.h
+  AShootingUnitComponent.cpp
+  AShootingUnitComponent.h
   ASimpleAnimation.cpp
   ASimpleAnimation.h
   ASmokeParticles.cpp
