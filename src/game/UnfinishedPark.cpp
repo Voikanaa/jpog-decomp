@@ -74,92 +74,6 @@ void AParkManager::Pause(bool)
 	NotWritten("AParkManager::Pause");
 }
 
-// ?CreateTreeNodeByTreeName@ATreeManager@@QAEPAVATreeNode@1@ABVTCString@Toshi@@ABVTVector3@4@@Z
-ATreeManager::ATreeNode* ATreeManager::CreateTreeNodeByTreeName(const Toshi::TCString&, const Toshi::TVector3&)
-{
-	NotWritten("ATreeManager::CreateTreeNodeByTreeName");
-}
-
-// ?CreateTreeNodeFromGroup@ATreeManager@@QAEPAVATreeNode@1@W4TREEGROUP@1@IABVTVector3@Toshi@@@Z
-ATreeManager::ATreeNode* ATreeManager::CreateTreeNodeFromGroup(ATreeManager::TREEGROUP, unsigned int,
-                                                               const Toshi::TVector3&)
-{
-	NotWritten("ATreeManager::CreateTreeNodeFromGroup");
-}
-
-// ?GetTreeGroupEnum@ATreeManager@@QAE?AW4TREEGROUP@1@ABVTCString@Toshi@@@Z
-ATreeManager::TREEGROUP ATreeManager::GetTreeGroupEnum(const Toshi::TCString&)
-{
-	NotWritten("ATreeManager::GetTreeGroupEnum");
-}
-
-// ?GetNextType1PointInRegion@ATreeManager@@QAE_NAAVTVector3@Toshi@@@Z
-bool ATreeManager::GetNextType1PointInRegion(Toshi::TVector3&)
-{
-	NotWritten("ATreeManager::GetNextType1PointInRegion");
-}
-
-// ?GetType1PointInRegion@ATreeManager@@QAE_NHHHHAAVTVector3@Toshi@@@Z
-bool ATreeManager::GetType1PointInRegion(int, int, int, int, Toshi::TVector3&)
-{
-	NotWritten("ATreeManager::GetType1PointInRegion");
-}
-
-// ?AddBuildingTrees@ATreeManager@@QAEXAAV?$TQList@VATreeNode@ATreeManager@@@Toshi@@@Z
-void ATreeManager::AddBuildingTrees(Toshi::TQList<ATreeManager::ATreeNode>&)
-{
-	NotWritten("ATreeManager::AddBuildingTrees");
-}
-
-// ?ApplyAnimation@ATreeManager@@QAEXIIW4TREEANIMATIONTYPE@1@MABVTVector3@Toshi@@1M@Z
-void ATreeManager::ApplyAnimation(unsigned int, unsigned int, ATreeManager::TREEANIMATIONTYPE, float,
-                                  const Toshi::TVector3&, const Toshi::TVector3&, float)
-{
-	NotWritten("ATreeManager::ApplyAnimation");
-}
-
-// ?CalcSteepness@ATreeManager@@QAEXII@Z
-void ATreeManager::CalcSteepness(unsigned int, unsigned int)
-{
-	NotWritten("ATreeManager::CalcSteepness");
-}
-
-// ?PlaceTrees@ATreeManager@@QAEXIIW4TREETYPE@1@@Z
-void ATreeManager::PlaceTrees(unsigned int, unsigned int, ATreeManager::TREETYPE)
-{
-	NotWritten("ATreeManager::PlaceTrees");
-}
-
-// ?RemoveBuildingTrees@ATreeManager@@QAEXAAV?$TQList@VATreeNode@ATreeManager@@@Toshi@@@Z
-void ATreeManager::RemoveBuildingTrees(Toshi::TQList<ATreeManager::ATreeNode>&)
-{
-	NotWritten("ATreeManager::RemoveBuildingTrees");
-}
-
-// ?RemoveTrees@ATreeManager@@QAEXII@Z
-void ATreeManager::RemoveTrees(unsigned int, unsigned int)
-{
-	NotWritten("ATreeManager::RemoveTrees");
-}
-
-// ?ResetCacheRegion@ATreeManager@@QAEXIIII_N@Z
-void ATreeManager::ResetCacheRegion(unsigned int, unsigned int, unsigned int, unsigned int, bool)
-{
-	NotWritten("ATreeManager::ResetCacheRegion");
-}
-
-// ?ResetInvalidColour@ATreeManager@@QAEXXZ
-void ATreeManager::ResetInvalidColour()
-{
-	NotWritten("ATreeManager::ResetInvalidColour");
-}
-
-// ?SetInvalidColour@ATreeManager@@QAEXII@Z
-void ATreeManager::SetInvalidColour(unsigned int, unsigned int)
-{
-	NotWritten("ATreeManager::SetInvalidColour");
-}
-
 AElectricFenceParticles* jpog::CreateElectricFence(const Toshi::TVector3&, int, bool)
 {
 	return nullptr;
@@ -168,24 +82,6 @@ AElectricFenceParticles* jpog::CreateElectricFence(const Toshi::TVector3&, int, 
 void jpog::StopElectricFence(AElectricFenceParticles*)
 {
 	NotWritten("AParticleSystem::StopParticles");
-}
-
-// ?GetVisibleTreeCount@ATreeManager@@QAEHXZ
-int ATreeManager::GetVisibleTreeCount()
-{
-	NotWritten("ATreeManager::GetVisibleTreeCount");
-}
-
-// ?IncreaseEntireDensity@ATreeManager@@QAEXI_N@Z
-void ATreeManager::IncreaseEntireDensity(unsigned int, bool)
-{
-	NotWritten("ATreeManager::IncreaseEntireDensity");
-}
-
-// ?ReduceEntireDensity@ATreeManager@@QAEXI_N@Z
-void ATreeManager::ReduceEntireDensity(unsigned int, bool)
-{
-	NotWritten("ATreeManager::ReduceEntireDensity");
 }
 
 // ?SetGlobalButterflyMag@AEnvironmentManager@@QAEXMM@Z

@@ -118,12 +118,6 @@ void AParkManager::TriggerFenceBreakPopup()
 	NotWritten("AParkManager::TriggerFenceBreakPopup");
 }
 
-// ?ReduceDensity@ATreeManager@@QAEXIII@Z
-void ATreeManager::ReduceDensity(unsigned int, unsigned int, unsigned int)
-{
-	NotWritten("ATreeManager::ReduceDensity");
-}
-
 // ?CreateFireDisaster@AParticleSystem@@QAEPAVAFireDisasterParticles@@ABVTVector3@Toshi@@@Z
 AFireDisasterParticles* AParticleSystem::CreateFireDisaster(const Toshi::TVector3&)
 {

@@ -55,6 +55,7 @@ inline std::string g_sUnlockedGround;        // by the mission
 inline std::vector<int> g_aEventDialogs; // the messages of the head office
 inline AWeatherManager::WEATHERTYPE g_eWeather = AWeatherManager::WEATHER_NORMAL;
 inline float g_fWind = 0.0f;
+inline Toshi::TVector3 g_vTornado;
 inline std::vector<Toshi::TVector2> g_aLightning; // where it has struck
 inline Toshi::TQuaternion g_oWindFacing;
 inline std::vector<std::string> g_aTrees;          // that buildings have asked for, "group" or a name
@@ -214,6 +215,7 @@ struct ParkManagerAccess
 	static void SetTriggerManager(ATriggerManager* triggers) { AParkManager::m_pTriggerManager = triggers; }
 	static void SetFossilHuntManager(AFossilHuntManager* manager) { AParkManager::m_pFossilHuntManager = manager; }
 
+	static void SetTreeManager(ATreeManager* trees) { AParkManager::m_pTreeManager = trees; }
 	static void SetWeatherManager(AWeatherManager* weathers) { AParkManager::m_pWeatherManager = weathers; }
 	static void SetRoadNetwork(ARoadNetwork* network) { AParkManager::m_pRoadNetwork = network; }
 	static void SetSteerManager(ASteerManager* manager) { AParkManager::m_pSteerManager = manager; }

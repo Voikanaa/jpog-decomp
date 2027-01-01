@@ -73,6 +73,8 @@ paths:
 - **Cheats, movies, editors:** `ACheatActivator` (codes and effects; jpog.exe doesn't create it yet), `AMoviePlayingState` (on `jpog::GetMoviePlayer`) and `ATriggerPlaceState`, the developers' editor for triggers.
 - **Default state:** `ADefaultState` (selecting units, the HUD, cheat codes through `jpog::ProcessCheatCodeInput`) and `APointerController`, which aims the `ATarget` at the mouse (`DefaultStateTests.cpp`).
 - **Map:** `ATacMapState` paints the ground (`APPMHandler` pictures, read by `CreateTextures`, which `ARootTask` will call), buildings and fences once into 16-bit pixels, and five times a second what moves on a copy. `AWeatherForecastPopup` shows three kinds of weather (`TacMapTests.cpp`).
+- **Trees:** `ATreeManager` (`.cpp`, `*Animation`, `*Regions`, `*Render`, `TreeHelpers.h`) makes a section's trees again from `ATreeDistribution` and the density when it comes into view.
+  `tree_tests` (`TreeTests.cpp`) has the real one; all other programs have `TestTreeManager.cpp`, which only remembers what was asked for.
 - **Weather:** `AWeatherManager` (`.cpp`, `*Kinds`, `*Light`, `*Lightning`) reads `Data/Weather.ini` (`WeatherValues`), and has an `ASky` and a `RainEffect`. It reaches the shaders through `WeatherLink.h`.
   `weather_tests` (`WeatherTests.cpp`) has the real one, as have `park_event_tests` and `mission_tests`; `jpog_tests` has `TestWeatherManager.cpp`, which only is what the tests set.
 - **Dialogs about the park:** `AStructureSummaryDialog` (buildings), `AEntertainmentSummaryDialog` (where visitors watch dinosaurs), `AParkFinanceDialog`, `AParkGuestbookDialog` and `AParkSafetyDialog`. Test with `ParkGui<Park>` (`tests/game/ParkGui.h`: the GUI system in any park), as in `ParkDialogTests.cpp`.
