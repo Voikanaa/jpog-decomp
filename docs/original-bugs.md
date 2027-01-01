@@ -37,6 +37,7 @@ The comments in the code have the same IDs (``grep -rn 'Quirk `' src``). `tools/
 | `save-progress-dead` | `ALoadSaveState::UpdateProgress` | Nothing sets the size of the saved game, so the progress bar never moves |
 | `save-progress-shared` | `ALoadSaveState::s_pProgress` | The bar of the first popup is used for all later ones |
 | `save-destructor` | `ALoadSaveState` destructor | Crashes without a dialog. Differs: checks it |
+| `height-file-undefined` | `THeightField::Serialise` | The third number of a `.s00` file is never set, so it has what was in memory. Differs: 0, or what the loaded file had |
 | `load-label-order` | `ALoadSaveStateWin` destructor | Asks for the label of the money before it clears that of the year. Differs: has both already |
 | `save-wide-strings` | `ASaveData::GetValue` | Wide strings of text files come back empty, as the reader takes them for plain ones |
 | `save-artifact-type` | `ADeployArtifactServiceTarget::Serialise` | Doesn't save the artifact's type |

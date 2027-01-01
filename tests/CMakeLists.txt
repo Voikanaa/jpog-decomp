@@ -4,7 +4,7 @@ if(MSVC)
   string(REPLACE "/O2" "/Od" CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS_RELWITHDEBINFO}")
 endif()
 
-# What stands in for the unfinished parts of the game, for all programs that test it.
+# What stands in for the other parts of the game, for all programs that test it.
 add_library(jpog_test_support OBJECT
   game/TestDinosaur.cpp
   game/TestDinosaur.h

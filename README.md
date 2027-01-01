@@ -37,13 +37,13 @@ Linux and macOS that plays the original game data unchanged.**
 
 - **Verified against the original.** Differential tests call the original DLL exports with the
   same inputs as ours and require identical results, down to the last floating-point bit. The
-  suite runs over 3 million assertions.
+  suite runs over 9 million assertions.
 - **Original names and ABI.** Nearly 23,000 exported symbols give us the original class and
   method names, signatures and virtual method order. Our code exports the same mangled names, so
   it drops straight into the original game.
 - **Running from day one.** Our own `jpog.exe` already plays the intro and shows the main menu, with
-  video, sound, mouse and keyboard, on our Toshi kernel, `PPropertyParser.dll`,
-  `TApplication.dll` and both input DLLs. The rest of the original engine DLLs are still in place.
+  video, sound, mouse and keyboard, and starts a new park. All of the original engine and game
+  DLLs are replaced by ours; only the video and sound libraries (Bink, FMOD) are still the original ones.
 - **Built to outlive the original.** Portable code rules from the start (no 32-bit pointer
   assumptions, explicit file parsing, UTF-16 strings, case-insensitive paths), so the same source
   can become a standalone game on SDL3, bgfx, miniaudio and FFmpeg.
@@ -76,9 +76,9 @@ flowchart TB
     classDef done fill:#1f883d,stroke:#116329,color:#ffffff
     classDef wip fill:#bf8700,stroke:#7d4e00,color:#ffffff
     classDef todo fill:#57606a,stroke:#424a53,color:#ffffff
-    class F,L1,P done
-    class M2 wip
-    class M3,M4,M5,M6 todo
+    class F,L1,M2,P done
+    class M3 wip
+    class M4,M5,M6 todo
     style X86 fill:transparent,stroke:#8c959f,stroke-dasharray:4 3
     style PORT fill:transparent,stroke:#8c959f,stroke-dasharray:4 3
 ```
@@ -159,11 +159,11 @@ src/
   pguirenderer/      PGUIRenderer.dll (draws the GUI with the sprite shader)
   pguicore/          PGUICore.dll (the widgets: buttons, lists, tables, menus, layouts)
   simjpterrain/      SimJPTerrain.dll (islands and the terrain; the terrain itself in the x86 build only)
-  game/              jpog.exe: startup, intro, main menu, video, sound, options, collision
+  game/              the game code of SimJP.exe and the units of Units.dll; jpog.exe (x86 build only)
   shell/             portable jpog: SDL3 window, bgfx, Dear ImGui developer menu, miniaudio
 tests/               doctest suite: unit and differential tests, original-DLL loader
 symbols/             exports, imports, classes and vtables of every original module
-docs/                roadmap, progress log, binary map, file-format catalogue
+docs/                roadmap, progress log, binary map, file-format catalogue, flaws of the original
 tools/               analysis, build and maintenance scripts
 cmake/               import libraries for the original engine DLLs
 third_party/         pinned, vendored dependencies
@@ -185,6 +185,7 @@ third_party/         pinned, vendored dependencies
 | `tools/dump_vtables.py` | Recover the virtual method order of every exported class |
 | `tools/fetch_ffmpeg.py` | Download the pinned FFmpeg 9.0 libraries for Bink videos and install them next to `jpog` (Windows x64, Linux) |
 | `tools/coverage.py` | Measure coverage; regenerates [docs/progress.md](docs/progress.md), the badge and the progress card |
+| `tools/progress_card.py` | Draw the progress card (used by `coverage.py`) |
 | `tools/make_import_lib.py` | Import libraries for the original engine DLLs (used by CMake) |
 | `tools/make_module_def.py` | Export tables (`.def`) for our drop-in DLLs (used by CMake) |
 | `tools/format.py` | Format all C++ with the pinned clang-format 20.1.8 |
@@ -201,6 +202,7 @@ third_party/         pinned, vendored dependencies
 | [Progress](docs/progress.md) | Per-module coverage table and the development log |
 | [Binary map](docs/modules.md) | The original modules, their exports and dependencies |
 | [File formats](docs/formats/README.md) | Every file type in `Data/`: structure, status and sources |
+| [Flaws of the original](docs/original-bugs.md) | Every known bug of the original game; our code keeps them |
 | [Contributing](CONTRIBUTING.md) | Ground rules, workflow, commits and code style |
 | [Credits](CREDITS.md) | The community research this project builds on |
 | [Security](SECURITY.md) | How to report a vulnerability privately |

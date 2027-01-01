@@ -118,7 +118,7 @@ private:
 	TNodeList<THeightFieldBuffer> m_oLockedBuffers;
 	unsigned int m_uiSectionsX;
 	unsigned int m_uiSectionsZ;
-	unsigned int m_uiUnknown34; // read and written by (De)Serialise only
+	unsigned int m_uiUnknown34; // quirk `height-file-undefined`: only in files
 	unsigned int m_uiSizeX;     // in elements: 16 per section
 	unsigned int m_uiSizeZ;
 };

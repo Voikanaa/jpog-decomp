@@ -196,7 +196,7 @@ void LogGeneration(TKernelInterface& kernel, const std::string& folder)
 	TFile* file = TFile::Create(path, 8);
 	LogNumber("Serialise", terrain.Serialise(file));
 	file->Destroy();
-	LogFile("  file", folder + "/terrain");
+	LogFile("  file", folder + "/terrain", 8); // quirk `height-file-undefined`
 	Generate(terrain, 8);
 	for (unsigned int i = 0; i < 200; ++i)
 		terrain.SetUIFlags(numbers.UInt(0, SIZE), numbers.UInt(0, SIZE), numbers.UInt(0, 23));

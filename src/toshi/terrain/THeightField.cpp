@@ -136,8 +136,10 @@ void THeightField::Destroy()
 	m_uiSizeX = 0;
 }
 
-// The stream: the section counts and the unknown word (u32 each), the section base heights
+// The stream: the section counts and an unused word (u32 each), the section base heights
 // (f32, row by row) and the element offsets (s8, row by row), all little-endian as on x86.
+// Quirk `height-file-undefined`: nothing in the original sets the unused word, so its files have what was in
+// memory there. Ours is 0, or what the loaded file had.
 bool THeightField::Serialise(TFile* file) const
 {
 	const uint32_t header[3] = {m_uiSectionsX, m_uiSectionsZ, m_uiUnknown34};

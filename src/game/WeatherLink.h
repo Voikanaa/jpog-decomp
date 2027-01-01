@@ -7,8 +7,7 @@ class TTextureResource;
 class TVector3;
 } // namespace Toshi
 
-// What AWeatherManager changes in the unfinished parts of the game: the terrain's shaders
-// and the renderer.
+// What AWeatherManager changes in the terrain's shaders and the renderer.
 // jpog.exe defines these functions in WeatherLink.cpp, the tests in TestWeatherLink.cpp.
 namespace jpog
 {

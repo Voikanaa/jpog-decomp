@@ -2,8 +2,10 @@
 paths:
   - "src/game/**"
   - "src/toshi/{render,renderd3d,gui,terrain}/**"
+  - "src/toshi/{line,sys,sprite,skin,terrain}shader/**"
+  - "src/simjpterrain/**"
   - "src/pgui{core,renderer}/**"
-  - "tests/game/**"
+  - "tests/{game,render,renderd3d,gui,terrain}/**"
   - "cmake/OriginalModules.cmake"
   - "tools/make_import_lib.py"
 ---
@@ -35,8 +37,8 @@ paths:
   their objects show what the original calculated (`ADriveTests.cpp` compares 451 dinosaurs). For each class that they
   contain, add a `CheckOriginalSaves` test (`tests/game/OriginalSaves.h`; its `firstLine` finds a part such as "Steer" by its type): what we load and save again must be the same text. Helpers that the original doesn't have go in
   namespace `jpog` or an anonymous one, or the coverage check fails.
-- What `jpog_game` needs of unfinished code is declared in `GameKernel.h` (the kernel), `ParkState.h` (the park and the root
-  task) and `UnitLink.h` (the animation system, units' links to unfinished classes), and defined by jpog.exe (`GameLink.cpp` with the root task's `AGameController`, `ApplicationLink.cpp`, `StateLink.cpp`) and by the tests (`tests/game/Test*.cpp`).
+- What `jpog_game` needs of the program is declared in `GameKernel.h` (the kernel), `ParkState.h` (the park and the root
+  task) and `UnitLink.h` (the animation system, units' links to other classes), and defined by jpog.exe (`GameLink.cpp` with the root task's `AGameController`, `ApplicationLink.cpp`, `StateLink.cpp`) and by the tests (`tests/game/Test*.cpp`).
 - `AParticleSystem` keeps a fixed number of each effect (`AParticles`); `MakeParticles`
   makes them. `AAnimParticleLibrary` has the settings of particle effects; the vehicle's tests keep
   the particles it creates (`tests/game/TestParticles.h`). `ParticlePark.h` is a park with the real particle system. `ABuildingParticles` plays the effects on buildings (`Data/Particle/buildpar.txt`).
@@ -62,19 +64,19 @@ paths:
 - **Head office:** `AHeadOfficeDialogState` shows its dialogs (report, objectives) and the messages that fill the screen (`AHeadOfficeGameEventDialog`; finished code
   asks for one with `jpog::FadeInHeadOfficeEvent`, which the tests replace). `ADissolveState` makes the screen black between two states. Test with `HeadOfficeTests.cpp`.
 - **Hatchery and security:** `AHatcheryComponent` (eggs and the species' population), `ASecurityCameraComponent` and `ATurretComponent`, whose model is a unit of its own at the building.
-  The states in which the player looks through them are not written yet (`CreateSecurityCameraState` and `CreateTurretControlState` in `StateLink.h`). Test with `tests/game/SecurityPark.h`.
+  `CreateSecurityCameraState` and `CreateTurretControlState` (`StateLink.h`) make the states in which the player looks through them. Test with `tests/game/SecurityPark.h`.
 - **Messages:** `AParkEventSystem` keeps `AParkEvent`s (about a unit, a place) in a folder for each sender, as `Data/GUI/Events.ini` describes them. Finished code only gives their
   numbers. `park_event_tests` tests the real one; for the other tests `TestParkEventSystem.cpp` writes the numbers into `g_aEvents`.
   `AParkEventHudElement` shows the senders in the HUD, `AMailReadingState` the messages (`MailTests.cpp`, in the same program).
 - **Photos:** `APhotoAlbum` (photos have numbers from 1; objectives of missions, the prize of a quarter) and `APhotoAnalyser`, whose `ADinoAnalyserComponent` gives the
-  points; the components for terrain, trees and wildlife aren't asked for a score. Settings: `Data/PhtScore.ini`. Nothing takes a photo or creates the park's album in jpog.exe yet.
+  points; the components for terrain, trees and wildlife aren't asked for a score. Settings: `Data/PhtScore.ini`. `AParkManager` creates the park's album, and the small games take the photos.
 - **Missions:** `AMissionController` has the list of missions, the current one and its objectives. `AMissionParser` reads a script (`Data/Missions/*.mis`) into an `AMissionFSM`
   (states, actions, transitions) and an `AMission` runs it; the functions that scripts call are in `AMissionFunctions.cpp` (the table) and `AMission{World,Dinosaurs,Park,Units,Areas,Photos,Messages}.cpp`.
   Script numbers of objectives and timers start at 1. `mission_tests` (`MissionTests.cpp`) has the real controller, the other tests `TestMissionController.cpp`.
   `AMiniGameController` keeps the settings of the small games. Their common state is `AMiniGameState` (`.cpp`, `*Weapons`, `*Targets`, `*Paint`; `AMiniGameStateTests.cpp`), with `AScopeCamera` to aim;
   the games are `AMiniSafariState`, `AMiniBalloonState`, `AMiniHuntingState` (unfinished in the original) and `AMiniRgrAttackState` (the ranger's helicopter; input, targets and camera have their own files). Test with `GamePark` in `MiniGamePark.h`.
   They also have the views from buildings: `ASecurityCameraState`, `ATurretControlState` and `ABuildingCamState` (`BuildingViewTests.cpp`).
-- **Cheats, movies, editors:** `ACheatActivator` (codes and effects; jpog.exe doesn't create it yet), `AMoviePlayingState` (on `jpog::GetMoviePlayer`) and `ATriggerPlaceState`, the developers' editor for triggers.
+- **Cheats, movies, editors:** `ACheatActivator` (codes and effects; `AGameController` creates it), `AMoviePlayingState` (on `jpog::GetMoviePlayer`) and `ATriggerPlaceState`, the developers' editor for triggers.
 - **Park:** `AParkManager` owns the managers (`AParkManagerTask.cpp`: creation, the HUD, updates; `*Terrain`, `*Saving`, `*Debug`; accessors in `AParkManager.cpp`). `park_manager_tests`
   (`ParkManagerTests.cpp`) has the real task without a terrain and HUD; all other programs have `TestParkManager.cpp`.
   HUD elements with the name of a dialog: `AMoneyHudElement`, `AParkStatsHudElement`, `AUnitLabelHudElement`, `AUnitStatsHudElement` (`ParkHudElementTests.cpp`; `FollowedUnit.h` is whom the last two show).
@@ -111,7 +113,7 @@ paths:
   `TInputInterface::GetInputEventEmitter()` in a temporary build: the mouse sends relative
   movements, and the pointer doubles those over 6. The keyboard sends its virtual stick on every
   update, also at rest.
-- Of the main menu's buttons only Quit does something, without asking first.
+- All buttons of the main menu work in code. Only "New Game" was tried in jpog.exe: missions and loading a game still have to be (#21).
 - `src/toshi/render/` (`toshi_render`): all of TRenderInterface.dll (#88): resources, material and keyframe
   libraries, `TRenderContext`, `TRenderInterface`, the scene graph (`TScene`, `TSceneObject.h`), models and
   animation (`TModel`, `TSkeleton`, `TGFXFileObject`), and the import of the studio's model files (`TDImp`,
@@ -126,10 +128,10 @@ paths:
   portable: it collects triangles and lines into meshes. `src/toshi/renderd3d/ShaderHelpers.h` is what the shader
   DLLs share. The shader ignores alpha, depth and clip states, and `RenderString`, as the original does.
 - `src/toshi/skinshader/`: TSkinShaderD3D.dll (#93), x86 only, draws the models. A vertex shader moves the vertices
-  with their bones ("high-end"), or the processor does. The menu has no models: only the tests exercise it so far.
+  with their bones ("high-end"), or the processor does. The menu has no models; a park has.
 - `src/toshi/terrainshader/`: TTerrainShaderD3D.dll (#93), x86 only: terrain, sky, water and grass. `TTerrainShaderHAL`
   is split over `Terrain{Setup,Sky,Water,Texture}.cpp`; "high-end" uses pixel shaders and volume textures. The menu
-  shows none of it: only the tests exercise it so far.
+  shows none of it; a park does.
 - `src/toshi/renderd3d/`: all of TRenderD3DInterface.dll (#94), x86 only. `Direct3D8.h` declares Direct3D 8
   ourselves (the SDK has no d3d8.h) and `d3d8.dll` is loaded at run time. Tests compare the calls logged by
   `tests/renderd3d/FakeDevice.h`; call our virtuals non-virtually there, the fake renderer has its own vtable.
@@ -155,8 +157,8 @@ paths:
   Configuring copies `original_game/` to `game_run/` if that is missing; each build installs
   `jpog.exe` there, and it must run there. Crashes write `game_run/jpog_crash.log`.
 - L2 (the main menu) is reached, on **our** kernel, PPropertyParser, TApplication, TInputInterface,
-  TInputDXInterface, TRenderInterface, TRenderD3DInterface, shader, TGuiInterface, PGUIRenderer, PGUICore and
-  SimJPTerrain DLLs.
+  TInputDXInterface, TRenderInterface, TRenderD3DInterface, shader, TGuiInterface, PGUIRenderer, PGUICore,
+  SimJPTerrain and TTerrainInterface DLLs.
 - The original can't delete its renderer (#20), so the game crashes on exit with
   `JPOG_REPLACE_TRENDERD3DINTERFACE=OFF`; ours can.
 - No hook DLL yet (deferred, #2).

@@ -275,7 +275,7 @@ private:
 	void LoadTexture(Toshi::TSysMaterial*& material, Toshi::TTextureResource*& texture, const char* name);
 	void GetParticleOffsets();
 
-	static std::unique_ptr<AParticles> MakeParticles(SYSTEM type); // null for those that aren't written yet
+	static std::unique_ptr<AParticles> MakeParticles(SYSTEM type); // null for an unknown type
 	AParticlesNode* TakeWaiting(SYSTEM type);
 	template <class Function> AParticles* Start(SYSTEM type, const Function& setUp); // null if there are too many
 	void Activate(AParticlesNode* node);

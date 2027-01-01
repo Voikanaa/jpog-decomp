@@ -76,10 +76,12 @@ void LogBytes(const char* name, const void* data, std::size_t size)
 	    GetHash(static_cast<const char*>(data), size));
 }
 
-void LogFile(const char* name, const std::string& path)
+void LogFile(const char* name, const std::string& path, std::size_t undefinedAt)
 {
 	std::ifstream file(path, std::ios::binary);
-	const std::string data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	std::string data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	if (undefinedAt < data.size())
+		data.replace(undefinedAt, 4, 4, '\0');
 	LogBytes(name, data.data(), data.size());
 }
 

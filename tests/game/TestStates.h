@@ -27,7 +27,7 @@ class TRenderInterface;
 namespace jpog::test
 {
 
-// What the game's states ask of unfinished code (StateLink.h).
+// What the game's states ask of the program (StateLink.h).
 struct TestStates
 {
 	int hintUpdates = 0;

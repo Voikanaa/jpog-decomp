@@ -3,7 +3,7 @@
 For AI coding tools working in this repository. People should start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **The project:** an open-source reimplementation of *Jurassic Park: Operation Genesis* (2003) in portable
-C++20. Original functions are replaced one at a time and compared with the original DLLs. Every player brings
+C++20. Every original function is reimplemented and compared with the original where possible. Every player brings
 their own copy of the game; none of it is in this repository.
 
 ## Where the rules are
@@ -36,6 +36,8 @@ Use `python3` on Linux and macOS.
 - Push to `main`: changes go through a pull request, merged with squash and merge.
 
 ## When writing code
+- Keep the original's behaviour bit for bit, its bugs included. Mark each flaw (``Quirk `id`: …``) and list it in
+  `docs/original-bugs.md`.
 - It has to run on Windows, Linux and macOS, in 32 and 64 bits (`.claude/rules/cpp-code.md`).
 - Class names, signatures and virtual function order must match `symbols/` exactly.
 - Every reimplemented function needs a differential test. Floats must match bit for bit; take their evaluation

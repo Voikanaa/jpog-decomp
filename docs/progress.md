@@ -33,12 +33,15 @@ an x86 build); do not edit it by hand.
 ## Verification
 Differential tests in `tests/` compare our functions with the original exports on the same
 inputs. Float results must match bit for bit unless a comment justifies a tolerance. As of
-2026-12-23 the suite has 148 test cases with 3,098,359 assertions, all passing. The tests call
-520 of the 1,849 counted functions directly through their original export (TKernelInterface
-475, PPropertyParser 45); the rest are covered by unit tests, indirectly, or not yet. Closing that
-gap is #42.
+2027-01-01 the x86 suite has 1,501 test cases with about 9.29 million assertions, all passing with the original game
+present (x64: 1,288 and about 133,000). The tests name 1,033 of the original's functions and call them directly (TKernelInterface
+478, TTerrainInterface 180, TRenderInterface 142, the rest 233). Whole DLLs are also compared through logs
+(`gui/GuiComparison`, `terrain/TerrainComparison`). SimJP.exe can't run in tests: its functions are checked against values
+worked out from the disassembly and against the original's own saves. Closing the gap for the DLLs is #42.
 
 ## Log
+- 2027-01-01: check of the whole project. `terrain/TerrainComparison` failed on a number that the original never sets in `.s00` files
+  (`height-file-undefined`); it had only passed by chance. Outdated texts in the docs and comments are corrected.
 - 2027-01-01: **every function of the original is reimplemented.** The last 15 are those of `TTerrainInterface.dll` (#66) that make a terrain, draw its sections and build the meshes of its
   decals. jpog.exe now runs on our own DLL. `terrain/TerrainComparison` draws six terrains with the original DLL and ours: all 174,651 lines of the log are the same.
 - 2027-01-01: the new game dialog with its island, the lists of exercises, missions and saved games, the demo, and the dust and splashes of new terrain (#116). No stubs are left; `docs/original-bugs.md` starts the list of the original's flaws.
