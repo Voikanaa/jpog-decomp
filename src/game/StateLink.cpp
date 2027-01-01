@@ -1,4 +1,4 @@
-// What the game's states need of unfinished code (StateLink.h), for jpog.exe. ARootTask.cpp has the controllers, and
+// What the game's states need of the program (StateLink.h), for jpog.exe. ARootTask.cpp has the controllers, and
 // AInputHandler.cpp the devices.
 
 #include "game/StateLink.h"

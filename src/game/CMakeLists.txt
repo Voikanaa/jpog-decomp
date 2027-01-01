@@ -1083,8 +1083,8 @@ if(NOT JPOG_X86)
   return()
 endif()
 
-# jpog.exe: our reimplementation of SimJP.exe. For now (x86) it links against the original engine
-# DLLs for every engine function we have not reimplemented yet.
+# jpog.exe: our reimplementation of SimJP.exe. It links against the engine DLLs through import libraries
+# and runs on ours, or on an original one with JPOG_REPLACE_<MODULE>=OFF.
 add_executable(jpog WIN32
   ${game_sources}
   ${unit_sources}

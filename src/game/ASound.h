@@ -1,6 +1,6 @@
 #pragma once
 
-// A sound of the game (SimJP.exe). Not written yet: only what finished code uses.
+// A sound of the game (SimJP.exe). Only what the game's code uses of it.
 class ASound
 {
 public:

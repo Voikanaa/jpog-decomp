@@ -23,7 +23,7 @@ class TInputDevice;
 class TRenderInterface;
 } // namespace Toshi
 
-// What the game's states need of unfinished code: the GUI (AGUISystem), the input (AInputHandler) and the root task.
+// What the game's states need of the program: the GUI (AGUISystem), the input (AInputHandler) and the root task.
 // jpog.exe defines these functions with those classes, the tests in TestStates.cpp.
 namespace jpog
 {

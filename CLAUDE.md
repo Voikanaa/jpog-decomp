@@ -46,7 +46,7 @@ and load when a matching file is read or edited.
 ## License
 GPL-3.0-or-later (`LICENSE`), covering our code/tools/docs only: not the game, its assets or
 trademarks, or vendored third-party code. New deps must be GPLv3-compatible (MIT, BSD, zlib,
-Apache-2.0, LGPL: 2.1 allows use under the GPL, so libmspack is linked statically).
+Apache-2.0, LGPL; libmspack, LGPL-2.1, is linked statically, as 2.1 allows use under the GPL).
 
 ## Version control and issues
 - Remote `git@github.com:Voikanaa/jpog-decomp.git` (public), branch `main`.
@@ -69,11 +69,11 @@ Apache-2.0, LGPL: 2.1 allows use under the GPL, so libmspack is linked staticall
   `PPropertyParser`), third-party (`binkw32`, `fmod`, `libmmd`), `Data/`, `Shaders/D3D/`, ISO.
   `game_run/` = the copy the x86 build makes once and runs in; safe to delete. Both gitignored.
 - `src/`: `common/` (ABI, layout checks), `platform/` (OS layer), `toshi/` (`kernel/`, `input/`, `inputdx/`, `application/` complete,
-  `render/`, `lineshader/`, `sysshader/`, `spriteshader/`, `skinshader/`, `terrainshader/`, `gui/`, `terrain/` complete), `ppropertyparser/`, `pguirenderer/`, `pguicore/` and `simjpterrain/`
+  `render/`, `lineshader/`, `sysshader/`, `spriteshader/`, `skinshader/`, `terrainshader/`, `renderd3d/`, `gui/`, `terrain/` complete), `ppropertyparser/`, `pguirenderer/`, `pguicore/` and `simjpterrain/`
   (complete), `game/` (`jpog_game`: portable game code; `units/`: `jpog_units`, the unit classes of Units.dll; **jpog.exe**, x86, on the engine DLLs), `shell/` (portable
   **jpog**: SDL3 + bgfx, not x86).
 - `tests/` doctest suite: unit and differential tests. `symbols/` exports/imports, `classes.csv`,
-  `vtables.csv` of every original module (generated). `docs/` roadmap, progress, binary map, formats.
+  `vtables.csv` of every original module (generated). `docs/` roadmap, progress, binary map, formats, the original's flaws.
 - `tools/` scripts, `cmake/`, `third_party/`. Gitignored: `analysis/decomp/` (Ghidra output), `build/`.
 
 ## Tools

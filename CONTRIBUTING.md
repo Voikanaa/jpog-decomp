@@ -36,7 +36,14 @@ AI coding tools find their instructions in [AGENTS.md](AGENTS.md).
 - **Other projects: facts only.** Cite and verify findings from OpenJPOG, modding tools etc.,
   but never copy, translate or port their code. Credit new sources in [CREDITS.md](CREDITS.md).
 
+- **Same behaviour as the original, bugs included.** Mark every known flaw with a comment (``Quirk `id`: ...``) and
+  a row with that ID in [docs/original-bugs.md](docs/original-bugs.md); `tools/check_repo.py` compares them. Fixes and
+  new features come as an optional layer ([#179](https://github.com/Voikanaa/jpog-decomp/issues/179)).
+
 ## Reimplementing a function
+Every original function is reimplemented. These steps are for corrections and for more tests
+([#42](https://github.com/Voikanaa/jpog-decomp/issues/42)).
+
 1. Look at the original in Ghidra (`tools/ghidra_export.py` output, or REA). Findings about the
    binaries go in [modules.md](docs/modules.md), about file formats in
    [docs/formats/](docs/formats/README.md).
@@ -62,8 +69,8 @@ Without a preset it builds `x86-debug` or your system's debug build.
 - The first x86 build copies `original_game/` to `game_run/`. Every build installs `jpog.exe` and
   our finished engine DLLs there, and the game runs from that folder. Delete
   it to start with a fresh copy; `original_game/` itself is never changed.
-  `"-DJPOG_REPLACE_KERNEL=OFF"`, `"-DJPOG_REPLACE_PPROPERTYPARSER=OFF"` or
-  `"-DJPOG_REPLACE_TINPUTINTERFACE=OFF"` restores an original DLL.
+  `"-DJPOG_REPLACE_KERNEL=OFF"` restores the original kernel, and `"-DJPOG_REPLACE_<MODULE>=OFF"` another
+  original DLL, for example `JPOG_REPLACE_PPROPERTYPARSER`.
 - Differential tests load the original DLLs from `original_game/` and are skipped without the game,
   as in CI. `-DJPOG_ORIGINAL_DIR=<folder>` uses a game installed somewhere else.
 - The portable `jpog` renders with Direct3D 12 on Windows, Vulkan on Linux and Metal on macOS by
@@ -109,4 +116,5 @@ Without a preset it builds `x86-debug` or your system's debug build.
 ## License
 By contributing you agree that your contribution is licensed under the project license,
 GPL-3.0-or-later (see `LICENSE`). New dependencies must be GPLv3-compatible (MIT, BSD, zlib,
-Apache-2.0, LGPL linked dynamically).
+Apache-2.0, LGPL). LGPL libraries that we ship as binaries or load at run time are linked dynamically;
+libmspack (LGPL-2.1, which allows use under the GPL) is built from source and linked statically.

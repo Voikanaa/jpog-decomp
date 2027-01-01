@@ -440,7 +440,7 @@ void AUnitTornado::CheckForUnitsInRange()
 		}
 		if (unit.GetCurrentlyInsideBuilding())
 			continue;
-		// Staff are active units too, so it picks them up twice, as in the original. TODO(#116): check in the game what
+		// Staff are active units too, so it picks them up twice, as in the original. TODO(#21): check in the game what
 		// the second node does.
 		if (unit.IsHuman())
 			PickUpUnit(static_cast<AVisibleUnit*>(&unit));

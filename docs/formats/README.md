@@ -142,7 +142,7 @@ with repeated indices are degenerate. equinox-'s reader also covers animation bl
 BTEC-compressed textures (AdventureT's tools, OpenBarnyard). JPOG has no TRB files: its formats
 come from an earlier engine generation.
 
-**`.s00`** (`THeightField.cpp`): u32 sections in x and z (63 each on the islands), u32 unknown; a float base
+**`.s00`** (`THeightField.cpp`): u32 sections in x and z (63 each on the islands), u32 never set by the original (leftover memory, unused); a float base
 height for each section; then a signed byte for each unit of the terrain (16 to a section in each direction), its
 height above the base in steps of 1/8.
 
