@@ -29,6 +29,10 @@ public:
 	{
 		AUnit::InitialiseUnit(position, facing);
 	}
+	bool IsUserControlAllowed() const override
+	{
+		return Imp_IsOrderAllowed_FlyControlOrder();
+	} // AUnitRanger has its own
 	void SetState(int state) { m_eState = state; }
 	int GetState() const { return m_eState; }
 	void SetFuel(float fuel) { m_fFuelRemaining = fuel; }

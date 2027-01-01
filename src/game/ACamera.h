@@ -115,6 +115,8 @@ public:
 	void SetIgnoreTerrain(bool isIgnored);
 	void SetWideScreenMode(bool isWideScreen);
 	void SetAutoFieldOfView(bool isAuto);
+	void EnableShaking(bool isEnabled) { SetFlag(FLAG_SHAKE, isEnabled); } // our names, also the next
+	void StopMoving() { SetFlag(FLAG_MOVING, false); }                     // of the focal point
 	float GetFieldOfView() const;
 	void SetFieldOfView(float angle);
 	void SetFieldOfViewDegrees(float angle);

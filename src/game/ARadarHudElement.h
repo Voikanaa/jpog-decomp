@@ -80,7 +80,8 @@ public:
 	void SetViewer(const Toshi::TVector3& position, const Toshi::TVector3& facing, float range);
 	// Adds a target or changes the one with the number. Null if there are too many (70).
 	Target* AddTarget(int id, const Toshi::TVector3& position, Target::Symbol symbol, const Toshi::TGUIColour& colour);
-	Target* FindTarget(int id) const; // or null
+	Target* FindTarget(int id) const;                 // or null
+	int GetNewTargetID() { return m_iNewTargetID--; } // for what isn't a unit
 
 protected:
 	void Imp_UpdateAesthetics(float deltaTime) override;
@@ -106,6 +107,7 @@ private:
 	static constexpr int MAX_TARGETS = 70;
 	static constexpr int NUM_PICTURES = 19;
 
+	int m_iNewTargetID = -1;
 	int m_iCentreX = 0;
 	int m_iCentreY = 0;
 	float m_fScale = 1.0f; // pixels per unit of length

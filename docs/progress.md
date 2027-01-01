@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 12597 | 92.2% |
-| **Total** | **20452** | **38** | **19134** | **93.7%** |
+| SimJP | 13680 | 12 | 12677 | 92.7% |
+| **Total** | **20452** | **38** | **19214** | **94.1%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,8 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2027-01-01: the ranger's helicopter game (#116), the last of the small games: `AMiniRgrAttackState` with its modes
+  (sedate, retire, vaccinate, heal, rescue, drive away, lures), landing and the moves of its camera. 94.1% of all functions.
 - 2027-01-01: the small games of the safari and the balloon, and the hunt that the original never finished
   (`AMiniSafariState`, `AMiniBalloonState`, `AMiniHuntingState`): driving the car, photos and their scores in missions,
   rescuing visitors, shooting and the battery. 93.7% of all functions.
