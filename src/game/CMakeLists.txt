@@ -585,6 +585,8 @@ set(game_sources
   ASample.h
   ASaveData.cpp
   ASaveData.h
+  AScopeCamera.cpp
+  AScopeCamera.h
   AScriptMoveManager.cpp
   AScriptMoveManager.h
   AScriptMoveState.cpp

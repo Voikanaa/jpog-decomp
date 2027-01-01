@@ -244,6 +244,16 @@ void jpog::ConvertToScreenCoords(Toshi::TVector3&)
 {
 }
 
+bool jpog::ConvertToScreenCoords(const ACamera&, const Toshi::TVector3&, Toshi::TVector2&)
+{
+	return false;
+}
+
+void jpog::ConvertScreenCoordsToWorldCoords(const Toshi::TVector3&, const Toshi::TQuaternion&, const Toshi::TVector2&,
+                                            Toshi::TVector3&, Toshi::TVector3&)
+{
+}
+
 bool jpog::IsMissionAction(int mission)
 {
 	return AMissionController::GetInstance()->IsMissionAction(mission);

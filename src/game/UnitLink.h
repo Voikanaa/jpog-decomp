@@ -11,12 +11,14 @@ class TGUIScreen;
 class TGUITextureSection;
 class TLString;
 class TPCString;
+class TQuaternion;
 class TResource;
 class TVector2;
 class TVector3;
 } // namespace Toshi
 
 class AAnimationSystem;
+class ACamera;
 class AElectricFenceParticles;
 class AFireParticles;
 class ALensFlareLocatorParticles;
@@ -72,6 +74,11 @@ PGUIMenuTreeItemStyle* GetOrderMenuStyle(); // of the menus with units' orders
 bool AreUnitIconsShown();
 // ARenderer::ConvertToScreenCoords: from a place in the park to pixels.
 void ConvertToScreenCoords(Toshi::TVector3& position);
+bool ConvertToScreenCoords(const ACamera& camera, const Toshi::TVector3& position, Toshi::TVector2& screen);
+// ARenderer::ConvertScreenCoordsToWorldCoords: the line of sight through a pixel.
+void ConvertScreenCoordsToWorldCoords(const Toshi::TVector3& cameraPosition, const Toshi::TQuaternion& orientation,
+                                      const Toshi::TVector2& screen, Toshi::TVector3& origin,
+                                      Toshi::TVector3& direction);
 // AMinimap::Refresh of the park's map.
 void RefreshMinimap(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom);
 float GetFarClip(); // how far the camera sees (of the ARenderer)
