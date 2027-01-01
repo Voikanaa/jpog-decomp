@@ -39,6 +39,8 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2027-01-01: the units of `Units.dll` (#116), all 181 functions: 25 dinosaurs, buildings, fences, the cleaner, the rangers' and
+  visitors' helicopters, the balloon and the tornado. With them jpog.exe can start a park; the world isn't drawn yet.
 - 2027-01-01: the game around a park (`AGameController`): its lights, pictures on the ground, cheats and messages. The root
   task creates and deletes it with the bar that shows the loading, and saves it (#116, #21). jpog.exe can't start a park yet:
   the units' classes are in `Units.dll`, which isn't written.
