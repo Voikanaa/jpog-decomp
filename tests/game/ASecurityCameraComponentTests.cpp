@@ -1,16 +1,11 @@
 // A building with a security camera. Expected values are worked out by hand.
 
 #include "game/ASecurityCameraComponent.h"
-#include "game/ASecurityManager.h"
-#include "game/BuildingFixture.h"
 #include "game/OriginalSaves.h"
+#include "game/SecurityPark.h"
 #include "game/SpeciesPark.h"
 #include "game/TestDinosaur.h"
-#include "game/TestParkManagers.h"
-#include "game/TestTerrain.h"
-#include "game/TestVisibleUnit.h"
 #include "game/TestVisitors.h"
-#include "game/UnitFiles.h"
 #include "ppropertyparser/PPropertyValue.h"
 
 #include <algorithm>
@@ -19,6 +14,7 @@
 #include <memory>
 
 using jpog::test::g_aEvents;
+using jpog::test::SecurityPark;
 using Toshi::TVector2;
 using Toshi::TVector3;
 
@@ -61,31 +57,13 @@ public:
 };
 
 // It looks along x, sees 20 far, and follows up to 10.
-struct Fixture : jpog::test::DinosaurPark, VisitorTypes
+struct Fixture : SecurityPark
 {
-	Fixture() : VisitorTypes(folder), terrain(8)
+	Fixture()
+	    : SecurityPark("ASecurityCameraComponent", "LocatorName = D; MailInterval = 30; VisionRange = 20; "
+	                                               "FollowTargetRange = 10; ")
 	{
-		AddConstants("VisNearCameraCheckPeriod = 5; VisSecBoostNearCamera = 0.125; ", "");
-		ASecurityCameraComponent::m_sClass.InitialiseStatic();
-		AnimatedBuilding::m_sClass.InitialiseStatic();
-		TestVisibleUnit::m_sClass.InitialiseStatic();
-		jpog::test::SkeletonOptions skeleton;
-		skeleton.boneNames[1] = "D";
-		folder.Write("Data/Models/tower.tmd", jpog::test::MakeModel(jpog::test::MakeSkeleton(skeleton)));
-		folder.Write("Data/Models/lens.tmd", jpog::test::MakeModel(jpog::test::MakeSkeleton()));
-		jpog::test::WriteUnit(folder, "tower.ini",
-		                      "Unit { TClass = AnimatedBuilding; FootprintX = 4; FootprintY = 2; }\n"
-		                      "Animations { Model = tower; }\n"
-		                      "Building { NumComponents = 1; Component[0] { Type = ASecurityCameraComponent; "
-		                      "LocatorName = D; MailInterval = 30; VisionRange = 20; FollowTargetRange = 10; } }\n");
-		jpog::test::WriteUnit(folder, "camera.ini",
-		                      "Unit { TClass = TestVisibleUnit; }\nAnimations { Model = lens; }\n");
-		jpog::test::ParkManagerAccess::SetTerrain(&terrain.Get());
-		jpog::test::ParkManagerAccess::SetSecurityManager(&security);
-		building = static_cast<AnimatedBuilding*>(
-		    units->CreateUnit("tower", TVector3(64.0f, 0.0f, 64.0f), TVector3(0.0f, 0.0f, 1.0f)));
-		REQUIRE(building != nullptr);
-		building->SetVar(0, 1.0f); // health
+		CreateTower();
 		camera = static_cast<TestCamera*>(building->GetComponent(ASecurityCameraComponent::m_sClass));
 		REQUIRE(camera != nullptr);
 		if (camera->GetCameraUnit() == nullptr)
@@ -94,16 +72,7 @@ struct Fixture : jpog::test::DinosaurPark, VisitorTypes
 		camera->ForceFacingUpdate(true);
 		g_aEvents.clear();
 	}
-	~Fixture()
-	{
-		units->DestroyAllUnits();
-		jpog::test::ParkManagerAccess::SetSecurityManager(nullptr);
-		jpog::test::ParkManagerAccess::SetTerrain(nullptr);
-	}
 
-	jpog::test::TestTerrain terrain;
-	ASecurityManager security;
-	AnimatedBuilding* building;
 	TestCamera* camera;
 };
 
@@ -144,7 +113,7 @@ TEST_SUITE("ASecurityCameraComponent")
 		CHECK(steps < 100);
 		CHECK(camera->CameraFacing().y == doctest::Approx(1.0f).epsilon(0.01));
 
-		building->HurtUnit(-1.0f, static_cast<AUnit::UnitHurtType>(0), nullptr); // broken
+		BreakTower(); // broken
 		camera->LookAtTarget(TVector3(74.0f, 0.0f, 64.0f));
 		const float last = camera->m_fYaw;
 		camera->UpdateLookAt(1.0f);
@@ -260,7 +229,7 @@ TEST_SUITE("ASecurityCameraComponent")
 		camera->CanViewCameraVision(canDecrease, canIncrease);
 		CHECK(canDecrease);
 		CHECK_FALSE(canIncrease);
-		building->HurtUnit(-1.0f, static_cast<AUnit::UnitHurtType>(0), nullptr);
+		BreakTower();
 		camera->CanViewCameraVision(canDecrease, canIncrease);
 		CHECK_FALSE(canDecrease);
 	}

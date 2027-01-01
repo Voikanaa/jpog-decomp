@@ -435,6 +435,11 @@ ARootState* jpog::CreateSecurityCameraState(AUnitBuilding&)
 	std::abort();
 }
 
+ARootState* jpog::CreateTurretControlState(AUnitBuilding&)
+{
+	std::abort();
+}
+
 ARootState* jpog::CreateScenarioState(bool)
 {
 	std::abort();

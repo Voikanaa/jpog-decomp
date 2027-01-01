@@ -137,6 +137,7 @@ add_executable(jpog_tests
   game/AToshiAnimationSystemTests.cpp
   game/ATreeDistributionTests.cpp
   game/ATriggerTests.cpp
+  game/ATurretComponentTests.cpp
   game/AUnitArtifactTests.cpp
   game/AUnitBehaviourTests.cpp
   game/AUnitBuildingTests.cpp

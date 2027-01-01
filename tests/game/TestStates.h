@@ -49,6 +49,7 @@ struct TestStates
 	std::function<ARootState*()> createDefault;
 	std::function<ARootState*(bool isMissionMode)> createScenario;
 	std::function<ARootState*(AUnitBuilding& building)> createSecurityCamera;
+	std::function<ARootState*(AUnitBuilding& building)> createTurretControl;
 	std::function<AGameDialog*(const Toshi::TClass*)> getGameDialog;
 	ADialogFieldManager* fieldManager = nullptr;
 	std::vector<AGUIRenderObject*> renderObjects;

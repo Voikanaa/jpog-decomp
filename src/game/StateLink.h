@@ -70,6 +70,7 @@ ARootState* CreateDefaultState();  // ADefaultState
 // AFrontEndScenarioState: the list of the missions, or with false that of the exercises.
 ARootState* CreateScenarioState(bool isMissionMode);
 ARootState* CreateSecurityCameraState(AUnitBuilding& building); // ASecurityCameraState: the view of its camera
+ARootState* CreateTurretControlState(AUnitBuilding& building);  // ATurretControlState: the player has its gun
 
 // What the root task has while there is an AFrontEndState, and the game around a park, which it has while there is an
 // AGameState.

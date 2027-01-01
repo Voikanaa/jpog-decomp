@@ -676,6 +676,8 @@ set(game_sources
   ATrigger.h
   ATriggerManager.cpp
   ATriggerManager.h
+  ATurretComponent.cpp
+  ATurretComponent.h
   ATutorialPopup.cpp
   ATutorialPopup.h
   AUnit.cpp
