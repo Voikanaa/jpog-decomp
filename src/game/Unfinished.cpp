@@ -2,7 +2,6 @@
 // file, the library jpog_game does not, so nothing here counts as done. Remove a function when the real one exists.
 
 #include "game/AAnimBreakpoint.h"
-#include "game/ADefaultState.h"
 #include "game/ADissolveState.h"
 #include "game/AEnvironmentManager.h"
 #include "game/AGameState.h"
@@ -45,13 +44,6 @@ namespace
 }
 
 } // namespace
-
-// ?m_sClass@ADefaultState@@2VTClass@Toshi@@A
-Toshi::TClass ADefaultState::m_sClass("ADefaultState", &AGameState::m_sClass, nullptr, nullptr, nullptr, nullptr,
-                                      0x10000);
-
-// ?sm_bChangeCameraOnActivate@ADefaultState@@0_NA
-bool ADefaultState::sm_bChangeCameraOnActivate = true;
 
 // ?m_sClass@AUnitDinosaurDebugDialog@@2VTClass@Toshi@@A
 Toshi::TClass AUnitDinosaurDebugDialog::m_sClass("AUnitDinosaurDebugDialog", nullptr, nullptr, nullptr, nullptr,

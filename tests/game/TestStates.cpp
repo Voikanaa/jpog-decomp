@@ -172,6 +172,17 @@ ARootState* jpog::CreateMainMenuState()
 	return g_oStates.createMainMenu();
 }
 
+bool jpog::ProcessCheatCodeInput(const Toshi::TInputInterface::InputEvent*, AInputMap*)
+{
+	++g_oStates.cheatKeys;
+	return g_oStates.isCheatComplete;
+}
+
+void jpog::ResetCheatCodeInput()
+{
+	g_oStates.cheatKeys = 0;
+}
+
 ARootState* jpog::CreateDefaultState()
 {
 	return g_oStates.createDefault();

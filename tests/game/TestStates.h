@@ -55,6 +55,8 @@ struct TestStates
 	std::function<AGameDialog*(const Toshi::TClass*)> getGameDialog;
 	ADialogFieldManager* fieldManager = nullptr;
 	std::vector<AGUIRenderObject*> renderObjects;
+	int cheatKeys = 0; // since the last reset
+	bool isCheatComplete = false;
 	int captureRequests = 0;
 	int captureFrees = 0;
 	int captureState = 0; // a jpog::ScreenCapture

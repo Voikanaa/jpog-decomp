@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 12851 | 94.0% |
-| **Total** | **20452** | **38** | **19388** | **95.0%** |
+| SimJP | 13680 | 12 | 12876 | 94.2% |
+| **Total** | **20452** | **38** | **19413** | **95.1%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,8 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2027-01-01: the state in which the player looks around the park and selects units (`ADefaultState`), and aiming with
+  the mouse (`APointerController`) (#116).
 - 2027-01-01: the map of the island (`ATacMapState`) with what moves on it, and its weather forecast
   (`AWeatherForecastPopup`) (#116).
 - 2027-01-01: the views from security cameras, turrets and buildings, the cheat codes (`ACheatActivator`), movies as a
