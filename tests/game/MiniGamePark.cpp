@@ -78,7 +78,7 @@ std::string GetMiniGameDialogs()
 	return text;
 }
 
-MiniGamePark::MiniGamePark() : ParkGui(GetMiniGameDialogs(), {})
+MiniGamePark::MiniGamePark(const std::string& dialogs) : ParkGui(GetMiniGameDialogs() + dialogs, {})
 {
 	REQUIRE(m_oGui.m_oLastError == "");
 	AddConstants("MiniGameScopeMouseXMult = 2; MiniGameScopeMouseYMult = 3; MiniGameScopeStickXMult = 4; "

@@ -197,6 +197,7 @@ add_executable(jpog_tests
   game/SaveFixture.h
   game/SpeciesPark.h
   game/StateFixture.h
+  game/TacMapTests.cpp
   game/TargetTests.cpp
   game/TerraformPresetTests.cpp
   game/TestMissionController.cpp

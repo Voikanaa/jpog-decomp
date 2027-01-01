@@ -24,7 +24,7 @@ std::string GetMiniGameDialogs();
 
 struct MiniGamePark : ParkGui<JeepPark>
 {
-	MiniGamePark();
+	explicit MiniGamePark(const std::string& dialogs = ""); // more for the HUD
 	~MiniGamePark();
 
 	static Toshi::TManagedPtr<AUnitProxy> Proxy(AUnit& unit) { return GetUnitProxy(unit); }

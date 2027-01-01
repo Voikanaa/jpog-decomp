@@ -183,6 +183,48 @@ float AWeatherManager::GetCurrentTemperature()
 	NotWritten("AWeatherManager::GetCurrentTemperature");
 }
 
+// ?GetCurWeatherMonth@AWeatherManager@@QAEHXZ
+int AWeatherManager::GetCurWeatherMonth()
+{
+	NotWritten("AWeatherManager::GetCurWeatherMonth");
+}
+
+// ?GetNextWeather@AWeatherManager@@QAE?AW4WEATHERTYPE@1@XZ
+AWeatherManager::WEATHERTYPE AWeatherManager::GetNextWeather()
+{
+	NotWritten("AWeatherManager::GetNextWeather");
+}
+
+// ?GetNextTemperature@AWeatherManager@@QAEMXZ
+float AWeatherManager::GetNextTemperature()
+{
+	NotWritten("AWeatherManager::GetNextTemperature");
+}
+
+// ?GetNextWeatherMonth@AWeatherManager@@QAEHXZ
+int AWeatherManager::GetNextWeatherMonth()
+{
+	NotWritten("AWeatherManager::GetNextWeatherMonth");
+}
+
+// ?GetNextNextWeather@AWeatherManager@@QAE?AW4WEATHERTYPE@1@XZ
+AWeatherManager::WEATHERTYPE AWeatherManager::GetNextNextWeather()
+{
+	NotWritten("AWeatherManager::GetNextNextWeather");
+}
+
+// ?GetNextNextTemperature@AWeatherManager@@QAEMXZ
+float AWeatherManager::GetNextNextTemperature()
+{
+	NotWritten("AWeatherManager::GetNextNextTemperature");
+}
+
+// ?GetNextNextWeatherMonth@AWeatherManager@@QAEHXZ
+int AWeatherManager::GetNextNextWeatherMonth()
+{
+	NotWritten("AWeatherManager::GetNextNextWeatherMonth");
+}
+
 // ?GetWindMagAtPos@AWeatherManager@@QAEMMM@Z
 float AWeatherManager::GetWindMagAtPos(float, float)
 {

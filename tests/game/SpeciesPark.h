@@ -123,6 +123,11 @@ public:
 		SetConstants(text);
 	}
 
+	void AddVectors(const std::string& vectors) // the block with those of the game
+	{
+		SetConstants(constants + vectors);
+	}
+
 	ADinoList& Dinos() { return *dna->GetDinoList(); }
 	ADinoInfo& Dino(int index) { return const_cast<ADinoInfo&>(*Dinos().GetDinoInfo(index)); }
 

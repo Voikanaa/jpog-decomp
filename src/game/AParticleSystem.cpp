@@ -15,6 +15,7 @@
 #include "game/AMusterPulseParticles.h"
 #include "game/AOptionLogic.h"
 #include "game/AOptions.h"
+#include "game/APPMHandler.h"
 #include "game/AParticles.h"
 #include "game/ARopeParticles.h"
 #include "game/AShellParticles.h"
@@ -35,11 +36,10 @@
 #include "toshi/render/TTextureResource.h"
 
 #include <algorithm>
-#include <cstdlib>
-#include <cstring>
 #include <iterator>
 #include <new>
 #include <utility>
+#include <vector>
 
 using namespace Toshi;
 
@@ -99,69 +99,6 @@ constexpr unsigned short MESH_INDICES = 0x600;
 constexpr unsigned int MESH_FLAGS = TSysMesh::FLAG_VERTICES_4 | TSysMesh::FLAG_INDICES_4 | TSysMesh::FLAG_STRIP;
 const TVector4 BLOOD_COLOUR(1.0f, 0.0f, 0.0f, 1.0f);
 constexpr float FADE_START = 0.7f; // the effects get smaller from here to 0
-
-struct Picture
-{
-	unsigned int width = 0;
-	unsigned int height = 0;
-	std::vector<unsigned char> pixels; // blue, green, red and alpha
-};
-
-// Reads a PPM file: P6, or Blue Tongue's P7 which has an alpha channel.
-Picture ReadPicture(const char* name)
-{
-	Picture picture;
-	TFile* file = TFile::Create(name, OPEN_READ);
-	if (file == nullptr)
-		return picture;
-	std::vector<char> data(static_cast<std::size_t>(file->GetSize()) + 1); // ends with a zero
-	const int size = file->Read(data.data(), static_cast<int>(data.size()) - 1);
-	TFile::Destroy(file);
-	if (size < 4 || data[0] != 'P' || (data[1] != '6' && data[1] != '7'))
-		return picture;
-
-	const char* text = data.data() + 3;
-	const auto skipPast = [&text](char character)
-	{
-		if (text != nullptr)
-			text = std::strchr(text, character);
-		if (text != nullptr)
-			++text;
-	};
-	if (*text == '#')
-		skipPast('\n');
-	const int width = text == nullptr ? 0 : std::atoi(text);
-	skipPast(' ');
-	const int height = text == nullptr ? 0 : std::atoi(text);
-	skipPast('\n');
-	skipPast('\n'); // the highest value
-	const std::size_t channels = data[1] == '7' ? 4 : 3;
-	// The original doesn't check the size.
-	if (text == nullptr || width <= 0 || height <= 0)
-		return picture;
-	const std::size_t count = static_cast<std::size_t>(width) * static_cast<std::size_t>(height);
-	if (static_cast<std::size_t>(data.data() + size - text) < count * channels)
-		return picture;
-
-	picture.width = static_cast<unsigned int>(width);
-	picture.height = static_cast<unsigned int>(height);
-	picture.pixels.resize(count * 4);
-	if (channels == 4)
-	{
-		std::memcpy(picture.pixels.data(), text, picture.pixels.size());
-		return picture;
-	}
-	for (std::size_t i = 0; i < count; ++i)
-	{
-		const auto* rgb = reinterpret_cast<const unsigned char*>(text) + i * 3;
-		unsigned char* pixel = &picture.pixels[i * 4];
-		pixel[0] = rgb[2];
-		pixel[1] = rgb[1];
-		pixel[2] = rgb[0];
-		pixel[3] = 0xFF;
-	}
-	return picture;
-}
 
 TSysShader* GetSystemShader()
 {
@@ -1111,9 +1048,14 @@ void AParticleSystem::LoadTexture(TSysMaterial*& material, TTextureResource*& te
 	if (depth != 16 && renderer->Supports32BitTextures() && quality == AOptionLogic::LMH_HIGH)
 	{
 		fileName.Format("%s.ppm", name);
-		Picture picture = ReadPicture(fileName.GetString(0));
-		texture = factory->CreateTextureFromMemory(
-		    picture.pixels.data(), static_cast<unsigned int>(picture.pixels.size()), 32, picture.width, picture.height);
+		APPMHandler picture;
+		picture.Load(fileName.GetString(0));
+		std::vector<unsigned char> pixels = picture.GetPixels(); // blue, green, red and alpha
+		// P7 files have them in that order.
+		for (std::size_t i = 0; !picture.HasAlpha() && i < pixels.size(); i += 4)
+			std::swap(pixels[i], pixels[i + 2]);
+		texture = factory->CreateTextureFromMemory(pixels.data(), static_cast<unsigned int>(pixels.size()), 32,
+		                                           picture.GetWidth(), picture.GetHeight());
 	}
 	else
 	{

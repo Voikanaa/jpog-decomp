@@ -13,7 +13,6 @@
 #include "game/APhotoAlbumDialog.h"
 #include "game/APhotoAnalyserDialog.h"
 #include "game/ARootState.h"
-#include "game/ATacMapState.h"
 #include "game/ATreeManager.h"
 #include "game/AUnit.h"
 #include "game/AUnitDinosaurDebugDialog.h"
@@ -126,18 +125,6 @@ void AParkManager::TriggerDinoRampagePopup()
 void AParkManager::TriggerFenceBreakPopup()
 {
 	NotWritten("AParkManager::TriggerFenceBreakPopup");
-}
-
-// ??0ATacMapState@@QAE@XZ
-ATacMapState::ATacMapState()
-{
-	NotWritten("ATacMapState::ATacMapState");
-}
-
-// ?SetGotoEnabled@ATacMapState@@QAEX_N@Z
-void ATacMapState::SetGotoEnabled(bool)
-{
-	NotWritten("ATacMapState::SetGotoEnabled");
 }
 
 // ?ReduceDensity@ATreeManager@@QAEXIII@Z

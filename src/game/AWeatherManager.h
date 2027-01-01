@@ -45,6 +45,14 @@ public:
 
 	WEATHERTYPE GetCurrentWeather();
 	float GetCurrentTemperature();
+	int GetCurWeatherMonth(); // from 0, as the other two
+	// The next two kinds of weather
+	WEATHERTYPE GetNextWeather();
+	float GetNextTemperature();
+	int GetNextWeatherMonth();
+	WEATHERTYPE GetNextNextWeather();
+	float GetNextNextTemperature();
+	int GetNextNextWeatherMonth();
 	float GetWindMagAtPos(float x, float z);
 	Toshi::TEmitter<AWeatherManager, AWeatherChangedEvent>& GetWeatherChangeEmitter();
 	const Toshi::TQuaternion& GetWindObjectFacing(); // for models that turn with the wind

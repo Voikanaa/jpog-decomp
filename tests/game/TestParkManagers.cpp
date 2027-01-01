@@ -63,6 +63,41 @@ float AWeatherManager::GetCurrentTemperature()
 	return 20.0f;
 }
 
+int AWeatherManager::GetCurWeatherMonth()
+{
+	return 0;
+}
+
+AWeatherManager::WEATHERTYPE AWeatherManager::GetNextWeather()
+{
+	return WEATHER_TORNADO;
+}
+
+float AWeatherManager::GetNextTemperature()
+{
+	return 10.0f;
+}
+
+int AWeatherManager::GetNextWeatherMonth()
+{
+	return 1;
+}
+
+AWeatherManager::WEATHERTYPE AWeatherManager::GetNextNextWeather()
+{
+	return WEATHER_HEAT;
+}
+
+float AWeatherManager::GetNextNextTemperature()
+{
+	return 30.0f;
+}
+
+int AWeatherManager::GetNextNextWeatherMonth()
+{
+	return 11;
+}
+
 float AWeatherManager::GetWindMagAtPos(float, float)
 {
 	return jpog::test::g_fWind;
