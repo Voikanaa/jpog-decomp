@@ -57,6 +57,8 @@ paths:
   pages, points, popularity and the species of `Data/GUI/Dinoped.ini` (test with `DinopediaPark` in `DinopediaTests.cpp`). `PushButtonListener.h` connects buttons.
 - **Head office:** `AHeadOfficeDialogState` shows its dialogs (report, objectives) and the messages that fill the screen (`AHeadOfficeGameEventDialog`; finished code
   asks for one with `jpog::FadeInHeadOfficeEvent`, which the tests replace). `ADissolveState` makes the screen black between two states. Test with `HeadOfficeTests.cpp`.
+- **Hatchery and security:** `AHatcheryComponent` (eggs and the species' population), `ASecurityCameraComponent` and `ATurretComponent`, whose model is a unit of its own at the building.
+  The states in which the player looks through them are not written yet (`CreateSecurityCameraState` and `CreateTurretControlState` in `StateLink.h`). Test with `tests/game/SecurityPark.h`.
 - **Messages:** `AParkEventSystem` keeps `AParkEvent`s (about a unit, a place) in a folder for each sender, as `Data/GUI/Events.ini` describes them. Finished code only gives their
   numbers. `park_event_tests` tests the real one; for the other tests `TestParkEventSystem.cpp` writes the numbers into `g_aEvents`.
   `AParkEventHudElement` shows the senders in the HUD, `AMailReadingState` the messages (`MailTests.cpp`, in the same program).
@@ -65,7 +67,7 @@ paths:
 - **Missions:** `AMissionController` has the list of missions, the current one and its objectives. `AMissionParser` reads a script (`Data/Missions/*.mis`) into an `AMissionFSM`
   (states, actions, transitions) and an `AMission` runs it; the functions that scripts call are in `AMissionFunctions.cpp` (the table) and `AMission{World,Dinosaurs,Park,Units,Areas,Photos,Messages}.cpp`.
   Script numbers of objectives and timers start at 1. `mission_tests` (`MissionTests.cpp`) has the real controller, the other tests `TestMissionController.cpp`.
-  `AMiniGameController` keeps the settings of the small games, which are not written yet (`CreateMiniGame` stops the game).
+  `AMiniGameController` keeps the settings of the small games, which are not written yet (`CreateMiniGame` stops the game), and `AScopeCamera` aims in them.
 - **Dialogs about the park:** `AStructureSummaryDialog` (buildings), `AEntertainmentSummaryDialog` (where visitors watch dinosaurs), `AParkFinanceDialog`, `AParkGuestbookDialog` and `AParkSafetyDialog`. Test with `ParkGui<Park>` (`tests/game/ParkGui.h`: the GUI system in any park), as in `ParkDialogTests.cpp`.
 - **Fossils:** `ADNAInventoryDialog` (sell, get the DNA) and `AFossilMarketDialog` (buy) share `DNAItemPanel.h`; `ADinoSummaryDialog` lists the park's species. Test with
   `tests/game/SpeciesGui.h` (four species and the GUI system), as in `FossilDialogTests.cpp`. `AResearchDialog` and `ADNAModificationDialog` (genes; nothing opens it) are in `ResearchDialogTests.cpp`,
