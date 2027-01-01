@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <ranges>
 
 using Toshi::TClass;
 using Toshi::TCString;
@@ -152,8 +153,8 @@ bool ASafariNetwork::CreateRoad(TVector2& start, TVector2& end, TVector2& unused
 	do
 		places.push_back(path.GetCurrent());
 	while (!path.Pop());
-	for (auto place = places.rbegin(); place != places.rend(); ++place)
-		CreateRoadPoint(*place, false);
+	for (TVector2& place : std::views::reverse(places))
+		CreateRoadPoint(place, false);
 	if (isLast)
 	{
 		m_oFreePoints.DeleteAll();

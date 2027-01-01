@@ -33,6 +33,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <ranges>
 #include <vector>
 
 using namespace Toshi;
@@ -89,8 +90,8 @@ TTerrainSection* SortSections(TTerrainSection* sections, const TVector3& eye)
 	std::stable_sort(s_aSections.begin(), s_aSections.end(),
 	                 [](const SectionDistance& a, const SectionDistance& b) { return a.distance > b.distance; });
 	TTerrainSection* first = nullptr;
-	for (auto entry = s_aSections.rbegin(); entry != s_aSections.rend(); ++entry)
-		entry->section->InsertInList(&first);
+	for (const SectionDistance& entry : std::views::reverse(s_aSections))
+		entry.section->InsertInList(&first);
 	return first;
 }
 
