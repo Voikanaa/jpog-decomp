@@ -107,8 +107,8 @@ flowchart TB
 Two builds come from the same source. The 32-bit Windows build runs `jpog.exe` on the original
 engine DLLs and verifies our code against them. The portable build (Windows x64, Linux, macOS)
 produces the standalone `jpog`: today an SDL3 window rendered with bgfx, with the developer menu
-(F1) showing the renderer, audio device and kernel state. It asks once where your game is installed
-and only reads that folder.
+(F1) showing the renderer, audio device and kernel state. It asks once for your game, either the
+folder of an installed copy, which it only reads, or an ISO of your disc.
 
 ```
 git clone https://github.com/Voikanaa/jpog-decomp.git
@@ -127,9 +127,12 @@ python tools/build.py      # builds and runs the tests
 ### Getting the game files on Linux and macOS
 
 The original installer only runs on Windows, but the portable `jpog` only reads the game's `Data/`
-folder. Install your copy on a Windows PC, copy the installed folder to your computer, and choose it
-when `jpog` asks. Importing straight from the disc is planned
-([#68](https://github.com/Voikanaa/jpog-decomp/issues/68)).
+folder. When it asks for your game, choose either:
+
+- **Disc image (ISO):** an image of your own game disc. `jpog` unpacks the game data (about 490 MB) to
+  your user folder once; with `--user FOLDER` to another one. No Windows and no installer needed.
+- **Game folder:** a copy of the folder that the installer made on a Windows PC, or the folder of the
+  disc in your drive.
 
 More in [CONTRIBUTING.md](CONTRIBUTING.md): other builds, options and how to contribute.
 

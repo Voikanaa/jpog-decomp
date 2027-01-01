@@ -4,17 +4,22 @@
 #include "shell/BgfxCallback.h"
 #include "shell/FFmpeg.h"
 #include "shell/GameData.h"
+#include "shell/GameImport.h"
 #include "shell/ImGuiRenderer.h"
 #include "toshi/kernel/TKernelInterface.h"
 #include "toshi/kernel/TScheduler.h"
 
 #include <SDL3/SDL.h>
+#include <atomic>
 #include <bgfx/bgfx.h>
 #include <cstdint>
 #include <cstdio>
+#include <filesystem>
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
 #include <memory>
+#include <string>
+#include <thread>
 #include <tracy/Tracy.hpp>
 
 namespace jpog::shell
@@ -106,29 +111,94 @@ std::string UserFolder()
 	return folder;
 }
 
-// Asks for the installed game with the system's folder picker. The answer can come from another
-// thread, so it arrives as an event (type `answer`) with the folder, or null if none was chosen, in
-// data1 (free it with SDL_free).
-void AskForGameFolder(SDL_Window* window, Uint32 answer)
+enum class GameSource
 {
-	const auto callback = [](void* userData, const char* const* folders, int)
+	None,
+	Folder,
+	DiscImage,
+};
+
+// Asks for the installed game or the ISO file with the system's picker. The answer can come from another
+// thread, so it arrives as an event (type `answer`) with the path, or null if none was chosen, in data1
+// (free it with SDL_free).
+void AskForGame(SDL_Window* window, Uint32 answer, GameSource source)
+{
+	const auto callback = [](void* userData, const char* const* paths, int)
 	{
-		if (folders == nullptr)
-			std::fprintf(stderr, "jpog: no folder picker: %s\n", SDL_GetError());
+		if (paths == nullptr)
+			std::fprintf(stderr, "jpog: no file picker: %s\n", SDL_GetError());
 		SDL_Event event{};
 		event.type = static_cast<Uint32>(reinterpret_cast<std::uintptr_t>(userData));
-		event.user.data1 = folders != nullptr && *folders != nullptr ? SDL_strdup(*folders) : nullptr;
+		event.user.data1 = paths != nullptr && *paths != nullptr ? SDL_strdup(*paths) : nullptr;
 		if (!SDL_PushEvent(&event))
 			SDL_free(event.user.data1);
 	};
 	const SDL_PropertiesID properties = SDL_CreateProperties();
 	SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_WINDOW_POINTER, window);
+	const bool folder = source == GameSource::Folder;
 	SDL_SetStringProperty(properties, SDL_PROP_FILE_DIALOG_TITLE_STRING,
-	                      "Where is Jurassic Park: Operation Genesis installed?");
-	SDL_ShowFileDialogWithProperties(SDL_FILEDIALOG_OPENFOLDER, callback,
+	                      folder ? "Where is Jurassic Park: Operation Genesis installed?"
+	                             : "Where is the image of your game disc?");
+	// Must stay until the callback.
+	static constexpr SDL_DialogFileFilter kFilters[] = {{"Disc image", "iso"}, {"All files", "*"}};
+	if (!folder)
+	{
+		SDL_SetPointerProperty(properties, SDL_PROP_FILE_DIALOG_FILTERS_POINTER,
+		                       const_cast<SDL_DialogFileFilter*>(kFilters));
+		SDL_SetNumberProperty(properties, SDL_PROP_FILE_DIALOG_NFILTERS_NUMBER, 2);
+	}
+	SDL_ShowFileDialogWithProperties(folder ? SDL_FILEDIALOG_OPENFOLDER : SDL_FILEDIALOG_OPENFILE, callback,
 	                                 reinterpret_cast<void*>(static_cast<std::uintptr_t>(answer)), properties);
 	SDL_DestroyProperties(properties);
 }
+
+// Unpacks a game disc in the background.
+class ImportTask
+{
+public:
+	~ImportTask() { Stop(); }
+
+	bool IsRunning() const { return m_thread.joinable(); }
+	int Percent() const { return m_progress.percent; }
+
+	void Start(const std::string& disc, const std::string& folder)
+	{
+		m_progress.percent = 0;
+		m_progress.cancel = false;
+		m_done = false;
+		m_thread = std::thread(
+		    [this, disc, folder]
+		    {
+			    m_problem = ImportGame(disc, folder, m_progress);
+			    m_done = true;
+		    });
+	}
+
+	// True once, when the import has ended; `problem` is "" if it worked.
+	bool Finish(std::string& problem)
+	{
+		if (!IsRunning() || !m_done)
+			return false;
+		m_thread.join();
+		problem = m_problem;
+		return true;
+	}
+
+	void Cancel() { m_progress.cancel = true; }
+
+	void Stop()
+	{
+		Cancel();
+		if (IsRunning())
+			m_thread.join();
+	}
+
+private:
+	std::thread m_thread;
+	ImportProgress m_progress;
+	std::atomic<bool> m_done = false;
+	std::string m_problem;
+};
 
 struct DeveloperMenu
 {
@@ -140,6 +210,7 @@ struct DeveloperMenu
 	int gameSettings = 0;
 	std::string gameMessage;
 	bool askingForGame = false;
+	bool changeGame = false;
 };
 
 void SetGameFolder(DeveloperMenu& menu, const std::string& folder)
@@ -148,13 +219,51 @@ void SetGameFolder(DeveloperMenu& menu, const std::string& folder)
 	menu.gameFolder = folder;
 	menu.gameSettings = CountGameSettings();
 	menu.gameMessage.clear();
+	menu.changeGame = false;
 	std::printf("jpog: game folder %s, %d settings\n", folder.c_str(), menu.gameSettings);
 }
 
-// Returns true when the user wants to choose the game folder.
-bool DrawDeveloperMenu(DeveloperMenu& menu, Toshi::TKernelInterface& kernel, int width, int height)
+// The question where the game is, and the progress of an import. Returns what the user wants to choose.
+GameSource DrawGameQuestion(DeveloperMenu& menu, ImportTask& import)
 {
-	bool chooseGame = false;
+	GameSource source = GameSource::None;
+	ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+	if (ImGui::Begin("Jurassic Park: Operation Genesis", nullptr,
+	                 ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove))
+	{
+		if (import.IsRunning())
+		{
+			ImGui::TextUnformatted("Unpacking the game's data from your disc...");
+			ImGui::ProgressBar(static_cast<float>(import.Percent()) / 100.0f, ImVec2(360.0f, 0.0f));
+			if (ImGui::Button("Cancel"))
+				import.Cancel();
+		}
+		else
+		{
+			ImGui::TextUnformatted("jpog needs your own copy of the game. Where is it?");
+			ImGui::BeginDisabled(menu.askingForGame);
+			if (ImGui::Button("Game folder"))
+				source = GameSource::Folder;
+			ImGui::SameLine();
+			if (ImGui::Button("Disc image (ISO)"))
+				source = GameSource::DiscImage;
+			if (!menu.gameFolder.empty())
+			{
+				ImGui::SameLine();
+				if (ImGui::Button("Cancel"))
+					menu.changeGame = false;
+			}
+			ImGui::EndDisabled();
+			if (!menu.gameMessage.empty())
+				ImGui::TextUnformatted(menu.gameMessage.c_str());
+		}
+	}
+	ImGui::End();
+	return source;
+}
+
+void DrawDeveloperMenu(DeveloperMenu& menu, Toshi::TKernelInterface& kernel, int width, int height)
+{
 	ImGui::SetNextWindowPos(ImVec2(16.0f, 16.0f), ImGuiCond_FirstUseEver);
 	if (ImGui::Begin("Developer (F1)", &menu.visible, ImGuiWindowFlags_AlwaysAutoResize))
 	{
@@ -169,20 +278,16 @@ bool DrawDeveloperMenu(DeveloperMenu& menu, Toshi::TKernelInterface& kernel, int
 		ImGui::Text("Audio: %s", menu.audio.c_str());
 		ImGui::Text("FFmpeg: %s", menu.ffmpeg.c_str());
 		if (menu.gameFolder.empty())
-			ImGui::TextUnformatted("Game: not chosen (or start jpog with --data FOLDER)");
+			ImGui::TextUnformatted("Game: not chosen (or start jpog with --data FOLDER or ISO)");
 		else
 			ImGui::Text("Game: %s (%d settings)", menu.gameFolder.c_str(), menu.gameSettings);
-		if (!menu.gameMessage.empty())
-			ImGui::TextUnformatted(menu.gameMessage.c_str());
-		ImGui::BeginDisabled(menu.askingForGame);
-		chooseGame = ImGui::Button(menu.gameFolder.empty() ? "Choose the game folder" : "Change the game folder");
-		ImGui::EndDisabled();
+		if (!menu.gameFolder.empty() && ImGui::Button("Change the game"))
+			menu.changeGame = true;
 		ImGui::Checkbox("Dear ImGui demo", &menu.showDemo);
 	}
 	ImGui::End();
 	if (menu.showDemo)
 		ImGui::ShowDemoWindow(&menu.showDemo);
-	return chooseGame;
 }
 
 } // namespace
@@ -196,10 +301,12 @@ int Run(const Options& options)
 		return 2;
 	}
 	const bool headless = rendererType == bgfx::RendererType::Noop;
-	if (!options.data.empty() && !HasGameData(options.data))
+	const bool importDisc = !options.smoke && !HasGameData(options.data) && IsGameDisc(options.data);
+	if (!options.data.empty() && !importDisc && !HasGameData(options.data))
 	{
-		std::fprintf(stderr, "jpog: no Data/Constant.ini in '%s'; --data takes the installed game's folder\n",
-		             options.data.c_str());
+		std::fprintf(stderr,
+		             "jpog: no game in '%s'; --data takes the folder of the installed game or the ISO of its disc%s\n",
+		             options.data.c_str(), options.smoke ? " (with --smoke only the folder)" : "");
 		return 2;
 	}
 
@@ -279,14 +386,40 @@ int Run(const Options& options)
 	std::printf("jpog: renderer %s, %d x %d, audio: %s, FFmpeg: %s\n", bgfx::getRendererName(bgfx::getRendererType()),
 	            width, height, menu.audio.c_str(), menu.ffmpeg.c_str());
 
-	// Smoke runs neither read nor write the user folder, so they always behave the same.
-	const std::string userFolder = options.smoke ? std::string() : UserFolder();
-	const std::string gameFolder =
-	    !options.data.empty() || userFolder.empty() ? options.data : LoadGameFolder(userFolder);
+	// Smoke runs neither read nor write the usual user folder, so they always behave the same.
+	std::string userFolder;
+	if (!options.user.empty())
+		userFolder = std::filesystem::absolute(options.user).string() + "/"; // it is remembered
+	else if (!options.smoke)
+		userFolder = UserFolder();
+	const std::string gameFolder = importDisc                                    ? std::string()
+	                               : !options.data.empty() || userFolder.empty() ? options.data
+	                                                                             : LoadGameFolder(userFolder);
+	// Where a game disc is unpacked to.
+	const std::string importFolder = userFolder + "game";
 	const Uint32 gameFolderAnswer = SDL_RegisterEvents(1);
 	if (!gameFolder.empty())
 		SetGameFolder(menu, gameFolder);
-	bool chooseGame = gameFolder.empty() && !options.smoke && options.frames == 0;
+	const auto useGame = [&](const std::string& folder)
+	{
+		SetGameFolder(menu, folder);
+		if (userFolder.empty() || !SaveGameFolder(userFolder, folder))
+			std::fprintf(stderr, "jpog: could not remember the game folder\n");
+	};
+	ImportTask import;
+	const auto startImport = [&](const std::string& disc)
+	{
+		if (userFolder.empty())
+		{
+			menu.gameMessage = "There is no user folder to unpack the disc to";
+			return;
+		}
+		menu.gameMessage.clear();
+		std::printf("jpog: unpacking %s to %s\n", disc.c_str(), importFolder.c_str());
+		import.Start(disc, importFolder);
+	};
+	if (importDisc)
+		startImport(options.data);
 
 	int frame = 0;
 	bool running = true;
@@ -313,31 +446,44 @@ int Run(const Options& options)
 			else if (event.type == gameFolderAnswer)
 			{
 				menu.askingForGame = false;
-				const std::string folder =
-				    event.user.data1 != nullptr ? static_cast<const char*>(event.user.data1) : "";
+				const std::string path = event.user.data1 != nullptr ? static_cast<const char*>(event.user.data1) : "";
 				SDL_free(event.user.data1);
-				if (HasGameData(folder))
-				{
-					SetGameFolder(menu, folder);
-					if (userFolder.empty() || !SaveGameFolder(userFolder, folder))
-						std::fprintf(stderr, "jpog: could not remember the game folder\n");
-				}
-				else if (!folder.empty())
-					menu.gameMessage = "No Data/Constant.ini in " + folder;
+				if (HasGameData(path))
+					useGame(path);
+				else if (!path.empty() && IsGameDisc(path))
+					startImport(path);
+				else if (!path.empty())
+					menu.gameMessage = "No game in " + path;
 			}
 		}
 
-		if (chooseGame)
+		std::string problem;
+		if (import.Finish(problem))
 		{
-			menu.askingForGame = true;
-			AskForGameFolder(window, gameFolderAnswer);
+			if (problem.empty())
+				useGame(importFolder);
+			else
+			{
+				menu.gameMessage = "Could not unpack the disc: " + problem;
+				std::fprintf(stderr, "jpog: could not unpack the disc: %s\n", problem.c_str());
+			}
 		}
 
 		kernel->Update();
 
 		ImGui_ImplSDL3_NewFrame();
 		ImGui::NewFrame();
-		chooseGame = menu.visible && DrawDeveloperMenu(menu, *kernel, width, height);
+		if (menu.visible)
+			DrawDeveloperMenu(menu, *kernel, width, height);
+		if (import.IsRunning() || menu.changeGame || (menu.gameFolder.empty() && !options.smoke))
+		{
+			const GameSource source = DrawGameQuestion(menu, import);
+			if (source != GameSource::None)
+			{
+				menu.askingForGame = true;
+				AskForGame(window, gameFolderAnswer, source);
+			}
+		}
 		ImGui::Render();
 
 		bgfx::setViewRect(kSceneView, 0, 0, static_cast<std::uint16_t>(width), static_cast<std::uint16_t>(height));
@@ -354,6 +500,7 @@ int Run(const Options& options)
 			running = false;
 	}
 
+	import.Stop();
 	audio.Shutdown();
 	kernel.reset();
 	imguiRenderer.Shutdown();
