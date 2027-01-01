@@ -10,7 +10,6 @@
 #include "game/AMiniGameFollowCamera.h"
 #include "game/AMiniHuntingState.h"
 #include "game/AMiniSafariState.h"
-#include "game/AMusicManager.h"
 #include "game/AParam.h"
 #include "game/APhotoAlbum.h"
 #include "game/APrimShapes.h"
@@ -30,7 +29,7 @@
 #include <string>
 
 using Commands = AGUICommands;
-using jpog::test::g_oStates;
+using jpog::test::GamePark;
 using jpog::test::GuiSystem;
 using jpog::test::MiniGamePark;
 using jpog::test::SafariSteerAccess;
@@ -129,38 +128,6 @@ public:
 class TestDepot : public AVisSafariComponent
 {
 	void AttachRescuedVisitorToRide(AVisibleUnit*) override {}
-};
-
-struct GamePark : MiniGamePark
-{
-	GamePark()
-	{
-		jpog::test::g_bMissionRunning = false;
-		jpog::test::g_bMissionAction = false;
-		LoadTexts({{"5141", "Left %1"}, {"5143", "Photos %1"}, {"5144", "Penalty %1"}, {"5145", "Needed %1"}});
-		GetState().TransferControl(new jpog::test::TestDefaultState());
-		// The button in front of the HUD's others.
-		AParkManager::GetUnitSelection()->SetSelectedUnit(nullptr);
-	}
-	~GamePark()
-	{
-		while (&GetState() != m_pState) // before the music goes
-			GetState().RemoveSelf();
-		jpog::test::g_bMissionRunning = false;
-		jpog::test::g_bMissionAction = false;
-		jpog::test::g_bMissionSafari = false;
-	}
-
-	static int GetSound()
-	{
-		return jpog::test::g_aChannels.empty() ? -1 : jpog::test::g_aChannels.rbegin()->second.sound;
-	}
-	Commands::eSimJPCommandEnum GetCommand(int button)
-	{
-		return jpog::HudView{GetState().GetHUDState()}.GetCommand(button);
-	}
-
-	AMusicManager music;
 };
 
 struct SafariGame : GamePark

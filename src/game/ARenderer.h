@@ -15,6 +15,11 @@ class AOptions;
 class ARenderer : public Toshi::TTask
 {
 public:
+	// Before each picture. Nothing sends it yet.
+	class PreRenderEvent
+	{
+	};
+
 	Toshi::TClass& GetClass() const override;
 
 	// Store the display and the graphics settings in the options and back. Quirk: the

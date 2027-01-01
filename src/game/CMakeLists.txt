@@ -415,6 +415,8 @@ set(game_sources
   AMiniGameController.h
   AMiniGameFollowCamera.cpp
   AMiniGameFollowCamera.h
+  AMiniGameModeHudElement.cpp
+  AMiniGameModeHudElement.h
   AMiniGameMouseHudElement.cpp
   AMiniGameMouseHudElement.h
   AMiniGameMsgHudElement.cpp
@@ -430,6 +432,11 @@ set(game_sources
   AMiniHuntingState.h
   AMinimap.cpp
   AMinimap.h
+  AMiniRgrAttackState.cpp
+  AMiniRgrAttackState.h
+  AMiniRgrAttackStateCamera.cpp
+  AMiniRgrAttackStateInput.cpp
+  AMiniRgrAttackStateTargets.cpp
   AMiniSafariState.cpp
   AMiniSafariState.h
   AMission.cpp

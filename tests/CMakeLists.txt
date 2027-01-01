@@ -181,6 +181,7 @@ add_executable(jpog_tests
   game/MiniGameHudTests.cpp
   game/MiniGamePark.cpp
   game/MiniGamesTests.cpp
+  game/MiniRangerTests.cpp
   game/OptionsDialogs.h
   game/OptionsDialogTests.cpp
   game/ParkDialogTests.cpp

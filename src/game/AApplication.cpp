@@ -10,6 +10,7 @@
 #include "game/ALocale.h"
 #include "game/AMiniBalloonState.h"
 #include "game/AMiniGameController.h"
+#include "game/AMiniRgrAttackState.h"
 #include "game/AMiniSafariState.h"
 #include "game/AMinimap.h"
 #include "game/AMissionController.h"
@@ -463,7 +464,7 @@ AMiniGameState* jpog::CreateMiniGameState(AUnit* unit, int type, bool canShoot)
 	switch (type)
 	{
 	case AMiniGameController::MINI_GAME_RANGER_ATTACK:
-		std::abort(); // not written yet
+		return new AMiniRgrAttackState(unit);
 	case AMiniGameController::MINI_GAME_SAFARI:
 	{
 		auto* safari = new AMiniSafariState(unit);

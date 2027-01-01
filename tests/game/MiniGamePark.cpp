@@ -1,5 +1,6 @@
 #include "game/MiniGamePark.h"
 
+#include "pguicore/PGUIGridLayout.h"
 #include "toshi/render/TRenderInterface.h"
 
 using Toshi::TInputInterface;
@@ -58,6 +59,16 @@ std::string GetMiniGameDialogs()
 	        GuiSystem::Widget("PGUISliderBar", "HealthSlider", "Slider") + GuiSystem::Dialog("JeepsHUD");
 	for (const char* number : {"1", "2", "3", "4", "5"})
 		text += widget(("Empty" + std::string(number)).c_str()) + widget(("Full" + std::string(number)).c_str());
+	// The modes of the ranger's helicopter.
+	REQUIRE(Toshi::TClass::Find("PGUIGridLayout", nullptr) == &PGUIGridLayout::m_sClass);
+	text += GuiSystem::Dialog("MiniGameModeHUD") +
+	        "widget {\ntype = PGUIPanel;\nname = AvailModePanel;\nEnabled = true;\nVisible = true;\n"
+	        "layout {\ntype = PGUIGridLayout;\ncolumns = 1;\nrows = 2;\n}\n}\n";
+	for (const char* name : {"CurrModePanel", "ModeName", "Panel_XBoxLeft", "Panel_XBoxRight", "Panel_Ps2Left",
+	                         "Panel_Ps2Right", "CurrModeBindKey", "CurrModeIcon"})
+		text += widget(name);
+	for (const char* number : {"1", "2", "3", "4", "5", "6", "7", "8"})
+		text += widget(("Mode" + std::string(number)).c_str()) + widget(("BindKey" + std::string(number)).c_str());
 	// Whether the player wants to leave the car.
 	text += GuiSystem::Dialog("BackgroundMask") + GuiSystem::Dialog("AMessagePopup") + widget("Heading") +
 	        widget("Message") + widget("ButtonBox");

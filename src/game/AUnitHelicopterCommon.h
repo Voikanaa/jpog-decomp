@@ -12,9 +12,14 @@ class AUnitHelicopterCommon : public AUnitHelicopter
 public:
 	enum ItemType : int // our names
 	{
-		ITEM_LURE_HERBIVORE = 5,
-		ITEM_LURE_CARNIVORE = 6,
-		NUM_ITEM_TYPES = 7
+		ITEM_NONE,
+		ITEM_SEDATIVE,
+		ITEM_BULLET, // to retire dinosaurs
+		ITEM_VACCINE,
+		ITEM_HEALING,
+		ITEM_LURE_HERBIVORE,
+		ITEM_LURE_CARNIVORE,
+		NUM_ITEM_TYPES
 	};
 	enum MiniGameFuncState : int // our names
 	{
@@ -68,6 +73,10 @@ public:
 	void NotifyMiniGameFinished();
 	bool IsMiniGameRefueling() const;
 	bool IsMiniGameRefuelingFinished() const;
+	Toshi::TEmitter<AUnitHelicopterCommon, MiniGameEvent>& GetMiniGameEmitter()
+	{
+		return m_oMiniGameEmitter;
+	} // our name
 
 	void SetUpgradeEnable(int upgrade, bool isEnabled); // one of ARangerControllerList
 	bool IsMaintenanceNeeded() const;                   // of the depot, so it can't refuel
