@@ -155,7 +155,7 @@ paths:
 - **Hybrid launch:** `jpog.exe` links the engine DLLs via import libs generated from `symbols/`
   (`tools/make_import_lib.py`, `cmake/OriginalModules.cmake`, `jpog_original_module(Name)`).
   Configuring copies `original_game/` to `game_run/` if that is missing; each build installs
-  `jpog.exe` there, and it must run there. Crashes write `game_run/jpog_crash.log`.
+  `jpog.exe` there, and it must run there. Crashes write a `.log` and a `.dmp` to `game_run/crashes/` (`CrashHandler`, `CrashTests.cpp`).
 - L2 (the main menu) is reached, on **our** kernel, PPropertyParser, TApplication, TInputInterface,
   TInputDXInterface, TRenderInterface, TRenderD3DInterface, shader, TGuiInterface, PGUIRenderer, PGUICore,
   SimJPTerrain and TTerrainInterface DLLs.

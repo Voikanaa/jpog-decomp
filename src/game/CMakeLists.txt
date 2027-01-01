@@ -1079,6 +1079,22 @@ set(unit_sources
 add_library(jpog_units STATIC ${unit_sources})
 target_link_libraries(jpog_units PUBLIC jpog_game)
 
+if(WIN32)
+  # Reports about crashes. A library, so that it can be tested without the game.
+  set(version_header ${CMAKE_CURRENT_BINARY_DIR}/version/BuildVersion.h)
+  add_custom_target(jpog_build_version
+    COMMAND ${CMAKE_COMMAND} "-DSOURCE_DIR=${CMAKE_SOURCE_DIR}" "-DOUTPUT=${version_header}"
+            -P ${CMAKE_SOURCE_DIR}/cmake/BuildVersion.cmake
+    BYPRODUCTS ${version_header}
+    COMMENT "Checking the version"
+    VERBATIM)
+  add_library(jpog_crash STATIC CrashHandler.cpp CrashHandler.h ${version_header})
+  add_dependencies(jpog_crash jpog_build_version)
+  target_include_directories(jpog_crash PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/version)
+  target_compile_definitions(jpog_crash PRIVATE JPOG_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+  target_link_libraries(jpog_crash PUBLIC jpog_common PRIVATE dbghelp shell32 user32)
+endif()
+
 if(NOT JPOG_X86)
   return()
 endif()
@@ -1090,8 +1106,6 @@ add_executable(jpog WIN32
   ${unit_sources}
   ApplicationLink.cpp
   GameLink.cpp
-  CrashHandler.cpp
-  CrashHandler.h
   main.cpp
   Memory.cpp
   MovieSound.cpp
@@ -1103,7 +1117,7 @@ add_executable(jpog WIN32
 target_link_libraries(jpog PRIVATE jpog_common original::TKernelInterface original::TApplication original::TRenderInterface
                                    original::TRenderD3DInterface original::TGuiInterface original::TInputInterface original::TInputDXInterface original::TTerrainInterface original::SimJPTerrain original::PGUIRenderer original::PGUICore
                                    original::PPropertyParser original::binkw32 original::fmod
-                                   dbghelp dsound)
+                                   jpog_crash dsound)
 target_compile_definitions(jpog PRIVATE JPOG_IMPORT_ENGINE_DATA JPOG_IMPORT_PPROPERTYPARSER_DATA)
 
 # The engine loads its modules, shaders and data relative to the working directory, so the game

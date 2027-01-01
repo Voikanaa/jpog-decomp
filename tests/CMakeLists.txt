@@ -384,6 +384,17 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   endforeach()
 endif()
 
+if(WIN32)
+  add_executable(crash_tests game/CrashTests.cpp)
+  target_include_directories(crash_tests PRIVATE .)
+  target_link_libraries(crash_tests PRIVATE jpog_crash doctest)
+  # It checks the names and lines in the reports, and CI builds everything else without them.
+  set_target_properties(crash_tests PROPERTIES MSVC_DEBUG_INFORMATION_FORMAT Embedded)
+  target_link_options(crash_tests PRIVATE /DEBUG)
+  add_test(NAME game/CrashTests.cpp COMMAND crash_tests)
+  set_tests_properties(game/CrashTests.cpp PROPERTIES ENVIRONMENT "TMP=${test_temp};TEMP=${test_temp}")
+endif()
+
 # Every dialog of the game, with the original TGuiInterface.dll and PGUICore.dll and with ours.
 if(JPOG_X86)
   add_executable(gui_comparison gui/GuiComparison.cpp gui/GuiStandIns.h gui/Player.h gui/WidgetScenarios.cpp
