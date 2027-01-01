@@ -289,8 +289,10 @@ ASimJPTerrainPreview::~ASimJPTerrainPreview()
 		particles.StopParticles(m_pBirds);
 	if (m_pClouds != nullptr)
 		particles.StopParticles(m_pClouds);
-	// The original destroys the light first, with the trees still in it.
+	// The original does these in the opposite order, and then uses the models that were deleted with the light.
 	m_aTrees.clear();
+	if (m_uiTreeModel != NO_MODEL)
+		jpog::GetAnimationSystem()->GetModelRepos()->UnloadModel(m_uiTreeModel);
 	m_pLight->DestroyResource();
 	for (const short id : m_aiSkyTextureIDs)
 	{
@@ -305,8 +307,6 @@ ASimJPTerrainPreview::~ASimJPTerrainPreview()
 	delete m_pTerrain;
 	jpog::GetRenderInterface()->FlushDyingResources();
 	jpog::GetRenderInterface()->FlushDyingResources(); // what the first ones had
-	if (m_uiTreeModel != NO_MODEL)
-		jpog::GetAnimationSystem()->GetModelRepos()->UnloadModel(m_uiTreeModel);
 }
 
 void ASimJPTerrainPreview::SetSeed(unsigned int seed)

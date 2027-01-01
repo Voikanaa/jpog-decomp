@@ -23,7 +23,7 @@ constexpr int FSOUND_STREAM_FAILED = -3; // FSOUND_Stream_GetOpenState
 constexpr int FSOUND_SPEAKERMODE_MONO = 2;
 constexpr int FSOUND_SPEAKERMODE_STEREO = 4;
 
-using FSOUND_STREAMCALLBACK = signed char(TSTDCALL*)(FSOUND_STREAM* stream, void* data, int length, void* user);
+using FSOUND_STREAMCALLBACK = signed char (*)(FSOUND_STREAM* stream, void* data, int length, void* user);
 
 extern "C"
 {
