@@ -2,9 +2,11 @@
 
 // The parts of the park that are not reimplemented yet, for the tests: they remember what the game code asks of them.
 
+#include "game/AAmbientSoundManager.h"
 #include "game/ACleanerControllerList.h"
 #include "game/ACorporateInfo.h"
 #include "game/ADinoVetControllerList.h"
+#include "game/AEnvironmentManager.h"
 #include "game/AFossilHuntManager.h"
 #include "game/ALensFlareGroupParticles.h"
 #include "game/AMissionController.h"
@@ -38,7 +40,8 @@ namespace jpog::test
 {
 
 inline std::vector<int> g_aEvents; // the numbers of the park's messages
-inline int g_iPauses = 0;          // how often the park was paused and not continued yet
+constexpr int EVENT_TORNADO_POPUP = -1;
+inline int g_iPauses = 0; // how often the park was paused and not continued yet
 inline std::function<void(AAccessorCollection&)> g_fillParkAccessors; // the values that dialogs show
 inline bool g_bMissionSiteB = false;
 struct Objective
@@ -65,6 +68,15 @@ struct TestTreeChange
 };
 inline std::vector<TestTreeChange> g_aTreeChanges;
 inline std::vector<float> g_aShakenTrees; // how strongly units have moved trees
+struct TreeDensity
+{
+	int change;
+	bool isShown;
+	bool operator==(const TreeDensity&) const = default;
+};
+inline std::vector<TreeDensity> g_aTreeDensities; // the changes in the whole park
+inline float g_fButterflies = -1.0f;
+inline int g_iAmbientWeather = -1; // what the park's surroundings sound like
 inline int g_iVisibleTrees = 0;
 inline int g_iBuildingsWithTrees = 0;
 inline int g_iElectricFences = 0; // those that have sparks
@@ -133,6 +145,8 @@ struct ParkManagerAccess
 		AParkManager::m_pTerrainSelection = &selection;
 		AParkManager::m_pWeatherManager = &weather;
 		AParkManager::m_pTreeManager = &trees;
+		AParkManager::m_pAmbSoundManager = &ambientSounds;
+		AParkManager::m_pEnvironManager = &environment;
 		AParkManager::m_pPhotoAlbum = &album;
 		AParkManager::m_pUnitSelection = &unitSelection;
 		g_aRefreshed.clear();
@@ -174,6 +188,8 @@ struct ParkManagerAccess
 		AParkManager::m_pTerrainSelection = nullptr;
 		AParkManager::m_pWeatherManager = nullptr;
 		AParkManager::m_pTreeManager = nullptr;
+		AParkManager::m_pAmbSoundManager = nullptr;
+		AParkManager::m_pEnvironManager = nullptr;
 		AParkManager::m_pPhotoAlbum = nullptr;
 		AParkManager::m_pUnitSelection = nullptr;
 		AParkManager::m_pWallManager = nullptr;
@@ -198,6 +214,7 @@ struct ParkManagerAccess
 	static void SetTriggerManager(ATriggerManager* triggers) { AParkManager::m_pTriggerManager = triggers; }
 	static void SetFossilHuntManager(AFossilHuntManager* manager) { AParkManager::m_pFossilHuntManager = manager; }
 
+	static void SetWeatherManager(AWeatherManager* weathers) { AParkManager::m_pWeatherManager = weathers; }
 	static void SetRoadNetwork(ARoadNetwork* network) { AParkManager::m_pRoadNetwork = network; }
 	static void SetSteerManager(ASteerManager* manager) { AParkManager::m_pSteerManager = manager; }
 	static void SetBuildingAnimSys(ABuildingAnimationSystem* system) { AParkManager::m_pBuildingAnimSys = system; }
@@ -221,6 +238,8 @@ struct ParkManagerAccess
 	ATerrainSelection selection;
 	AWeatherManager weather;
 	ATreeManager trees;
+	AAmbientSoundManager ambientSounds;
+	AEnvironmentManager environment;
 	AUnitSelection unitSelection;
 	AParkTime time;
 	AParkStatistics statistics;

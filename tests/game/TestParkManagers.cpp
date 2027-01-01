@@ -48,67 +48,6 @@ void AParkManager::Pause(bool isSet)
 	jpog::test::g_iPauses += isSet ? 1 : -1;
 }
 
-AWeatherManager::WEATHERTYPE AWeatherManager::GetCurrentWeather()
-{
-	return jpog::test::g_eWeather;
-}
-
-void AWeatherManager::GetLightAmbientStructures(WEATHERTYPE, Toshi::TVector3& colour)
-{
-	colour = Toshi::TVector3(0.25f, 0.5f, 0.75f);
-}
-
-float AWeatherManager::GetCurrentTemperature()
-{
-	return 20.0f;
-}
-
-int AWeatherManager::GetCurWeatherMonth()
-{
-	return 0;
-}
-
-AWeatherManager::WEATHERTYPE AWeatherManager::GetNextWeather()
-{
-	return WEATHER_TORNADO;
-}
-
-float AWeatherManager::GetNextTemperature()
-{
-	return 10.0f;
-}
-
-int AWeatherManager::GetNextWeatherMonth()
-{
-	return 1;
-}
-
-AWeatherManager::WEATHERTYPE AWeatherManager::GetNextNextWeather()
-{
-	return WEATHER_HEAT;
-}
-
-float AWeatherManager::GetNextNextTemperature()
-{
-	return 30.0f;
-}
-
-int AWeatherManager::GetNextNextWeatherMonth()
-{
-	return 11;
-}
-
-float AWeatherManager::GetWindMagAtPos(float, float)
-{
-	return jpog::test::g_fWind;
-}
-
-Toshi::TEmitter<AWeatherManager, AWeatherManager::AWeatherChangedEvent>& AWeatherManager::GetWeatherChangeEmitter()
-{
-	static Toshi::TEmitter<AWeatherManager, AWeatherChangedEvent> emitter(nullptr);
-	return emitter;
-}
-
 // "palm" is a group, any other name a tree.
 ATreeManager::TREEGROUP ATreeManager::GetTreeGroupEnum(const Toshi::TCString& name)
 {
@@ -140,11 +79,6 @@ void ATreeManager::AddBuildingTrees(Toshi::TQList<ATreeNode>&)
 void ATreeManager::RemoveBuildingTrees(Toshi::TQList<ATreeNode>&)
 {
 	--jpog::test::g_iBuildingsWithTrees;
-}
-
-const Toshi::TQuaternion& AWeatherManager::GetWindObjectFacing()
-{
-	return jpog::test::g_oWindFacing;
 }
 
 void jpog::FadeInHeadOfficeEvent(int type)
@@ -238,15 +172,27 @@ void ATreeManager::CalcSteepness(unsigned int, unsigned int)
 	++jpog::test::g_iSteepnessUpdates;
 }
 
-void AWeatherManager::CreateLightningAtPos(float x, float z)
+void ATreeManager::ReduceEntireDensity(unsigned int amount, bool isShown)
 {
-	jpog::test::g_aLightning.emplace_back(x, z);
+	jpog::test::g_aTreeDensities.push_back({-static_cast<int>(amount), isShown});
 }
 
-void AWeatherManager::CreateThunderFlash()
+void ATreeManager::IncreaseEntireDensity(unsigned int amount, bool isShown)
 {
+	jpog::test::g_aTreeDensities.push_back({static_cast<int>(amount), isShown});
 }
 
-void AWeatherManager::SetAestheticsPaused(bool)
+void AEnvironmentManager::SetGlobalButterflyMag(float magnitude, float)
 {
+	jpog::test::g_fButterflies = magnitude;
+}
+
+void AAmbientSoundManager::SetNewWeather(ESOUNDWEATHER weather, float)
+{
+	jpog::test::g_iAmbientWeather = weather;
+}
+
+void AParkManager::TriggerTornadoPopup()
+{
+	jpog::test::g_aEvents.push_back(jpog::test::EVENT_TORNADO_POPUP);
 }

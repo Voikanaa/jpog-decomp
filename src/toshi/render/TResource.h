@@ -147,7 +147,7 @@ public:
 	virtual void RenderToTexture(class TTerrainMesh* mesh, unsigned int mask, unsigned char* types,
 	                             unsigned char* strengths, unsigned char* lights) = 0;
 	virtual void SetDropletFreq(float frequency) = 0;
-	virtual void Unknown20(int) {}
+	virtual void SetWaterRoughness(float) {} // our name; no shader has it
 	virtual void SetWindX(float x) = 0;
 	virtual void SetWindY(float y) = 0;
 	virtual void SetDropletMinMaxSize(float min, float max) = 0;
@@ -285,6 +285,7 @@ public:
 	virtual void EnableGrass(bool enable) = 0;
 
 	TTerrainInterface* GetTerrain() const { return m_pTerrain; }
+	void SetWind(const TVector3& wind) { m_oWind = wind; } // our name
 	using TResource::Create;
 
 protected:
@@ -381,6 +382,7 @@ public:
 
 	float GetAlpha() const { return m_fAlpha; }
 	float GetSecondAlpha() const { return m_fSecondAlpha; }
+	void SetShadow(float shadow) { m_fUnknown40 = shadow; } // our name, after the weather's "pc_shadow"
 
 	virtual void SetSunTheta(float theta) = 0;
 	virtual void SetSunIntensity(float intensity) = 0;

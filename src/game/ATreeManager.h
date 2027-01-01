@@ -54,6 +54,9 @@ public:
 	void ResetCacheRegion(unsigned int left, unsigned int top, unsigned int right, unsigned int bottom, bool);
 	void CalcSteepness(unsigned int sectionX, unsigned int sectionZ);
 	void ReduceDensity(unsigned int x, unsigned int z, unsigned int amount);
+	// In the whole park. The trees only change their looks with `isShown`.
+	void ReduceEntireDensity(unsigned int amount, bool isShown);
+	void IncreaseEntireDensity(unsigned int amount, bool isShown);
 
 	// The trees of a cell of 8x8.
 	void PlaceTrees(unsigned int x, unsigned int z, TREETYPE type);

@@ -9,7 +9,6 @@
 #include "toshi/kernel/TSystem.h"
 #include "toshi/kernel/math/TMath.h"
 #include "toshi/kernel/strings/TCStringPool.h"
-#include "toshi/render/DefineClass.h"
 #include "toshi/render/TCameraObject.h"
 #include "toshi/render/TRenderContext.h"
 #include "toshi/render/TScene.h"
@@ -33,15 +32,6 @@ using Toshi::TMath;
 using Toshi::TObject;
 using Toshi::TVector2;
 using Toshi::TVector3;
-
-JPOG_DEFINE_CLASS(TestWall, TestUnit)
-
-void TestWall::BreakWall(const TVector3& position, const TVector3& direction)
-{
-	++m_iTimesBroken;
-	m_vBreaker = position;
-	m_vBreakDirection = direction;
-}
 
 namespace
 {

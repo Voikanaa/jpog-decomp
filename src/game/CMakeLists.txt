@@ -26,6 +26,7 @@ set(game_sources
   AAdvisorSystem.h
   AAirSteer.cpp
   AAirSteer.h
+  AAmbientSoundManager.h
   AAnimatableObject.cpp
   AAnimatableObject.h
   AAnimatableObjectCreateData.cpp
@@ -646,6 +647,8 @@ set(game_sources
   AShootingUnitComponent.h
   ASimpleAnimation.cpp
   ASimpleAnimation.h
+  ASky.cpp
+  ASky.h
   ASmokeParticles.cpp
   ASmokeParticles.h
   ASound.h
@@ -883,6 +886,11 @@ set(game_sources
   AWeatherForecastPopup.h
   AWeatherHudElement.cpp
   AWeatherHudElement.h
+  AWeatherManager.cpp
+  AWeatherManager.h
+  AWeatherManagerKinds.cpp
+  AWeatherManagerLight.cpp
+  AWeatherManagerLightning.cpp
   AWildLifeAnalyserComponent.cpp
   AWildLifeAnalyserComponent.h
   AWindowsControlsOptionsDialog.cpp
@@ -920,6 +928,8 @@ set(game_sources
   PrivateProfile.cpp
   PrivateProfile.h
   PushButtonListener.h
+  RainEffect.cpp
+  RainEffect.h
   SaveLists.h
   SaveSection.h
   ScreenShade.h
@@ -931,6 +941,10 @@ set(game_sources
   WallNodes.h
   WallSearch.cpp
   WallSearch.h
+  WeatherLight.h
+  WeatherLink.h
+  WeatherValues.cpp
+  WeatherValues.h
   WeightedChoice.h
   WidgetText.h
 )
@@ -959,8 +973,6 @@ add_executable(jpog WIN32
   ARenderer.h
   ARootTask.cpp
   ARootTask.h
-  AWeatherManager.cpp
-  AWeatherManager.h
   CrashHandler.cpp
   CrashHandler.h
   main.cpp
@@ -970,6 +982,7 @@ add_executable(jpog WIN32
   UnfinishedPark.cpp
   UnfinishedInternal.cpp
   StateLink.cpp
+  WeatherLink.cpp
 )
 # Like SimJP.exe, jpog.exe links the engine modules it uses directly (our kernel DLL replaces the
 # original TKernelInterface.dll at run time) and imports their data explicitly.

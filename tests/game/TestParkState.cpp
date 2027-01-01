@@ -266,7 +266,7 @@ void jpog::QueueGameEvent(GameEvent event)
 	test::g_aShown.push_back("event " + std::to_string(event));
 }
 
-void jpog::QueueMovie(GameMovie movie, float)
+void jpog::QueueMovie(GameMovie movie, float, float)
 {
 	test::g_aShown.push_back("movie " + std::to_string(movie));
 }
