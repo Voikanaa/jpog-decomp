@@ -26,6 +26,7 @@ public:
 
 	Toshi::TClass& GetClass() const override;
 	void SetController(Toshi::TInputDeviceController* controller);
+	Toshi::TInputInterface* GetInputInterface() const { return m_pInputInterface; } // our name
 	Toshi::TEmitter<AInputHandler, ControllerChangeEvent>* GetControllerChangeEmitter()
 	{
 		return &m_oControllerEmitter;

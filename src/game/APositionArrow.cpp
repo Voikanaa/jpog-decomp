@@ -33,7 +33,7 @@ APositionArrow::APositionArrow() : m_vPosition(TVector2::VEC_ZERO)
 	AAnimatableObjectCreateData data;
 	data.SetModelName(Toshi::TFile::ConcatPath(Toshi::TCString("Data/Models/"), Toshi::TCString("arrow")));
 	m_pModel = new AAnimatableObject();
-	m_pModel->Create(data, jpog::GetSceneNode());
+	m_pModel->Create(data, jpog::GetSceneLights(jpog::LIGHTS_VALID));
 	m_pModel->SetRender(false, false);
 	m_pModel->SetScaleDirect(SCALE);
 }

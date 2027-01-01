@@ -148,3 +148,7 @@ void AParkEventSystem::FindEventIndex(AParkEvent*, int& index, int& count)
 void AParkEventSystem::RemoveEvent(AParkEvent*)
 {
 }
+
+void AParkEventSystem::RemoveAllEvents()
+{
+}

@@ -4,6 +4,7 @@
 #include "game/StateLink.h"
 
 #include "game/AApplication.h"
+#include "game/AFrontEndMainMenuState.h"
 #include "game/AGUISystem.h"
 #include "game/AGameDialog.h"
 #include "game/AMoviePlayer.h"
@@ -101,6 +102,11 @@ AGUISystem* jpog::GetGameGUISystem()
 Toshi::TRenderInterface* jpog::GetRenderInterface()
 {
 	return g_oTheApp.GetRootTask()->GetRenderInterface().Get();
+}
+
+ARootState* jpog::CreateMainMenuState()
+{
+	return new AFrontEndMainMenuState();
 }
 
 Toshi::AMoviePlayer* jpog::GetMoviePlayer()

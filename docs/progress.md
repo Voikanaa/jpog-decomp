@@ -26,8 +26,8 @@ an x86 build); do not edit it by hand.
 | TSpriteShaderD3D | 74 | 0 | 74 | 100.0% |
 | TSysShaderD3D | 52 | 0 | 52 | 100.0% |
 | TTerrainShaderD3D | 288 | 0 | 288 | 100.0% |
-| SimJP | 13680 | 12 | 13253 | 97.0% |
-| **Total** | **20452** | **38** | **19790** | **96.9%** |
+| SimJP | 13680 | 12 | 13302 | 97.3% |
+| **Total** | **20452** | **38** | **19839** | **97.2%** |
 <!-- coverage:end -->
 
 ## Verification
@@ -39,6 +39,9 @@ inputs. Float results must match bit for bit unless a comment justifies a tolera
 gap is #42.
 
 ## Log
+- 2027-01-01: the game around a park (`AGameController`): its lights, pictures on the ground, cheats and messages. The root
+  task creates and deletes it with the bar that shows the loading, and saves it (#116, #21). jpog.exe can't start a park yet:
+  the units' classes are in `Units.dll`, which isn't written.
 - 2027-01-01: the park itself (`AParkManager`): its managers, the HUD, saving and the developers' test parks, and the HUD's money, park and unit elements (#116). Nothing creates it in jpog.exe yet.
 - 2027-01-01: the order to vaccinate dinosaurs (`AUnitVaccinationOrderPopup`) and the developers' dialog for a dinosaur's needs (#116).
 - 2027-01-01: the pieces of broken walls and the tornado's funnel, the last effects, and a dozen small functions (#116).

@@ -21,6 +21,8 @@ public:
 	};
 
 	Toshi::TClass& GetClass() const override;
+	bool OnUpdate(float deltaTime) override;
+	void LeaveInGameState(); // when the park is deleted
 
 	// Store the display and the graphics settings in the options and back. Quirk: the
 	// "ScreenResolution" option goes through AOptionLogic as a quality level, so only the width
@@ -31,9 +33,6 @@ public:
 	static Toshi::TClass m_sClass;
 
 	float m_fFarClip = 0.0f; // original +0x38, set by ARootTask::ResetOptions
-
-protected:
-	bool OnUpdate(float deltaTime) override;
 
 private:
 	static Toshi::TObject* TSTDCALL CreateObject();

@@ -82,6 +82,14 @@ struct MovieFixture : jpog::test::StateFixture
 
 TEST_SUITE("AMoviePlayingState")
 {
+	TEST_CASE_FIXTURE(MovieFixture, "the game controller plays a movie by its name")
+	{
+		CHECK(AGameController::PlayMovieExplicit("intro", nullptr));
+		CHECK(Current().IsExactly(AMoviePlayingState::m_sClass));
+		CHECK(Current().OnUpdate(0.5f));
+		CHECK(player.log == "stop init start intro/ ");
+	}
+
 	TEST_CASE_FIXTURE(MovieFixture, "plays once and goes back")
 	{
 		AMoviePlayingState& state = Start();

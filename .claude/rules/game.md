@@ -10,7 +10,7 @@ paths:
 # jpog.exe on the original engine (x86)
 
 - `src/game/` (**jpog.exe**): WinMain, `AApplication` with the original task tree,
-  `ARootTask`/`ARenderer` skeletons, `AMaterialLibraryFiles` (which `.tml` to load),
+  `ARootTask` (also loads and deletes the game around a park), an `ARenderer` skeleton, `AMaterialLibraryFiles` (which `.tml` to load),
   `AOptions` with `AOptionLogic` (in `jpog_game`; test with `tests/game/SwitchShaders.h`)
   (`Options.ini`, display mode), `CrashHandler`.
 - **`jpog_game`** (`game_sources` in `src/game/CMakeLists.txt`): the portable part of SimJP.exe's code (#51), a static library
@@ -36,13 +36,14 @@ paths:
   contain, add a `CheckOriginalSaves` test (`tests/game/OriginalSaves.h`; its `firstLine` finds a part such as "Steer" by its type): what we load and save again must be the same text. Helpers that the original doesn't have go in
   namespace `jpog` or an anonymous one, or the coverage check fails.
 - What `jpog_game` needs of unfinished code is declared in `GameKernel.h` (the kernel), `ParkState.h` (the park and the root
-  task) and `UnitLink.h` (the animation system, units' links to unfinished classes), and defined by jpog.exe (`AApplication.cpp`) and by the tests (`tests/game/Test*.cpp`).
+  task) and `UnitLink.h` (the animation system, units' links to unfinished classes), and defined by jpog.exe (`GameLink.cpp` with the root task's `AGameController`, `AApplication.cpp`, `StateLink.cpp`) and by the tests (`tests/game/Test*.cpp`).
 - Large classes land in parts: the header declares the whole class, and `Unfinished.cpp` (jpog.exe and the tests only, so it never
   counts) has a loud stub for each function that finished code calls but that is not written yet. Delete the stub with the real function.
   `UnfinishedInternal.cpp` has what SimJP.exe doesn't export. `AParticleSystem` keeps a fixed number of each effect (`AParticles`); `MakeParticles`
   makes them. `AAnimParticleLibrary` has the settings of particle effects; the vehicle's tests keep
   the particles it creates (`tests/game/TestParticles.h`). `ParticlePark.h` is a park with the real particle system. `ABuildingParticles` plays the effects on buildings (`Data/Particle/buildpar.txt`).
   The tests replace the park's managers with ones that remember what was asked (`tests/game/TestParkManagers.h`, `TestVisitors.h`).
+- A park in jpog.exe needs the units' classes of `Units.dll` (`AUnitWall`, `AUnitTree`...), which aren't written yet: creating one ends in a crash in `AWallManager`.
 - `tests/game/TestTerrain.h`: a flat terrain for tests of what stands on it. It has no vtable (#66), so nothing virtual works, and
   the sanitizers of GCC and Clang skip those tests (`JPOG_TEST_TERRAIN`); MSVC's address sanitizer runs them.
 - **States:** `ARootStateController` runs a stack of `ARootState`s (test with `tests/game/StateFixture.h`; what they need of the GUI is in `StateLink.h`), those of the park being `AGameState`s, and `AScrollingState`s if the player can move the camera. The last one is current:
@@ -75,7 +76,7 @@ paths:
   (`ParkManagerTests.cpp`) has the real task without a terrain and HUD; all other programs have `TestParkManager.cpp`. `TestTerrainCreation.cpp` replaces what is next to the terrain's constructor until #66 is done.
   HUD elements with the name of a dialog: `AMoneyHudElement`, `AParkStatsHudElement`, `AUnitLabelHudElement`, `AUnitStatsHudElement` (`ParkHudElementTests.cpp`; `FollowedUnit.h` is whom the last two show).
 - **Default state:** `ADefaultState` (selecting units, the HUD, cheat codes through `jpog::ProcessCheatCodeInput`) and `APointerController`, which aims the `ATarget` at the mouse (`DefaultStateTests.cpp`).
-- **Map:** `ATacMapState` paints the ground (`APPMHandler` pictures, read by `CreateTextures`, which `ARootTask` will call), buildings and fences once into 16-bit pixels, and five times a second what moves on a copy. `AWeatherForecastPopup` shows three kinds of weather (`TacMapTests.cpp`).
+- **Map:** `ATacMapState` paints the ground (`APPMHandler` pictures, read by `CreateTextures`, which `ARootTask` calls), buildings and fences once into 16-bit pixels, and five times a second what moves on a copy. `AWeatherForecastPopup` shows three kinds of weather (`TacMapTests.cpp`).
 - **Ambience:** `AEnvironmentManager` and `AAmbientSoundManager` are real in `ambience_tests` (`AmbienceTests.cpp`; `EffectTests.cpp` has the effects that need a terrain); all other programs have `TestAmbience.cpp`.
   The effects that fly or run come from `ASwarmParticles`. `AParticleSystem` starts with one effect of each kind; its table of numbers, which has no fish or rats, only counts if the detail changes when it is created.
 - **Trees:** `ATreeManager` (`.cpp`, `*Animation`, `*Regions`, `*Render`, `TreeHelpers.h`) makes a section's trees again from `ATreeDistribution` and the density when it comes into view.

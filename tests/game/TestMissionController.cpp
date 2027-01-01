@@ -152,3 +152,12 @@ bool AMissionController::Deserialise(ASaveData&)
 {
 	return true;
 }
+
+bool AMissionController::StartCurrentMission(bool)
+{
+	return true;
+}
+
+void AMissionController::ClearFossilGrounds()
+{
+}

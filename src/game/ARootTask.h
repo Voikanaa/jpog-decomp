@@ -4,6 +4,8 @@
 #include "game/AMaterialLibraryFiles.h"
 #include "toshi/kernel/TScheduler.h"
 #include "toshi/kernel/containers/TManagedPtr.h"
+#include "toshi/kernel/math/TRandom.h"
+#include "toshi/kernel/strings/TCStringPool.h"
 #include "toshi/render/TRenderInterface.h"
 
 #include <memory>
@@ -11,24 +13,30 @@
 namespace Toshi
 {
 class AMoviePlayer;
+class TCString;
+class TLString;
 } // namespace Toshi
 
 class AAnimationSystem;
 class ACameraManager;
 class AFeatureInfo;
+class AFrontEndController;
+class AGameController;
+class AInputHandler;
+class AMissionController;
 class AOptions;
 class ARenderer;
 class AGUISystem;
 class AParticleSystem;
 class ARootStateController;
+class ASaveData;
+class ASoundManager;
+class AUnitManager;
+class AVibrationManager;
 
-// The game's root task (SimJP.exe), a child of AApplication's Update2 task. Its constructor
-// allocates the game's systems and OnCreate brings them up.
-//
-// So far the options, the constants, the renderer (with its material library manager), ARenderer
-// and the subsystem tasks in the original order, the movie
-// player and the front end's first state (issue #21).
-// The layout is not the original's.
+// The game's root task (SimJP.exe), a child of AApplication's Update2 task. Its constructor allocates the game's
+// systems and OnCreate brings them up. It also has the controllers of the front end and of the game around a park, the
+// material libraries and the graphics options. The layout is not the original's.
 class ARootTask : public Toshi::TTask
 {
 public:
@@ -36,19 +44,60 @@ public:
 	~ARootTask() override;
 
 	Toshi::TClass& GetClass() const override;
+	bool OnCreate() override;
+	bool OnUpdate(float deltaTime) override;
+	void OnChildDied(const Toshi::TClass& childClass, const Toshi::TTask* child) override;
+	void OnActivate() override;
+	void OnDeactivate() override;
+
 	Toshi::TManagedPtr<Toshi::TRenderInterface> GetRenderInterface();
 	AOptions* GetOptions();
-	AAnimationSystem* GetAnimationSystem() { return m_pAnimationSystem; }
+	AFrontEndController* GetFrontEndController() const;
+	AGameController* GetGameController();
+	AUnitManager* GetUnitManager(); // of the game controller
+	AAnimationSystem* GetAnimationSystem();
 	AGUISystem* GetGUISystem();
-	ARootStateController* GetRootStateController() { return m_pRootStateController; }
-	ACameraManager* GetCameraManager() { return m_pCameraManager; }
-	AParticleSystem* GetParticleSystem() const { return m_pParticleSystem; }
-	Toshi::AMoviePlayer* GetMoviePlayer();
+	AInputHandler* GetInputSystem();
+	Toshi::TRandom& GetRandom();
+	ARenderer* GetARenderer();
+	ARootStateController* GetRootStateController() const;
+	ASoundManager* GetSoundSystem();
+	AMissionController* GetMissionController();
 	AFeatureInfo* GetFeatureInfo();
+	ACameraManager* GetCameraManager() const;
+	Toshi::AMoviePlayer* GetMoviePlayer();
+	AParticleSystem* GetParticleSystem() const;
 
-	// Load and unload the front end's material libraries.
+	// The front end's material libraries and its task.
 	void LoadFrontEndController();
 	void UnloadFrontEndController();
+	// The game around a park: its material libraries, the AGameController and the camera. Loading shows a bar.
+	void LoadGameController();
+	void UnloadGameController();
+	void UnloadDinosaurLibraries(); // those of the species
+	bool IsRenderWorld();           // whether there is a park to draw
+
+	// The bar while the game loads. The text and the tip are ignored.
+	void StartLoadingProgress();
+	void IncrementLoadingProgress(float amount, const char* message, int tip);
+	void EndLoadingProgress();
+	static void TSTDCALL ShowLoadTip(bool isShown); // nothing shows it
+
+	// A message on the HUD of the current state.
+	void SetStatusMessage(const char* message);
+	void SetStatusMessage(const Toshi::TCString& message);
+	void SetStatusMessage(const Toshi::TLString& message);
+
+	// The whole game.
+	bool Serialise(ASaveData& data);
+	bool Deserialise(ASaveData& data);
+	bool IsDeserialising();
+
+	void SetCheatMode(bool isCheatMode);
+	bool IsCheatMode() const;
+	Toshi::TPCString GetSkuString(); // "win"
+	const char* GetSkuName();
+	void TestMemoryPoint(); // does nothing
 
 	// Copy the graphics settings from the options to AOptionLogic and back. Quirk: the brightness
 	// is read as "ScreenBrightess" and written as "ScreenBrightness", and the windowed flag is
@@ -60,8 +109,8 @@ public:
 	// (TerrainQuality) settings, particle detail (Effects) and the weather's scattering offset.
 	static void TSTDCALL ResetOptions();
 
-	static float GetFarClip() { return sm_fFarClip; }
-	static void SetFarClip(float farClip) { sm_fFarClip = farClip; }
+	static float TSTDCALL GetFarClip();
+	static void TSTDCALL SetFarClip(float farClip);
 	static void TSTDCALL GetWaterSettings(int& segments, int& rings);
 	static void TSTDCALL SetWaterSettings(int segments, int rings);
 	static void TSTDCALL GetSkySettings(int& segments, int& slices, float& height);
@@ -78,8 +127,7 @@ public:
 	static Toshi::TClass m_sClass;
 
 protected:
-	bool OnCreate() override;
-	bool OnUpdate(float deltaTime) override;
+	void OnDestroy() override;
 
 private:
 	void AllocateRenderInterface();
@@ -98,7 +146,9 @@ private:
 	const Toshi::TRenderAdapter::Mode::Device* CreateDisplayDevice(Toshi::TRenderInterface::DisplayParams& params,
 	                                                               bool bestDepth);
 	void InitialiseConstants();
-	// Passes the water, sky and fade settings to the park's terrain (none yet) and turns light
+	void ActivateSystems(bool isActive); // our name
+	void FinishFrontEndLoading();        // shows the park
+	// Passes the water, sky and fade settings to the park's terrain, if there is one, and turns light
 	// scattering off when the terrain shader is not the high-end one.
 	void InitTerrain();
 	void CreateARenderer();
@@ -129,21 +179,29 @@ private:
 	static float sm_fSkyHeight;
 	static int sm_iWaterSegs;
 	static int sm_iWaterRings;
+	static bool sm_bShowLoadTip;
 
 	AOptions* m_pOptions = nullptr;                                 // original +0x24
 	Toshi::TManagedPtr<Toshi::TRenderInterface> m_pRenderInterface; // original +0xD0
 	ARenderer* m_pARenderer = nullptr;                              // original +0xD4
+	AFrontEndController* m_pFrontEndController = nullptr;           // original +0x28
+	AGameController* m_pGameController = nullptr;                   // original +0x2C
+	Toshi::TRandom m_oRandom;                                       // original +0x3C
 	AAnimationSystem* m_pAnimationSystem = nullptr;                 // original +0x30
 	AGUISystem* m_pGUISystem = nullptr;                             // original +0x34
-	Toshi::TTask* m_pInputHandler = nullptr;                        // original +0x38
+	AInputHandler* m_pInputHandler = nullptr;                       // original +0x38
 	ARootStateController* m_pRootStateController = nullptr;         // original +0xD8
-	Toshi::TTask* m_pSoundManager = nullptr;                        // original +0xDC
-	Toshi::TTask* m_pMissionController = nullptr;                   // original +0xE0
+	ASoundManager* m_pSoundManager = nullptr;                       // original +0xDC
+	AMissionController* m_pMissionController = nullptr;             // original +0xE0
 	AFeatureInfo* m_pFeatureInfo = nullptr;                         // original +0xE4
-	Toshi::TTask* m_pVibrationManager = nullptr;                    // original +0xE8
+	AVibrationManager* m_pVibrationManager = nullptr;               // original +0xE8
 	ACameraManager* m_pCameraManager = nullptr;                     // original +0xEC
 	std::unique_ptr<Toshi::AMoviePlayer> m_pMoviePlayer;            // original +0xF0
 	AParticleSystem* m_pParticleSystem = nullptr;                   // original +0xF4
 
 	MaterialLibrary m_aMaterialLibraries[AMaterialLibraryFiles::COUNT]; // original +0xF8
+	bool m_bIsCheatMode = false;                                        // original +0x1C8
+	bool m_bIsDeserialising = false;                                    // original +0x1C9
+	float m_fLoadingProgress = 0.0f;                                    // original +0x1CC
+	float m_fMaxLoadingProgress = 0.0f;                                 // original +0x1D0
 };

@@ -304,6 +304,8 @@ set(game_sources
   AFSMParser.h
   AFullScreenDialog.cpp
   AFullScreenDialog.h
+  AGameController.cpp
+  AGameController.h
   AGameDialog.cpp
   AGameDialog.h
   AGameMenuState.cpp
@@ -1013,6 +1015,7 @@ add_executable(jpog WIN32
   ${game_sources}
   AApplication.cpp
   AApplication.h
+  GameLink.cpp
   AFrontEndMainMenuState.cpp
   AFrontEndMainMenuState.h
   AFrontEndSplashState.cpp
@@ -1025,6 +1028,7 @@ add_executable(jpog WIN32
   ARenderer.h
   ARootTask.cpp
   ARootTask.h
+  ARootTaskLoading.cpp
   CrashHandler.cpp
   CrashHandler.h
   main.cpp
