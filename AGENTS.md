@@ -36,6 +36,7 @@ Use `python3` on Linux and macOS.
 - Push to `main`: changes go through a pull request, merged with squash and merge.
 
 ## When writing code
+- Clean, modern C++20 after the C++ Core Guidelines; `CONTRIBUTING.md` ("Code style") says where the original comes first.
 - Keep the original's behaviour bit for bit, its bugs included. Mark each flaw (``Quirk `id`: …``) and list it in
   `docs/original-bugs.md`.
 - It has to run on Windows, Linux and macOS, in 32 and 64 bits (`.claude/rules/cpp-code.md`).
