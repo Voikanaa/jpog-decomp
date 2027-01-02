@@ -204,6 +204,7 @@ third_party/         pinned, vendored dependencies
 | [Binary map](docs/modules.md) | The original modules, their exports and dependencies |
 | [File formats](docs/formats/README.md) | Every file type in `Data/`: structure, status and sources |
 | [Flaws of the original](docs/original-bugs.md) | Every known bug of the original game; our code keeps them |
+| [Cut content](docs/cut-content.md) | What the PC version still contains of features that were cut |
 | [Contributing](CONTRIBUTING.md) | Ground rules, workflow, commits and code style |
 | [Credits](CREDITS.md) | The community research this project builds on |
 | [Security](SECURITY.md) | How to report a vulnerability privately |

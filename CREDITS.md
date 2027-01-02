@@ -61,3 +61,6 @@ combined with our GPL-3.0-or-later. Third-party libraries that we vendor are cre
 - [MobyGames: Game Engine: TOSHI](https://www.mobygames.com/group/20230/game-engine-toshi/),
   [PCGamingWiki: Engine:TOSHI](https://www.pcgamingwiki.com/wiki/Engine:TOSHI) and
   [the game's page](https://www.pcgamingwiki.com/wiki/Jurassic_Park:_Operation_Genesis): files, display, input, known fixes.
+- Cut content: Kevin Chan,
+  [Postmortem: Blue Tongue Software's Jurassic Park: Operation Genesis](https://www.gamedeveloper.com/business/postmortem-blue-tongue-software-s-i-jurassic-park-operation-genesis-i-) (2003),
+  and the fan-made [JPOG archive](https://lucca2951.wixsite.com/jp-genesis-archives).
