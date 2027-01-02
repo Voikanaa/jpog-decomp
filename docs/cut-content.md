@@ -22,7 +22,7 @@ How sure each finding is:
 | Other skins (green T. rex, white raptor), differences of the sexes | Nothing: each of the 25 species has one texture name | Fans |
 | Five diseases: Arthritis, Common Cold, Foot and Mouth, Skin Mites, Stomach Worms | Research texts | Files |
 | Six serums: Tranquillizer, Energizer, Appetite Suppressant, Fear, Playful, Rage | Research texts, messages, the class `AResearchSerumFoundEffect` | Files |
-| Chew Toys, Fun Ball | Research texts | Files |
+| Chew Toys, Fun Ball | Research texts; `AArtifactPlacementState` still has `DeployArtifact_DinoChewToy` and `DeployArtifact_DinoFunBall`, both empty | Files |
 | Triassic, Omnivore | Text | Files |
 
 ## Buildings, units and upgrades
@@ -33,7 +33,7 @@ How sure each finding is:
 | Dino-Vet Station, its helicopter and staff | Unit files without models, texts, `ADinoVetControllerList` (its functions do nothing) | Files, Developer |
 | Super Healing Compound | Research text | Files |
 | Petting Zoo | `PetZoo.ini`, text | Files, Developer |
-| Jurassic Park Institute | `JPI.ini`, texts, Education Tour | Files |
+| Jurassic Park Institute | `JPI.ini`, texts, Education Tour; the code allows one per park (`AParkInfo::CanBuildType`) | Files |
 | Stadium | `Stadium.ini` | Files |
 | Hotel | Nothing | Developer |
 | Fence gates | Three models, unit files, texts, building code that nothing starts. "A gate in a fence allows you to send a Safari Ride through an enclosure." `GateM90` shows in the preview of the Safari Depot | Files |
@@ -66,7 +66,7 @@ How sure each finding is:
 
 ## Only on consoles
 
-- **35 loading tips**: texts 20480 to 20514. The PC code never asks for them; while it loads it shows one fixed text.
+- **35 loading tips**: texts 20480 to 20514. The PC code never asks for them (`ARootTask::ShowLoadTip` only sets a flag that nothing reads); while it loads it shows one fixed text.
   That the consoles show them is from fans.
 - Messages for PlayStation 2 and Xbox memory cards, and light settings for PlayStation 2, Xbox and the cancelled GameCube version (`Weather.ini`).
 - Water ripples, and shadows on PlayStation 2 (fans).
