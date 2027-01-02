@@ -2,6 +2,7 @@
 // and shooting, fences that break, windows in which something is selected, sick dinosaurs. Each one checks that it
 // really happened ("fail" in the log), as a feature that never starts can't crash.
 
+#include "game/AAccessor.h"
 #include "game/AApplication.h"
 #include "game/AArtifactPlacementState.h"
 #include "game/ABuildPlacementState.h"
@@ -13,6 +14,7 @@
 #include "game/ADefaultState.h"
 #include "game/ADemolishState.h"
 #include "game/ADinoList.h"
+#include "game/ADinoMoveState.h"
 #include "game/ADiseaseManager.h"
 #include "game/ADriveVehicleState.h"
 #include "game/AFloraPlacementState.h"
@@ -22,6 +24,7 @@
 #include "game/AFrontEndOptionsState.h"
 #include "game/AGUISystem.h"
 #include "game/AGameController.h"
+#include "game/AHeadOfficeGameEventDialog.h"
 #include "game/AInputHandler.h"
 #include "game/AInputMap.h"
 #include "game/ALoadSaveState.h"
@@ -51,6 +54,7 @@
 #include "game/AUnitOrders.h"
 #include "game/AUnitProxy.h"
 #include "game/AUnitStaff.h"
+#include "game/AUnitVehicle.h"
 #include "game/AVisBalloonComponent.h"
 #include "game/AVisRideComponent.h"
 #include "game/AVisSafariComponent.h"
@@ -230,6 +234,18 @@ bool IsConnectedEntrance(AUnit& unit)
 }
 
 // Visitors come by helicopter, use the buildings and rides, and leave.
+// Visitors who stand in front of the building.
+void BringVisitors(AUnit& building)
+{
+	const ARoadPoint* point = static_cast<AUnitBuilding&>(building).GetFirstRoadPoint();
+	for (int i = 0; point != nullptr && i < 15; ++i)
+	{
+		TVector3 place = point->GetPosition2D().GetVector3XZ();
+		jpog::PutOnGround(place);
+		AVisitorInterface::SpawnNewVisitor(500, -1)->SetPosition(place);
+	}
+}
+
 void PlayVisitors()
 {
 	StartParkWithRoads();
@@ -289,13 +305,7 @@ void PlayVisitors()
 				     jpog::PutOnGround(place);
 				     CreateUnit(species)->SetPosition(place);
 			     }
-			     const ARoadPoint* point = static_cast<AUnitBuilding*>(ride)->GetFirstRoadPoint();
-			     for (int i = 0; point != nullptr && i < 15; ++i)
-			     {
-				     TVector3 place = point->GetPosition2D().GetVector3XZ();
-				     jpog::PutOnGround(place);
-				     AVisitorInterface::SpawnNewVisitor(500, -1)->SetPosition(place);
-			     }
+			     BringVisitors(*ride);
 		     }
 		     std::map<std::string, int> most;
 		     for (int i = 0; i < 90; ++i)
@@ -323,32 +333,48 @@ void PlayVisitors()
 				     continue;
 			     auto& building = static_cast<AVisibleUnit&>(*ride);
 			     auto* visitors = static_cast<AVisRideComponent*>(building.GetComponent(AVisRideComponent::m_sClass));
-			     for (int i = 0; i < 60 && visitors->GetVisitorsInRideCount() == 0; ++i)
+			     BringVisitors(*ride);
+			     bool isHit = false;
+			     for (int i = 0; i < 100 && !isHit; ++i)
+			     {
 				     RunSeconds(5.0f);
-			     Log("note", std::to_string(visitors->GetVisitorsInRideCount()) + " visitors in " + type);
-			     if (std::string(type) == "bllnride")
-				     static_cast<AVisBalloonComponent*>(visitors)->StartCrash(true);
-			     else if (AUnit* jeep = FindUnit("jeep"))
-				     for (int i = 0; i < 20 && !jeep->IsDying(); ++i)
-					     jeep->HurtUnit(20.0f, HURT, nullptr);
+				     if (visitors->GetVisitorsInRideCount() == 0)
+					     continue;
+				     if (std::string(type) == "bllnride")
+				     {
+					     // It only falls in bad weather, and doesn't start then.
+					     AWeatherManager& weather = *AParkManager::GetWeatherManager();
+					     weather.SetWeather(AWeatherManager::WEATHER_HEAVY_RAIN);
+					     Run(1);
+					     isHit = static_cast<AVisBalloonComponent*>(visitors)->StartCrash(true);
+					     weather.SetWeather(static_cast<AWeatherManager::WEATHERTYPE>(0));
+				     }
+				     else if (AUnit* jeep = FindUnit("jeep"); jeep != nullptr && jeep->IsSelectable()) // it drives
+				     {
+					     isHit = true;
+					     for (int hit = 0; hit < 20 && !jeep->IsUnitDead(); ++hit)
+						     jeep->HurtUnit(20.0f, HURT, nullptr);
+				     }
+			     }
+			     Check(isHit, std::string("an accident with visitors: ") + type);
 			     RunSeconds(90.0f);
-			     // Buys another one.
+			     // Buys another one, as the button of its window does.
 			     CloseAll();
 			     AParkManager::GetPlayerInfo()->CheatGiveMoney(100'000);
-			     for (int i = 0; i < 30; ++i)
+			     AAccessorCollection fields;
+			     building.FillAccessorCollection(fields);
+			     const Toshi::TPCString button = Toshi::TSystem::GetCStringPool()->Get(
+			         std::string(type) == "safari" ? "PurchaseJeep" : "PurchaseBalloon");
+			     bool isEnabled = false;
+			     bool canIncrease = false;
+			     fields.AccessCanModify(button, isEnabled, canIncrease);
+			     Check(isEnabled, std::string("another one can be bought: ") + type);
+			     if (isEnabled)
 			     {
-				     if (!GetState().IsA(AUnitInfoState::m_sClass))
-				     {
-					     CloseAll();
-					     GetState().TransferControl(new AUnitInfoState(jpog::GetUnitProxy(*ride)));
-					     RunSeconds(1.0f);
-				     }
-				     ClickAround(1, [] { return GetState().IsA(AUnitInfoState::m_sClass); });
-				     if (GetState().IsA(AMessagePopupState::m_sClass))
-					     Send(Commands::COMMAND_YES);
+				     fields.AccessModify(button, PPropertyValue(1));
 				     Run(10);
-				     if (FindUnit(type) == nullptr)
-					     break; // sold
+				     Check(GetState().IsA(AMessagePopupState::m_sClass), "the question before buying");
+				     Send(Commands::COMMAND_YES);
 			     }
 			     CloseAll();
 			     RunSeconds(30.0f);
@@ -1078,13 +1104,138 @@ void PlayDemolish()
 		     });
 }
 
+// Messages, questions and what is hard to reach otherwise. The last step leaves the park.
+void PlayMessages()
+{
+	StartFullPark();
+	const auto isOpen = [] { return !GetState().GetClass().IsExactly(ADefaultState::m_sClass); };
+	const auto order = [](AUnit& unit, const char* name)
+	{
+		const AUnitOrder* found = nullptr;
+		for (const int type : {AUnitOrder::TYPE_ORDERS, AUnitOrder::TYPE_COMMAND, AUnitOrder::TYPE_DIALOG_2})
+			while ((found = unit.GetOrders()->FindOrder(static_cast<AUnitOrder::Type>(type), found)) != nullptr)
+				if (std::string(found->GetName()->GetString(0)) == name && found->is_allowed(&unit))
+					return found->execute(&unit);
+		Log("fail", std::string("not allowed: ") + name);
+		return false;
+	};
+	for (int event = AHeadOfficeGameEventDialog::EVENT_VISITOR_DIED; event < AHeadOfficeGameEventDialog::EVENT_NONE;
+	     ++event)
+	{
+		if (event == AHeadOfficeGameEventDialog::EVENT_MONEY_GAME_OVER)
+			continue; // the player can only leave, as the last step does
+		Step("head office " + std::to_string(event),
+		     [&]
+		     {
+			     for (int round = 0; round < 3; ++round)
+			     {
+				     jpog::FadeInHeadOfficeEvent(event);
+				     RunSeconds(4.0f);
+				     for (int i = 0; i < 10 && isOpen(); ++i)
+				     {
+					     ClickAround(1, isOpen);
+					     if (GetState().IsA(AMessagePopupState::m_sClass))
+						     Send(Commands::COMMAND_NO);
+				     }
+				     CloseAll();
+			     }
+		     });
+	}
+	std::vector<const Toshi::TClass*> dialogs = GetParkDialogs();
+	std::erase_if(dialogs, [](const Toshi::TClass* dialog)
+	              { return !std::string(dialog->GetName()).starts_with("ADinopedia"); });
+	for (const Toshi::TClass* dialog : dialogs)
+		Step(std::string("pages of ") + dialog->GetName(),
+		     [&]
+		     {
+			     OpenDialog(*dialog);
+			     for (const auto command :
+			          {Commands::COMMAND_DOWN, Commands::COMMAND_DOWN, Commands::COMMAND_UP,
+			           Commands::COMMAND_NEXT_SELECTION, Commands::COMMAND_PREV_SELECTION, Commands::COMMAND_RIGHT,
+			           Commands::COMMAND_LEFT, Commands::COMMAND_NEXT_PAGE})
+			     {
+				     Send(command);
+				     Run(10);
+			     }
+			     CloseAll();
+		     });
+	Step("orders in a storm",
+	     [&]
+	     {
+		     AUnit* dinosaur = FindUnit("brach");
+		     if (dinosaur == nullptr)
+			     dinosaur = CreateUnit("brach");
+		     AParkManager::GetWeatherManager()->SetWeather(AWeatherManager::WEATHER_TORNADO);
+		     RunSeconds(5.0f);
+		     for (const char* name : {"Order_Retire", "Order_Vaccinate", "Order_Subdue"})
+		     {
+			     order(*dinosaur, name);
+			     Run(20);
+			     for (int i = 0; i < 3 && GetState().IsA(AMessagePopupState::m_sClass); ++i)
+			     {
+				     Send(Commands::COMMAND_YES);
+				     Send(Commands::COMMAND_OK);
+				     Run(20);
+			     }
+			     Send(Commands::COMMAND_VACCINATE_SPECIES);
+			     Run(20);
+			     CloseAll();
+		     }
+		     RunSeconds(60.0f);
+	     });
+	Step("carry a dinosaur",
+	     [&]
+	     {
+		     AParkManager::GetWeatherManager()->SetWeather(static_cast<AWeatherManager::WEATHERTYPE>(0));
+		     AUnit* dinosaur = CreateUnit("galli");
+		     RunSeconds(2.0f);
+		     const TVector3 start = GetPosition(*dinosaur);
+		     for (int i = 0; i < 50 && !dinosaur->IsUnitDead(); ++i)
+			     dinosaur->HurtUnit(100.0f, HURT, nullptr);
+		     RunSeconds(8.0f);
+		     order(*dinosaur, "Order_Move");
+		     Check(GetState().IsA(ADinoMoveState::m_sClass), "a helicopter comes");
+		     RunSeconds(25.0f);
+		     for (int i = 0; i < 10 && GetState().IsA(ADinoMoveState::m_sClass); ++i)
+		     {
+			     PlaceAt(FindPlace());
+			     RunSeconds(20.0f);
+		     }
+		     Check((GetPosition(*dinosaur) - start).Magnitude() > 1.0f, "the dinosaur is somewhere else");
+		     CloseAll();
+	     });
+	Step("the jeep breaks down",
+	     []
+	     {
+		     if (AUnit* jeep = FindUnit("jeep"))
+			     static_cast<AUnitVehicle*>(jeep)->BreakDown();
+		     RunSeconds(60.0f);
+	     });
+	Step("leave the park",
+	     [&]
+	     {
+		     jpog::FadeInHeadOfficeEvent(AHeadOfficeGameEventDialog::EVENT_MONEY_GAME_OVER);
+		     RunSeconds(4.0f);
+		     for (int i = 0; i < 60 && jpog::HasGameController() && isOpen(); ++i)
+		     {
+			     ClickAround(1, isOpen);
+			     if (GetState().IsA(AMessagePopupState::m_sClass))
+				     Send(Commands::COMMAND_YES);
+			     Run(20);
+		     }
+		     RunSeconds(10.0f);
+		     Log("note", GetStateName());
+	     });
+}
+
 } // namespace
 
 bool PlayFeature(const std::string& scenario)
 {
 	const std::pair<const char*, void (*)()> SCENARIOS[] = {
-	    {"visitors", PlayVisitors}, {"driving", PlayDriving}, {"fences", PlayFences}, {"windows", PlayWindows},
-	    {"keys", PlayKeys},         {"health", PlayHealth},   {"labs", PlayLabs},     {"demolish", PlayDemolish}};
+	    {"visitors", PlayVisitors}, {"driving", PlayDriving},   {"fences", PlayFences},
+	    {"windows", PlayWindows},   {"keys", PlayKeys},         {"health", PlayHealth},
+	    {"labs", PlayLabs},         {"demolish", PlayDemolish}, {"messages", PlayMessages}};
 	const auto* found = std::ranges::find(SCENARIOS, scenario, &std::pair<const char*, void (*)()>::first);
 	if (found == std::end(SCENARIOS))
 		return false;
