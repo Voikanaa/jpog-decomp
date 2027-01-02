@@ -148,6 +148,8 @@ def play(scenario, seed, build):
         if lines and lines[-1].startswith("finish "):
             if lines[-1] != "finish done":
                 failures.append((lines[-1], ""))
+            elif program.returncode != 0:
+                failures.append((f"crash while the program ends ({program.returncode:#x})", crash_place(folder)))
             return scenario, seed, failures
         hangs = time.monotonic() - last_change > SILENCE
         step = next((line[6:] for line in reversed(lines) if line.startswith("begin ")), "")

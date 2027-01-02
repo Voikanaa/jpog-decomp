@@ -3,6 +3,7 @@
 // really happened ("fail" in the log), as a feature that never starts can't crash.
 
 #include "game/AAccessor.h"
+#include "game/AActiveUnit.h"
 #include "game/AApplication.h"
 #include "game/AArtifactPlacementState.h"
 #include "game/ABuildPlacementState.h"
@@ -27,6 +28,7 @@
 #include "game/AFossilHuntWorldMap.h"
 #include "game/AFossilMarketDialog.h"
 #include "game/AFrontEndOptionsState.h"
+#include "game/AGUIMenuItem.h"
 #include "game/AGUISystem.h"
 #include "game/AGameController.h"
 #include "game/AHeadOfficeDialogState.h"
@@ -49,6 +51,7 @@
 #include "game/ARootStateController.h"
 #include "game/ARootTask.h"
 #include "game/ASecurityCameraState.h"
+#include "game/AStartMenuState.h"
 #include "game/ASteer.h"
 #include "game/ATurretComponent.h"
 #include "game/ATurretControlState.h"
@@ -69,6 +72,7 @@
 #include "game/AVisibleUnit.h"
 #include "game/AVisitorInterface.h"
 #include "game/AWallManager.h"
+#include "game/AWallUnitNode.h"
 #include "game/AWeatherManager.h"
 #include "game/GameKernel.h"
 #include "game/Ground.h"
@@ -87,6 +91,7 @@
 #include <windows.h>
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <functional>
 #include <iterator>
 #include <map>
@@ -122,8 +127,8 @@ namespace
 constexpr auto HURT = static_cast<AUnit::UnitHurtType>(0);
 constexpr int ARROW_KEYS = 0x20001; // the stick that the keyboard has
 constexpr int MOUSE_MOVE = 0x3000B;
-constexpr int KEY_UP = Toshi::TInputDeviceKeyboard::KEY_ESCAPE + 0xC8 - 1; // as DirectInput numbers them
-constexpr int KEY_DOWN = Toshi::TInputDeviceKeyboard::KEY_ESCAPE + 0xD0 - 1;
+constexpr int KEY_UP = 0x20072;
+constexpr int KEY_DOWN = 0x20077;
 constexpr int ICONS = 4; // that the laboratory's queue shows
 
 void Check(bool isRight, const std::string& what)
@@ -304,6 +309,36 @@ void PlayVisitors()
 				     build(static_cast<AVisibleUnit&>(*ride));
 			     else
 				     Log("fail", std::string("no ") + type);
+	     });
+	Step("benches and bins",
+	     []
+	     {
+		     constexpr int CELL = 8;
+		     constexpr int END = 1600;
+		     const ARoadNetwork& roads = *AParkManager::GetRoadNetwork();
+		     std::vector<ARoadPoint*> points;
+		     for (int x = CELL / 2; x < END; x += CELL)
+			     for (int z = CELL / 2; z < END; z += CELL)
+				     if (ARoadPoint* point = roads.GetRoadPoint(x, z); point != nullptr && point->GetAddonIndex() == -1)
+					     points.push_back(point);
+		     const auto count = [&]
+		     { return std::ranges::count_if(points, [](ARoadPoint* point) { return point->GetAddonIndex() != -1; }); };
+		     for (const char* type : {"bench", "bin"})
+		     {
+			     const auto before = count();
+			     for (int i = 0; i < 10 && !points.empty(); ++i)
+			     {
+				     Check(ChooseInMenus(type), type);
+				     RunSeconds(0.5f);
+				     TVector3 place =
+				         points[static_cast<std::size_t>(Random(static_cast<int>(points.size())))]->GetPosition3D();
+				     place.y = jpog::GetGroundHeight(place.x, place.z);
+				     Send(Commands::COMMAND_FACING_ROTATE);
+				     PlaceAt(place);
+				     CloseAll();
+			     }
+			     Check(count() > before, std::to_string(count() - before) + " placed");
+		     }
 	     });
 	Step("open the park",
 	     []
@@ -569,6 +604,46 @@ void PlayDriving()
 		     RunSeconds(3.0f);
 	     });
 	Step("leave the jeep", CloseAll);
+	Step("run over animals",
+	     [&]
+	     {
+		     AUnit* jeep = startGame("jeep", AMiniGameController::MINI_GAME_SAFARI);
+		     if (jeep == nullptr)
+			     return;
+		     int hits = 0;
+		     for (const char* type : {"homalo", "homalo", "homalo", "trex", "visitor", "visitor"})
+		     {
+			     jeep->SetPosition(FindPlace());
+			     Run(2);
+			     AUnit* unit = FindUnit(type);
+			     if (unit == nullptr)
+				     unit = CreateUnit(type);
+			     const UnitProxy target = jpog::GetUnitProxy(*unit);
+			     const float health = target->GetUnit()->GetVar(AActiveUnit::VAR_HEALTH);
+			     bool isHit = false;
+			     // Just in front of the moving car, or it runs away.
+			     for (int i = 0; i < 12 && !isHit; ++i)
+			     {
+				     const TVector3 start = GetPosition(*jeep);
+				     Steer(0.0f, -1.0f, 0.5f);
+				     TVector3 direction = GetPosition(*jeep) - start;
+				     direction.y = 0.0f;
+				     const float way = direction.Magnitude();
+				     if (target->GetUnit() == nullptr || way < 0.1f)
+					     break;
+				     TVector3 ahead = GetPosition(*jeep) + direction * (5.0f / way);
+				     ahead.y = jpog::GetGroundHeight(ahead.x, ahead.z);
+				     target->GetUnit()->SetPosition(ahead);
+				     Steer(0.0f, -1.0f, 0.5f);
+				     isHit =
+				         target->GetUnit() == nullptr || target->GetUnit()->GetVar(AActiveUnit::VAR_HEALTH) < health;
+			     }
+			     hits += isHit;
+			     Log("note", std::string(type) + (isHit ? " hit" : " not hit"));
+		     }
+		     Check(hits > 0, "the jeep runs over something");
+	     });
+	Step("leave the jeep again", CloseAll);
 	Step("photos from the jeep",
 	     [&]
 	     {
@@ -829,6 +904,46 @@ void PlayFences()
 			     dinosaur->SetPosition(corner(16.0f, 16.0f));
 			     RunSeconds(20.0f);
 		     });
+	Step("vents in fences",
+	     [&]
+	     {
+		     const auto isVent = [](AUnit& unit) { return std::string(unit.GetTypeInfo()->GetName()) == "vent"; };
+		     for (std::size_t i = 0; i < places.size(); ++i)
+			     for (const float x : {16.0f, 12.0f, 20.0f, 8.0f, 24.0f})
+			     {
+				     const std::size_t count = FindUnits(isVent).size();
+				     Check(ChooseInMenus("vent"), "vent");
+				     RunSeconds(0.5f);
+				     if (i % 2 == 0)
+					     Send(Commands::COMMAND_FACING_ROTATE);
+				     PlaceAt(TVector3(places[i].x + x, places[i].y, places[i].z));
+				     CloseAll();
+				     if (FindUnits(isVent).size() > count)
+					     break;
+			     }
+		     const auto vents = FindUnits(isVent);
+		     Check(!vents.empty(), std::to_string(vents.size()) + " vents");
+		     // The fence next to a vent, as the vent itself has no such order; the largest has none either.
+		     for (std::size_t i = 0; i < 2; ++i)
+		     {
+			     AWallUnitNode* node = walls.GetClosestWall(places[i], 48, false, false);
+			     AUnit* wall = node != nullptr ? node->GetWallUnit() : nullptr;
+			     const AUnitOrder* order =
+			         wall != nullptr && wall->GetOrders() != nullptr
+			             ? wall->GetOrders()->FindOrder(Toshi::TSystem::GetCStringPool()->Get("Order_Upgrade"), nullptr)
+			             : nullptr;
+			     if (order == nullptr || !order->is_allowed(wall))
+			     {
+				     Log("fail", "no order to upgrade");
+				     continue;
+			     }
+			     order->execute(wall);
+			     RunSeconds(1.0f);
+			     Send(Commands::COMMAND_YES);
+			     RunSeconds(10.0f);
+			     CloseAll();
+		     }
+	     });
 	for (int i = 0; i < 12; ++i)
 		Step("orders " + std::to_string(i),
 		     [&]
@@ -1437,6 +1552,21 @@ void UnlockGroundsByClicks()
 	}
 }
 
+// The park's own menu, which Escape opens.
+class StartMenuPlayer : public AStartMenuState
+{
+public:
+	void Choose(const char* command)
+	{
+		AGUIMenuItem* item = AGUISystem::GetGUISystem()
+		                         ->GetMenu(AGUISystem::MENU_START)
+		                         ->FindChildItem(Toshi::TSystem::GetCStringPool()->Get(command), true);
+		Check(item != nullptr, command);
+		if (item != nullptr)
+			DoMenuCommand(item);
+	}
+};
+
 // What the player answers and decides in the park, and the game's window in the background.
 void PlayChoices()
 {
@@ -1566,6 +1696,41 @@ void PlayChoices()
 				     CloseAll();
 		     }
 	     });
+	StartEmptyPark();
+	Step("the park's menu",
+	     []
+	     {
+		     const auto choose = [](const char* command)
+		     {
+			     auto* menu = new StartMenuPlayer;
+			     GetState().TransferControl(menu);
+			     RunSeconds(1.0f);
+			     menu->Choose(command);
+			     RunSeconds(1.0f);
+		     };
+		     for (const char* command : {"SaveGame", "Options"})
+		     {
+			     choose(command);
+			     Log("note", GetStateName());
+			     CloseAll();
+		     }
+		     const std::pair<const char*, Commands::eSimJPCommandEnum> ANSWERS[] = {
+		         {"LoadGame", Commands::COMMAND_NO},
+		         {"LoadGame", Commands::COMMAND_YES},
+		         {"LeavePark", Commands::COMMAND_NO},
+		         {"LeavePark", Commands::COMMAND_YES}};
+		     for (const auto& [command, answer] : ANSWERS)
+		     {
+			     choose(command);
+			     Check(GetState().IsA(AMessagePopupState::m_sClass), "the question");
+			     Send(answer);
+			     RunSeconds(2.0f);
+			     Log("note", GetStateName());
+			     if (jpog::HasGameController())
+				     CloseAll();
+		     }
+		     Check(!jpog::HasGameController(), "the park ends");
+	     });
 }
 
 // The main menu, with all missions open, until the game ends.
@@ -1635,7 +1800,10 @@ void PlayMainMenu()
 		     Send(Commands::COMMAND_YES);
 		     // The rest of the program: one more picture, then it deletes everything.
 		     Check(g_oTheApp.Execute(), "the game ends");
+		     g_oTheApp.Destroy();
 	     });
+	Log("finish", "done");
+	std::exit(0); // also deletes the global objects, as the end of the program does
 }
 
 bool PlayFeature(const std::string& scenario)
