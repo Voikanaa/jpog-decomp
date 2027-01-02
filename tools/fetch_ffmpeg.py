@@ -10,7 +10,6 @@ SHA-256; it is never committed or distributed with the game. Its major versions 
 headers in third_party/ffmpeg (FFmpeg 9.1). Windows x64 and Linux (x64, arm64) only: on macOS,
 install FFmpeg 9 with Homebrew (`brew install ffmpeg`), where jpog finds it.
 """
-
 import argparse
 import hashlib
 import os

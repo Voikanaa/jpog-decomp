@@ -7,7 +7,6 @@ The original modules import from each other by mangled name. Our replacement DLL
 names (with the original ordinals) from symbols/<Module>.exports.csv, except the exports our design
 supersedes (tools/coverage.py, SUPERSEDED), which nothing imports.
 """
-
 import csv
 import os
 import re

@@ -8,7 +8,6 @@ x86-debug on Windows and <os>-debug elsewhere. On Windows the MSVC environment i
 the newest Visual Studio 2022+ install (found with vswhere), so no developer prompt is needed.
 --keep-going builds every target it can after an error, to report all failures at once (CI).
 """
-
 import functools
 import glob
 import json
@@ -35,9 +34,8 @@ def msvc_environment(arch):
     import msvc
 
     vcvars = os.path.join(msvc.vs_install_dir(), "VC", "Auxiliary", "Build", "vcvarsall.bat")
-    out = subprocess.run(
-        f'"{vcvars}" {arch} >nul && set', shell=True, capture_output=True, text=True, check=True
-    ).stdout
+    out = subprocess.run(f'"{vcvars}" {arch} >nul && set', shell=True, capture_output=True, text=True,
+                         check=True).stdout
     env = {}
     for line in out.splitlines():
         name, sep, value = line.partition("=")
@@ -88,17 +86,8 @@ def main(argv):
         run(["cmake", "--preset", preset, *options], env)
         write_compile_commands(preset)
         run(["cmake", "--build", "--preset", preset, *(["--", "-k", "0"] if keep_going else [])], env)
-        run(
-            [
-                "ctest",
-                "--test-dir",
-                os.path.join("build", preset),
-                "--output-on-failure",
-                "--parallel",
-                str(os.cpu_count() or 1),
-            ],
-            env,
-        )
+        run(["ctest", "--test-dir", os.path.join("build", preset), "--output-on-failure",
+             "--parallel", str(os.cpu_count() or 1)], env)
     except subprocess.CalledProcessError as error:
         return error.returncode
     except FileNotFoundError as error:

@@ -6,7 +6,6 @@ Turns on the commit checks (.githooks/), creates .venv with the pinned clang-for
 checks the tools a build needs, listing what is missing and how to get it. It only changes this
 clone and never installs system software.
 """
-
 import os
 import platform
 import re
@@ -52,8 +51,7 @@ def python_tools():
         done = succeeds(sync) or succeeds([*sync, "--system-certs"])
     else:
         done = (os.path.isdir(VENV_BIN) or succeeds([sys.executable, "-m", "venv", ".venv"])) and succeeds(
-            [os.path.join(VENV_BIN, "python"), "-m", "pip", "install", "-q", "-r", "requirements-dev.txt"]
-        )
+            [os.path.join(VENV_BIN, "python"), "-m", "pip", "install", "-q", "-r", "requirements-dev.txt"])
     return report(done, ".venv with clang-format and ruff" if done else ".venv: the command above failed")
 
 
@@ -83,11 +81,8 @@ def windows_tools():
     try:
         msvc.vs_install_dir()
     except FileNotFoundError:
-        return report(
-            False,
-            "C++ compiler: install Visual Studio 2022 or newer, or its free Build Tools, with\n"
-            f"       {workload} (https://visualstudio.microsoft.com/downloads/)",
-        )
+        return report(False, "C++ compiler: install Visual Studio 2022 or newer, or its free Build Tools, with\n"
+                             f"       {workload} (https://visualstudio.microsoft.com/downloads/)")
     report(True, "C++ compiler (Visual Studio)")
     # Visual Studio brings its own CMake and Ninja; they are usually not on PATH.
     env = build.msvc_environment("x64")
@@ -123,10 +118,8 @@ def original_game():
     if os.path.exists(os.path.join(ROOT, "original_game", "TKernelInterface.dll")):
         report(True, "original game (original_game/)")
     else:
-        print(
-            "  [--] original game: not in original_game/. You can build without it; the tests that compare\n"
-            "       with the original are skipped. To run them, copy your installed game folder there."
-        )
+        print("  [--] original game: not in original_game/. You can build without it; the tests that compare\n"
+              "       with the original are skipped. To run them, copy your installed game folder there.")
 
 
 def main():

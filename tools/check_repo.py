@@ -5,7 +5,6 @@ Usage:
   python tools/check_repo.py            check all tracked files (used by CI)
   python tools/check_repo.py --staged   check files staged for commit (used by .githooks/pre-commit)
 """
-
 import os
 import re
 import subprocess
@@ -13,57 +12,21 @@ import sys
 
 MAX_BYTES = 5 * 1024 * 1024
 FORBIDDEN_EXTENSIONS = {
-    ".exe",
-    ".dll",
-    ".iso",
-    ".bik",
-    ".mpg",
-    ".dds",
-    ".tga",
-    ".ppm",
-    ".wav",
-    ".ogg",
-    ".tmd",
-    ".tml",
-    ".tkl",
-    ".fsm",
-    ".inx",
-    ".nwt",
-    ".ttx",
-    ".tto",
-    ".mis",
-    ".sav",
-    ".s00",
-    ".s01",
-    ".s02",
-    ".raw",
-    ".hm",
-    ".pdb",
-    ".obj",
-    ".lib",
+    ".exe", ".dll", ".iso", ".bik", ".mpg", ".dds", ".tga", ".ppm", ".wav", ".ogg",
+    ".tmd", ".tml", ".tkl", ".fsm", ".inx", ".nwt", ".ttx", ".tto", ".mis", ".sav",
+    ".s00", ".s01", ".s02", ".raw", ".hm", ".pdb", ".obj", ".lib",
     # Build outputs on Linux/macOS: vendored code in third_party/ is source only.
-    ".so",
-    ".dylib",
-    ".a",
-    ".o",
+    ".so", ".dylib", ".a", ".o",
 }
 FORBIDDEN_PREFIXES = (
-    "original_game/",
-    "game_run/",
-    "game_run.partial/",
-    "build/",
-    "analysis/",
-    ".venv/",
-    ".cache/",
-    "JPOG/",
-    "game/",  # the game folders' names until December 2026
+    "original_game/", "game_run/", "game_run.partial/", "build/", "analysis/", ".venv/", ".cache/",
+    "JPOG/", "game/",  # the game folders' names until December 2026
 )
 
 
 def git_files(staged):
-    cmd = (
-        ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"] if staged else ["git", "ls-files", "-z"]
-    )
+    cmd = ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z"] if staged \
+        else ["git", "ls-files", "-z"]
     out = subprocess.run(cmd, capture_output=True, check=True).stdout.decode("utf-8")
     return [f for f in out.split("\0") if f]
 

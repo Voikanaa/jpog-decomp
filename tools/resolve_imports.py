@@ -12,7 +12,6 @@ entries. This rewrites them as the demangled import name, e.g.
 Input:  analysis/decomp/SimJP.c (tools/ghidra_export.py SimJP.exe)
 Output: analysis/decomp/SimJP.resolved.c (use with tools/decomp_show.py SimJP.resolved ...)
 """
-
 import csv
 import os
 import re
@@ -76,7 +75,7 @@ def main():
         if name_offset is None:
             continue
         end = data.find(b"\0", name_offset + 2)
-        name = data[name_offset + 2 : end].decode("latin-1")
+        name = data[name_offset + 2:end].decode("latin-1")
         if name:
             by_rva[value] = short_name(demangled.get(name, name))
             by_slot[slot] = demangled.get(name, name)

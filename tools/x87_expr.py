@@ -18,7 +18,6 @@ Constants in the module's data sections are shown by value. Branches are not fol
 conditional jump is listed and execution continues with the fall-through path, so only use the
 output for straight-line code or the branch you are interested in (--follow ADDR takes a jump).
 """
-
 import argparse
 import os
 import re
@@ -67,7 +66,7 @@ class Image:
             if sva <= rva < sva + max(vsize, rsize):
                 if rva + size > sva + rsize:
                     return None  # uninitialised (BSS): only known at run time
-                return self.data[raw + rva - sva : raw + rva - sva + size]
+                return self.data[raw + rva - sva: raw + rva - sva + size]
         return None
 
 
@@ -92,12 +91,8 @@ def function_range(module, pattern):
 
 
 def disassemble(path, start, size):
-    out = subprocess.run(
-        [msvc.tool("dumpbin.exe"), "/nologo", "/disasm", f"/range:{start:#x},{start + size:#x}", path],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout
+    out = subprocess.run([msvc.tool("dumpbin.exe"), "/nologo", "/disasm", f"/range:{start:#x},{start + size:#x}",
+                          path], capture_output=True, text=True, check=True).stdout
     code = []
     for line in out.splitlines():
         m = LINE.match(line)
@@ -194,12 +189,8 @@ class Machine:
         addr = self.address(operand)
         # Arithmetic already rounds to float at gameplay precision, but transcendental and call
         # results carry extended precision until they are spilled to a float local.
-        if (
-            addr[0] == "sp"
-            and MEM.match(operand).group(1) == "dword"
-            and value[0] == "sym"
-            and (value[1].startswith(("sin(", "cos(", "atan2(", "sqrt(")) or value[1].endswith("()"))
-        ):
+        if (addr[0] == "sp" and MEM.match(operand).group(1) == "dword" and value[0] == "sym"
+                and (value[1].startswith(("sin(", "cos(", "atan2(", "sqrt(")) or value[1].endswith("()"))):
             value = ("sym", f"float({value[1]})")
         # Name compound values spilled to the stack, so long expressions stay readable.
         if addr[0] == "sp" and value[0] == "sym" and " " in value[1]:
@@ -326,8 +317,7 @@ class Machine:
         elif mnem in ("fcom", "fcomp", "fcompp", "fucom", "fucomp", "fucompp", "ftst"):
             other = self.operand_expr(ops) if ops else (self.st[self.sti(1)] if mnem != "ftst" else "0.0")
             self.events.append(
-                f"; {addr:08X} compare {self.text(('sym', self.st[-1]))} with {self.text(('sym', other))}"
-            )
+                f"; {addr:08X} compare {self.text(('sym', self.st[-1]))} with {self.text(('sym', other))}")
             for _ in range(mnem.count("p")):
                 self.pop()
         elif mnem in ("fnstsw", "sahf", "test", "cmp", "fnstcw", "fwait", "nop", "int3"):
@@ -353,18 +343,11 @@ class Machine:
             regs["esp"] = ("ptr", "sp", regs["esp"][2] + (-amount if mnem == "sub" else amount))
         elif mnem == "xor" and parts[0] == parts[1] and parts[0] in regs:
             regs[parts[0]] = ("int", 0)
-        elif (
-            mnem in ("add", "sub", "inc", "dec", "shl")
-            and parts
-            and parts[0] in regs
-            and regs[parts[0]][0] in ("int", "ptr")
-        ):
+        elif (mnem in ("add", "sub", "inc", "dec", "shl") and parts and parts[0] in regs
+              and regs[parts[0]][0] in ("int", "ptr")):
             reg = parts[0]
-            amount = (
-                1
-                if mnem in ("inc", "dec")
-                else (int(parts[1].rstrip("h"), 16) if parts[1].endswith("h") else int(parts[1]))
-            )
+            amount = 1 if mnem in ("inc", "dec") else (
+                int(parts[1].rstrip("h"), 16) if parts[1].endswith("h") else int(parts[1]))
             kind, *rest = regs[reg]
             current = rest[-1]
             if mnem == "shl":
@@ -403,8 +386,7 @@ class Machine:
         esp = self.regs["esp"][2]
         args = [self.text(self.memory.get(("sp", esp + 4 * k), ("sym", "?"))) for k in range(4)]
         self.events.append(
-            f"; {addr:08X} call {name} (ecx={self.text(self.regs['ecx'])}, stack: {', '.join(args)}, ...)"
-        )
+            f"; {addr:08X} call {name} (ecx={self.text(self.regs['ecx'])}, stack: {', '.join(args)}, ...)")
         # The callee pops its own arguments for __stdcall/__thiscall: take the count from its ret.
         popped = 0
         entry = next((r for r in self.rows if r[0] == target), None)
