@@ -73,7 +73,7 @@ void SeedRandom(bool original, unsigned int seed)
 		std::srand(seed);
 		return;
 	}
-	const auto* seedOriginal =
+	const auto seedOriginal =
 	    reinterpret_cast<void(__cdecl*)(unsigned int)>(GetProcAddress(GetModuleHandleW(L"msvcrt.dll"), "srand"));
 	REQUIRE(seedOriginal != nullptr);
 	seedOriginal(seed);

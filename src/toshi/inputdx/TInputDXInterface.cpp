@@ -11,7 +11,7 @@ namespace
 {
 
 // The number of events DirectInput keeps between two updates.
-HRESULT SetBufferSize(IDirectInputDevice8A* device, int size)
+JPOG_NO_SANITIZE_POINTER_VALUE HRESULT SetBufferSize(IDirectInputDevice8A* device, int size)
 {
 	DIPROPDWORD property = {};
 	property.diph.dwSize = sizeof(property);

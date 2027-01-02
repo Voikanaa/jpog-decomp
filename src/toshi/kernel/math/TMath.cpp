@@ -167,7 +167,7 @@ int TSTDCALL TMath::Sign(int value)
 
 int TSTDCALL TMath::FastMod(int value, int powerOfTwo)
 {
-	return value & (powerOfTwo - 1);
+	return value & static_cast<int>(static_cast<unsigned int>(powerOfTwo) - 1);
 }
 
 int TSTDCALL TMath::BitShiftMod(int value, int shift)

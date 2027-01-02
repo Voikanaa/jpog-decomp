@@ -23,6 +23,14 @@
 #define JPOG_NO_SANITIZE_VPTR
 #endif
 
+// Marks where a pointer or a reference isn't an address: DirectInput's DIPROP_ macros refer to 1, 2, 3..., and while a
+// saved game loads, pointers to units hold their numbers, as in the original.
+#ifdef __clang__
+#define JPOG_NO_SANITIZE_POINTER_VALUE __attribute__((no_sanitize("null", "alignment", "object-size")))
+#else
+#define JPOG_NO_SANITIZE_POINTER_VALUE
+#endif
+
 // Marks a call through a function pointer of another type than the function's, as the original does
 // for typed event callbacks (UBSan's function check, Clang only).
 #ifdef __clang__

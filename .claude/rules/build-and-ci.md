@@ -13,7 +13,7 @@ paths:
 ---
 # Build, CI and dependencies
 
-- Presets: `x86-debug`, `x64-debug`, `x64-release`, `linux-debug`/`-release`/`-asan`,
+- Presets: `x86-debug`, `x86-ubsan` (clang-cl, see `testing.md`), `x64-debug`, `x64-release`, `linux-debug`/`-release`/`-asan`,
   `macos-debug`/`-release` → `build/<preset>/`. `tools/build.py` finds VS via vswhere (`tools/msvc.py`)
   and runs CMake + Ninja + ctest on all cores; `build.bat` wraps it. Different presets can build at the same time.
 - `ci.yml` builds every preset with `JPOG_WERROR=ON`. Changes to files on its skip list (docs, analysis

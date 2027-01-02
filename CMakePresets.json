@@ -41,6 +41,18 @@
       }
     },
     {
+      "name": "x86-ubsan",
+      "inherits": "x86-debug",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "$env{ProgramW6432}/LLVM/bin/clang-cl.exe",
+        "CMAKE_CXX_COMPILER": "$env{ProgramW6432}/LLVM/bin/clang-cl.exe",
+        "CMAKE_C_FLAGS": "/DWIN32 /D_WINDOWS -m32",
+        "CMAKE_CXX_FLAGS": "/DWIN32 /D_WINDOWS /EHsc -m32",
+        "JPOG_LOG_UNDEFINED": "ON",
+        "JPOG_GAME_DIR": "${sourceDir}/build/game-ubsan"
+      }
+    },
+    {
       "name": "x86-functions",
       "inherits": "x86-debug",
       "cacheVariables": { "JPOG_LOG_FUNCTIONS": "ON" }
@@ -90,6 +102,7 @@
   "buildPresets": [
     { "name": "x86-debug", "configurePreset": "x86-debug" },
     { "name": "x86-asan", "configurePreset": "x86-asan" },
+    { "name": "x86-ubsan", "configurePreset": "x86-ubsan" },
     { "name": "x86-functions", "configurePreset": "x86-functions" },
     { "name": "x64-debug", "configurePreset": "x64-debug" },
     { "name": "x64-release", "configurePreset": "x64-release" },

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plays the real game by itself to find crashes (tests/play/PlayGame.cpp, x86-debug build).
 
-Usage: python tools/play_game.py [scenario ...] [--jobs N] [--seeds N] [--asan | --functions]
+Usage: python tools/play_game.py [scenario ...] [--jobs N] [--seeds N] [--asan | --ubsan | --functions]
 
 Every scenario is a program of its own in a copy of the game's folder, without sound of the user's games or saves
 being touched. After a crash or a hang the scenario starts again without the step that failed, so one run finds
@@ -9,6 +9,7 @@ more than one crash. Needs the game; not part of CI. The results are in build/pl
 
 --asan takes the x86-asan build, which also finds wrong use of memory that doesn't crash at once (slower, results in
 build/play-asan/).
+--ubsan takes the x86-ubsan build (Clang), which logs undefined behaviour and plays on. It lists the places at the end.
 --functions takes the x86-functions build, which also lists the functions of src/game/ that never ran
 (build/play-functions/never-ran.txt): what the scenarios leave out.
 """
@@ -24,14 +25,18 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import play_functions
+import play_undefined
 
 ROOT = Path(__file__).resolve().parent.parent
-MISSIONS = 22
+MISSIONS = [*range(1, 20), 22]  # 0 is the script of every park, 20 and 21 have no files, 22 is Site B
 SCENARIOS = [
     "menus", "commands", "dialogs", "buildings", "units", "tools", "events",
     "vehicles", "park", "saves", "gamemenus", "settings", "science", "rides", "views", "menuclicks",
-    "visitors", "driving", "fences", "windows", "keys", "health", "labs", "demolish", "messages",
+    "visitors", "driving", "fences", "windows", "keys", "health", "labs", "demolish", "messages", "digsites",
     *(f"clicks{i}" for i in range(6)),
+    # The same on Site B, which the last mission opens.
+    "siteb-dialogs", "siteb-buildings", "siteb-units", "siteb-tools", "siteb-windows", "siteb-gamemenus", "siteb-saves",
+    "siteb-menuclicks", "siteb-keys", "siteb-demolish", "siteb-random",
 ]  # fmt: skip
 SILENCE = 400  # seconds without a new line in the log; the program itself notices a hang after 60
 MAX_RESTARTS = 25
@@ -120,7 +125,12 @@ def play(scenario, seed, build):
         program = subprocess.Popen(
             [folder / "play_game.exe", scenario, str(log), str(seed), ",".join(skipped)],
             cwd=folder,
-            env={**os.environ, "ASAN_OPTIONS": "log_path=asan", "JPOG_FUNCTION_LOG": "functions.bin"},
+            env={
+                **os.environ,
+                "ASAN_OPTIONS": "log_path=asan",
+                "JPOG_FUNCTION_LOG": "functions.bin",
+                "JPOG_UNDEFINED_LOG": "undefined.txt",
+            },  # fmt: skip
         )
         size, last_change = 0, time.monotonic()
         while program.poll() is None:
@@ -156,10 +166,11 @@ def main():
     parser.add_argument("--seeds", type=int, help="how often, with other random numbers (4 for random, else 1)")
     variants = parser.add_mutually_exclusive_group()
     variants.add_argument("--asan", action="store_true", help="also find wrong use of memory (x86-asan build)")
+    variants.add_argument("--ubsan", action="store_true", help="also find undefined behaviour (x86-ubsan build)")
     variants.add_argument("--functions", action="store_true", help="also list what never ran (x86-functions build)")
     arguments = parser.parse_args()
-    build = Build("asan" if arguments.asan else "functions" if arguments.functions else "")
-    scenarios = arguments.scenario or [*SCENARIOS, *(f"mission{i}" for i in range(MISSIONS)), "random"]
+    build = Build(next((name for name in ("asan", "ubsan", "functions") if getattr(arguments, name)), ""))
+    scenarios = arguments.scenario or [*SCENARIOS, *(f"mission{i}" for i in MISSIONS), "random"]
     runs = [(s, seed) for s in scenarios for seed in range(1, (arguments.seeds or (4 if s == "random" else 1)) + 1)]
     runs.sort(key=lambda run: last_duration(run, build), reverse=True)  # so that no long game runs alone at the end
     failed = 0
@@ -177,6 +188,15 @@ def main():
         missing = build.output / "never-ran.txt"
         ran, count = play_functions.report(build.programs[0], ROOT / "src" / "game", logs, missing)
         print(f"{ran} of {count} functions ran ({ran / count:.1%}); the others are in {missing}")
+    if arguments.ubsan:
+        logs = [build.output / f"{scenario}-{seed}" / "undefined.txt" for scenario, seed in runs]
+        cache = (build.folder / "CMakeCache.txt").read_text(encoding="utf-8", errors="replace")
+        compiler = Path(re.search(r"^CMAKE_CXX_COMPILER:\w+=(.+)$", cache, re.M).group(1))
+        places = build.output / "undefined.txt"
+        found = play_undefined.report(logs, build.folder, compiler.parent / "llvm-symbolizer.exe", ROOT, places)
+        print("\n".join(found))
+        print(f"{len(found)} places with undefined behaviour; their callers are in {places}")
+        failed = failed or found
     return 1 if failed else 0
 
 

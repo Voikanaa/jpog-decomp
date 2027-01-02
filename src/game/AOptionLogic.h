@@ -35,7 +35,7 @@ public:
 	};
 
 	// Low, medium, high.
-	enum LMH
+	enum LMH : int // which the screen width is also saved as
 	{
 		LMH_LOW,
 		LMH_MEDIUM,

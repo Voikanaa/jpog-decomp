@@ -134,6 +134,7 @@ The one for CRI movies (`cri-`) is unused.
 | `unit-fence-side` | `AActiveUnit` | The other side of a fence is only 1 away |
 | `unit-facing-length` | `AActiveUnit` | Uses a direction that doesn't have the length 1 |
 | `unit-target-position` | `AActiveUnit` | Saves a direction as the position of the target |
+| `attraction-no-name` | `AVisData::GetAttractionName` | For a building without a name of its own it reads the number before the names as if it were a text, which crashes unless that is 0 |
 | `prey-other-unit` | `AActiveUnit::IsPreferredPrey`, `AActiveUnit::IsPlaymate` | Only checks the ID of the other unit, so for people, vehicles and the tornado it reads behind the table: names of needs such as "Defend" as if they were its prey. That changes what an event in an enclosure is worth. Differs: they have no prey |
 | `flock-mass` | `AFlock::IsWithinFlockMass` | Compares the square of the distance with the radius itself |
 | `dinosaur-dead-need` | `AUnitDinosaur` | The text about a low need is shown for a dead dinosaur too |

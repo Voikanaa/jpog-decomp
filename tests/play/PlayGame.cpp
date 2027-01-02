@@ -125,6 +125,7 @@
 #include <map>
 #include <random>
 #include <set>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <tuple>
@@ -572,14 +573,39 @@ void GiveEverything()
 	AParkManager::GetResearchManager()->CheatGiveAllResearch();
 }
 
-// As the menu's "New Game" does it.
+void LeaveForMenu()
+{
+	if (AMissionController* missions = AMissionController::GetInstance(); missions->IsMissionRunning())
+		missions->EndCurrentMission();
+	GetState().ReturnToFrontEnd();
+	RunSeconds(1.0f);
+}
+
+// Scenarios whose name begins with "siteb-" play there instead of in a park.
+bool g_bSiteB = false;
+
+// As the menu's "New Game" and "Site B" do it.
 void StartEmptyPark()
 {
 	jpog::ResetForNewGame();
+	if (g_bSiteB)
+	{
+		AMissionController& missions = *AMissionController::GetInstance();
+		missions.SetCurrentMission(missions.FindMissionForFilename(Toshi::TCString("siteb.mis")));
+		if (!missions.IsMissionSiteB(-1))
+			Log("fail", "never happened: Site B is the mission");
+	}
 	AParkManager::s_eIslandCreationType = AParkManager::ISLAND_CREATION{};
 	jpog::SetNewPark(true);
 	GetState().TransferControl(jpog::CreateDefaultState());
 	RunSeconds(3.0f);
+	if (!g_bSiteB)
+		return;
+	// It begins with the choice of the dig sites.
+	UnlockGroundsByClicks();
+	if (!AParkManager::GetFossilHuntManager()->IsAllHuntingGroundSetsUnlocked())
+		Log("fail", "never happened: all dig sites of Site B are chosen");
+	CloseAll();
 }
 
 void StartPark()
@@ -1029,8 +1055,8 @@ void PlaySaves()
 	Step("leave for the menu and start again",
 	     []
 	     {
-		     GetState().ReturnToFrontEnd();
-		     RunSeconds(2.0f);
+		     LeaveForMenu();
+		     RunSeconds(1.0f);
 		     StartPark();
 		     RunSeconds(5.0f);
 	     });
@@ -1040,6 +1066,12 @@ void PlayMission(int mission)
 {
 	const auto start = [&]
 	{
+		if (AMissionController::GetInstance()->IsMissionSiteB(mission))
+		{
+			g_bSiteB = true;
+			StartEmptyPark();
+			return;
+		}
 		jpog::ResetForNewGame();
 		jpog::SetNewPark(false);
 		AMissionController::GetInstance()->SetCurrentMission(mission);
@@ -1774,13 +1806,7 @@ void PlayClicks(int part)
 // The same before a game.
 void PlayMenuClicks()
 {
-	const auto close = []
-	{
-		if (AMissionController* missions = AMissionController::GetInstance(); missions->IsMissionRunning())
-			missions->EndCurrentMission();
-		GetState().ReturnToFrontEnd();
-		RunSeconds(1.0f);
-	};
+	const auto close = [] { LeaveForMenu(); };
 	const std::pair<const char*, std::function<ARootState*()>> WINDOWS[] = {
 	    {"missions", [] { return jpog::CreateScenarioState(true); }},
 	    {"exercises", [] { return jpog::CreateScenarioState(false); }},
@@ -1843,8 +1869,12 @@ void PlayAtRandom()
 		     });
 }
 
-void Play(const std::string& scenario)
+void Play(std::string scenario)
 {
+	constexpr std::string_view SITE_B = "siteb-";
+	g_bSiteB = scenario.starts_with(SITE_B);
+	if (g_bSiteB)
+		scenario.erase(0, SITE_B.size());
 	OpenMenu();
 	if (GetState().IsA(AFrontEndSplashState::m_sClass))
 		Finish("stuck in the intro");
@@ -1900,7 +1930,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 	if (__argc < 4 || fopen_s(&g_pLog, __argv[2], "a") != 0)
 		return 2;
 	g_oRandom.seed(static_cast<unsigned int>(std::atoi(__argv[3])));
-	for (char* step = __argc > 4 ? std::strtok(__argv[4], ",") : nullptr; step; step = std::strtok(nullptr, ","))
+	std::istringstream skipped(__argc > 4 ? __argv[4] : "");
+	for (std::string step; std::getline(skipped, step, ',');)
 		g_aSkipped.insert(step);
 	jpog::InstallCrashHandler();
 	HideWindows();

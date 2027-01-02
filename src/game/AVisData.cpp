@@ -143,5 +143,8 @@ float AVisData::GetRangeDuration() const
 
 const Toshi::TLString& AVisData::GetAttractionName(int index) const
 {
-	return m_aNames[index];
+	// Quirk `attraction-no-name`: buildings without names have the index -1, for which the original takes
+	// m_fRangeDuration, the number before the names, for a text. Ours is empty.
+	static const Toshi::TLString s_sNone;
+	return index >= 0 ? m_aNames[index] : s_sNone;
 }

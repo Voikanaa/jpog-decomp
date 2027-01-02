@@ -1,5 +1,6 @@
 #include "game/ABuildingSteer.h"
 
+#include "common/layout.h"
 #include "game/AAnimatableObject.h"
 #include "game/ABuildingExit.h"
 #include "game/AConstants.h"
@@ -120,7 +121,7 @@ bool ABuildingSteer::Serialise(ASaveData& data, AUnit& unit, int lod)
 	return true;
 }
 
-bool ABuildingSteer::Deserialise(ASaveData& data, AUnit& unit, int lod)
+JPOG_NO_SANITIZE_POINTER_VALUE bool ABuildingSteer::Deserialise(ASaveData& data, AUnit& unit, int lod)
 {
 	ASteer::Deserialise(data, unit, lod);
 	m_pKinematics = DeserialiseKinematics(data, GetKinematicsClassForLod(lod));
@@ -137,7 +138,7 @@ bool ABuildingSteer::Deserialise(ASaveData& data, AUnit& unit, int lod)
 	return true;
 }
 
-void ABuildingSteer::PostDeserialiseLink()
+JPOG_NO_SANITIZE_POINTER_VALUE void ABuildingSteer::PostDeserialiseLink()
 {
 	AUnit* building = m_pBuilding;
 	AUnitManager::GetUnitManager()->PostDeserialiseLinkUnitPtr(building);

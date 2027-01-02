@@ -71,6 +71,16 @@ if(JPOG_WERROR)
   endif()
 endif()
 
+option(JPOG_LOG_UNDEFINED "x86 with clang-cl: log undefined behaviour, for tools/play_game.py --ubsan" OFF)
+if(JPOG_LOG_UNDEFINED)
+  add_library(jpog_undefined OBJECT src/common/UndefinedBehaviourLog.cpp)
+  # Not the checks of types behind virtual calls and function pointers: the original DLLs know nothing about them.
+  add_compile_options(-fsanitize=undefined,float-cast-overflow -fno-sanitize=vptr,function -fsanitize-minimal-runtime
+                      -fno-sanitize-link-runtime)
+  add_link_options(/NODEFAULTLIB:clang_rt.ubsan_standalone.lib /NODEFAULTLIB:clang_rt.ubsan_standalone_cxx.lib)
+  link_libraries($<TARGET_OBJECTS:jpog_undefined>)
+endif()
+
 if(JPOG_X86)
   include(cmake/DropInDll.cmake)
 endif()

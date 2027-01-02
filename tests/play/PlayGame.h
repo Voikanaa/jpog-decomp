@@ -53,7 +53,9 @@ void StartEmptyPark();
 void StartPark();
 void StartFullPark();
 void CreateSmallPark();
-Toshi::TVector3 FindPlace(); // flat ground that is free, each time another one
+void LeaveForMenu();
+void UnlockGroundsByClicks(); // in the open window of the dig sites
+Toshi::TVector3 FindPlace();  // flat ground that is free, each time another one
 void LookAt(const Toshi::TVector3& position);
 Toshi::TVector3 GetPosition(AUnit& unit);
 AUnit* CreateUnit(const char* type);

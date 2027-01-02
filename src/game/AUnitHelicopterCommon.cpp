@@ -1,5 +1,6 @@
 #include "game/AUnitHelicopterCommon.h"
 
+#include "common/layout.h"
 #include "game/AAccessor.h"
 #include "game/AActualStaffController.h"
 #include "game/AAnimatableObject.h"
@@ -140,7 +141,7 @@ bool AUnitHelicopterCommon::Serialise(ASaveData& data)
 	return true;
 }
 
-bool AUnitHelicopterCommon::Deserialise(ASaveData& data)
+JPOG_NO_SANITIZE_POINTER_VALUE bool AUnitHelicopterCommon::Deserialise(ASaveData& data)
 {
 	AUnitHelicopter::Deserialise(data);
 	data.GetValue("ShouldReturnToDepot", m_bShouldReturnToDepot);
@@ -204,7 +205,7 @@ bool AUnitHelicopterCommon::Deserialise(ASaveData& data)
 	return true;
 }
 
-void AUnitHelicopterCommon::PostDeserialiseLink()
+JPOG_NO_SANITIZE_POINTER_VALUE void AUnitHelicopterCommon::PostDeserialiseLink()
 {
 	AVisibleUnit::PostDeserialiseLink();
 	AUnit* shooter = m_pShooter;

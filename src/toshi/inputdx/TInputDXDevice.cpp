@@ -1,5 +1,7 @@
 #include "toshi/inputdx/TInputDXDevice.h"
 
+#include "common/layout.h"
+
 #include <algorithm>
 #include <cstring>
 #include <iterator>
@@ -576,7 +578,7 @@ TClass& TInputDXDeviceMouse::GetClass() const
 	return m_sClass;
 }
 
-bool TInputDXDeviceMouse::Initialise()
+JPOG_NO_SANITIZE_POINTER_VALUE bool TInputDXDeviceMouse::Initialise()
 {
 	m_bSwapButtons = false;
 	m_uiButtons = 0;
@@ -776,8 +778,9 @@ float TInputDXDeviceMouse::GetAxisFloat(int doodad, int axis) const
 	return static_cast<float>(TInputDXDeviceMouse::GetAxisInt(doodad, axis));
 }
 
-const bool TInputDXDeviceMouse::BindToDIDevice(HWND__* window, const DIDEVICEINSTANCEA* instance,
-                                               IDirectInputDevice8A* directDevice)
+JPOG_NO_SANITIZE_POINTER_VALUE const bool TInputDXDeviceMouse::BindToDIDevice(HWND__* window,
+                                                                              const DIDEVICEINSTANCEA* instance,
+                                                                              IDirectInputDevice8A* directDevice)
 {
 	Release();
 	m_oInstance = *instance;

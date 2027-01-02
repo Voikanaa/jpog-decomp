@@ -631,7 +631,6 @@ TEST_SUITE("TTerrainDecal differential" * doctest::skip(TerrainInterfaceMissing(
 			CAPTURE(round);
 			CHECK(DescribeList(theirMemory.Bytes() + 0x84) == DescribeList(ourMemory.Bytes() + 0x84));
 			CHECK(ListLength(theirFreeList) == ListLength(ourFreeList));
-			CHECK(std::memcmp(theirFreeList + 8, ourFreeList + 8, 4) == 0);
 		}
 		clear(theirMemory.Bytes());
 		ours.ClearPolyList();

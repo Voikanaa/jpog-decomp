@@ -40,6 +40,12 @@ paths:
   The scenarios are in `play/PlayGame.cpp` and `play/PlayFeatures.cpp`; new ones also go into `SCENARIOS` of `play_game.py`.
   `Send` answers messages through their buttons. Build things as a player does (the safari's depot is a part of a fence,
   `BuildSafariDepot`): `CreateUnit` puts buildings where no road or way reaches them. Say with `Check` what must have happened.
+  `--ubsan` uses the preset `x86-ubsan` (Clang's UndefinedBehaviorSanitizer; needs LLVM in `C:/Program Files/LLVM`, and makes its copy of the
+  game by itself). LLVM has no runtime of it for 32 bits, so `src/common/UndefinedBehaviourLog.cpp` logs each place to the file in
+  `JPOG_UNDEFINED_LOG` and goes on; `play_game.py` names them with their callers in `build/play-ubsan/undefined.txt`. There must be none:
+  mark what is meant to be so with `JPOG_NO_SANITIZE_...` (`src/common/layout.h`). The unit tests log their fakes too.
+  `siteb-<scenario>` plays any scenario on Site B. End a game as the player does (`LeaveForMenu`), and leave missions 0, 20 and 21 out:
+  nobody can start them, so they have no terrain.
 - **What the scenarios leave out:** `tools/play_game.py --functions` takes the preset `x86-functions` (`JPOG_LOG_FUNCTIONS`, `/Gh`),
   logs each function of `src/game/` that runs and lists the rest in `build/play-functions/never-ran.txt`. Much of it is dead code of the
   original: getters, debugging, and states that nothing creates.

@@ -80,7 +80,7 @@ Apache-2.0, LGPL; libmspack, LGPL-2.1, is linked statically, as 2.1 allows use u
 - `tools/build.py <preset> [--keep-going] [-DOPT=VAL...]`: configure, build, test. Windows presets
   `x86-debug` (differential tests), `x64-debug`, `x64-release`; also `linux-*`, `macos-*`.
 - `tools/format.py [--check]`: pinned clang-format over `src/`, `tests/`. **Run before committing.**
-- `tools/play_game.py [scenarios] [--asan | --functions]`: plays the whole game by itself to find crashes (or what never ran); **run it after changes of game code**.
+- `tools/play_game.py [scenarios] [--asan | --ubsan | --functions]`: plays the whole game by itself to find crashes (or what never ran); **run it after changes of game code**.
 - `tools/coverage.py [--check]`: original exports ∩ our x86 symbols; regenerates the progress table,
   README badge and cards. `--check` (CI) also fails on unmatched `Toshi::` symbols (signature drift).
 - **Always prefer the LSP tool** (clangd) for definitions, references, callers and symbols in our C++; grep only for plain text.
@@ -89,7 +89,7 @@ Apache-2.0, LGPL; libmspack, LGPL-2.1, is linked statically, as 2.1 allows use u
   targeted queries. **Float code: always `tools/x87_expr.py`**, never Ghidra's sums.
 - Installed system-wide: VS Build Tools 2026 (MSVC 14.51, SDK 10.0.26100, CMake/Ninja), git,
   Python 3.15, JDK 25, gh 2.108.0 (user logs in once with `gh auth login`), Ghidra 12.2 (outside the
-  repo), uv 0.14, ImHex, REA 7.2.0, clangd 23.1.0 (LSP tool:
+  repo), uv 0.14, ImHex, LLVM 23.1.7, WinDbg, WSL Ubuntu (Clang 21, GCC 15, CMake, Ninja: Linux builds and tests in its own folder), REA 7.2.0, clangd 23.1.0 (LSP tool:
   definitions, references; needs one `tools/build.py` run). Project `.venv/` from `uv sync` has clang-format and ruff.
 
 ## Domain rules (`.claude/rules/`)

@@ -18,8 +18,11 @@
 #include "game/ADiseaseManager.h"
 #include "game/ADriveVehicleState.h"
 #include "game/AFloraPlacementState.h"
+#include "game/AFossilHuntDialog.h"
 #include "game/AFossilHuntGround.h"
+#include "game/AFossilHuntGroundMap.h"
 #include "game/AFossilHuntManager.h"
+#include "game/AFossilHuntWorldMap.h"
 #include "game/AFossilMarketDialog.h"
 #include "game/AFrontEndOptionsState.h"
 #include "game/AGUISystem.h"
@@ -67,6 +70,7 @@
 #include "game/StateLink.h"
 #include "game/WallNodes.h"
 #include "game/units/AUnitRangerHelicopter.h"
+#include "pguicore/PGUIMenuDialog.h"
 #include "play/PlayGame.h"
 #include "ppropertyparser/PPropertyValue.h"
 #include "toshi/gui/TGUIScreen.h"
@@ -984,6 +988,54 @@ void PlayHealth()
 	Step("the rangers work", [] { RunSeconds(300.0f); });
 }
 
+Toshi::TGUIWidget* FindVisible(Toshi::TGUIWidget& parent, const Toshi::TClass& widgetClass)
+{
+	const auto& children = parent.GetChildren();
+	for (Toshi::TGUIWidget* child = children.Begin(); child != children.End(); child = child->Next())
+	{
+		if (!child->IsVisible())
+			continue;
+		if (child->IsA(widgetClass))
+			return child;
+		if (Toshi::TGUIWidget* found = FindVisible(*child, widgetClass))
+			return found;
+	}
+	return nullptr;
+}
+
+// False if the map isn't open.
+bool PointAtRegion(const Toshi::TClass& mapClass, const AFossilHuntRegion& region)
+{
+	Toshi::TGUIWidget* map = FindVisible(*AGUISystem::GetGUISystem()->GetScreen(), mapClass);
+	if (map == nullptr)
+		return false;
+	int x = 0;
+	int y = 0;
+	map->TransformWidgetToDevice(static_cast<int>(region.GetPosition().x), static_cast<int>(region.GetPosition().y), x,
+	                             y);
+	PointAt(x, y);
+	return true;
+}
+
+// Opens the menu of the place under the pointer and takes its last entry, such as "Unlock"; the one before shows the
+// dinopedia.
+void UseRegion()
+{
+	Toshi::TInputDevice& mouse = FindDevice(Toshi::TInputDeviceMouse::m_sClass);
+	Press(mouse, Toshi::TInputDeviceMouse::BUTTON_1);
+	Run(5);
+	Toshi::TGUIWidget* menu = FindVisible(*AGUISystem::GetGUISystem()->GetScreen(), PGUIMenuDialog::m_sClass);
+	if (menu == nullptr)
+		return;
+	std::vector<Spot> entries;
+	CollectSpots(*menu, entries);
+	if (entries.empty())
+		return;
+	PointAt(entries.back().x, entries.back().y);
+	Press(mouse, Toshi::TInputDeviceMouse::BUTTON_1);
+	Run(10);
+}
+
 // Chooses in the lists of the laboratories. A new park, as one that has everything has empty lists.
 void PlayLabs()
 {
@@ -1228,14 +1280,111 @@ void PlayMessages()
 	     });
 }
 
+// Unlocks dig sites in the window, buys teams and lets them dig.
+void PlayDigSites()
+{
+	StartEmptyPark();
+	AFossilHuntManager& hunt = *AParkManager::GetFossilHuntManager();
+	const auto count = [&](const std::function<int(AFossilHuntGround&)>& get)
+	{
+		int sum = 0;
+		for (int i = 0; AFossilHuntGround* ground = hunt.GetHuntingGroundForIndex(i); ++i)
+			sum += get(*ground);
+		return sum;
+	};
+	const auto countUnlocked = [&]
+	{ return count([](const AFossilHuntGround& ground) { return ground.IsUnlocked() ? 1 : 0; }); };
+	for (const bool isOpen : {false, true})
+		Step(isOpen ? "unlock in an open park" : "unlock in a closed park",
+		     [&]
+		     {
+			     AParkManager::GetPlayerInfo()->CheatGiveMoney(50'000'000);
+			     if (isOpen)
+			     {
+				     AParkManager::GetParkManager()->SetParkState(AParkManager::PARK_OPEN);
+				     hunt.ForceStatusOpen(); // as a better rating of the park does it
+			     }
+			     const int before = countUnlocked();
+			     OpenDialog(AFossilHuntDialog::m_sClass);
+			     UnlockGroundsByClicks();
+			     CloseAll();
+			     const int after = countUnlocked();
+			     Log("note", std::to_string(before) + " -> " + std::to_string(after) + " dig sites");
+			     if (isOpen)
+				     Check(after > before, "a dig site is unlocked");
+		     });
+	Step("teams",
+	     [&]
+	     {
+		     const int before = hunt.GetMaxTeams();
+		     OpenDialog(AFossilHuntDialog::m_sClass);
+		     for (int i = 0; i < 3; ++i)
+		     {
+			     Send(Commands::COMMAND_FSL_HUNT_BUY_TEAM);
+			     Run(10);
+			     Send(i == 1 ? Commands::COMMAND_NO : Commands::COMMAND_YES);
+			     Run(10);
+		     }
+		     Check(hunt.GetMaxTeams() > before, "a team is bought");
+		     for (int i = 0; AFossilHuntGround* ground = hunt.GetHuntingGroundForIndex(i); ++i)
+		     {
+			     if (!ground->IsUnlocked() || !PointAtRegion(AFossilHuntWorldMap::m_sClass, *ground))
+				     continue;
+			     UseRegion();
+			     Toshi::TNodeList<AFossilHuntRegion>& sites = ground->GetDigSites();
+			     for (AFossilHuntRegion* site = sites.Begin(); site != sites.End(); site = site->Next())
+			     {
+				     if (!PointAtRegion(AFossilHuntGroundMap::m_sClass, *site))
+					     continue;
+				     UseRegion();
+				     UseRegion();
+				     Send(Commands::COMMAND_FSL_HUNT_REMOVE_TEAM); // takes one back
+				     Run(10);
+			     }
+			     Send(Commands::COMMAND_FSL_HUNT_ZOOM_OUT);
+			     Run(10);
+		     }
+		     CloseAll();
+		     Check(count([](const AFossilHuntGround& ground) { return ground.GetTotalAllocatedTeams(); }) > 0,
+		           "a team digs");
+		     RunSeconds(120.0f);
+		     Log("note", std::to_string(AParkManager::GetDNAManager()->GetItemsStored().Count()) + " fossils");
+	     });
+}
+
 } // namespace
+
+void UnlockGroundsByClicks()
+{
+	AFossilHuntManager& hunt = *AParkManager::GetFossilHuntManager();
+	for (int i = 0; AFossilHuntGround* ground = hunt.GetHuntingGroundForIndex(i); ++i)
+	{
+		if (ground->IsUnlocked() || !PointAtRegion(AFossilHuntWorldMap::m_sClass, *ground))
+			continue;
+		UseRegion();
+		if (GetState().IsA(AMessagePopupState::m_sClass))
+		{
+			Send(Commands::COMMAND_YES);
+			Run(10);
+			if (GetState().IsA(AMessagePopupState::m_sClass)) // it only says that it isn't possible
+				Send(Commands::COMMAND_OK);
+			Run(10);
+		}
+		// Unlocking enters the ground.
+		if (FindVisible(*AGUISystem::GetGUISystem()->GetScreen(), AFossilHuntGroundMap::m_sClass) != nullptr)
+		{
+			Send(Commands::COMMAND_FSL_HUNT_ZOOM_OUT);
+			Run(10);
+		}
+	}
+}
 
 bool PlayFeature(const std::string& scenario)
 {
 	const std::pair<const char*, void (*)()> SCENARIOS[] = {
-	    {"visitors", PlayVisitors}, {"driving", PlayDriving},   {"fences", PlayFences},
-	    {"windows", PlayWindows},   {"keys", PlayKeys},         {"health", PlayHealth},
-	    {"labs", PlayLabs},         {"demolish", PlayDemolish}, {"messages", PlayMessages}};
+	    {"visitors", PlayVisitors}, {"driving", PlayDriving},  {"fences", PlayFences}, {"windows", PlayWindows},
+	    {"keys", PlayKeys},         {"health", PlayHealth},    {"labs", PlayLabs},     {"demolish", PlayDemolish},
+	    {"messages", PlayMessages}, {"digsites", PlayDigSites}};
 	const auto* found = std::ranges::find(SCENARIOS, scenario, &std::pair<const char*, void (*)()>::first);
 	if (found == std::end(SCENARIOS))
 		return false;
