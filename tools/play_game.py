@@ -33,6 +33,7 @@ SCENARIOS = [
     "menus", "commands", "dialogs", "buildings", "units", "tools", "events",
     "vehicles", "park", "saves", "gamemenus", "settings", "science", "rides", "views", "menuclicks",
     "visitors", "driving", "fences", "windows", "keys", "health", "labs", "demolish", "messages", "digsites",
+    "choices", "mainmenu",
     *(f"clicks{i}" for i in range(6)),
     # The same on Site B, which the last mission opens.
     "siteb-dialogs", "siteb-buildings", "siteb-units", "siteb-tools", "siteb-windows", "siteb-gamemenus", "siteb-saves",

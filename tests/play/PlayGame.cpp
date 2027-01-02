@@ -1336,6 +1336,14 @@ void PlaceAt(const TVector3& position)
 	Run(10);
 }
 
+bool ChooseInMenus(const char* command)
+{
+	auto* menu = new MenuPlayer;
+	GetState().TransferControl(menu);
+	RunSeconds(1.0f);
+	return menu->Choose(command);
+}
+
 void PlayGameMenus()
 {
 	StartFullPark();
@@ -1395,10 +1403,7 @@ void PlayGameMenus()
 		Step(command,
 		     [&]
 		     {
-			     auto* menu = new MenuPlayer;
-			     GetState().TransferControl(menu);
-			     RunSeconds(1.0f);
-			     if (!menu->Choose(command))
+			     if (!ChooseInMenus(command))
 				     Log("note", "not in the menus");
 			     RunSeconds(2.0f);
 			     Log("note", GetStateName());

@@ -67,6 +67,7 @@ void BuildSafariWay(AVisibleUnit& depot);
 void BuildBalloonWay(AVisibleUnit& ride);
 void Save(const char* name, bool isText);
 void Load(const char* name, bool isInPark);
+bool ChooseInMenus(const char* command); // false if the park's menus have no such entry
 void OpenDialog(const Toshi::TClass& dialog);
 std::vector<const Toshi::TClass*> GetParkDialogs();
 

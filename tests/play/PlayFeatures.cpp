@@ -9,7 +9,9 @@
 #include "game/ACamera.h"
 #include "game/ACameraManager.h"
 #include "game/ACheatActivator.h"
+#include "game/ACreditsState.h"
 #include "game/ADNAInventoryDialog.h"
+#include "game/ADNAItem.h"
 #include "game/ADNAManager.h"
 #include "game/ADefaultState.h"
 #include "game/ADemolishState.h"
@@ -27,12 +29,14 @@
 #include "game/AFrontEndOptionsState.h"
 #include "game/AGUISystem.h"
 #include "game/AGameController.h"
+#include "game/AHeadOfficeDialogState.h"
 #include "game/AHeadOfficeGameEventDialog.h"
 #include "game/AInputHandler.h"
 #include "game/AInputMap.h"
 #include "game/ALoadSaveState.h"
 #include "game/AMessagePopupState.h"
 #include "game/AMiniGameController.h"
+#include "game/AMissionController.h"
 #include "game/AParkInfo.h"
 #include "game/AParkManager.h"
 #include "game/AParkTime.h"
@@ -46,6 +50,7 @@
 #include "game/ARootTask.h"
 #include "game/ASecurityCameraState.h"
 #include "game/ASteer.h"
+#include "game/ATurretComponent.h"
 #include "game/ATurretControlState.h"
 #include "game/AUnit.h"
 #include "game/AUnitArtifact.h"
@@ -65,6 +70,7 @@
 #include "game/AVisitorInterface.h"
 #include "game/AWallManager.h"
 #include "game/AWeatherManager.h"
+#include "game/GameKernel.h"
 #include "game/Ground.h"
 #include "game/ParkState.h"
 #include "game/StateLink.h"
@@ -76,7 +82,9 @@
 #include "toshi/gui/TGUIScreen.h"
 #include "toshi/input/TInputDevice.h"
 #include "toshi/input/TInputInterface.h"
+#include "toshi/renderd3d/TRenderD3DInterface.h"
 
+#include <windows.h>
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -114,6 +122,9 @@ namespace
 constexpr auto HURT = static_cast<AUnit::UnitHurtType>(0);
 constexpr int ARROW_KEYS = 0x20001; // the stick that the keyboard has
 constexpr int MOUSE_MOVE = 0x3000B;
+constexpr int KEY_UP = Toshi::TInputDeviceKeyboard::KEY_ESCAPE + 0xC8 - 1; // as DirectInput numbers them
+constexpr int KEY_DOWN = Toshi::TInputDeviceKeyboard::KEY_ESCAPE + 0xD0 - 1;
+constexpr int ICONS = 4; // that the laboratory's queue shows
 
 void Check(bool isRight, const std::string& what)
 {
@@ -173,6 +184,36 @@ void ClickAround(int clicks, const std::function<bool()>& isOpen)
 		Press(mouse, Toshi::TInputDeviceMouse::BUTTON_1);
 		Run(15);
 	}
+}
+
+Toshi::TGUIWidget* FindVisible(Toshi::TGUIWidget& parent, const std::string& name)
+{
+	const auto& children = parent.GetChildren();
+	for (Toshi::TGUIWidget* child = children.Begin(); child != children.End(); child = child->Next())
+	{
+		if (!child->IsVisible())
+			continue;
+		if (name == child->GetName()->GetString(0))
+			return child;
+		if (Toshi::TGUIWidget* found = FindVisible(*child, name))
+			return found;
+	}
+	return nullptr;
+}
+
+// False if the player sees nothing of this name, or can't use it.
+bool ClickOn(const std::string& name)
+{
+	Toshi::TGUIWidget* widget = FindVisible(*AGUISystem::GetGUISystem()->GetScreen(), name);
+	if (widget == nullptr || !widget->IsEnabled())
+		return false;
+	int x = 0;
+	int y = 0;
+	widget->TransformWidgetToDevice(widget->GetWidth() / 2, widget->GetHeight() / 2, x, y);
+	PointAt(x, y);
+	Press(FindDevice(Toshi::TInputDeviceMouse::m_sClass), Toshi::TInputDeviceMouse::BUTTON_1);
+	Run(10);
+	return true;
 }
 
 // A park whose buildings are all connected by roads, as visitors need it.
@@ -561,6 +602,10 @@ void PlayDriving()
 			     ClickAround(12, [] { return GetState().IsA(AModalDialogState::m_sClass); });
 			     CloseAll();
 		     }
+		     OpenDialog(*Toshi::TClass::Find("APhotoAlbumDialog", nullptr));
+		     Check(ClickOn("ResetButton"), "the album's button to remove all photos");
+		     Check(AParkManager::GetPhotoAlbum()->PhotoCount() == 0, "the album is empty");
+		     CloseAll();
 	     });
 	Step("shoot from the jeep",
 	     [&]
@@ -711,11 +756,24 @@ void PlayDriving()
 		     if (turret == nullptr)
 			     return Log("fail", "no turret");
 		     LookAt(GetPosition(*turret));
-		     GetState().TransferControl(new ATurretControlState(turret));
+		     ATurretComponent& gun = *static_cast<ATurretComponent*>(
+		         static_cast<AVisibleUnit*>(turret)->GetComponent(ATurretComponent::m_sClass));
+		     GetState().TransferControl(new AUnitInfoState(jpog::GetUnitProxy(*turret)));
+		     RunSeconds(1.0f);
+		     gun.ControlTurret(PPropertyValue(1)); // the button in the turret's window
+		     Check(GetState().IsA(ATurretControlState::m_sClass), "the player controls the turret");
 		     RunSeconds(3.0f);
 		     Steer(1.0f, 0.0f, 2.0f);
 		     Steer(0.0f, 1.0f, 1.0f);
 		     Shoot(*turret, "trex");
+		     // The gun takes only the mouse or a key, no command.
+		     const float bullets = gun.GetBulletsLeft();
+		     for (int i = 0; i < 20; ++i)
+		     {
+			     Press(FindDevice(Toshi::TInputDeviceMouse::m_sClass), Toshi::TInputDeviceMouse::BUTTON_1);
+			     RunSeconds(1.0f);
+		     }
+		     Check(gun.GetBulletsLeft() < bullets, std::to_string(bullets - gun.GetBulletsLeft()) + " shots");
 		     CloseAll();
 	     });
 	Step("security camera",
@@ -1379,12 +1437,213 @@ void UnlockGroundsByClicks()
 	}
 }
 
+// What the player answers and decides in the park, and the game's window in the background.
+void PlayChoices()
+{
+	StartEmptyPark();
+	AFossilHuntManager& hunt = *AParkManager::GetFossilHuntManager();
+	for (int i = 0; AFossilHuntGround* ground = hunt.GetHuntingGroundForIndex(i); ++i)
+		ground->UnlockGround();
+	AParkManager::GetPlayerInfo()->CheatGiveMoney(1'000'000);
+	Step("vaccines without research",
+	     []
+	     {
+		     CreateUnit("rangerdp");
+		     AUnit* dinosaur = CreateUnit("trex");
+		     if (dinosaur == nullptr)
+			     return Log("fail", "no dinosaur");
+		     RunSeconds(5.0f);
+		     const AUnitOrder* order = nullptr;
+		     do
+			     order = dinosaur->GetOrders()->FindOrder(AUnitOrder::TYPE_ORDERS, order);
+		     while (order != nullptr && order->GetName()->GetString(0) != std::string("Order_Vaccinate"));
+		     if (order == nullptr || !order->is_allowed(dinosaur))
+			     return Log("fail", "no order to vaccinate");
+		     order->execute(dinosaur);
+		     RunSeconds(1.0f);
+		     Check(GetState().IsA(AMessagePopupState::m_sClass), "the message that there are no vaccines");
+		     Send(Commands::COMMAND_GOTO_RESEARCH);
+		     RunSeconds(1.0f);
+		     Check(FindVisible(*AGUISystem::GetGUISystem()->GetScreen(), "AResearchDialog") != nullptr,
+		           "the message leads to the research");
+		     CloseAll();
+	     });
+	Step("the laboratory's queue",
+	     []
+	     {
+		     ADNAManager& dna = *AParkManager::GetDNAManager();
+		     dna.UpdateFossilMarket(6);
+		     while (dna.GetMarketItems().Count() > 0 && !dna.IsStorageFull())
+			     if (!dna.Purchase(dna.GetMarketItems().Begin()))
+				     break;
+		     for (ADNAItem* item = dna.GetItemsStored().Begin();
+		          item != dna.GetItemsStored().End() && dna.GetItemsQueued().Count() < 4;)
+		     {
+			     ADNAItem* next = item->Next();
+			     if (item->IsFossilOrAmber())
+				     dna.Sequence(item);
+			     item = next;
+		     }
+		     const int count = dna.GetItemsQueued().Count();
+		     Check(count > 2, std::to_string(count) + " fossils wait");
+		     OpenDialog(ADNAInventoryDialog::m_sClass);
+		     const auto choose = [](const std::string& icon, std::size_t entry)
+		     {
+			     Check(ClickOn(icon), "click on " + icon);
+			     Toshi::TGUIWidget* menu =
+			         FindVisible(*AGUISystem::GetGUISystem()->GetScreen(), PGUIMenuDialog::m_sClass);
+			     if (menu == nullptr)
+				     return Log("fail", "no menu of " + icon);
+			     std::vector<Spot> entries;
+			     CollectSpots(*menu, entries);
+			     if (entry >= entries.size())
+				     return Log("fail", "no entry in the menu of " + icon);
+			     PointAt(entries[entry].x, entries[entry].y);
+			     Press(FindDevice(Toshi::TInputDeviceMouse::m_sClass), Toshi::TInputDeviceMouse::BUTTON_1);
+			     Run(10);
+		     };
+		     // The icons count from the end of the queue.
+		     const auto iconOf = [](int place) { return "QueueIcon" + std::to_string(ICONS - place); };
+		     const ADNAItem* second = dna.GetItemsQueued().Begin()->Next();
+		     choose(iconOf(1), 1);
+		     Check(dna.GetItemsQueued().Begin() == second, "the second fossil is now the first");
+		     choose(iconOf(0), 0);
+		     Check(dna.GetItemsQueued().Count() == count - 1, "a fossil leaves the queue");
+		     CloseAll();
+	     });
+	GiveEverything();
+	Step("emergency",
+	     []
+	     {
+		     AParkManager& park = *AParkManager::GetParkManager();
+		     park.SetParkState(AParkManager::PARK_OPEN);
+		     const std::pair<const char*, Commands::eSimJPCommandEnum> ANSWERS[] = {
+		         {"EmergencyOn", Commands::COMMAND_NO},
+		         {"EmergencyOn", Commands::COMMAND_YES},
+		         {"EmergencyOff", Commands::COMMAND_YES}};
+		     for (const auto& [command, answer] : ANSWERS)
+		     {
+			     const auto before = park.GetParkState();
+			     Check(ChooseInMenus(command), command);
+			     RunSeconds(1.0f);
+			     Send(answer);
+			     RunSeconds(5.0f);
+			     Check((park.GetParkState() != before) == (answer == Commands::COMMAND_YES), "the answer counts");
+			     CloseAll();
+		     }
+	     });
+	Step("the window in the background",
+	     []
+	     {
+		     CreateSmallPark();
+		     // Both wait already: the game does nothing between them.
+		     for (int i = 0; i < 3; ++i)
+		     {
+			     for (const WPARAM isActive : {FALSE, TRUE})
+				     PostMessageA(static_cast<HWND>(jpog::GetGameWindow()), WM_ACTIVATEAPP, isActive, 0);
+			     RunSeconds(3.0f);
+			     Check(
+			         !static_cast<Toshi::TRenderD3DInterface*>(Toshi::TRenderInterface::GetInterface())->IsDeviceLost(),
+			         "the graphics come back");
+			     OpenDialog(AResearchDialog::m_sClass);
+			     CloseAll();
+		     }
+	     });
+	Step("leave the park",
+	     []
+	     {
+		     for (const auto answer : {Commands::COMMAND_NO, Commands::COMMAND_YES})
+		     {
+			     GetState().TransferControl(new AHeadOfficeDialogState("AHeadOfficePerformanceDialog"));
+			     RunSeconds(1.0f);
+			     Send(Commands::COMMAND_LEAVE);
+			     RunSeconds(1.0f);
+			     Check(GetState().IsA(AMessagePopupState::m_sClass), "the question");
+			     Send(answer);
+			     RunSeconds(2.0f);
+			     Check(jpog::HasGameController() == (answer == Commands::COMMAND_NO), "the answer counts");
+			     if (jpog::HasGameController())
+				     CloseAll();
+		     }
+	     });
+}
+
+// The main menu, with all missions open, until the game ends.
+void PlayMainMenu()
+{
+	Toshi::TInputDevice& keyboard = FindDevice(Toshi::TInputDeviceKeyboard::m_sClass);
+	const auto press = [&]
+	{
+		Press(keyboard, Toshi::TInputDeviceKeyboard::KEY_RETURN);
+		RunSeconds(2.0f);
+	};
+	// The movie in front of a window ends with any key.
+	const auto open = [&](const char* button, const char* state)
+	{
+		LeaveForMenu();
+		Check(ClickOn(button), button);
+		RunSeconds(1.0f);
+		if (GetStateName() == "AMoviePlayingState")
+			press();
+		Check(GetStateName() == state, std::string(button) + " opens " + GetStateName());
+	};
+	Step("nobody plays",
+	     [&]
+	     {
+		     for (int i = 0; i < 150 && GetStateName() == "AFrontEndMainMenuState"; ++i)
+			     RunSeconds(1.0f);
+		     Check(GetStateName() == "AFrontEndSplashState", "the intro begins again");
+		     RunSeconds(3.0f);
+		     press();
+		     Check(GetStateName() == "AFrontEndMainMenuState", "a key ends the intro");
+	     });
+	AMissionController& missions = *AMissionController::GetInstance();
+	for (int mission = 0; mission < missions.GetNumMissions(); ++mission)
+		missions.SetMissionOpen(mission);
+	Step("site b", [&] { open("SiteB", "AFrontEndNewGameState"); });
+	for (const char* button : {"Missions", "Exercises"})
+		Step(button,
+		     [&]
+		     {
+			     open(button, "AFrontEndScenarioState");
+			     for (int i = 0; i < 25; ++i)
+			     {
+				     Steer(0.0f, i < 15 ? 1.0f : -1.0f, 0.1f);
+				     Press(keyboard, i < 15 ? KEY_DOWN : KEY_UP);
+				     Run(5);
+			     }
+		     });
+	Step("credits",
+	     [&]
+	     {
+		     LeaveForMenu();
+		     GetState().TransferControl(new ACreditsState("FrontEndCredits1"));
+		     RunSeconds(5.0f);
+		     press();
+		     Press(keyboard, Toshi::TInputDeviceKeyboard::KEY_ESCAPE);
+		     RunSeconds(1.0f);
+	     });
+	Step("quit",
+	     [&]
+	     {
+		     open("Quit", "AMessagePopupState");
+		     Send(Commands::COMMAND_NO);
+		     RunSeconds(1.0f);
+		     Check(GetStateName() == "AFrontEndMainMenuState", "the game goes on");
+		     Check(ClickOn("Quit"), "the button again");
+		     RunSeconds(1.0f);
+		     Send(Commands::COMMAND_YES);
+		     // The rest of the program: one more picture, then it deletes everything.
+		     Check(g_oTheApp.Execute(), "the game ends");
+	     });
+}
+
 bool PlayFeature(const std::string& scenario)
 {
 	const std::pair<const char*, void (*)()> SCENARIOS[] = {
-	    {"visitors", PlayVisitors}, {"driving", PlayDriving},  {"fences", PlayFences}, {"windows", PlayWindows},
-	    {"keys", PlayKeys},         {"health", PlayHealth},    {"labs", PlayLabs},     {"demolish", PlayDemolish},
-	    {"messages", PlayMessages}, {"digsites", PlayDigSites}};
+	    {"visitors", PlayVisitors}, {"driving", PlayDriving},   {"fences", PlayFences},   {"windows", PlayWindows},
+	    {"keys", PlayKeys},         {"health", PlayHealth},     {"labs", PlayLabs},       {"demolish", PlayDemolish},
+	    {"messages", PlayMessages}, {"digsites", PlayDigSites}, {"choices", PlayChoices}, {"mainmenu", PlayMainMenu}};
 	const auto* found = std::ranges::find(SCENARIOS, scenario, &std::pair<const char*, void (*)()>::first);
 	if (found == std::end(SCENARIOS))
 		return false;
