@@ -63,6 +63,7 @@ void AFollowState::OnActivate()
 {
 	if (const AUnit* selected = AParkManager::GetUnitSelection()->GetSelectedUnit())
 	{
+		// Quirk `dialog-other-unit`: that of a window that was above this one, which keeps its own dialog.
 		m_pUnit = jpog::GetUnitProxy(*selected);
 	}
 	else

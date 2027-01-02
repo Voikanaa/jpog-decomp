@@ -7,6 +7,7 @@ Outputs:
   symbols/<module>.imports.csv  dll, name_or_ordinal, iat_rva, demangled
   symbols/classes.csv           class, module, exported members, has_vtable
 """
+
 import csv
 import glob
 import os
@@ -46,7 +47,7 @@ class PE:
 
     def cstr(self, rva):
         o = self.off(rva)
-        return self.data[o:self.data.index(b"\0", o)].decode("latin-1")
+        return self.data[o : self.data.index(b"\0", o)].decode("latin-1")
 
     def exports(self):
         rva, _ = self.dirs[0]
@@ -97,7 +98,7 @@ def demangle_all(names):
         os.unlink(tmp)
     lines = [line for line in out.splitlines() if line.strip()]
     # undname echoes a banner first; the final len(names) lines are the results in order.
-    lines = lines[-len(names):]
+    lines = lines[-len(names) :]
     return dict(zip(names, lines, strict=True))
 
 
@@ -111,7 +112,7 @@ def class_of(mangled):
     if body.startswith("?"):
         body = body[2:] if body[1] != "_" else body[3:]  # special names like ??0 / ??_7
     else:
-        body = body[body.index("@") + 1:] if "@" in body else ""
+        body = body[body.index("@") + 1 :] if "@" in body else ""
     scopes = []
     for part in body.split("@"):
         if part == "" or part[0].isdigit() or part.startswith("?$"):
@@ -124,8 +125,11 @@ def main():
     game = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "original_game")
     outdir = os.path.join(ROOT, "symbols")
     os.makedirs(outdir, exist_ok=True)
-    paths = [os.path.join(game, "SimJP.exe")] + sorted(glob.glob(os.path.join(game, "*.dll"))) \
+    paths = (
+        [os.path.join(game, "SimJP.exe")]
+        + sorted(glob.glob(os.path.join(game, "*.dll")))
         + sorted(glob.glob(os.path.join(game, "Shaders", "D3D", "*.dll")))
+    )
 
     pes = {os.path.basename(p): PE(p) for p in paths}
     exps = {m: pe.exports() for m, pe in pes.items()}

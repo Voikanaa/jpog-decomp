@@ -41,6 +41,11 @@
       }
     },
     {
+      "name": "x86-functions",
+      "inherits": "x86-debug",
+      "cacheVariables": { "JPOG_LOG_FUNCTIONS": "ON" }
+    },
+    {
       "name": "x64-debug",
       "inherits": "windows",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
@@ -85,6 +90,7 @@
   "buildPresets": [
     { "name": "x86-debug", "configurePreset": "x86-debug" },
     { "name": "x86-asan", "configurePreset": "x86-asan" },
+    { "name": "x86-functions", "configurePreset": "x86-functions" },
     { "name": "x64-debug", "configurePreset": "x64-debug" },
     { "name": "x64-release", "configurePreset": "x64-release" },
     { "name": "linux-debug", "configurePreset": "linux-debug" },

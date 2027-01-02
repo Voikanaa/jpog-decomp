@@ -7,6 +7,7 @@ Our x86 executable links against the original (unprotected) engine DLLs for ever
 not reimplemented yet. The import library is built from symbols/<Module>.exports.csv, so no game
 files are needed at build time (CI included). Requires lib.exe (MSVC environment or vswhere).
 """
+
 import csv
 import os
 import shutil
@@ -47,8 +48,9 @@ def main():
             f.write(f"    {ours} @{row['ordinal']}{noname}{kind}\n")
 
     lib_exe = shutil.which("lib.exe") or msvc.tool("lib.exe")
-    result = subprocess.run([lib_exe, "/nologo", f"/def:{def_path}", "/machine:x86", f"/out:{output}"],
-                            capture_output=True, text=True)
+    result = subprocess.run(
+        [lib_exe, "/nologo", f"/def:{def_path}", "/machine:x86", f"/out:{output}"], capture_output=True, text=True
+    )
     if result.returncode != 0:
         sys.exit(result.stdout + result.stderr)
 

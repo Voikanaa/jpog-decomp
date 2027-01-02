@@ -31,8 +31,8 @@ and load when a matching file is read or edited.
 3. **Keep the Claude files and `AGENTS.md` current** in the same step as any structure/tool/finding/workflow change.
    `AGENTS.md` is the summary for other coding tools: it points here instead of repeating details.
    Global rules go here, domain-specific ones in the matching `.claude/rules/*.md`; state each rule
-   once. **Every Claude file stays at 200 lines or fewer**: condense, split by domain or move detail
-   to `docs/` instead of growing it.
+   once. **`CLAUDE.md` and `.claude/rules/*.md` stay under 200 lines, `SKILL.md` under 500**: move overflow into
+   path-scoped `.claude/rules/` or `.claude/skills/` (detail to `docs/`), never delete existing rules to make room.
 4. **Token budget:** at 90% of the context/token limit, stop and save: start no new work, commit
    and push verified work, note unfinished steps in the relevant issue, then end the task.
 5. **Copy protection:** retail SimJP.exe is SecuROM-protected. Never add, document or distribute
@@ -83,6 +83,8 @@ Apache-2.0, LGPL; libmspack, LGPL-2.1, is linked statically, as 2.1 allows use u
 - `tools/play_game.py [scenarios] [--asan]`: plays the whole game by itself to find crashes; **run it after changes of game code**.
 - `tools/coverage.py [--check]`: original exports ∩ our x86 symbols; regenerates the progress table,
   README badge and cards. `--check` (CI) also fails on unmatched `Toshi::` symbols (signature drift).
+- **Always prefer the LSP tool** (clangd) for definitions, references, callers and symbols in our C++; grep only for plain text.
+  It reads `build/compile_commands.json`, which `tools/build.py` generates: run that again after adding files.
 - Original code: `tools/decomp_show.py <Module> <regex>` or grep `analysis/decomp/` first, REA MCP for
   targeted queries. **Float code: always `tools/x87_expr.py`**, never Ghidra's sums.
 - Installed system-wide: VS Build Tools 2026 (MSVC 14.51, SDK 10.0.26100, CMake/Ninja), git,

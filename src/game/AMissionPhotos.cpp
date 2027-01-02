@@ -201,6 +201,7 @@ AParam AMission::ShowPhotoAlbumDialog(const AParams&, AParams&)
 	auto* dialog = static_cast<APhotoAlbumDialog*>(jpog::GetDialog(*state));
 	dialog->AttachPhotoAlbum(&GetAlbum());
 	jpog::GetRootStateController().GetCurrentGameState().TransferControl(state);
+	m_oDialogListener.Disconnect(); // Quirk `mission-dialog-twice`
 	m_oDialogListener.Connect(&dialog->GetActivationEmitter(), this, OnCloseGameDialog, 0);
 	m_uiFlags |= FLAG_DIALOG_OPEN;
 	return false;

@@ -10,6 +10,7 @@ match the original.
 Output: symbols/vtables.csv  module, class, index, offset, target_module, mangled, demangled
 Entries pointing at non-exported code are listed with an empty name (address only).
 """
+
 import csv
 import glob
 import os
@@ -35,8 +36,11 @@ def load_imports(module_stem):
 
 def main():
     game = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "original_game")
-    paths = [os.path.join(game, "SimJP.exe")] + sorted(glob.glob(os.path.join(game, "*.dll"))) \
+    paths = (
+        [os.path.join(game, "SimJP.exe")]
+        + sorted(glob.glob(os.path.join(game, "*.dll")))
         + sorted(glob.glob(os.path.join(game, "Shaders", "D3D", "*.dll")))
+    )
     third_party = {"binkw32", "fmod", "libmmd"}
 
     rows = []
@@ -57,7 +61,7 @@ def main():
             if target in functions:
                 return functions[target]
             try:
-                code = pe.data[pe.off(target - pe.image_base):][:6]
+                code = pe.data[pe.off(target - pe.image_base) :][:6]
             except ValueError:
                 return None
             if code[:2] == b"\xff\x25":  # jmp [IAT slot]: an imported function

@@ -12,9 +12,15 @@
 class AGUIMenuItem;
 class AInputMap;
 
+namespace jpog::test
+{
+struct CheatAccess;
+}
+
 // The cheat codes (SimJP.exe): six keys, in an order that the player must know.
 class ACheatActivator : public Toshi::TObject
 {
+	friend struct jpog::test::CheatAccess;
 	JPOG_DECLARE_GAME_CLASS()
 
 public:

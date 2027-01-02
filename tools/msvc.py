@@ -1,11 +1,16 @@
 """Locate MSVC command-line tools (undname, dumpbin, ...) via vswhere."""
+
 import functools
 import glob
 import os
 import subprocess
 
-VSWHERE = os.path.join(os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)"),
-                       "Microsoft Visual Studio", "Installer", "vswhere.exe")
+VSWHERE = os.path.join(
+    os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)"),
+    "Microsoft Visual Studio",
+    "Installer",
+    "vswhere.exe",
+)
 
 
 @functools.cache
@@ -13,10 +18,20 @@ def vs_install_dir():
     if not os.path.exists(VSWHERE):
         raise FileNotFoundError("vswhere.exe not found; install Visual Studio 2022+ or its Build Tools")
     out = subprocess.run(
-        [VSWHERE, "-latest", "-products", "*",
-         "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
-         "-property", "installationPath"],
-        capture_output=True, text=True, check=True).stdout.strip()
+        [
+            VSWHERE,
+            "-latest",
+            "-products",
+            "*",
+            "-requires",
+            "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+            "-property",
+            "installationPath",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
     if not out:
         raise FileNotFoundError("no Visual Studio install with the C++ x86/x64 build tools found")
     return out.splitlines()[0]

@@ -1119,6 +1119,11 @@ target_link_libraries(jpog_program PUBLIC jpog_common original::TKernelInterface
                                    original::PPropertyParser original::binkw32 original::fmod
                                    jpog_crash dsound)
 target_compile_definitions(jpog_program PUBLIC JPOG_IMPORT_ENGINE_DATA JPOG_IMPORT_PPROPERTYPARSER_DATA)
+if(JPOG_LOG_FUNCTIONS)
+  add_library(jpog_function_log STATIC FunctionLog.cpp)
+  target_compile_options(jpog_program PRIVATE /Gh)
+  target_link_libraries(jpog_program PUBLIC jpog_function_log)
+endif()
 add_executable(jpog WIN32 main.cpp)
 target_link_libraries(jpog PRIVATE jpog_program)
 

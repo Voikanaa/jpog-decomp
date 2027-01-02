@@ -61,6 +61,7 @@ target_include_directories(jpog_common INTERFACE src)
 add_subdirectory(third_party)
 
 # Treat warnings as errors in our own code (CI turns this on); vendored code above is exempt.
+option(JPOG_LOG_FUNCTIONS "x86: log which functions of the game run, for tools/play_game.py --functions" OFF)
 option(JPOG_WERROR "Treat compiler warnings as errors" OFF)
 if(JPOG_WERROR)
   if(MSVC)

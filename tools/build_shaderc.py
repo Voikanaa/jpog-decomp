@@ -7,6 +7,7 @@ builds an optimised one for the host in build/shaderc and copies it to .cache/sh
 build with -DJPOG_SHADERC=.cache/shaderc/shaderc (shaderc.exe on Windows); CI caches it this way.
 Run it again after updating bgfx.
 """
+
 import os
 import platform
 import shutil

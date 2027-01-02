@@ -6,6 +6,7 @@ Usage:
 <regex> is matched against the namespaced function name or the address (e.g. "TMath::Abs$",
 "0x1000e8f0"). Example: python tools/decomp_show.py TKernelInterface "^Toshi::TMath::" --max-size 64
 """
+
 import argparse
 import os
 import re

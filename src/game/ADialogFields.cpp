@@ -529,9 +529,14 @@ void ADialogVisibleDinosField::Connect(AGameDialog* dialog)
 
 void ADialogVisibleDinosField::Update(AUnit* unit)
 {
+	// Quirk `dialog-other-unit`: it can be a unit that shows no dinosaurs; the original crashes then.
+	if (!unit->IsBuilding())
+		return;
 	AUnitBuilding* building = static_cast<AUnitBuilding*>(unit)->GetMasterBuilding();
 	auto* component = static_cast<AVisComponent*>(building->GetComponent(AVisComponent::m_sClass));
-	AEnclosureAnalyser* enclosure = component->GetEnclosureAnalyser();
+	AEnclosureAnalyser* enclosure = component ? component->GetEnclosureAnalyser() : nullptr;
+	if (!enclosure)
+		return;
 	int species[KIND_COUNT];
 	int dinosaurs[KIND_COUNT];
 	enclosure->GetClassSpeciesCount(species);

@@ -4,9 +4,12 @@
 // play_game.exe <scenario> <log> <seed> [steps to skip, separated by commas]
 // Each step writes "begin <step>" and "end <step>" to the log, so a crash belongs to the last step that began.
 
+#include "play/PlayGame.h"
+
 #include "game/AAccessor.h"
 #include "game/AApplication.h"
 #include "game/AArtifactPlacementState.h"
+#include "game/ABalloonWaypointState.h"
 #include "game/ABuildPlacementState.h"
 #include "game/ABuildingCamState.h"
 #include "game/ACamera.h"
@@ -65,6 +68,7 @@
 #include "game/ARoadAddonPlacementState.h"
 #include "game/ARootStateController.h"
 #include "game/ARootTask.h"
+#include "game/ASafariLayingState.h"
 #include "game/ASaveData.h"
 #include "game/AScrollingState.h"
 #include "game/ASecurityCameraState.h"
@@ -72,6 +76,7 @@
 #include "game/AStartMenuState.h"
 #include "game/ASteer.h"
 #include "game/ATacMapState.h"
+#include "game/ATarget.h"
 #include "game/ATurretControlState.h"
 #include "game/AUnit.h"
 #include "game/AUnitComponent.h"
@@ -94,9 +99,11 @@
 #include "game/Ground.h"
 #include "game/ParkState.h"
 #include "game/StateLink.h"
+#include "game/UnitLink.h"
 #include "pguicore/PGUIButton.h"
 #include "pguicore/PGUIListBox.h"
 #include "pguicore/PGUISliderBar.h"
+#include "pguicore/PGUITableBox.h"
 #include "toshi/gui/TGUIScreen.h"
 #include "toshi/input/TInputDevice.h"
 #include "toshi/input/TInputInterface.h"
@@ -170,7 +177,18 @@ private:
 
 } // namespace jpog::test
 
-namespace
+namespace jpog::test
+{
+struct PopupAccess
+{
+	static bool HasButton(const AMessagePopupState& message, Commands::eSimJPCommandEnum command)
+	{
+		return std::ranges::find(message.m_aeCommands, command) != std::end(message.m_aeCommands);
+	}
+};
+} // namespace jpog::test
+
+namespace jpog::play
 {
 
 // The clock
@@ -413,8 +431,15 @@ constexpr CommandName COMMANDS[] = {
 #include "game/AGUICommandList.inl"
 };
 
+// A message takes its answers only from its buttons.
 void Send(Commands::eSimJPCommandEnum command)
 {
+	if (GetState().IsA(AMessagePopupState::m_sClass))
+	{
+		auto& message = static_cast<AMessagePopupState&>(GetState());
+		if (jpog::test::PopupAccess::HasButton(message, command))
+			return message.OnSelection(command);
+	}
 	GetState().ProcessCommand(command, nullptr);
 }
 
@@ -424,6 +449,11 @@ void CloseAll()
 	for (int i = 0; i < 12 && !GetState().GetClass().IsExactly(ADefaultState::m_sClass); ++i)
 	{
 		const std::string state = GetStateName();
+		if (GetState().IsA(AMessagePopupState::m_sClass)) // such as "Do you want to leave?"
+		{
+			Send(Commands::COMMAND_YES);
+			RunSeconds(1.0f);
+		}
 		for (const auto command : {Commands::COMMAND_CANCEL, Commands::COMMAND_CLOSE, Commands::COMMAND_BACK})
 		{
 			if (GetStateName() == state)
@@ -477,14 +507,6 @@ void PointAt(int x, int y)
 	Run(3);
 }
 
-// A place that the player can click.
-struct Spot
-{
-	std::string name;
-	int x;
-	int y;
-};
-
 // All buttons, and some places of each slider and list.
 void CollectSpots(Toshi::TGUIWidget& parent, std::vector<Spot>& spots)
 {
@@ -494,11 +516,11 @@ void CollectSpots(Toshi::TGUIWidget& parent, std::vector<Spot>& spots)
 		if (!child->IsVisible())
 			continue;
 		const bool isButton = child->IsA(PGUIButton::m_sClass);
-		if (child->IsEnabled() &&
-		    (isButton || child->IsA(PGUISliderBar::m_sClass) || child->IsA(PGUIListBox::m_sClass)))
+		if (child->IsEnabled() && (isButton || child->IsA(PGUISliderBar::m_sClass) ||
+		                           child->IsA(PGUIListBox::m_sClass) || child->IsA(PGUITableBox::m_sClass)))
 		{
 			constexpr int PARTS = 10;
-			for (const int part : {5, 1, 9})
+			for (const int part : {5, 1, 2, 3, 9})
 			{
 				Spot spot{child->GetName()->GetString(0), 0, 0};
 				child->TransformWidgetToDevice(child->GetWidth() * part / PARTS, child->GetHeight() * part / PARTS,
@@ -1262,13 +1284,22 @@ public:
 	}
 };
 
-// Places something wherever the camera looks.
+// Points at a place in the park and presses the button.
 void PlaceAt(const TVector3& position)
 {
 	LookAt(position);
+	Run(30); // until the camera is there
+	Toshi::TVector2 pixels;
+	jpog::ConvertToScreenCoords(*ACameraManager::GetCameraManager()->GetActiveCamera(), position, pixels);
+	Toshi::TVector2 place;
+	ACameraManager::GetCameraManager()->GetActiveCamera()->ConvertRenderScreenToGuiScreen(pixels, place);
+	PointAt(static_cast<int>(place.x), static_cast<int>(place.y));
 	Run(5);
-	const Toshi::TGUIScreen& screen = *AGUISystem::GetGUISystem()->GetScreen();
-	PointAt(screen.GetWidth() / 2, screen.GetHeight() / 2);
+	constexpr float CELL = 8.0f;
+	const TVector3 target = jpog::GetTarget()->GetTargettedTerrain();
+	if (std::fabs(target.x - position.x) > CELL || std::fabs(target.z - position.z) > CELL)
+		Log("note", "points at " + std::to_string(target.x) + " " + std::to_string(target.z) + " instead of " +
+		                std::to_string(position.x) + " " + std::to_string(position.z));
 	Send(Commands::COMMAND_PLACE);
 	Run(10);
 }
@@ -1524,63 +1555,109 @@ void PlayScience()
 	     });
 }
 
+// The depot is a part of a fence, as the game's menu builds it.
+AVisibleUnit* BuildSafariDepot()
+{
+	for (int attempt = 0; attempt < 10; ++attempt)
+	{
+		FindPlace(); // leaves room for the fence
+		const TVector3 place = FindPlace();
+		const auto end = [&](float x)
+		{ return TVector3(place.x + x, jpog::GetGroundHeight(place.x + x, place.z), place.z); };
+		AParkManager::GetWallManager()->CreateWall(AWallManager::WALLSIZE_SMALL, end(-32.0f), end(32.0f), 1.0f);
+		Run(10);
+		GetState().TransferControl(new AWallAddonPlacementState(AWallManager::WALLADDON_SAFARI, "safari"));
+		RunSeconds(0.5f);
+		PlaceAt(place);
+		CloseAll();
+		if (AUnit* depot = FindUnit("safari"))
+			return static_cast<AVisibleUnit*>(depot);
+	}
+	Log("fail", "no safari depot");
+	return nullptr;
+}
+
+// The car's way, round a rectangle in front of the depot.
+void BuildSafariWay(AVisibleUnit& depot)
+{
+	auto* safari = static_cast<AVisSafariComponent*>(depot.GetComponent(AVisSafariComponent::m_sClass));
+	const Toshi::TVector2 start = safari->GetSafariStart();
+	const TVector3 middle = GetPosition(depot);
+	Toshi::TVector2 away(start.x - middle.x, start.y - middle.z);
+	away.Normalise();
+	const auto place = [&](float forward, float side)
+	{
+		const float x = start.x + away.x * forward - away.y * side;
+		const float z = start.y + away.y * forward + away.x * side;
+		return TVector3(x, jpog::GetGroundHeight(x, z), z);
+	};
+	constexpr float WIDTH = 32.0f;
+	for (const float length : {48.0f, 80.0f, 32.0f})
+	{
+		GetState().TransferControl(new AUnitInfoState(jpog::GetUnitProxy(depot)));
+		Run(10);
+		safari->CreatePath(PPropertyValue(0));
+		Run(10);
+		PlaceAt(place(length, WIDTH));
+		PlaceAt(place(2.0f * length, 0.0f));
+		PlaceAt(place(length, -WIDTH));
+		Send(Commands::COMMAND_DELETE);
+		Run(10);
+		PlaceAt(place(length, -WIDTH));
+		PlaceAt(place(0.0f, 0.0f));
+		const bool isComplete = !GetState().IsA(ASafariLayingState::m_sClass);
+		CloseAll();
+		if (isComplete)
+			return Log("note", "the safari's way is complete");
+	}
+	Log("fail", "no way for the safari");
+}
+
+void BuildBalloonWay(AVisibleUnit& ride)
+{
+	auto* balloon = static_cast<AVisBalloonComponent*>(ride.GetComponent(AVisBalloonComponent::m_sClass));
+	const TVector3 position = GetPosition(ride);
+	GetState().TransferControl(new AUnitInfoState(jpog::GetUnitProxy(ride)));
+	Run(10);
+	balloon->RunPostCreatedGameState();
+	Run(10);
+	if (GetState().IsA(AMessagePopupState::m_sClass)) // it explains what to do
+		Send(Commands::COMMAND_BACK);
+	Run(10);
+	for (const float distance : {60.0f, 120.0f, 180.0f})
+	{
+		const float x = position.x + distance;
+		PlaceAt(TVector3(x, jpog::GetGroundHeight(x, position.z), position.z));
+	}
+	Send(Commands::COMMAND_DELETE);
+	Send(Commands::COMMAND_FINISH);
+	Run(10);
+	Run(10);
+	Log(GetState().IsA(ABalloonWaypointState::m_sClass) ? "fail" : "note",
+	    "the balloon's way ends in " + GetStateName());
+	CloseAll();
+}
+
 // The ways of the rides, also through a fence.
 void PlayRides()
 {
 	StartPark();
-	for (const bool hasFence : {false, true})
-		Step(hasFence ? "safari through a fence" : "safari",
-		     [&]
-		     {
-			     auto& depot = static_cast<AVisibleUnit&>(*CreateUnit("safari"));
-			     auto* safari = static_cast<AVisSafariComponent*>(depot.GetComponent(AVisSafariComponent::m_sClass));
-			     const Toshi::TVector2 start = safari->GetSafariStart();
-			     const TVector3 facing = depot.GetSteer().GetFacingDir();
-			     const auto place = [&](float forward, float side)
-			     {
-				     const float x = start.x + facing.x * forward - facing.z * side;
-				     const float z = start.y + facing.z * forward + facing.x * side;
-				     return TVector3(x, jpog::GetGroundHeight(x, z), z);
-			     };
-			     if (hasFence)
-				     for (const float side : {-48.0f, 48.0f})
-					     AParkManager::GetWallManager()->CreateWall(AWallManager::WALLSIZE_SMALL, place(-64.0f, side),
-					                                                place(64.0f, side), 1.0f);
-			     Run(10);
-			     GetState().TransferControl(new AUnitInfoState(jpog::GetUnitProxy(depot)));
-			     Run(10);
-			     safari->CreatePath(PPropertyValue(0));
-			     Run(10);
-			     for (const auto& [forward, side] : {std::pair(0.0f, 80.0f), std::pair(80.0f, 80.0f),
-			                                         std::pair(80.0f, -80.0f), std::pair(0.0f, -80.0f)})
-				     PlaceAt(place(forward, side));
-			     Send(Commands::COMMAND_DELETE);
-			     Run(10);
-			     PlaceAt(place(0.0f, -80.0f));
-			     PlaceAt(place(0.0f, 0.0f));
-			     Log("note", GetStateName() + ", " + std::to_string(safari->GetState()));
-			     CloseAll();
-			     RunSeconds(120.0f);
-		     });
+	Step("safari",
+	     []
+	     {
+		     AVisibleUnit* depot = BuildSafariDepot();
+		     if (depot == nullptr)
+			     return;
+		     BuildSafariWay(*depot);
+		     RunSeconds(120.0f);
+	     });
 	Step("balloon",
 	     [&]
 	     {
 		     auto& ride = static_cast<AVisibleUnit&>(*CreateUnit("bllnride"));
-		     auto* balloon = static_cast<AVisBalloonComponent*>(ride.GetComponent(AVisBalloonComponent::m_sClass));
-		     const TVector3 position = GetPosition(ride);
-		     GetState().TransferControl(new AUnitInfoState(jpog::GetUnitProxy(ride)));
-		     Run(10);
-		     balloon->RunPostCreatedGameState();
-		     Run(10);
-		     for (const float distance : {60.0f, 120.0f, 180.0f})
-		     {
-			     const float x = position.x + distance;
-			     PlaceAt(TVector3(x, jpog::GetGroundHeight(x, position.z), position.z));
-		     }
-		     Send(Commands::COMMAND_DELETE);
-		     Send(Commands::COMMAND_FINISH);
-		     CloseAll();
+		     BuildBalloonWay(ride);
 		     RunSeconds(120.0f);
+		     auto* balloon = static_cast<AVisBalloonComponent*>(ride.GetComponent(AVisBalloonComponent::m_sClass));
 		     balloon->StartCrash(true);
 		     RunSeconds(60.0f);
 	     });
@@ -1639,8 +1716,17 @@ void PlayViews()
 }
 
 // Every button, slider and list, with the mouse.
-void PlayClicks()
+constexpr int CLICK_PARTS = 6; // play_game.py starts them all
+
+// One of CLICK_PARTS games, because it takes long.
+void PlayClicks(int part)
 {
+	int count = 0;
+	const auto step = [&](const std::string& name, const std::function<void()>& action)
+	{
+		if (count++ % CLICK_PARTS == part)
+			Step(name, action);
+	};
 	const auto close = []
 	{
 		if (!jpog::HasGameController())
@@ -1653,12 +1739,12 @@ void PlayClicks()
 	};
 	StartFullPark();
 	for (const Toshi::TClass* dialog : GetParkDialogs())
-		Step(std::string(dialog->GetName()), [&] { ClickEverything([&] { OpenDialog(*dialog); }, close); });
-	Step("in the park", [&] { ClickEverything([] { Run(5); }, close); });
+		step(std::string(dialog->GetName()), [&] { ClickEverything([&] { OpenDialog(*dialog); }, close); });
+	step("in the park", [&] { ClickEverything([] { Run(5); }, close); });
 	for (const char* type :
 	     {"maintdep", "viewplat", "bllnride", "safari", "welccntr", "shop", "kiosk", "toilet", "hatchery", "herbfdsp",
 	      "carnfdsp", "lurebld", "rangerdp", "scamera", "turret", "shelter", "visitor", "brach", "trex"})
-		Step(std::string("window of ") + type,
+		step(std::string("window of ") + type,
 		     [&]
 		     {
 			     AUnit* unit = FindUnit(type);
@@ -1766,8 +1852,8 @@ void Play(const std::string& scenario)
 		PlayMenus();
 	else if (scenario == "commands")
 		PlayCommands();
-	else if (scenario == "clicks")
-		PlayClicks();
+	else if (scenario.starts_with("clicks"))
+		PlayClicks(std::stoi(scenario.substr(6)));
 	else if (scenario == "menuclicks")
 		PlayMenuClicks();
 	else if (scenario == "dialogs")
@@ -1800,14 +1886,15 @@ void Play(const std::string& scenario)
 		PlayAtRandom();
 	else if (scenario.starts_with("mission"))
 		PlayMission(std::atoi(scenario.c_str() + std::strlen("mission")));
-	else
+	else if (!PlayFeature(scenario))
 		Finish("unknown scenario");
 }
 
-} // namespace
+} // namespace jpog::play
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 {
+	using namespace jpog::play;
 	if (jpog::GetCrashToReport())
 		return 0; // the runner reads the report
 	if (__argc < 4 || fopen_s(&g_pLog, __argv[2], "a") != 0)

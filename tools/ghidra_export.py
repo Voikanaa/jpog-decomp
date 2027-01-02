@@ -10,6 +10,7 @@ Modules are looked up in original_game/ (and original_game/Shaders/D3D/). For ea
 Ghidra projects are kept in analysis/ghidra/ so later runs can reuse the analysis.
 analysis/ is derived from copyrighted binaries and is therefore gitignored.
 """
+
 import argparse
 import glob
 import json
@@ -42,8 +43,11 @@ def ghidra_dir(override=None):
 
 
 def all_modules():
-    paths = [os.path.join(GAME, "SimJP.exe")] + sorted(glob.glob(os.path.join(GAME, "*.dll"))) \
+    paths = (
+        [os.path.join(GAME, "SimJP.exe")]
+        + sorted(glob.glob(os.path.join(GAME, "*.dll")))
         + sorted(glob.glob(os.path.join(GAME, "Shaders", "D3D", "*.dll")))
+    )
     third_party = {"binkw32.dll", "fmod.dll", "libmmd.dll"}
     return [p for p in paths if os.path.basename(p).lower() not in third_party]
 
@@ -59,8 +63,19 @@ def export(module_path, headless):
     stem = os.path.splitext(os.path.basename(module_path))[0]
     os.makedirs(PROJECTS, exist_ok=True)
     os.makedirs(OUTPUT, exist_ok=True)
-    cmd = [headless, PROJECTS, stem, "-import", module_path, "-overwrite",
-           "-scriptPath", SCRIPT_DIR, "-postScript", "ExportDecompilation.java", OUTPUT]
+    cmd = [
+        headless,
+        PROJECTS,
+        stem,
+        "-import",
+        module_path,
+        "-overwrite",
+        "-scriptPath",
+        SCRIPT_DIR,
+        "-postScript",
+        "ExportDecompilation.java",
+        OUTPUT,
+    ]
     print(f"== {stem}", flush=True)
     result = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
     summary = [line for line in result.stdout.splitlines() if "ExportDecompilation:" in line]

@@ -210,6 +210,7 @@ The one for CRI movies (`cri-`) is unused.
 | `selection-global` | `AUnitSelection::GetUnitGlobal` | Always gives the same unit |
 | `list-first-selected` | `ADNAInventoryDialog`, `AFossilMarketDialog` | The first item stays selected together with the right one |
 | `forecast-hidden` | `AWeatherHudElement` | Hides the forecast and never shows it |
+| `dialog-other-unit` | `AFollowState::OnActivate`, `ADialogVisibleDinosField::Update` | When the window of another unit above it closes, such as the entrance's from the menu, a unit's window shows that unit with its own dialog. Crashes if the dialog counts dinosaurs. Differs: the numbers stay as they are |
 
 ## The map
 
@@ -286,6 +287,7 @@ The one for CRI movies (`cri-`) is unused.
 | `trigger-edges` | `AAreaTrigger::SetTriggerArea` | The new edges aren't shown, as it looks for the old ones after it removed them |
 | `mission-radar` | `AMission::SetGenericDestRadarTarget` | Doesn't tell a running game, as it looks for it in the wrong object |
 | `trigger-negative` | `ATriggerPlaceState` | Negative places are far away at the other side |
+| `mission-dialog-twice` | `AMission::ShowPhotoAnalyserDialog`, `ShowPhotoAlbumDialog` | The listener isn't disconnected, so a script that shows them twice damages the list of listeners and hangs. The game's scripts show them once. Differs: disconnects it first |
 
 ## Weather
 

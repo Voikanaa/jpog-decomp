@@ -302,6 +302,9 @@ AParam AMission::ShowPhotoAnalyserDialog(const AParams&, AParams&)
 		return wasClosed;
 	auto* state = new AModalDialogState(&APhotoAnalyserDialog::m_sClass);
 	GetCurrentState().TransferControl(state);
+	// Quirk `mission-dialog-twice`: the original doesn't disconnect it, which damages the list of the dialog's
+	// listeners.
+	m_oDialogListener.Disconnect();
 	m_oDialogListener.Connect(&jpog::GetDialog(*state)->GetActivationEmitter(), this, OnCloseGameDialog, 0);
 	state->GetHUDState().SetContextCommands(BUTTON_NONE, BUTTON_NONE, BUTTON_NONE, BUTTON_NONE);
 	m_uiFlags |= FLAG_DIALOG_OPEN;

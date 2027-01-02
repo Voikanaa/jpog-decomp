@@ -1,0 +1,883 @@
+// Scenarios for what only happens when a player goes on with something: visitors who arrive and go on rides, driving
+// and shooting, fences that break, windows in which something is selected, sick dinosaurs. Each one checks that it
+// really happened ("fail" in the log), as a feature that never starts can't crash.
+
+#include "game/AApplication.h"
+#include "game/ABuildPlacementState.h"
+#include "game/ACamera.h"
+#include "game/ACameraManager.h"
+#include "game/ACheatActivator.h"
+#include "game/ADNAManager.h"
+#include "game/ADefaultState.h"
+#include "game/ADinoList.h"
+#include "game/ADiseaseManager.h"
+#include "game/ADriveVehicleState.h"
+#include "game/AFrontEndOptionsState.h"
+#include "game/AGUISystem.h"
+#include "game/AGameController.h"
+#include "game/AInputHandler.h"
+#include "game/AInputMap.h"
+#include "game/ALoadSaveState.h"
+#include "game/AMessagePopupState.h"
+#include "game/AMiniGameController.h"
+#include "game/AParkInfo.h"
+#include "game/AParkManager.h"
+#include "game/AParkTime.h"
+#include "game/APhotoAlbum.h"
+#include "game/APlayerInfo.h"
+#include "game/ARoadNetwork.h"
+#include "game/ARoadPoint.h"
+#include "game/ARootStateController.h"
+#include "game/ARootTask.h"
+#include "game/ASecurityCameraState.h"
+#include "game/ASteer.h"
+#include "game/ATurretControlState.h"
+#include "game/AUnit.h"
+#include "game/AUnitBuilding.h"
+#include "game/AUnitDinosaur.h"
+#include "game/AUnitInfoState.h"
+#include "game/AUnitManager.h"
+#include "game/AUnitOrders.h"
+#include "game/AUnitProxy.h"
+#include "game/AUnitStaff.h"
+#include "game/AVisRideComponent.h"
+#include "game/AVisSafariComponent.h"
+#include "game/AVisibleUnit.h"
+#include "game/AVisitorInterface.h"
+#include "game/AWallManager.h"
+#include "game/AWeatherManager.h"
+#include "game/Ground.h"
+#include "game/ParkState.h"
+#include "game/StateLink.h"
+#include "game/WallNodes.h"
+#include "play/PlayGame.h"
+#include "ppropertyparser/PPropertyValue.h"
+#include "toshi/gui/TGUIScreen.h"
+#include "toshi/input/TInputDevice.h"
+#include "toshi/input/TInputInterface.h"
+
+#include <algorithm>
+#include <cmath>
+#include <functional>
+#include <iterator>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+
+using Commands = AGUICommands;
+using Toshi::TInputInterface;
+using Toshi::TVector3;
+using UnitProxy = Toshi::TManagedPtr<AUnitProxy>;
+
+namespace jpog::test
+{
+
+struct CheatAccess
+{
+	static std::vector<Commands::eSimJPCommandEnum> GetCode(int cheat)
+	{
+		const auto& code = ACheatActivator::m_aAllCheats[cheat];
+		return {code.m_aeCommands, code.m_aeCommands + std::max(code.m_iLength, 0)};
+	}
+};
+
+} // namespace jpog::test
+
+namespace jpog::play
+{
+
+namespace
+{
+
+constexpr auto HURT = static_cast<AUnit::UnitHurtType>(0);
+constexpr int ARROW_KEYS = 0x20001; // the stick that the keyboard has
+constexpr int MOUSE_MOVE = 0x3000B;
+
+void Check(bool isRight, const std::string& what)
+{
+	Log(isRight ? "note" : "fail", (isRight ? "" : "never happened: ") + what);
+}
+
+std::vector<UnitProxy> FindUnits(const std::function<bool(AUnit&)>& isWanted)
+{
+	std::vector<UnitProxy> found;
+	Toshi::TNodeList<AUnit>& units = AUnitManager::GetUnitManager()->GetUnitList();
+	for (AUnit* unit = units.Begin(); unit != units.End(); unit = unit->Next())
+		if (!unit->IsDying() && isWanted(*unit))
+			found.push_back(jpog::GetUnitProxy(*unit));
+	return found;
+}
+
+void SendInput(const Toshi::TClass& deviceClass, int doodad, TInputInterface::EventType type, float x, float y)
+{
+	TInputInterface::InputEvent event(&FindDevice(deviceClass), doodad, type, x, y);
+	AGUISystem::GetGUISystem()->NotifyInputEvent(&event, AInputMap::GetInputMap());
+}
+
+// Holds arrow keys down.
+void Steer(float x, float y, float seconds)
+{
+	constexpr float PICTURES_PER_SECOND = 30.0f;
+	for (int i = 0; i < static_cast<int>(seconds * PICTURES_PER_SECOND); ++i)
+	{
+		SendInput(Toshi::TInputDeviceKeyboard::m_sClass, ARROW_KEYS, TInputInterface::EVENT_AXIS_ABSOLUTE, x, y);
+		Run(1);
+	}
+	SendInput(Toshi::TInputDeviceKeyboard::m_sClass, ARROW_KEYS, TInputInterface::EVENT_AXIS_ABSOLUTE, 0.0f, 0.0f);
+	Run(1);
+}
+
+void MoveMouse(int x, int y)
+{
+	TInputInterface::InputEvent event(&FindDevice(Toshi::TInputDeviceMouse::m_sClass), MOUSE_MOVE,
+	                                  TInputInterface::EVENT_AXIS_RELATIVE, x, y);
+	AGUISystem::GetGUISystem()->NotifyInputEvent(&event, AInputMap::GetInputMap());
+	Run(1);
+}
+
+// Clicks buttons and rows one after the other without closing the window: some buttons need a selected row.
+void ClickAround(int clicks, const std::function<bool()>& isOpen)
+{
+	Toshi::TInputDevice& mouse = FindDevice(Toshi::TInputDeviceMouse::m_sClass);
+	for (int i = 0; i < clicks && isOpen(); ++i)
+	{
+		std::vector<Spot> spots;
+		CollectSpots(*AGUISystem::GetGUISystem()->GetScreen(), spots);
+		if (spots.empty())
+			return;
+		const Spot& spot = spots[Random(static_cast<int>(spots.size()))];
+		Log("click", spot.name + " " + std::to_string(spot.x) + " " + std::to_string(spot.y));
+		PointAt(spot.x, spot.y);
+		Press(mouse, Toshi::TInputDeviceMouse::BUTTON_1);
+		Run(15);
+	}
+}
+
+// A park whose buildings are all connected by roads, as visitors need it.
+void StartParkWithRoads()
+{
+	StartPark();
+	Step("buildings and roads",
+	     []
+	     {
+		     ARoadNetwork& roads = *AParkManager::GetRoadNetwork();
+		     std::vector<const ARoadPoint*> points;
+		     for (const char* type : {"welccntr", "viewplat", "kiosk", "toilet", "bllnride", "shop", "picnic", "fountn",
+		                              "safari", "shelter", "welccntr", "rangerdp", "maintdep"})
+		     {
+			     const auto isType = [&](AUnit& unit) { return std::string(unit.GetTypeInfo()->GetName()) == type; };
+			     const std::size_t before = FindUnits(isType).size();
+			     for (int attempt = 0; attempt < 5 && FindUnits(isType).size() == before; ++attempt)
+			     {
+				     if (std::string(type) == "safari")
+				     {
+					     BuildSafariDepot();
+					     continue;
+				     }
+				     FindPlace(); // leaves room for the road
+				     GetState().TransferControl(new ABuildPlacementState(type));
+				     RunSeconds(0.5f);
+				     PlaceAt(FindPlace());
+				     CloseAll();
+			     }
+			     const auto built = FindUnits(isType);
+			     if (built.size() == before)
+			     {
+				     Log("note", std::string("no place for ") + type);
+				     continue;
+			     }
+			     if (const ARoadPoint* point =
+			             static_cast<AUnitBuilding*>(built.back()->GetUnit())->GetFirstRoadPoint())
+				     points.push_back(point);
+			     Run(5);
+		     }
+		     // A road can fail, for example if the way round something is too long.
+		     const auto isConnected = [](const ARoadPoint& point)
+		     { return point.GetRandomNonFullSegment(nullptr, false) != nullptr; };
+		     for (std::size_t i = 1; i < points.size(); ++i)
+			     for (std::size_t j = i; j > 0 && !(j < i && isConnected(*points[i])); --j)
+				     roads.CreateRoad(points[j - 1]->GetPosition2D(), points[i]->GetPosition2D());
+		     for (std::size_t j = points.size(); j > 1 && !isConnected(*points[0]); --j)
+			     roads.CreateRoad(points[j - 1]->GetPosition2D(), points[0]->GetPosition2D());
+		     const auto count =
+		         std::ranges::count_if(points, [&](const ARoadPoint* point) { return isConnected(*point); });
+		     Log("note", std::to_string(count) + " of " + std::to_string(points.size()) + " buildings at roads");
+		     RunSeconds(5.0f);
+		     CloseAll();
+	     });
+}
+
+bool IsConnectedEntrance(AUnit& unit)
+{
+	if (std::string(unit.GetTypeInfo()->GetName()) != "welccntr")
+		return false;
+	const ARoadPoint* point = static_cast<AUnitBuilding&>(unit).GetFirstRoadPoint();
+	return point != nullptr && point->GetRandomNonFullSegment(nullptr, false) != nullptr;
+}
+
+// Visitors come by helicopter, use the buildings and rides, and leave.
+void PlayVisitors()
+{
+	StartParkWithRoads();
+	AParkInfo& park = *AParkManager::GetParkInfo();
+	Step("ways of the rides",
+	     []
+	     {
+		     for (const auto& [type, build] :
+		          {std::pair("safari", BuildSafariWay), std::pair("bllnride", BuildBalloonWay)})
+			     if (AUnit* ride = FindUnit(type))
+				     build(static_cast<AVisibleUnit&>(*ride));
+			     else
+				     Log("fail", std::string("no ") + type);
+	     });
+	Step("open the park",
+	     []
+	     {
+		     Check(!FindUnits(IsConnectedEntrance).empty(), "an entrance with a road");
+		     for (const char* species : {"brach", "tricera", "para", "galli"})
+			     CreateUnit(species);
+		     AParkManager::GetParkManager()->SetParkState(AParkManager::PARK_OPEN);
+		     RunSeconds(5.0f);
+	     });
+	Step("visitors arrive",
+	     [&]
+	     {
+		     int most = 0;
+		     bool hasHelicopter = false;
+		     for (int i = 0; i < 90; ++i)
+		     {
+			     RunSeconds(10.0f);
+			     most = std::max(most, park.GetVisitorPopulation());
+			     hasHelicopter |= FindUnit("viscopt") != nullptr;
+			     if (i % 10 == 0)
+				     Log("note", GetStateName() + ", park " +
+				                     std::to_string(AParkManager::GetParkManager()->GetParkState()) + ", next " +
+				                     std::to_string(park.GetNextArrivalTime()) + " at " +
+				                     std::to_string(AParkManager::GetParkTime()->GetOpenParkTime()) + ", dinosaurs " +
+				                     std::to_string(AParkManager::GetDNAManager()->GetDinoList()->GetDinoPop()));
+		     }
+		     Check(hasHelicopter, "a helicopter with visitors");
+		     Check(most > 0, std::to_string(most) + " visitors");
+	     });
+	Step("visitors on rides",
+	     []
+	     {
+		     // What the rides show, and people who stand in front of them.
+		     for (const char* type : {"bllnride", "safari"})
+		     {
+			     AUnit* ride = FindUnit(type);
+			     if (ride == nullptr)
+				     continue;
+			     const TVector3 middle = GetPosition(*ride);
+			     for (const auto& [species, x] : {std::pair("brach", 60.0f), std::pair("tricera", -60.0f)})
+			     {
+				     TVector3 place(middle.x + x, 0.0f, middle.z);
+				     jpog::PutOnGround(place);
+				     CreateUnit(species)->SetPosition(place);
+			     }
+			     const ARoadPoint* point = static_cast<AUnitBuilding*>(ride)->GetFirstRoadPoint();
+			     for (int i = 0; point != nullptr && i < 15; ++i)
+			     {
+				     TVector3 place = point->GetPosition2D().GetVector3XZ();
+				     jpog::PutOnGround(place);
+				     AVisitorInterface::SpawnNewVisitor(500, -1)->SetPosition(place);
+			     }
+		     }
+		     std::map<std::string, int> most;
+		     for (int i = 0; i < 90; ++i)
+		     {
+			     RunSeconds(10.0f);
+			     for (const char* type : {"bllnride", "safari"})
+				     for (const UnitProxy& ride :
+				          FindUnits([&](AUnit& unit) { return std::string(unit.GetTypeInfo()->GetName()) == type; }))
+				     {
+					     auto* component = static_cast<AVisRideComponent*>(
+					         static_cast<AVisibleUnit*>(ride->GetUnit())->GetComponent(AVisRideComponent::m_sClass));
+					     most[type] = std::max(most[type], component->GetVisitorsInRideCount());
+				     }
+		     }
+		     for (const auto& [type, count] : most)
+			     Check(count > 0, type + ": " + std::to_string(count) + " visitors on it");
+	     });
+	Step("windows above each other",
+	     []
+	     {
+		     // The window of the entrance can open above any other.
+		     for (const char* type : {"safari", "bllnride", "viewplat", "kiosk"})
+		     {
+			     AUnit* lower = FindUnit(type);
+			     AUnit* upper = FindUnit("welccntr");
+			     if (lower == nullptr || upper == nullptr)
+				     continue;
+			     GetState().TransferControl(new AUnitInfoState(jpog::GetUnitProxy(*lower)));
+			     RunSeconds(1.0f);
+			     GetState().TransferControl(new AUnitInfoState(jpog::GetUnitProxy(*upper)));
+			     RunSeconds(1.0f);
+			     Send(Commands::COMMAND_CANCEL);
+			     RunSeconds(1.0f);
+			     CloseAll();
+		     }
+	     });
+	Step("a dinosaur gets out",
+	     []
+	     {
+		     for (const char* species : {"trex", "raptor", "dilopho"})
+			     if (AUnit* dinosaur = CreateUnit(species))
+				     if (const auto visitors = FindUnits([](AUnit& unit) { return unit.IsVisitor(); });
+				         !visitors.empty())
+					     dinosaur->SetPosition(GetPosition(*visitors.front()->GetUnit()) +
+					                           TVector3(12.0f, 0.0f, 12.0f));
+		     RunSeconds(60.0f);
+		     AParkManager::GetParkManager()->ToggleParkEmergencyMode();
+		     RunSeconds(120.0f);
+		     AParkManager::GetParkManager()->ToggleParkEmergencyMode();
+		     RunSeconds(60.0f);
+	     });
+	for (const int weather : {1, 2, 3, 4})
+		Step("weather " + std::to_string(weather),
+		     [&]
+		     {
+			     AParkManager::GetWeatherManager()->SetWeather(static_cast<AWeatherManager::WEATHERTYPE>(weather));
+			     RunSeconds(60.0f);
+		     });
+	Step("save and load with visitors",
+	     []
+	     {
+		     CloseAll();
+		     Save("visitors", false);
+		     RunSeconds(2.0f);
+		     Load("visitors", true);
+		     RunSeconds(60.0f);
+	     });
+	Step("close the park",
+	     []
+	     {
+		     AParkManager::GetParkManager()->ToggleParkOpenClosed();
+		     RunSeconds(240.0f);
+	     });
+}
+
+// The dinosaur in front of the weapon or the camera.
+AUnit* PlaceTarget(const char* species, AUnit& vehicle, float distance)
+{
+	AUnit* target = FindUnit(species);
+	if (target == nullptr)
+		target = CreateUnit(species);
+	const ACamera& camera = *ACameraManager::GetCameraManager()->GetActiveCamera();
+	TVector3 direction = camera.GetFocalPoint() - camera.GetPosition();
+	direction.y = 0.0f;
+	direction.Normalise();
+	const TVector3 from = GetPosition(vehicle);
+	TVector3 place(from.x + direction.x * distance, 0.0f, from.z + direction.z * distance);
+	place.y = jpog::GetGroundHeight(place.x, place.z);
+	target->SetPosition(place);
+	Run(2);
+	return target;
+}
+
+// Shots all over the picture, so that some hit.
+void Shoot(AUnit& vehicle, const char* species)
+{
+	constexpr int ROWS = 5;
+	constexpr int SHOTS = 7;
+	for (int row = 0; row < ROWS; ++row)
+	{
+		AUnit* target = PlaceTarget(species, vehicle, 15.0f);
+		const UnitProxy proxy = jpog::GetUnitProxy(*target);
+		Send(Commands::COMMAND_CLOSEST_TARGET_SELECTION);
+		Send(row % 2 == 0 ? Commands::COMMAND_ZOOM_IN : Commands::COMMAND_ZOOM_OUT);
+		for (int shot = 0; shot < SHOTS; ++shot)
+		{
+			MoveMouse(row % 2 == 0 ? 8 : -8, 0);
+			Send(Commands::COMMAND_SHOOT);
+			RunSeconds(1.5f);
+		}
+		MoveMouse(0, row < 3 ? 12 : -30);
+		Steer(0.3f, 0.0f, 0.2f);
+	}
+}
+
+void PlayDriving()
+{
+	StartFullPark();
+	const auto startGame = [](const char* type, int game) -> AUnit*
+	{
+		AUnit* unit = FindUnit(type);
+		if (unit == nullptr)
+		{
+			Log("fail", std::string("no ") + type);
+			return nullptr;
+		}
+		LookAt(GetPosition(*unit));
+		GetState().TransferControl(jpog::CreateMiniGameState(unit, game, true));
+		RunSeconds(3.0f);
+		return unit;
+	};
+	Step("drive the safari's jeep",
+	     [&]
+	     {
+		     AUnit* jeep = startGame("jeep", AMiniGameController::MINI_GAME_SAFARI);
+		     if (jeep == nullptr)
+			     return;
+		     const TVector3 start = GetPosition(*jeep);
+		     float way = 0.0f;
+		     for (int i = 0; i < 20; ++i)
+		     {
+			     Steer(0.0f, -1.0f, 2.0f);
+			     Steer(i % 3 == 0 ? 1.0f : -1.0f, -1.0f, 1.0f);
+			     Steer(0.0f, 1.0f, 0.7f);
+			     way = std::max(way, (GetPosition(*jeep) - start).Magnitude());
+		     }
+		     Check(way > 1.0f, "driven " + std::to_string(way));
+		     Send(Commands::COMMAND_BEEP_HORN);
+		     RunSeconds(5.0f);
+		     Send(Commands::COMMAND_RGR_MODE_RESCUE_VISITOR);
+		     RunSeconds(3.0f);
+	     });
+	Step("leave the jeep", CloseAll);
+	Step("photos from the jeep",
+	     [&]
+	     {
+		     AUnit* jeep = startGame("jeep", AMiniGameController::MINI_GAME_SAFARI);
+		     if (jeep == nullptr)
+			     return;
+		     Send(Commands::COMMAND_TAKE_PHOTO);
+		     RunSeconds(1.0f);
+		     for (const char* species : {"brach", "trex", "galli"})
+		     {
+			     PlaceTarget(species, *jeep, 25.0f);
+			     for (const int y : {0, 5, -10})
+			     {
+				     MoveMouse(3, y);
+				     Steer(0.2f, 0.1f, 0.2f);
+				     Send(Commands::COMMAND_ZOOM_TOGGLE);
+				     Send(Commands::COMMAND_TAKE_PHOTO);
+				     RunSeconds(8.0f);
+			     }
+		     }
+		     Check(AParkManager::GetPhotoAlbum()->PhotoCount() > 0,
+		           std::to_string(AParkManager::GetPhotoAlbum()->PhotoCount()) + " photos");
+	     });
+	Step("leave the camera", CloseAll);
+	Step("the album with photos",
+	     []
+	     {
+		     for (int i = 0; i < 4; ++i)
+		     {
+			     OpenDialog(*Toshi::TClass::Find("APhotoAlbumDialog", nullptr));
+			     ClickAround(12, [] { return GetState().IsA(AModalDialogState::m_sClass); });
+			     CloseAll();
+		     }
+	     });
+	Step("shoot from the jeep",
+	     [&]
+	     {
+		     AParkManager::GetParkManager()->SetParkState(AParkManager::PARK_OPEN);
+		     AParkManager::GetParkManager()->ToggleParkEmergencyMode();
+		     if (AUnit* jeep = startGame("jeep", AMiniGameController::MINI_GAME_SAFARI))
+		     {
+			     Send(Commands::COMMAND_SHOOT);
+			     Shoot(*jeep, "trex");
+		     }
+	     });
+	Step("leave the gun", CloseAll);
+	Step("the jeep burns",
+	     []
+	     {
+		     AUnit* jeep = FindUnit("jeep");
+		     if (jeep == nullptr)
+			     return Log("note", "no jeep");
+		     LookAt(GetPosition(*jeep));
+		     for (int i = 0; i < 10 && !jeep->IsDying(); ++i)
+			     jeep->HurtUnit(20.0f, HURT, nullptr);
+		     RunSeconds(60.0f);
+	     });
+	const std::pair<const char*, Commands::eSimJPCommandEnum> MODES[] = {
+	    {"sedate", Commands::COMMAND_RGR_MODE_SEDATE},
+	    {"retire", Commands::COMMAND_RGR_MODE_RETIRE},
+	    {"vaccinate", Commands::COMMAND_RGR_MODE_VACCINATE},
+	    {"heal", Commands::COMMAND_RGR_MODE_HEAL}};
+	for (const auto& [name, mode] : MODES)
+		Step(std::string("ranger: ") + name,
+		     [&]
+		     {
+			     AUnit* helicopter = startGame("rgrcopt", AMiniGameController::MINI_GAME_RANGER_ATTACK);
+			     if (helicopter == nullptr)
+				     return;
+			     Steer(0.0f, -1.0f, 3.0f);
+			     Send(Commands::COMMAND_SHOOT_MODE);
+			     RunSeconds(2.0f);
+			     Send(mode);
+			     RunSeconds(2.0f);
+			     if (std::string(name) == "vaccinate" || std::string(name) == "heal")
+				     for (const UnitProxy& unit : FindUnits([](AUnit& other) { return other.IsDinosaur(); }))
+				     {
+					     unit->GetUnit()->MakeSick(DISEASE_TICKS, 1.0f);
+					     unit->GetUnit()->HurtUnit(1.0f, HURT, nullptr);
+				     }
+			     AUnitManager::GetUnitManager()->GetDiseaseManager()->FoundDisease(DISEASE_TICKS);
+			     Shoot(*helicopter, "trex");
+			     Send(Commands::COMMAND_RGR_MODE_NEXT);
+			     Send(Commands::COMMAND_RGR_MODE_PREV);
+			     Send(Commands::COMMAND_FLY_MODE);
+			     RunSeconds(2.0f);
+			     CloseAll();
+		     });
+	Step("ranger: muster, lures and rescue",
+	     [&]
+	     {
+		     AUnit* helicopter = startGame("rgrcopt", AMiniGameController::MINI_GAME_RANGER_ATTACK);
+		     if (helicopter == nullptr)
+			     return;
+		     Steer(1.0f, -1.0f, 3.0f);
+		     Send(Commands::COMMAND_UTIL_MODE);
+		     RunSeconds(2.0f);
+		     Send(Commands::COMMAND_RGR_MODE_MUSTER);
+		     for (int i = 0; i < 5; ++i)
+		     {
+			     PlaceTarget("galli", *helicopter, 20.0f);
+			     Send(Commands::COMMAND_USE_MUSTER_AVOID_BEACON);
+			     RunSeconds(4.0f);
+		     }
+		     for (const auto& [mode, drop] :
+		          {std::pair(Commands::COMMAND_RGR_MODE_DINO_LURE_HERB, Commands::COMMAND_DROP_HERBIVORE_LURE),
+		           std::pair(Commands::COMMAND_RGR_MODE_DINO_LURE_CARN, Commands::COMMAND_DROP_CARNIVORE_LURE)})
+			     for (int i = 0; i < 4; ++i)
+			     {
+				     Send(mode);
+				     Run(10);
+				     Send(drop);
+				     Steer(0.5f, -1.0f, 3.0f);
+			     }
+		     Send(Commands::COMMAND_RGR_MODE_RESCUE_VISITOR);
+		     RunSeconds(1.0f);
+		     for (int i = 0; i < 4; ++i)
+		     {
+			     const TVector3 position = GetPosition(*helicopter);
+			     AUnit* visitor = CreateUnit("visitor");
+			     visitor->SetPosition(
+			         TVector3(position.x + 3.0f, jpog::GetGroundHeight(position.x + 3.0f, position.z), position.z));
+			     RunSeconds(1.0f);
+			     Send(Commands::COMMAND_RESCUE_VISITOR);
+			     RunSeconds(15.0f);
+		     }
+		     Send(Commands::COMMAND_FLY_MODE);
+		     RunSeconds(1.0f);
+		     Send(Commands::COMMAND_LAND);
+		     RunSeconds(30.0f);
+	     });
+	Step("leave the helicopter", CloseAll);
+	Step("photos from the balloon",
+	     [&]
+	     {
+		     AUnit* balloon = startGame("balloon", AMiniGameController::MINI_GAME_BALLOON);
+		     if (balloon == nullptr)
+			     return;
+		     for (int i = 0; i < 6; ++i)
+		     {
+			     PlaceTarget("brach", *balloon, 30.0f);
+			     MoveMouse(5, 10);
+			     Send(Commands::COMMAND_TAKE_PHOTO);
+			     RunSeconds(6.0f);
+		     }
+	     });
+	Step("leave the balloon", CloseAll);
+	Step("turret",
+	     []
+	     {
+		     AUnit* turret = FindUnit("turret");
+		     if (turret == nullptr)
+			     return Log("fail", "no turret");
+		     LookAt(GetPosition(*turret));
+		     GetState().TransferControl(new ATurretControlState(turret));
+		     RunSeconds(3.0f);
+		     Steer(1.0f, 0.0f, 2.0f);
+		     Steer(0.0f, 1.0f, 1.0f);
+		     Shoot(*turret, "trex");
+		     CloseAll();
+	     });
+	Step("security camera",
+	     []
+	     {
+		     AUnit* camera = FindUnit("scamera");
+		     if (camera == nullptr)
+			     return Log("fail", "no camera");
+		     LookAt(GetPosition(*camera));
+		     GetState().TransferControl(new ASecurityCameraState(camera));
+		     RunSeconds(3.0f);
+		     for (int i = 0; i < 20; ++i)
+			     MoveMouse(6, i % 2 == 0 ? 4 : -4);
+		     Steer(1.0f, 0.5f, 2.0f);
+		     CloseAll();
+	     });
+}
+
+// Fences that the player repairs and upgrades, and that break.
+void PlayFences()
+{
+	StartPark();
+	AWallManager& walls = *AParkManager::GetWallManager();
+	std::vector<TVector3> places;
+	const auto findWall = [&]() -> AUnit*
+	{
+		constexpr int RADIUS = 48;
+		if (places.empty())
+			return nullptr;
+		const TVector3& place = places[static_cast<std::size_t>(Random(static_cast<int>(places.size())))];
+		AWallUnitNode* wall = walls.GetClosestWall(place, RADIUS, false, false);
+		return wall != nullptr ? wall->GetWallUnit() : nullptr;
+	};
+	for (const auto size : {AWallManager::WALLSIZE_SMALL, AWallManager::WALLSIZE_MEDIUM, AWallManager::WALLSIZE_LARGE})
+		Step("fence " + std::to_string(size),
+		     [&]
+		     {
+			     const TVector3 place = FindPlace();
+			     const auto corner = [&](float x, float z)
+			     {
+				     const TVector3 moved(place.x + x, 0.0f, place.z + z);
+				     return TVector3(moved.x, jpog::GetGroundHeight(moved.x, moved.z), moved.z);
+			     };
+			     const TVector3 corners[] = {corner(0.0f, 0.0f), corner(32.0f, 0.0f), corner(32.0f, 32.0f),
+			                                 corner(0.0f, 32.0f)};
+			     for (int i = 0; i < 4; ++i)
+				     walls.CreateWall(size, corners[i], corners[(i + 1) % 4], 1.0f);
+			     places.push_back(corners[0]);
+			     LookAt(place);
+			     RunSeconds(3.0f);
+			     Check(walls.GetWallCount() > 0, std::to_string(walls.GetWallCount()) + " sections");
+			     AUnit* dinosaur = CreateUnit("trex");
+			     dinosaur->SetPosition(corner(16.0f, 16.0f));
+			     RunSeconds(20.0f);
+		     });
+	for (int i = 0; i < 12; ++i)
+		Step("orders " + std::to_string(i),
+		     [&]
+		     {
+			     AUnit* wall = findWall();
+			     if (wall == nullptr)
+				     return Log("fail", "no fence");
+			     if (i % 4 != 0)
+				     wall->HurtUnit(i % 4 != 3 ? 0.05f : 1000.0f, HURT, nullptr);
+			     const UnitProxy hurt = jpog::GetUnitProxy(*wall);
+			     RunSeconds(3.0f);
+			     wall = hurt->GetUnit() != nullptr ? hurt->GetUnit() : findWall();
+			     if (wall == nullptr)
+				     return Log("note", "no fence any more");
+			     const UnitProxy proxy = jpog::GetUnitProxy(*wall);
+			     for (const char* name : {"Order_TestFence", "Order_Maintenance", "Order_Upgrade"})
+			     {
+				     AUnit* unit = proxy->GetUnit();
+				     if (unit == nullptr || unit->GetOrders() == nullptr)
+					     break;
+				     const AUnitOrder* order =
+				         unit->GetOrders()->FindOrder(Toshi::TSystem::GetCStringPool()->Get(name), nullptr);
+				     if (order == nullptr || !order->is_allowed(unit))
+					     continue;
+				     Log("order", name);
+				     order->execute(unit);
+				     RunSeconds(1.0f);
+				     Send(i % 4 == 3 ? Commands::COMMAND_NO : Commands::COMMAND_YES);
+				     Send(Commands::COMMAND_OK);
+				     RunSeconds(3.0f);
+				     CloseAll();
+			     }
+		     });
+	Step("fences break",
+	     [&]
+	     {
+		     for (int i = 0; i < 6; ++i)
+		     {
+			     AUnit* wall = findWall();
+			     if (wall == nullptr)
+				     break;
+			     if (i % 2 == 0)
+				     walls.BreakWall(*wall, FindUnit("trex"));
+			     else
+				     wall->HurtUnit(1000.0f, HURT, FindUnit("trex"));
+			     RunSeconds(10.0f);
+		     }
+	     });
+	for (const auto size : {AWallManager::WALLSIZE_LARGE, AWallManager::WALLSIZE_SMALL, AWallManager::WALLSIZE_MEDIUM})
+		Step("all sizes " + std::to_string(size),
+		     [&]
+		     {
+			     walls.SetAllSizes(size);
+			     RunSeconds(5.0f);
+		     });
+}
+
+// Goes on in each window instead of opening it again after each click.
+void PlayWindows()
+{
+	constexpr int CLICKS = 80;
+	StartFullPark();
+	const auto isInPark = []
+	{ return jpog::HasGameController() && GetState().GetClass().IsExactly(ADefaultState::m_sClass); };
+	Step("windows need fossils and mail",
+	     []
+	     {
+		     CreateSmallPark();
+		     Save("window1", false);
+		     Save("window2", false);
+	     });
+	for (const Toshi::TClass* dialog : GetParkDialogs())
+		for (int round = 0; round < 2; ++round)
+			Step(std::string(dialog->GetName()) + " " + std::to_string(round),
+			     [&]
+			     {
+				     OpenDialog(*dialog);
+				     ClickAround(CLICKS, [&] { return jpog::HasGameController() && !isInPark(); });
+				     if (!jpog::HasGameController())
+					     StartPark();
+				     else
+					     CloseAll();
+			     });
+	for (const unsigned int mode : {ALoadSaveState::MODE_SAVE, ALoadSaveState::MODE_LOAD})
+		for (int round = 0; round < 4; ++round)
+			Step((mode == ALoadSaveState::MODE_SAVE ? "save " : "load ") + std::to_string(round),
+			     [&]
+			     {
+				     GetState().TransferControl(ALoadSaveState::CreateState(mode | ALoadSaveState::MODE_IN_PARK));
+				     RunSeconds(1.0f);
+				     ClickAround(CLICKS / 4, [&] { return jpog::HasGameController() && !isInPark(); });
+				     RunSeconds(5.0f);
+				     if (!jpog::HasGameController())
+					     StartPark();
+				     else
+					     CloseAll();
+			     });
+}
+
+// Every key of the keyboard and the mouse with everything that it can be held in, and the cheats as the player enters
+// them.
+void PlayKeys()
+{
+	StartPark();
+	Step("a small park", CreateSmallPark);
+	Toshi::TInputDevice& keyboard = FindDevice(Toshi::TInputDeviceKeyboard::m_sClass);
+	Toshi::TInputDevice& mouse = FindDevice(Toshi::TInputDeviceMouse::m_sClass);
+	const auto hold = [](Toshi::TInputDevice& device, int doodad, int pictures)
+	{
+		for (int i = 0; i <= pictures; ++i)
+		{
+			const auto type = i == 0          ? TInputInterface::EVENT_BUTTON_DOWN
+			                  : i == pictures ? TInputInterface::EVENT_BUTTON_UP
+			                                  : TInputInterface::EVENT_BUTTON_REPEAT;
+			TInputInterface::InputEvent event(&device, doodad, type);
+			AGUISystem::GetGUISystem()->NotifyInputEvent(&event, AInputMap::GetInputMap());
+			Run(1);
+		}
+	};
+	constexpr int NUM_KEYS = 0x70;
+	for (int key = 0; key < NUM_KEYS; ++key)
+		Step("key " + std::to_string(key),
+		     [&]
+		     {
+			     hold(keyboard, Toshi::TInputDeviceKeyboard::KEY_ESCAPE + key, 20);
+			     if (!jpog::HasGameController())
+				     StartPark();
+			     CloseAll();
+		     });
+	Step("mouse in the park",
+	     [&]
+	     {
+		     for (int button = 0; button < 10; ++button)
+		     {
+			     hold(mouse, Toshi::TInputDeviceMouse::BUTTON_1 + button, 10);
+			     for (int i = 0; i < 10; ++i)
+				     MoveMouse(7 * (i % 3 - 1), 5 * (i % 2));
+		     }
+		     for (const auto& [x, y] :
+		          {std::pair(1.0f, 0.0f), std::pair(-1.0f, 0.0f), std::pair(0.0f, 1.0f), std::pair(0.0f, -1.0f)})
+			     Steer(x, y, 2.0f);
+		     CloseAll();
+	     });
+	for (int cheat = 0; cheat < ACheatActivator::CHEAT_COUNT; ++cheat)
+		Step("code " + std::to_string(cheat),
+		     [&]
+		     {
+			     ACheatActivator& cheats = *g_oTheApp.GetRootTask()->GetGameController()->GetCheatActivator();
+			     cheats.ResetCheatCodeInput();
+			     const auto code = jpog::test::CheatAccess::GetCode(cheat);
+			     for (const auto command : code)
+				     cheats.ProcessCheatCodeInput(command);
+			     if (!code.empty())
+				     Check(GetState().IsA(AMessagePopupState::m_sClass), "the cheat's message");
+			     RunSeconds(1.0f);
+			     Send(Commands::COMMAND_OK);
+			     RunSeconds(5.0f);
+			     CloseAll();
+		     });
+}
+
+// Diseases, vaccines and what the rangers do.
+void PlayHealth()
+{
+	StartFullPark();
+	const auto dinosaurs = [] { return FindUnits([](AUnit& unit) { return unit.IsDinosaur(); }); };
+	ADiseaseManager& diseases = *AUnitManager::GetUnitManager()->GetDiseaseManager();
+	for (int disease = 1; disease < DISEASE_COUNT; ++disease)
+		Step("disease " + std::to_string(disease),
+		     [&]
+		     {
+			     // A vaccine also cures, so that they can get the next one.
+			     for (const UnitProxy& unit : dinosaurs())
+				     static_cast<AUnitDinosaur*>(unit->GetUnit())->Vaccinate(static_cast<unsigned int>(disease - 1));
+			     int count = 0;
+			     for (const UnitProxy& unit : dinosaurs())
+				     count += unit->GetUnit()->MakeSick(static_cast<unsigned int>(disease), 1.0f);
+			     Log("note", std::to_string(count) + " sick");
+			     RunSeconds(40.0f);
+			     diseases.FoundDisease(static_cast<DISEASE_TYPES>(disease));
+			     RunSeconds(5.0f);
+		     });
+	std::map<std::string, UnitProxy> species;
+	for (const UnitProxy& unit : dinosaurs())
+		species.try_emplace(unit->GetUnit()->GetTypeInfo()->GetName(), unit);
+	for (const auto& [name, proxy] : species)
+		Step("orders for " + name,
+		     [&]
+		     {
+			     for (const int type :
+			          {AUnitOrder::TYPE_ORDERS, AUnitOrder::TYPE_COMMAND, AUnitOrder::TYPE_COMMAND_4,
+			           AUnitOrder::TYPE_COMMAND_LAST, AUnitOrder::TYPE_DIALOG_2, AUnitOrder::TYPE_DIALOG_3})
+			     {
+				     std::vector<const AUnitOrder*> orders;
+				     if (!proxy->GetUnit() || proxy->GetUnit()->IsDying())
+					     return;
+				     const AUnitOrder* order = nullptr;
+				     while ((order = proxy->GetUnit()->GetOrders()->FindOrder(static_cast<AUnitOrder::Type>(type),
+				                                                              order)) != nullptr)
+					     orders.push_back(order);
+				     for (const AUnitOrder* next : orders)
+				     {
+					     AUnit* unit = proxy->GetUnit();
+					     if (!unit || unit->IsDying() || !next->is_allowed(unit))
+						     continue;
+					     Log("order", next->GetName()->GetString(0));
+					     next->execute(unit);
+					     RunSeconds(1.0f);
+					     ClickAround(8, [] { return !GetState().GetClass().IsExactly(ADefaultState::m_sClass); });
+					     CloseAll();
+				     }
+			     }
+		     });
+	Step("the rangers work", [] { RunSeconds(300.0f); });
+}
+
+} // namespace
+
+bool PlayFeature(const std::string& scenario)
+{
+	const std::pair<const char*, void (*)()> SCENARIOS[] = {{"visitors", PlayVisitors}, {"driving", PlayDriving},
+	                                                        {"fences", PlayFences},     {"windows", PlayWindows},
+	                                                        {"keys", PlayKeys},         {"health", PlayHealth}};
+	const auto* found = std::ranges::find(SCENARIOS, scenario, &std::pair<const char*, void (*)()>::first);
+	if (found == std::end(SCENARIOS))
+		return false;
+	found->second();
+	return true;
+}
+
+} // namespace jpog::play

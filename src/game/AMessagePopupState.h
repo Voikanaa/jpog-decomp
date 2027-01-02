@@ -10,9 +10,16 @@ namespace Toshi
 class TLString;
 } // namespace Toshi
 
+namespace jpog::test
+{
+struct PopupAccess;
+}
+
 // Shows an AMessagePopup over the game, which is paused meanwhile (SimJP.exe).
 class AMessagePopupState : public AModalDialogState
 {
+	friend struct jpog::test::PopupAccess;
+
 public:
 	struct ResponseEvent
 	{

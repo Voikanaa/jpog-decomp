@@ -7,6 +7,7 @@ Usage:
 clang-format is looked up in $CLANG_FORMAT, the project .venv (`uv sync`), then PATH, and must be
 exactly the pinned version: formatting differs between releases, so local runs and CI must agree.
 """
+
 import argparse
 import os
 import shutil
@@ -33,15 +34,20 @@ def find_clang_format():
         if f"version {PINNED_VERSION}" in version:
             return exe
         print(f"skipping {exe}: {version.strip()} (need {PINNED_VERSION})", file=sys.stderr)
-    sys.exit(f"clang-format {PINNED_VERSION} not found; run `uv sync` (or `python -m venv .venv` and "
-             f"`.venv\\Scripts\\pip install -r requirements-dev.txt`)")
+    sys.exit(
+        f"clang-format {PINNED_VERSION} not found; run `uv sync` (or `python -m venv .venv` and "
+        f"`.venv\\Scripts\\pip install -r requirements-dev.txt`)"
+    )
 
 
 def tracked_sources():
     """Tracked sources plus new files that are not ignored (so fresh files are formatted too)."""
-    out = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *PATTERNS],
-                         cwd=ROOT,
-                         capture_output=True, check=True).stdout.decode("utf-8")
+    out = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *PATTERNS],
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
+    ).stdout.decode("utf-8")
     return [f for f in out.split("\0") if f]
 
 
@@ -56,7 +62,7 @@ def main():
         return 0
     mode = ["--dry-run", "-Werror"] if args.check else ["-i"]
     # In batches: Windows limits the length of a command line.
-    batches = [files[i:i + BATCH_SIZE] for i in range(0, len(files), BATCH_SIZE)]
+    batches = [files[i : i + BATCH_SIZE] for i in range(0, len(files), BATCH_SIZE)]
     failed = [subprocess.run([exe, *mode, *batch], cwd=ROOT).returncode for batch in batches]
     if any(failed):
         return 1

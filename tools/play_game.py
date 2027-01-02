@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plays the real game by itself to find crashes (tests/play/PlayGame.cpp, x86-debug build).
 
-Usage: python tools/play_game.py [scenario ...] [--jobs N] [--seeds N] [--asan]
+Usage: python tools/play_game.py [scenario ...] [--jobs N] [--seeds N] [--asan | --functions]
 
 Every scenario is a program of its own in a copy of the game's folder, without sound of the user's games or saves
 being touched. After a crash or a hang the scenario starts again without the step that failed, so one run finds
@@ -9,6 +9,8 @@ more than one crash. Needs the game; not part of CI. The results are in build/pl
 
 --asan takes the x86-asan build, which also finds wrong use of memory that doesn't crash at once (slower, results in
 build/play-asan/).
+--functions takes the x86-functions build, which also lists the functions of src/game/ that never ran
+(build/play-functions/never-ran.txt): what the scenarios leave out.
 """
 
 import argparse
@@ -21,11 +23,14 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+import play_functions
+
 ROOT = Path(__file__).resolve().parent.parent
 MISSIONS = 22
 SCENARIOS = [
     "menus", "commands", "dialogs", "buildings", "units", "tools", "events",
-    "vehicles", "park", "saves", "gamemenus", "settings", "science", "rides", "views", "clicks", "menuclicks",
+    "vehicles", "park", "saves", "gamemenus", "settings", "science", "rides", "views", "menuclicks",
+    "visitors", "driving", "fences", "windows", "keys", "health", *(f"clicks{i}" for i in range(6)),
 ]  # fmt: skip
 SILENCE = 400  # seconds without a new line in the log; the program itself notices a hang after 60
 MAX_RESTARTS = 25
@@ -35,13 +40,13 @@ OWN_DATA = {"savegame", "photos"}
 
 
 class Build:
-    def __init__(self, asan):
-        self.folder = ROOT / "build" / ("x86-asan" if asan else "x86-debug")
-        self.output = ROOT / "build" / ("play-asan" if asan else "play")
+    def __init__(self, variant):
+        self.folder = ROOT / "build" / (f"x86-{variant}" if variant else "x86-debug")
+        self.output = ROOT / "build" / (f"play-{variant}" if variant else "play")
         cache = (self.folder / "CMakeCache.txt").read_text(encoding="utf-8", errors="replace")
         self.game = Path(re.search(r"^JPOG_GAME_DIR:\w+=(.+)$", cache, re.M).group(1))
         self.programs = [self.folder / "tests" / "play_game.exe"]
-        if asan:
+        if variant == "asan":
             compiler = Path(re.search(r"^CMAKE_CXX_COMPILER:\w+=(.+)$", cache, re.M).group(1))
             self.programs.append(compiler.parent / "clang_rt.asan_dynamic-i386.dll")
 
@@ -98,6 +103,12 @@ def crash_place(folder):
     return f"{reports[-1]}\n" + "\n".join("      " + line for line in lines[exception : exception + 16] if line)
 
 
+def last_duration(run, build):
+    """In seconds; new games count as long ones."""
+    log = build.output / f"{run[0]}-{run[1]}" / "play.log"
+    return log.stat().st_mtime - log.stat().st_birthtime if log.exists() else float("inf")
+
+
 def play(scenario, seed, build):
     folder = build.output / f"{scenario}-{seed}"
     make_folder(build, folder)
@@ -108,7 +119,7 @@ def play(scenario, seed, build):
         program = subprocess.Popen(
             [folder / "play_game.exe", scenario, str(log), str(seed), ",".join(skipped)],
             cwd=folder,
-            env={**os.environ, "ASAN_OPTIONS": "log_path=asan"},
+            env={**os.environ, "ASAN_OPTIONS": "log_path=asan", "JPOG_FUNCTION_LOG": "functions.bin"},
         )
         size, last_change = 0, time.monotonic()
         while program.poll() is None:
@@ -142,11 +153,14 @@ def main():
     parser.add_argument("scenario", nargs="*", help="default: all")
     parser.add_argument("--jobs", type=int, default=os.cpu_count(), help="games at the same time")
     parser.add_argument("--seeds", type=int, help="how often, with other random numbers (4 for random, else 1)")
-    parser.add_argument("--asan", action="store_true", help="also find wrong use of memory (x86-asan build)")
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--asan", action="store_true", help="also find wrong use of memory (x86-asan build)")
+    variants.add_argument("--functions", action="store_true", help="also list what never ran (x86-functions build)")
     arguments = parser.parse_args()
-    build = Build(arguments.asan)
+    build = Build("asan" if arguments.asan else "functions" if arguments.functions else "")
     scenarios = arguments.scenario or [*SCENARIOS, *(f"mission{i}" for i in range(MISSIONS)), "random"]
     runs = [(s, seed) for s in scenarios for seed in range(1, (arguments.seeds or (4 if s == "random" else 1)) + 1)]
+    runs.sort(key=lambda run: last_duration(run, build), reverse=True)  # so that no long game runs alone at the end
     failed = 0
     start = time.monotonic()
     with ThreadPoolExecutor(arguments.jobs) as pool:
@@ -157,6 +171,11 @@ def main():
             for what, where in failures:
                 print(f"  {what}" + (f"\n    {where}" if where else ""), flush=True)
     print(f"{len(runs) - failed} of {len(runs)} passed in {time.monotonic() - start:.0f} s")
+    if arguments.functions:
+        logs = [build.output / f"{scenario}-{seed}" / "functions.bin" for scenario, seed in runs]
+        missing = build.output / "never-ran.txt"
+        ran, count = play_functions.report(build.programs[0], ROOT / "src" / "game", logs, missing)
+        print(f"{ran} of {count} functions ran ({ran / count:.1%}); the others are in {missing}")
     return 1 if failed else 0
 
 
