@@ -37,3 +37,9 @@ paths:
   aren't selectable, no saving during a camera flight. `--asan` uses the preset `x86-asan` (AddressSanitizer), which finds wrong use of
   memory that mostly doesn't crash: needs `tools/build.py x86-asan` and a copy of the game without links in `build/game-asan/`.
   Four tests can't pass in that preset (wrong on purpose, or the original DLLs' own errors). Don't rebuild while it runs, or its crash reports have no names.
+  The scenarios are in `play/PlayGame.cpp` and `play/PlayFeatures.cpp`; new ones also go into `SCENARIOS` of `play_game.py`.
+  `Send` answers messages through their buttons. Build things as a player does (the safari's depot is a part of a fence,
+  `BuildSafariDepot`): `CreateUnit` puts buildings where no road or way reaches them. Say with `Check` what must have happened.
+- **What the scenarios leave out:** `tools/play_game.py --functions` takes the preset `x86-functions` (`JPOG_LOG_FUNCTIONS`, `/Gh`),
+  logs each function of `src/game/` that runs and lists the rest in `build/play-functions/never-ran.txt`. Much of it is dead code of the
+  original: getters, debugging, and states that nothing creates.

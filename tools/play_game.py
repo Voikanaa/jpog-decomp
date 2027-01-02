@@ -30,7 +30,7 @@ MISSIONS = 22
 SCENARIOS = [
     "menus", "commands", "dialogs", "buildings", "units", "tools", "events",
     "vehicles", "park", "saves", "gamemenus", "settings", "science", "rides", "views", "menuclicks",
-    "visitors", "driving", "fences", "windows", "keys", "health", *(f"clicks{i}" for i in range(6)),
+    "visitors", "driving", "fences", "windows", "keys", "health", "labs", "demolish", *(f"clicks{i}" for i in range(6)),
 ]  # fmt: skip
 SILENCE = 400  # seconds without a new line in the log; the program itself notices a hang after 60
 MAX_RESTARTS = 25

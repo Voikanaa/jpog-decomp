@@ -93,7 +93,9 @@ const FlagIdTable PREFERRED_PREY = {
 
 bool HasFlagId(const FlagIdTable& table, const AUnit& unit, unsigned short flagId)
 {
-	if (flagId >= FLAG_ID_COUNT)
+	// Quirk `prey-other-unit`: the original only checks the other unit's ID. People, vehicles and the tornado have
+	// higher ones than the tables, so it takes what lies behind them in memory. Ours says no.
+	if (flagId >= FLAG_ID_COUNT || unit.GetUnitFlagID() >= FLAG_ID_COUNT)
 		return false;
 	return (table[unit.GetUnitFlagID()][flagId / 32] & (1u << (flagId % 32))) != 0;
 }
