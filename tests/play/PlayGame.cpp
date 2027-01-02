@@ -226,9 +226,14 @@ bool ReplaceImport(HMODULE module, const char* name, void* replacement)
 		auto* functions = reinterpret_cast<void**>(base + library->FirstThunk);
 		for (; names->u1.AddressOfData != 0; ++names, ++functions)
 		{
-			if (IMAGE_SNAP_BY_ORDINAL(names->u1.Ordinal) ||
-			    std::strcmp(reinterpret_cast<const IMAGE_IMPORT_BY_NAME*>(base + names->u1.AddressOfData)->Name,
-			                name) != 0)
+			// Some are imported by number.
+			const bool isWanted =
+			    IMAGE_SNAP_BY_ORDINAL(names->u1.Ordinal)
+			        ? *functions ==
+			              reinterpret_cast<void*>(GetProcAddress(GetModuleHandleA(base + library->Name), name))
+			        : std::strcmp(reinterpret_cast<const IMAGE_IMPORT_BY_NAME*>(base + names->u1.AddressOfData)->Name,
+			                      name) == 0;
+			if (!isWanted)
 				continue;
 			DWORD protection = 0;
 			VirtualProtect(functions, sizeof(void*), PAGE_READWRITE, &protection);
@@ -238,6 +243,24 @@ bool ReplaceImport(HMODULE module, const char* name, void* replacement)
 		}
 	}
 	return false;
+}
+
+// The sound
+
+HRESULT WINAPI CreateNoSoundDevice(const GUID*, void**, IUnknown*)
+{
+	return E_FAIL;
+}
+
+// The volumes in Options.ini aren't enough: the movies don't use them, and the scenarios move their sliders.
+// FMOD's output for no sound still takes the time that the sounds would. False if something could be heard.
+bool MuteSound()
+{
+	constexpr int NO_SOUND = 0; // FSOUND_OUTPUT_NOSOUND
+	const auto setOutput = reinterpret_cast<signed char(WINAPI*)(int)>(
+	    reinterpret_cast<void*>(GetProcAddress(GetModuleHandleA("fmod.dll"), "_FSOUND_SetOutput@4")));
+	return setOutput != nullptr && setOutput(NO_SOUND) != 0 &&
+	       ReplaceImport(GetModuleHandleA(nullptr), "DirectSoundCreate", reinterpret_cast<void*>(CreateNoSoundDevice));
 }
 
 // The steps
@@ -1940,6 +1963,8 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 		g_aSkipped.insert(step);
 	jpog::InstallCrashHandler();
 	HideWindows();
+	if (!MuteSound())
+		return 4;
 	const HMODULE kernel = GetModuleHandleA("TKernelInterface.dll");
 	if (!ReplaceImport(kernel, "QueryPerformanceCounter", reinterpret_cast<void*>(GetTestTime)) ||
 	    !ReplaceImport(kernel, "QueryPerformanceFrequency", reinterpret_cast<void*>(GetTestFrequency)))

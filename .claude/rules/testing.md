@@ -44,6 +44,7 @@ paths:
   game by itself). LLVM has no runtime of it for 32 bits, so `src/common/UndefinedBehaviourLog.cpp` logs each place to the file in
   `JPOG_UNDEFINED_LOG` and goes on; `play_game.py` names them with their callers in `build/play-ubsan/undefined.txt`. There must be none:
   mark what is meant to be so with `JPOG_NO_SANITIZE_...` (`src/common/layout.h`). The unit tests log their fakes too.
+  The games are always silent (`MuteSound`), as the user wants.
   `siteb-<scenario>` plays any scenario on Site B. End a game as the player does (`LeaveForMenu`), and leave missions 0, 20 and 21 out:
   nobody can start them, so they have no terrain.
 - **What the scenarios leave out:** `tools/play_game.py --functions` takes the preset `x86-functions` (`JPOG_LOG_FUNCTIONS`, `/Gh`),
